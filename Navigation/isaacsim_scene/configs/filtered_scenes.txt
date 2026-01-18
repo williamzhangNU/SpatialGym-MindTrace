@@ -1,0 +1,119 @@
+Available Isaac Sim Scene Files (Environments) for Navigation - FILTERED
+================================================================================
+This file contains only complete environment scenes suitable for navigation tasks.
+Filtered out: animations, individual tiles/terrain pieces, manipulation scenes, etc.
+
+Assets root: https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.0
+
+Total complete scene files: 18
+
+================================================================================
+Complete Indoor/Office Environments (Navigation Scenarios)
+================================================================================
+
+1. /Isaac/Environments/Grid/default_environment.usd
+   - Grid-based environment for navigation
+
+2. /Isaac/Environments/Grid/gridroom_black.usd
+   - Black grid room environment
+
+3. /Isaac/Environments/Grid/gridroom_curved.usd
+   - Curved grid room environment
+
+4. /Isaac/Environments/Hospital/hospital.usd
+   - Complete hospital environment for navigation
+
+5. /Isaac/Environments/Office/office.usd
+   - Complete office environment for navigation
+
+6. /Isaac/Environments/Simple_Room/simple_room.usd
+   - Simple room environment
+
+================================================================================
+Warehouse Environments
+================================================================================
+
+7. /Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd
+   - Digital twin warehouse (small)
+
+8. /Isaac/Environments/Simple_Warehouse/full_warehouse.usd
+   - Full warehouse environment
+
+9. /Isaac/Environments/Simple_Warehouse/warehouse.usd
+   - Standard warehouse environment
+
+10. /Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd
+    - Warehouse with multiple shelves
+
+11. /Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd
+    - Warehouse environment with forklifts
+
+================================================================================
+Navigation Scenarios (Complete Scenes with Robots)
+================================================================================
+
+12. /Isaac/Samples/ROS2/Scenario/carter_warehouse_navigation.usd
+    - Carter robot navigation in warehouse
+
+13. /Isaac/Samples/ROS2/Scenario/multiple_robot_carter_hospital_navigation.usd
+    - Multiple Carter robots navigation in hospital
+
+14. /Isaac/Samples/ROS2/Scenario/multiple_robot_carter_office_navigation.usd
+    - Multiple Carter robots navigation in office
+
+15. /Isaac/Samples/ROS2/Scenario/iw_hub_warehouse_navigation.usd
+    - IW Hub warehouse navigation scenario
+
+16. /Isaac/Samples/ROS2/Scenario/perceptor_navigation.usd
+    - Perceptor navigation scenario
+
+================================================================================
+Outdoor Environments
+================================================================================
+
+17. /Isaac/Environments/Outdoor/Rivermark/rivermark.usd
+    - Outdoor Rivermark environment
+
+================================================================================
+Replicator Scenes (for SDG/Data Generation)
+================================================================================
+
+18. /Isaac/Samples/Replicator/Stage/full_warehouse_worker_and_anim_cameras.usd
+    - Warehouse scene with worker and animation cameras (for data generation)
+
+================================================================================
+Notes on Excluded Files:
+================================================================================
+
+EXCLUDED (not complete scenes):
+- Animations: /Isaac/Environments/Office/Animations/SK_Elevator_doors_inside_Anim.usd
+- Stage extras: /Isaac/Environments/Simple_Warehouse/Stage/warehouse_extras.usd
+- Terrains (pieces): /Isaac/Environments/Terrains/*.usd (flat_plane, rough_plane, slope, stairs)
+- Jetracer tracks: /Isaac/Environments/Jetracer/*.usd (racing tracks, not navigation scenes)
+- Manipulation scenes: /Isaac/Samples/Leonardo/Stage/*.usd (robot manipulation, not navigation)
+- Scene Blox tiles: /Isaac/Samples/Scene_Blox/Warehouse_Tiles/*.usd (building blocks, not complete scenes)
+- Individual scenario components: various ROS2/Replicator files for specific use cases
+
+================================================================================
+Quick Reference (Paths Only)
+================================================================================
+
+/Isaac/Environments/Grid/default_environment.usd
+/Isaac/Environments/Grid/gridroom_black.usd
+/Isaac/Environments/Grid/gridroom_curved.usd
+/Isaac/Environments/Hospital/hospital.usd
+/Isaac/Environments/Office/office.usd
+/Isaac/Environments/Simple_Room/simple_room.usd
+/Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd
+/Isaac/Environments/Simple_Warehouse/full_warehouse.usd
+/Isaac/Environments/Simple_Warehouse/warehouse.usd
+/Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd
+/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd
+/Isaac/Samples/ROS2/Scenario/carter_warehouse_navigation.usd
+/Isaac/Samples/ROS2/Scenario/multiple_robot_carter_hospital_navigation.usd
+/Isaac/Samples/ROS2/Scenario/multiple_robot_carter_office_navigation.usd
+/Isaac/Samples/ROS2/Scenario/iw_hub_warehouse_navigation.usd
+/Isaac/Samples/ROS2/Scenario/perceptor_navigation.usd
+/Isaac/Environments/Outdoor/Rivermark/rivermark.usd
+/Isaac/Samples/Replicator/Stage/full_warehouse_worker_and_anim_cameras.usd
+

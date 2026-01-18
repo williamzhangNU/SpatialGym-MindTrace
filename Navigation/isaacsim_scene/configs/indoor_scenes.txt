@@ -1,0 +1,47 @@
+Indoor Navigation Scene Files (No Robots)
+================================================================================
+These are complete indoor environment scenes suitable for navigation tasks.
+Excluded: outdoor scenes, robot navigation scenarios, manipulation scenes.
+
+Total: 11 scenes
+
+================================================================================
+Indoor Navigation Scenes (Paths Only)
+================================================================================
+
+/Isaac/Environments/Grid/default_environment.usd
+/Isaac/Environments/Grid/gridroom_black.usd
+/Isaac/Environments/Grid/gridroom_curved.usd
+/Isaac/Environments/Hospital/hospital.usd
+/Isaac/Environments/Office/office.usd
+/Isaac/Environments/Simple_Room/simple_room.usd
+/Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd
+/Isaac/Environments/Simple_Warehouse/full_warehouse.usd
+/Isaac/Environments/Simple_Warehouse/warehouse.usd
+/Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd
+/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd
+
+================================================================================
+Categories:
+================================================================================
+Grid Environments (3):
+- default_environment.usd
+- gridroom_black.usd
+- gridroom_curved.usd
+
+Hospital (1):
+- hospital.usd
+
+Office (1):
+- office.usd
+
+Simple Room (1):
+- simple_room.usd
+
+Warehouse Environments (5):
+- Digital_Twin_Warehouse/small_warehouse_digital_twin.usd
+- Simple_Warehouse/full_warehouse.usd
+- Simple_Warehouse/warehouse.usd
+- Simple_Warehouse/warehouse_multiple_shelves.usd
+- Simple_Warehouse/warehouse_with_forklifts.usd
+
