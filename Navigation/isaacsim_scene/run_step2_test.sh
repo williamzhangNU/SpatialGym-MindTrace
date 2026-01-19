@@ -23,8 +23,8 @@ ISAACSIM_DIR="/home/user/isaacsim"
 
 cd "$ISAACSIM_DIR"
 
-# Default environment, can be overridden with --env_url argument
-ENV_URL="${1:-/Isaac/Environments/Simple_Warehouse/full_warehouse.usd}"
-
-./python.sh "$SCRIPT_DIR/scripts/02_test_environment.py" --env_url "$ENV_URL" "$@"
+# Run the script - Python script has its own default (hospital.usd)
+# You can override by passing --env_url argument
+# Example: ./run_step2_test.sh --env_url /Isaac/Environments/Office/office.usd
+./python.sh "$SCRIPT_DIR/scripts/02_test_environment.py" "$@"
 
