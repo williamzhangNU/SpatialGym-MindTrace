@@ -48,14 +48,16 @@ from PIL import Image
 from .camera_actions import (
     ActionDict,
     ActionExecutor,
-    move_backward,
+    look_down,
+    look_up,
+    move,
     move_down,
-    move_forward,
-    move_left,
-    move_right,
     move_up,
     no_op,
+    turn_around,
+    turn_left,
     turn_pitch,
+    turn_right,
     turn_roll,
     turn_yaw,
 )
@@ -157,7 +159,7 @@ def _render_action_sequence(
     action_sequence: List[Tuple[str, ActionDict]],
     output_dir: str,
     headless: bool = False,
-    filename_prefix: str = "step2",
+    filename_prefix: str = "step3",
 ) -> List[str]:
     """
     Core function to render a sequence of actions.
@@ -168,7 +170,7 @@ def _render_action_sequence(
         action_sequence: List of (label, action) tuples
         output_dir: Directory to save rendered images
         headless: Whether to run in headless mode
-        filename_prefix: Prefix for output filenames (e.g., "step2", "step3")
+        filename_prefix: Prefix for output filenames (e.g., "step3")
 
     Returns:
         List of saved image paths.
@@ -216,24 +218,44 @@ def _render_action_sequence(
         controller = CameraController(initial_pose)
 
         # Helper to create or update camera pose in the stage via Replicator
-        def create_camera() -> Tuple[object, object]:
+        def create_camera() -> Tuple[object, object, object]:
             fx, fy, fz = _forward_vector_from_pose(controller.pose)
             eye = (controller.pose.x, controller.pose.y, controller.pose.z)
             target = (controller.pose.x + fx, controller.pose.y + fy, controller.pose.z + fz)
 
             cam = rep.create.camera(position=eye, look_at=target)
             rp = rep.create.render_product(cam, (640, 480), name="hssd_moving_camera")
-            return cam, rp
+            
+            # Create camera light (directional light that follows the camera)
+            # Position it slightly behind the camera, pointing in the camera's forward direction
+            light_pos = (eye[0] - fx * 0.5, eye[1] - fy * 0.5, eye[2] - fz * 0.5)
+            light_target = target
+            camera_light = rep.create.light(
+                light_type="Distant",
+                position=light_pos,
+                look_at=light_target,
+                intensity=3000.0,
+                color=(1.0, 1.0, 1.0),
+            )
+            
+            return cam, rp, camera_light
 
-        def update_camera(cam_prim: object) -> None:
+        def update_camera(cam_prim: object, light_prim: object) -> None:
             fx, fy, fz = _forward_vector_from_pose(controller.pose)
             eye = (controller.pose.x, controller.pose.y, controller.pose.z)
             target = (controller.pose.x + fx, controller.pose.y + fy, controller.pose.z + fz)
+            
+            # Update camera
             with cam_prim:
                 rep.modify.pose(position=eye, look_at=target)
+            
+            # Update camera light to follow camera
+            light_pos = (eye[0] - fx * 0.5, eye[1] - fy * 0.5, eye[2] - fz * 0.5)
+            with light_prim:
+                rep.modify.pose(position=light_pos, look_at=target)
 
         rep.orchestrator.set_capture_on_play(False)
-        cam, rp = create_camera()
+        cam, rp, camera_light = create_camera()
         rgb_annot = rep.AnnotatorRegistry.get_annotator("rgb")
         rgb_annot.attach(rp)
 
@@ -260,9 +282,9 @@ def _render_action_sequence(
             #   - eye = (x, y, z) from CameraPose
             #   - forward = direction vector computed from yaw/pitch
             #   - target = eye + forward
-            # Then use rep.modify.pose() to update the Replicator camera.
+            # Then use rep.modify.pose() to update the Replicator camera and light.
             # ====================================================================
-            update_camera(cam)
+            update_camera(cam, camera_light)
 
             # Let simulation update a few frames for stability
             for _ in range(10):
@@ -349,12 +371,14 @@ def test_rpy_actions(
     headless: bool = False,
 ) -> List[str]:
     """
-    Test RPY (Roll, Pitch, Yaw) rotation actions.
+    Test orientation change actions (rotation).
 
     This tests the fundamental rotation primitives:
-    - TURN_YAW: Rotate around Z-axis (heading)
-    - TURN_PITCH: Rotate around Y-axis (look up/down)
-    - TURN_ROLL: Rotate around X-axis (tilt)
+    - TURN_LEFT / TURN_RIGHT: Horizontal rotation (yaw)
+    - LOOK_UP / LOOK_DOWN: Vertical rotation (pitch)
+    - TURN_AROUND: 180° rotation
+
+    Note: Roll (camera tilt) is not supported in current implementation.
 
     Output saved to: camera_test/output/actions/rpy/
     """
@@ -364,7 +388,7 @@ def test_rpy_actions(
 
     output_dir = _create_output_dir("rpy")
 
-    # Test sequence: Start from baseline, then test each rotation
+    # Test sequence: Start from baseline, then test each rotation (legacy RPY format)
     action_sequence: List[Tuple[str, ActionDict]] = [
         ("00_baseline", no_op()),  # Initial state
         ("01_yaw_plus_45", turn_yaw(45.0)),  # Turn left 45° (CCW)
@@ -373,12 +397,12 @@ def test_rpy_actions(
         ("04_pitch_plus_30", turn_pitch(30.0)),  # Look up 30°
         ("05_pitch_minus_60", turn_pitch(-60.0)),  # Look down 60° from previous
         ("06_pitch_reset", turn_pitch(30.0)),  # Back to horizontal
-        ("07_roll_plus_30", turn_roll(30.0)),  # Tilt right 30°
+        ("07_roll_plus_30", turn_roll(30.0)),  # Tilt right 30° (note: roll not supported in look_at)
         ("08_roll_minus_60", turn_roll(-60.0)),  # Tilt left 30° from previous
         ("09_roll_reset", turn_roll(30.0)),  # Back to no tilt
     ]
 
-    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step2")
+    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
 
 
 def test_schema_actions(
@@ -387,12 +411,11 @@ def test_schema_actions(
     headless: bool = False,
 ) -> List[str]:
     """
-    Test all movement actions (MOVE_*).
+    Test all position change actions (MOVE, MOVE_UP, MOVE_DOWN).
 
     This tests all translation primitives:
-    - MOVE_FORWARD / MOVE_BACKWARD
-    - MOVE_RIGHT / MOVE_LEFT
-    - MOVE_UP / MOVE_DOWN
+    - MOVE: Move forward along current facing direction
+    - MOVE_UP / MOVE_DOWN: Move vertically
 
     Output saved to: camera_test/output/actions/schema/
     """
@@ -402,22 +425,30 @@ def test_schema_actions(
 
     output_dir = _create_output_dir("schema")
 
-    # Test sequence: Test each movement type
+    # Test sequence: Test all schema actions
     action_sequence: List[Tuple[str, ActionDict]] = [
         ("00_baseline", no_op()),  # Initial state
-        ("01_forward_1m", move_forward(1.0)),  # Move forward 1m
-        ("02_backward_0.5m", move_backward(0.5)),  # Move backward 0.5m
-        ("03_right_0.5m", move_right(0.5)),  # Strafe right 0.5m
-        ("04_left_1m", move_left(1.0)),  # Strafe left 1m
-        ("05_up_0.3m", move_up(0.3)),  # Move up 0.3m
-        ("06_down_0.2m", move_down(0.2)),  # Move down 0.2m
-        # Test combined: forward + turn + forward (to verify relative motion)
-        ("07_turn_yaw_90", turn_yaw(90.0)),  # Turn left 90°
-        ("08_forward_1m_new_dir", move_forward(1.0)),  # Forward in new direction
-        ("09_right_0.5m_new_dir", move_right(0.5)),  # Right relative to new yaw
+        # Position changes (translation)
+        ("01_move_2steps", move(2)),  # Move forward 2 steps (2*0.5m = 1.0m)
+        ("02_move_1step", move(1)),  # Move forward 1 step (0.5m)
+        ("03_move_up_1step", move_up(1)),  # Move up 1 step (0.3m)
+        ("04_move_down_1step", move_down(1)),  # Move down 1 step (0.3m)
+        # Orientation changes (rotation)
+        ("05_turn_left_1", turn_left(1)),  # Turn left 30°
+        ("06_turn_right_2", turn_right(2)),  # Turn right 60° (2*30°)
+        ("07_turn_left_1", turn_left(1)),  # Turn left 30° to reset
+        ("08_look_up_1", look_up(1)),  # Look up 30°
+        ("09_look_down_2", look_down(2)),  # Look down 60° (2*30°)
+        ("10_look_up_1", look_up(1)),  # Look up 30° to reset
+        ("11_turn_around", turn_around()),  # Turn 180°
+        # Test combined: turn + move (to verify relative motion)
+        ("12_turn_left_3", turn_left(3)),  # Turn left 90° (3*30°)
+        ("13_move_2steps", move(2)),  # Move forward 2 steps
+        ("14_turn_right_1", turn_right(1)),  # Turn right 30°
+        ("15_move_1step", move(1)),  # Move forward 1 step
     ]
 
-    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step2")
+    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
 
 
 def render_moving_camera_demo(
@@ -445,7 +476,7 @@ def render_moving_camera_demo(
         ("strafe_right_0.5", move_right(0.5)),
     ]
 
-    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step2")
+    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
 
 
 if __name__ == "__main__":
