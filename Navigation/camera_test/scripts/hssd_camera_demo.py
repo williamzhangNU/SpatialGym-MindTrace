@@ -21,8 +21,15 @@ from .hssd_scene_loader import get_hssd_usd_path
 
 
 def _create_output_dir() -> str:
+    """Create output directory for test images with proper permissions."""
     base_dir = "/home/user/jingwen/SpatialGym/Navigation/camera_test/output/frames"
     os.makedirs(base_dir, mode=0o755, exist_ok=True)
+    # Ensure write permissions for user
+    os.chmod(base_dir, 0o755)
+    # Also ensure parent directories have correct permissions
+    parent_dir = os.path.dirname(base_dir)
+    if os.path.exists(parent_dir):
+        os.chmod(parent_dir, 0o755)
     return base_dir
 
 

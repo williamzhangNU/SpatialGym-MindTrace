@@ -4,6 +4,31 @@ Step 3b: movable camera demo in an HSSD scene.
 This builds on:
 - hssd_scene_loader.load_hssd_scene (scene loading pattern)
 - camera_controller.CameraController / CameraPose (relative motion primitives)
+- camera_actions.ActionExecutor (action system)
+
+ACTION DESIGN EXPLANATION:
+==========================
+
+1. **Action Representation**:
+   - Actions are dictionaries: {"type": "MOVE_FORWARD", "distance": 1.0}
+   - Actions are RELATIVE to the camera's current pose (not absolute)
+   - Actions are PRIMITIVE (one action = one simple motion)
+   - Actions are PARAMETERIZED (e.g., distance, angle)
+
+2. **Action Execution Flow**:
+   Step 1: Action dict -> ActionExecutor.apply() -> CameraController method
+   Step 2: CameraController updates internal CameraPose (pure math)
+   Step 3: CameraPose -> _forward_vector_from_pose() -> world frame forward vector
+   Step 4: (eye, target) -> rep.modify.pose() -> Isaac Sim camera updates
+
+3. **Why This Design?**:
+   - Separates "what to do" (action) from "how to do it" (controller)
+   - Makes it easy to add new actions without changing controller logic
+   - Future: VLM can generate action dicts, we just execute them
+
+4. **Current Demo**:
+   - Uses a hardcoded action sequence (just for demonstration)
+   - Future: Actions will come from VLM or user input
 
 For now this script:
 - Loads the default HSSD scene
@@ -20,13 +45,34 @@ import numpy as np
 from isaacsim import SimulationApp
 from PIL import Image
 
+from .camera_actions import (
+    ActionDict,
+    ActionExecutor,
+    move_backward,
+    move_down,
+    move_forward,
+    move_left,
+    move_right,
+    move_up,
+    no_op,
+    turn_pitch,
+    turn_roll,
+    turn_yaw,
+)
 from .camera_controller import CameraController, CameraPose
 from .hssd_scene_loader import get_hssd_usd_path
 
 
-def _create_output_dir() -> str:
-    base_dir = "/home/user/jingwen/SpatialGym/Navigation/camera_test/output/frames"
+def _create_output_dir(subdir: str) -> str:
+    """Create output directory for test images with proper permissions."""
+    base_dir = f"/home/user/jingwen/SpatialGym/Navigation/camera_test/output/actions/{subdir}"
     os.makedirs(base_dir, mode=0o755, exist_ok=True)
+    # Ensure write permissions for user
+    os.chmod(base_dir, 0o755)
+    # Also ensure parent directories have correct permissions
+    parent_dir = os.path.dirname(base_dir)
+    if os.path.exists(parent_dir):
+        os.chmod(parent_dir, 0o755)
     return base_dir
 
 
@@ -42,16 +88,87 @@ def _forward_vector_from_pose(pose: CameraPose) -> Tuple[float, float, float]:
     return fx, fy, fz
 
 
-def render_moving_camera_demo(
-    scene_id: str = "102343992",
-    initial_pose: Optional[CameraPose] = None,
+def _pose_to_rotation_quaternion(pose: CameraPose) -> Tuple[float, float, float, float]:
+    """
+    Convert CameraPose (yaw, pitch, roll) to rotation quaternion (w, x, y, z).
+    
+    Isaac Sim uses USD camera convention: +Y up, -Z forward, +X right.
+    We need to convert from our world frame (yaw around Z, pitch around Y, roll around X)
+    to camera frame rotation.
+    
+    Returns quaternion as (w, x, y, z).
+    """
+    from math import cos, radians, sin
+
+    yaw_rad = radians(pose.yaw)
+    pitch_rad = radians(pose.pitch)
+    roll_rad = radians(pose.roll)
+
+    # Compute rotation matrices for each axis
+    # Yaw (around Z-axis)
+    cy, sy = cos(yaw_rad), sin(yaw_rad)
+    # Pitch (around Y-axis)
+    cp, sp = cos(pitch_rad), sin(pitch_rad)
+    # Roll (around X-axis)
+    cr, sr = cos(roll_rad), sin(roll_rad)
+
+    # Combined rotation matrix (ZYX order: yaw * pitch * roll)
+    # This gives us rotation in world frame
+    R = np.array([
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr]
+    ])
+
+    # Convert rotation matrix to quaternion
+    trace = np.trace(R)
+    if trace > 0:
+        s = np.sqrt(trace + 1.0) * 2  # s = 4 * qw
+        w = 0.25 * s
+        x = (R[2, 1] - R[1, 2]) / s
+        y = (R[0, 2] - R[2, 0]) / s
+        z = (R[1, 0] - R[0, 1]) / s
+    else:
+        if R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
+            s = np.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2]) * 2  # s = 4 * qx
+            w = (R[2, 1] - R[1, 2]) / s
+            x = 0.25 * s
+            y = (R[0, 1] + R[1, 0]) / s
+            z = (R[0, 2] + R[2, 0]) / s
+        elif R[1, 1] > R[2, 2]:
+            s = np.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2]) * 2  # s = 4 * qy
+            w = (R[0, 2] - R[2, 0]) / s
+            x = (R[0, 1] + R[1, 0]) / s
+            y = 0.25 * s
+            z = (R[1, 2] + R[2, 1]) / s
+        else:
+            s = np.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1]) * 2  # s = 4 * qz
+            w = (R[1, 0] - R[0, 1]) / s
+            x = (R[0, 2] + R[2, 0]) / s
+            y = (R[1, 2] + R[2, 1]) / s
+            z = 0.25 * s
+
+    return (w, x, y, z)
+
+
+def _render_action_sequence(
+    scene_id: str,
+    initial_pose: CameraPose,
+    action_sequence: List[Tuple[str, ActionDict]],
+    output_dir: str,
     headless: bool = False,
+    filename_prefix: str = "step2",
 ) -> List[str]:
     """
-    Simple moving camera demo:
-    - Start from an initial CameraPose
-    - Apply a small fixed action sequence
-    - Render frames at each step
+    Core function to render a sequence of actions.
+
+    Args:
+        scene_id: HSSD scene ID
+        initial_pose: Starting camera pose
+        action_sequence: List of (label, action) tuples
+        output_dir: Directory to save rendered images
+        headless: Whether to run in headless mode
+        filename_prefix: Prefix for output filenames (e.g., "step2", "step3")
 
     Returns:
         List of saved image paths.
@@ -61,15 +178,14 @@ def render_moving_camera_demo(
         print(f"ERROR: USD file does not exist: {usd_path}")
         return []
 
-    if initial_pose is None:
-        initial_pose = CameraPose(x=5.0, y=5.0, z=1.6, yaw=-135.0, pitch=0.0, roll=0.0)
-
     print("=" * 80)
-    print("HSSD Moving Camera Demo (Step 3b)")
+    print("HSSD Action Sequence Renderer")
     print("=" * 80)
     print(f"Scene ID        : {scene_id}")
     print(f"USD path        : {usd_path}")
     print(f"Initial pose    : {initial_pose.as_tuple()}")
+    print(f"Actions         : {len(action_sequence)}")
+    print(f"Output dir      : {output_dir}")
     print(f"Headless        : {headless}")
     print("-" * 80)
 
@@ -121,41 +237,32 @@ def render_moving_camera_demo(
         rgb_annot = rep.AnnotatorRegistry.get_annotator("rgb")
         rgb_annot.attach(rp)
 
-        out_dir = _create_output_dir()
+        executor = ActionExecutor()
 
-        # Define a simple fixed action sequence for now
-        actions = [
-            ("init", {}),
-            ("forward_1m", {"forward": 1.0}),
-            ("turn_left_45", {"yaw": 45.0}),
-            ("forward_1m_again", {"forward": 1.0}),
-            ("strafe_right_0.5", {"right": 0.5}),
-        ]
-
-        for step_idx, (label, act) in enumerate(actions):
+        for step_idx, (label, action) in enumerate(action_sequence):
             print("-" * 80)
             print(f"Step {step_idx}: {label}")
+            print(f"  Action: {action}")
 
-            # Apply relative motion in our controller (math only)
-            if "forward" in act:
-                controller.move_forward(act["forward"])
-            if "right" in act:
-                controller.move_right(act["right"])
-            if "up" in act:
-                controller.move_up(act["up"])
-            if "yaw" in act:
-                controller.turn_yaw(act["yaw"])
-            if "pitch" in act:
-                controller.turn_pitch(act["pitch"])
+            # ====================================================================
+            # STEP 1: Apply action to CameraController (pure math)
+            # ====================================================================
+            # This updates the internal CameraPose (x, y, z, yaw, pitch, roll)
+            # but does NOT yet update the Isaac Sim camera.
+            # ====================================================================
+            executor.apply(controller, action)
+            print(f"  Pose after action: {controller.pose.as_tuple()}")
 
-            print(f"Pose after action: {controller.pose.as_tuple()}")
-
-            # Update camera prim
-            if step_idx == 0:
-                # initial pose already used to create camera
-                update_camera(cam)
-            else:
-                update_camera(cam)
+            # ====================================================================
+            # STEP 2: Update Isaac Sim camera to match CameraPose
+            # ====================================================================
+            # Convert CameraPose (x, y, z, yaw, pitch, roll) to Isaac Sim format:
+            #   - eye = (x, y, z) from CameraPose
+            #   - forward = direction vector computed from yaw/pitch
+            #   - target = eye + forward
+            # Then use rep.modify.pose() to update the Replicator camera.
+            # ====================================================================
+            update_camera(cam)
 
             # Let simulation update a few frames for stability
             for _ in range(10):
@@ -169,20 +276,39 @@ def render_moving_camera_demo(
                 print("ERROR: Failed to get RGB data from annotator.")
                 continue
 
+            # Convert to numpy array with proper type handling
             if isinstance(rgb_data, np.ndarray):
-                img_array = rgb_data
+                img_array = rgb_data.copy()
+            elif hasattr(rgb_data, "cpu"):
+                # torch tensor
+                img_array = rgb_data.cpu().numpy()
             else:
-                img_array = rgb_data.cpu().numpy() if hasattr(rgb_data, "cpu") else np.array(rgb_data)
+                # Try to convert to numpy array
+                try:
+                    img_array = np.asarray(rgb_data, dtype=np.float32)
+                except (ValueError, TypeError):
+                    print(f"ERROR: Cannot convert rgb_data to numpy array. Type: {type(rgb_data)}")
+                    continue
 
+            # Ensure we have a valid numeric array
+            if img_array.dtype == np.object_ or img_array.dtype.kind == 'O':
+                print(f"ERROR: Invalid array dtype: {img_array.dtype}")
+                continue
+
+            # Convert to uint8 if needed
             if img_array.dtype != np.uint8:
                 if img_array.max() <= 1.0:
                     img_array = (img_array * 255).astype(np.uint8)
                 else:
                     img_array = img_array.astype(np.uint8)
 
+            # Ensure array is contiguous and has correct shape
+            if not img_array.flags['C_CONTIGUOUS']:
+                img_array = np.ascontiguousarray(img_array)
+
             img = Image.fromarray(img_array)
-            img_name = f"step3b_{step_idx:02d}_{label}.png"
-            img_path = os.path.join(out_dir, img_name)
+            img_name = f"{filename_prefix}_{label}.png"
+            img_path = os.path.join(output_dir, img_name)
             img.save(img_path)
             saved_paths.append(img_path)
             print(f"✓ Saved frame to: {img_path}")
@@ -215,6 +341,111 @@ def render_moving_camera_demo(
             print("SimulationApp closed.")
 
     return saved_paths
+
+
+def test_rpy_actions(
+    scene_id: str = "102343992",
+    initial_pose: Optional[CameraPose] = None,
+    headless: bool = False,
+) -> List[str]:
+    """
+    Test RPY (Roll, Pitch, Yaw) rotation actions.
+
+    This tests the fundamental rotation primitives:
+    - TURN_YAW: Rotate around Z-axis (heading)
+    - TURN_PITCH: Rotate around Y-axis (look up/down)
+    - TURN_ROLL: Rotate around X-axis (tilt)
+
+    Output saved to: camera_test/output/actions/rpy/
+    """
+    if initial_pose is None:
+        # Start at a good viewing position
+        initial_pose = CameraPose(x=5.0, y=5.0, z=1.6, yaw=-135.0, pitch=0.0, roll=0.0)
+
+    output_dir = _create_output_dir("rpy")
+
+    # Test sequence: Start from baseline, then test each rotation
+    action_sequence: List[Tuple[str, ActionDict]] = [
+        ("00_baseline", no_op()),  # Initial state
+        ("01_yaw_plus_45", turn_yaw(45.0)),  # Turn left 45° (CCW)
+        ("02_yaw_minus_90", turn_yaw(-90.0)),  # Turn right 90° (CW) from previous
+        ("03_yaw_reset", turn_yaw(45.0)),  # Back to baseline yaw
+        ("04_pitch_plus_30", turn_pitch(30.0)),  # Look up 30°
+        ("05_pitch_minus_60", turn_pitch(-60.0)),  # Look down 60° from previous
+        ("06_pitch_reset", turn_pitch(30.0)),  # Back to horizontal
+        ("07_roll_plus_30", turn_roll(30.0)),  # Tilt right 30°
+        ("08_roll_minus_60", turn_roll(-60.0)),  # Tilt left 30° from previous
+        ("09_roll_reset", turn_roll(30.0)),  # Back to no tilt
+    ]
+
+    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step2")
+
+
+def test_schema_actions(
+    scene_id: str = "102343992",
+    initial_pose: Optional[CameraPose] = None,
+    headless: bool = False,
+) -> List[str]:
+    """
+    Test all movement actions (MOVE_*).
+
+    This tests all translation primitives:
+    - MOVE_FORWARD / MOVE_BACKWARD
+    - MOVE_RIGHT / MOVE_LEFT
+    - MOVE_UP / MOVE_DOWN
+
+    Output saved to: camera_test/output/actions/schema/
+    """
+    if initial_pose is None:
+        # Start at a good viewing position
+        initial_pose = CameraPose(x=5.0, y=5.0, z=1.6, yaw=-135.0, pitch=0.0, roll=0.0)
+
+    output_dir = _create_output_dir("schema")
+
+    # Test sequence: Test each movement type
+    action_sequence: List[Tuple[str, ActionDict]] = [
+        ("00_baseline", no_op()),  # Initial state
+        ("01_forward_1m", move_forward(1.0)),  # Move forward 1m
+        ("02_backward_0.5m", move_backward(0.5)),  # Move backward 0.5m
+        ("03_right_0.5m", move_right(0.5)),  # Strafe right 0.5m
+        ("04_left_1m", move_left(1.0)),  # Strafe left 1m
+        ("05_up_0.3m", move_up(0.3)),  # Move up 0.3m
+        ("06_down_0.2m", move_down(0.2)),  # Move down 0.2m
+        # Test combined: forward + turn + forward (to verify relative motion)
+        ("07_turn_yaw_90", turn_yaw(90.0)),  # Turn left 90°
+        ("08_forward_1m_new_dir", move_forward(1.0)),  # Forward in new direction
+        ("09_right_0.5m_new_dir", move_right(0.5)),  # Right relative to new yaw
+    ]
+
+    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step2")
+
+
+def render_moving_camera_demo(
+    scene_id: str = "102343992",
+    initial_pose: Optional[CameraPose] = None,
+    headless: bool = False,
+) -> List[str]:
+    """
+    Legacy demo function (backward compatibility).
+
+    This runs a simple demo sequence. For comprehensive testing, use:
+    - test_rpy_actions() for rotation tests
+    - test_schema_actions() for movement tests
+    """
+    if initial_pose is None:
+        initial_pose = CameraPose(x=5.0, y=5.0, z=1.6, yaw=-135.0, pitch=0.0, roll=0.0)
+
+    output_dir = _create_output_dir("schema")  # Use schema for legacy demo
+
+    action_sequence: List[Tuple[str, ActionDict]] = [
+        ("init", no_op()),
+        ("forward_1m", move_forward(1.0)),
+        ("turn_left_45", turn_yaw(45.0)),
+        ("forward_1m_again", move_forward(1.0)),
+        ("strafe_right_0.5", move_right(0.5)),
+    ]
+
+    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step2")
 
 
 if __name__ == "__main__":
