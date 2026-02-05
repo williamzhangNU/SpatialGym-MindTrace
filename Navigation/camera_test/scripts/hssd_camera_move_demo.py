@@ -200,6 +200,7 @@ def _render_action_sequence(
         # Import Isaac Sim stage utils and Replicator only AFTER SimulationApp is created
         from omni.isaac.core.utils.stage import get_current_stage, open_stage
         import omni.replicator.core as rep
+        from pxr import Sdf, UsdGeom
 
         abs_path = os.path.abspath(usd_path)
         if not open_stage(abs_path):
@@ -217,8 +218,26 @@ def _render_action_sequence(
 
         controller = CameraController(initial_pose)
 
+        # Helper to compute rotation from yaw/pitch for distant light
+        def _yaw_pitch_to_rotation(yaw: float, pitch: float) -> Tuple[float, float, float]:
+            """Convert yaw/pitch to rotation angles for distant light.
+            
+            Distant light uses rotation (X, Y, Z) in degrees (Euler angles).
+            Default distant light shines towards -Z direction.
+            We need to rotate it to point in the camera's forward direction.
+            
+            Camera forward: computed from yaw (around Z) and pitch (around Y)
+            Distant light rotation: (pitch, 0, -yaw) to match camera direction
+            """
+            # Rotation order: X (pitch), Y (yaw around Y), Z (yaw around Z)
+            # Distant light default is -Z, so we rotate:
+            # - X rotation (pitch): look up/down
+            # - Y rotation: 0 (no roll)
+            # - Z rotation: -yaw (to match camera yaw, but opposite because default is -Z)
+            return (pitch, 0.0, 180.0 - yaw)  # 180 - yaw to account for -Z default direction
+
         # Helper to create or update camera pose in the stage via Replicator
-        def create_camera() -> Tuple[object, object, object]:
+        def create_camera() -> Tuple[object, object, str]:
             fx, fy, fz = _forward_vector_from_pose(controller.pose)
             eye = (controller.pose.x, controller.pose.y, controller.pose.z)
             target = (controller.pose.x + fx, controller.pose.y + fy, controller.pose.z + fz)
@@ -226,21 +245,23 @@ def _render_action_sequence(
             cam = rep.create.camera(position=eye, look_at=target)
             rp = rep.create.render_product(cam, (640, 480), name="hssd_moving_camera")
             
-            # Create camera light (directional light that follows the camera)
-            # Position it slightly behind the camera, pointing in the camera's forward direction
-            light_pos = (eye[0] - fx * 0.5, eye[1] - fy * 0.5, eye[2] - fz * 0.5)
-            light_target = target
-            camera_light = rep.create.light(
-                light_type="Distant",
-                position=light_pos,
-                look_at=light_target,
-                intensity=3000.0,
-                color=(1.0, 1.0, 1.0),
-            )
+            # Create camera light using USD API directly (more reliable)
+            # Distant light uses rotation, not position/look_at
+            light_rotation = _yaw_pitch_to_rotation(controller.pose.yaw, controller.pose.pitch)
+            stage = get_current_stage()
+            light_path = "/World/CameraLight"
+            camera_light_prim = stage.DefinePrim(light_path, "DistantLight")
+            camera_light_prim.CreateAttribute("inputs:intensity", Sdf.ValueTypeNames.Float).Set(10000.0)
+            camera_light_prim.CreateAttribute("inputs:color", Sdf.ValueTypeNames.Color3f).Set((1.0, 1.0, 1.0))
             
-            return cam, rp, camera_light
+            # Add rotation attribute if it doesn't exist
+            if not camera_light_prim.HasAttribute("xformOp:rotateXYZ"):
+                UsdGeom.Xformable(camera_light_prim).AddRotateXYZOp()
+            camera_light_prim.GetAttribute("xformOp:rotateXYZ").Set(light_rotation)
+            
+            return cam, rp, light_path
 
-        def update_camera(cam_prim: object, light_prim: object) -> None:
+        def update_camera(cam_prim: object, light_path: str) -> None:
             fx, fy, fz = _forward_vector_from_pose(controller.pose)
             eye = (controller.pose.x, controller.pose.y, controller.pose.z)
             target = (controller.pose.x + fx, controller.pose.y + fy, controller.pose.z + fz)
@@ -249,10 +270,23 @@ def _render_action_sequence(
             with cam_prim:
                 rep.modify.pose(position=eye, look_at=target)
             
-            # Update camera light to follow camera
-            light_pos = (eye[0] - fx * 0.5, eye[1] - fy * 0.5, eye[2] - fz * 0.5)
-            with light_prim:
-                rep.modify.pose(position=light_pos, look_at=target)
+            # Update camera light rotation to follow camera direction using USD API
+            light_rotation = _yaw_pitch_to_rotation(controller.pose.yaw, controller.pose.pitch)
+            stage = get_current_stage()
+            light_prim = stage.GetPrimAtPath(light_path)
+            if light_prim.IsValid():
+                if not light_prim.HasAttribute("xformOp:rotateXYZ"):
+                    UsdGeom.Xformable(light_prim).AddRotateXYZOp()
+                light_prim.GetAttribute("xformOp:rotateXYZ").Set(light_rotation)
+
+        # Create a dome light for ambient lighting (base illumination)
+        # This provides overall scene lighting regardless of camera angle
+        # Create it once, outside the camera creation
+        dome_light = rep.create.light(
+            light_type="Dome",
+            intensity=1000.0,
+            color=(1.0, 1.0, 1.0),
+        )
 
         rep.orchestrator.set_capture_on_play(False)
         cam, rp, camera_light = create_camera()
