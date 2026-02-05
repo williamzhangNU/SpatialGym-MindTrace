@@ -179,7 +179,7 @@ print(f"✓ Image captured: shape={image_array.shape}, dtype={image_array.dtype}
 # Save image
 if args.save_image and args.save_image.lower() != "none":
     if args.save_image.lower() == "auto":
-        output_dir = "/home/user/jingwen/SpatialGym/Navigation/replica_scene/output/previews"
+        output_dir = "/home/user/jingwen/SpatialGym/Navigation/scene_test/replica_scene/output/previews"
         os.makedirs(output_dir, mode=0o755, exist_ok=True)
         output_path = os.path.join(output_dir, f"replica_{args.scene_name}_preview.png")
     else:

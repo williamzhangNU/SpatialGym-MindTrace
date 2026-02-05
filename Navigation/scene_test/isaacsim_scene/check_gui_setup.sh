@@ -47,7 +47,7 @@ if [ "$(whoami)" = "root" ]; then
         echo "Option 1 (Recommended): Switch to the display owner:"
         echo "   su - $DISPLAY_OWNER"
         echo "   export DISPLAY=:0"
-        echo "   cd /home/user/jingwen/SpatialGym/Navigation/isaacsim_scene"
+        echo "   cd /home/user/jingwen/SpatialGym/Navigation/scene_test/isaacsim_scene"
         echo "   ./run_step2_test.sh"
         echo ""
         echo "Option 2: Allow root to access display (run as $DISPLAY_OWNER):"

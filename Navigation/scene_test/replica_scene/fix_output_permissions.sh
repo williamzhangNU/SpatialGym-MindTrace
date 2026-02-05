@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fix permissions for output directory
 
-OUTPUT_DIR="/home/user/jingwen/SpatialGym/Navigation/replica_scene/output"
+OUTPUT_DIR="/home/user/jingwen/SpatialGym/Navigation/scene_test/replica_scene/output"
 
 if [ -d "$OUTPUT_DIR" ]; then
     sudo chown -R user:users "$OUTPUT_DIR"

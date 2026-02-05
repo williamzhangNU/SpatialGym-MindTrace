@@ -13,7 +13,7 @@ parser = argparse.ArgumentParser(description="Test loading an HSSD scene")
 parser.add_argument(
     "--scene_id",
     type=str,
-    default="102343992",
+    default="102344022",
     help="HSSD scene ID (e.g., '102343992')",
 )
 parser.add_argument(
