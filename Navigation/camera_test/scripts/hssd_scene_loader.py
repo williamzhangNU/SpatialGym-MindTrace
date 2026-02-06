@@ -1,12 +1,15 @@
 """
-Minimal HSSD scene loader for camera testing.
+Scene loader for camera testing (dataset-agnostic).
 
-This module is responsible ONLY for:
-- Constructing the USD path for a given HSSD scene id
+This module is responsible for:
+- Loading USD scenes (works with any USD-formatted dataset)
 - Creating a SimulationApp
 - Opening the stage
 - Letting the simulation run a few frames to stabilize
 - Closing cleanly
+
+The module is dataset-agnostic: it accepts USD file paths directly.
+Convenience functions for HSSD are provided for backward compatibility.
 
 No camera or robot logic here.
 """
@@ -18,10 +21,34 @@ from isaacsim import SimulationApp
 
 
 def get_hssd_usd_path(scene_id: str = "102343992") -> str:
-    """Return absolute USD path for a converted HSSD scene."""
+    """
+    Return absolute USD path for a converted HSSD scene.
+    
+    This is a convenience function for HSSD dataset. For other datasets,
+    use the USD file path directly.
+    
+    Args:
+        scene_id: HSSD scene ID (e.g., '102343992')
+    
+    Returns:
+        Absolute path to the USD file
+    """
     base_dir = "/home/user/jingwen/Data/scene_assets/hssd-scenes/converted"
     usd_path = os.path.join(base_dir, scene_id, f"{scene_id}.usd")
     return usd_path
+
+
+def get_default_usd_path() -> str:
+    """
+    Return the default USD path (currently HSSD scene 102343992).
+    
+    This is used as the default when no usd_path is specified.
+    To use a different dataset, pass the usd_path parameter directly.
+    
+    Returns:
+        Absolute path to the default USD file
+    """
+    return get_hssd_usd_path("102343992")
 
 
 def load_hssd_scene(

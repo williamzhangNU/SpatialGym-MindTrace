@@ -34,7 +34,7 @@ def _create_output_dir() -> str:
 
 
 def render_static_view(
-    scene_id: str = "102343992",
+    usd_path: Optional[str] = None,
     camera_position: Tuple[float, float, float] = (5.0, 5.0, 1.6),
     look_at: Tuple[float, float, float] = (0.0, 0.0, 0.0),
     resolution: Tuple[int, int] = (640, 480),
@@ -42,20 +42,41 @@ def render_static_view(
     output_name: str = "step2_static_view.png",
 ) -> Optional[str]:
     """
-    Load an HSSD scene, place a camera at a fixed pose, render one frame, save PNG.
-
+    Load a USD scene, place a camera at a fixed pose, render one frame, save PNG.
+    
+    This function is dataset-agnostic and works with any USD-formatted scene file.
+    
+    Args:
+        usd_path: Path to USD scene file. If None, uses default HSSD scene.
+        camera_position: Camera position (x, y, z) in world coordinates.
+        look_at: Target point (x, y, z) for camera to look at.
+        resolution: Image resolution (width, height).
+        headless: Whether to run in headless mode.
+        output_name: Output filename.
+    
     Returns:
         Absolute path to saved image if successful, else None.
+    
+    Example usage with different datasets:
+        # Use default HSSD scene
+        render_static_view()
+        
+        # Use custom USD file
+        render_static_view(usd_path="/path/to/your/scene.usd")
+        
+        # Use HSSD scene by ID (convenience)
+        from camera_test.scripts.hssd_scene_loader import get_hssd_usd_path
+        render_static_view(usd_path=get_hssd_usd_path("102344022"))
     """
-    usd_path = get_hssd_usd_path(scene_id)
+    if usd_path is None:
+        usd_path = get_default_usd_path()
     if not os.path.exists(usd_path):
         print(f"ERROR: USD file does not exist: {usd_path}")
         return None
 
     print("=" * 80)
-    print("HSSD Static Camera Demo (Step 2)")
+    print("Static Camera Demo (Step 2) - Dataset-Agnostic")
     print("=" * 80)
-    print(f"Scene ID        : {scene_id}")
     print(f"USD path        : {usd_path}")
     print(f"Camera position : {camera_position}")
     print(f"Look-at         : {look_at}")

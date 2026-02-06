@@ -62,7 +62,7 @@ from .camera_actions import (
     turn_yaw,
 )
 from .camera_controller import CameraController, CameraPose
-from .hssd_scene_loader import get_hssd_usd_path
+from .hssd_scene_loader import get_default_usd_path, get_hssd_usd_path
 
 
 def _create_output_dir(subdir: str) -> str:
@@ -154,18 +154,20 @@ def _pose_to_rotation_quaternion(pose: CameraPose) -> Tuple[float, float, float,
 
 
 def _render_action_sequence(
-    scene_id: str,
-    initial_pose: CameraPose,
-    action_sequence: List[Tuple[str, ActionDict]],
-    output_dir: str,
+    usd_path: Optional[str] = None,
+    initial_pose: Optional[CameraPose] = None,
+    action_sequence: Optional[List[Tuple[str, ActionDict]]] = None,
+    output_dir: Optional[str] = None,
     headless: bool = False,
     filename_prefix: str = "step3",
 ) -> List[str]:
     """
-    Core function to render a sequence of actions.
+    Core function to render a sequence of actions (dataset-agnostic).
+
+    This function works with any USD-formatted scene file. It is not limited to HSSD.
 
     Args:
-        scene_id: HSSD scene ID
+        usd_path: Path to USD scene file. If None, uses default HSSD scene.
         initial_pose: Starting camera pose
         action_sequence: List of (label, action) tuples
         output_dir: Directory to save rendered images
@@ -174,16 +176,35 @@ def _render_action_sequence(
 
     Returns:
         List of saved image paths.
+
+    Example usage with different datasets:
+        # Use default HSSD scene
+        _render_action_sequence(initial_pose=pose, action_sequence=actions)
+
+        # Use custom USD file
+        _render_action_sequence(
+            usd_path="/path/to/your/scene.usd",
+            initial_pose=pose,
+            action_sequence=actions
+        )
+
+        # Use HSSD scene by ID (convenience)
+        _render_action_sequence(
+            usd_path=get_hssd_usd_path("102344022"),
+            initial_pose=pose,
+            action_sequence=actions
+        )
     """
-    usd_path = get_hssd_usd_path(scene_id)
+    if usd_path is None:
+        usd_path = get_default_usd_path()
+    
     if not os.path.exists(usd_path):
         print(f"ERROR: USD file does not exist: {usd_path}")
         return []
 
     print("=" * 80)
-    print("HSSD Action Sequence Renderer")
+    print("Action Sequence Renderer (Dataset-Agnostic)")
     print("=" * 80)
-    print(f"Scene ID        : {scene_id}")
     print(f"USD path        : {usd_path}")
     print(f"Initial pose    : {initial_pose.as_tuple()}")
     print(f"Actions         : {len(action_sequence)}")
@@ -400,7 +421,7 @@ def _render_action_sequence(
 
 
 def test_rpy_actions(
-    scene_id: str = "102343992",
+    usd_path: Optional[str] = None,
     initial_pose: Optional[CameraPose] = None,
     headless: bool = False,
 ) -> List[str]:
@@ -413,6 +434,14 @@ def test_rpy_actions(
     - TURN_AROUND: 180° rotation
 
     Note: Roll (camera tilt) is not supported in current implementation.
+
+    Args:
+        usd_path: Path to USD scene file. If None, uses default HSSD scene.
+        initial_pose: Starting camera pose. If None, uses default pose.
+        headless: Whether to run in headless mode.
+
+    Returns:
+        List of saved image paths.
 
     Output saved to: camera_test/output/actions/rpy/
     """
@@ -436,11 +465,11 @@ def test_rpy_actions(
         ("09_roll_reset", turn_roll(30.0)),  # Back to no tilt
     ]
 
-    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
+    return _render_action_sequence(usd_path, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
 
 
 def test_schema_actions(
-    scene_id: str = "102343992",
+    usd_path: Optional[str] = None,
     initial_pose: Optional[CameraPose] = None,
     headless: bool = False,
 ) -> List[str]:
@@ -450,6 +479,14 @@ def test_schema_actions(
     This tests all translation primitives:
     - MOVE: Move forward along current facing direction
     - MOVE_UP / MOVE_DOWN: Move vertically
+
+    Args:
+        usd_path: Path to USD scene file. If None, uses default HSSD scene.
+        initial_pose: Starting camera pose. If None, uses default pose.
+        headless: Whether to run in headless mode.
+
+    Returns:
+        List of saved image paths.
 
     Output saved to: camera_test/output/actions/schema/
     """
@@ -482,11 +519,11 @@ def test_schema_actions(
         ("15_move_1step", move(1)),  # Move forward 1 step
     ]
 
-    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
+    return _render_action_sequence(usd_path, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
 
 
 def render_moving_camera_demo(
-    scene_id: str = "102343992",
+    usd_path: Optional[str] = None,
     initial_pose: Optional[CameraPose] = None,
     headless: bool = False,
 ) -> List[str]:
@@ -496,6 +533,14 @@ def render_moving_camera_demo(
     This runs a simple demo sequence. For comprehensive testing, use:
     - test_rpy_actions() for rotation tests
     - test_schema_actions() for movement tests
+    
+    Args:
+        usd_path: Path to USD scene file. If None, uses default HSSD scene.
+        initial_pose: Starting camera pose. If None, uses default pose.
+        headless: Whether to run in headless mode.
+    
+    Returns:
+        List of saved image paths.
     """
     if initial_pose is None:
         initial_pose = CameraPose(x=5.0, y=5.0, z=1.6, yaw=-135.0, pitch=0.0, roll=0.0)
@@ -510,7 +555,7 @@ def render_moving_camera_demo(
         ("strafe_right_0.5", move_right(0.5)),
     ]
 
-    return _render_action_sequence(scene_id, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
+    return _render_action_sequence(usd_path, initial_pose, action_sequence, output_dir, headless, filename_prefix="step3")
 
 
 if __name__ == "__main__":

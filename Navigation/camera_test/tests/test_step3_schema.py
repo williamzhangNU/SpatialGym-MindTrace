@@ -9,6 +9,30 @@ This will:
 - Test position changes (MOVE, MOVE_UP, MOVE_DOWN)
 - Test orientation changes (TURN_LEFT, TURN_RIGHT, TURN_AROUND, LOOK_UP, LOOK_DOWN)
 - Output: camera_test/output/actions/schema/step3_*.png
+
+Using Different Datasets:
+=========================
+This script is dataset-agnostic and works with any USD-formatted scene file.
+
+To use a different dataset, modify the `usd_path` parameter in the `main()` function:
+
+    # Use default HSSD scene (current default)
+    schema_paths = test_schema_actions(usd_path=None, ...)
+
+    # Use custom USD file
+    schema_paths = test_schema_actions(
+        usd_path="/path/to/your/scene.usd",
+        initial_pose=initial_pose,
+        headless=False,
+    )
+
+    # Use HSSD scene by ID (convenience function)
+    from camera_test.scripts.hssd_scene_loader import get_hssd_usd_path
+    schema_paths = test_schema_actions(
+        usd_path=get_hssd_usd_path("102344022"),
+        initial_pose=initial_pose,
+        headless=False,
+    )
 """
 
 import sys
@@ -23,8 +47,11 @@ def main() -> None:
     print("=" * 80)
     print("TEST: Position Changes (Schema)")
     print("=" * 80)
+    # Use default HSSD scene (usd_path=None uses default)
+    # To use a different dataset, change usd_path parameter:
+    #   usd_path="/path/to/your/scene.usd"
     schema_paths = test_schema_actions(
-        scene_id="102343992",
+        usd_path=None,  # None = use default HSSD scene
         initial_pose=initial_pose,
         headless=False,
     )

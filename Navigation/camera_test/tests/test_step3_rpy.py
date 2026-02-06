@@ -8,6 +8,30 @@ Usage (from Navigation root):
 This will:
 - Test orientation changes (TURN_YAW, TURN_PITCH, TURN_ROLL)
 - Output: camera_test/output/actions/rpy/step3_*.png
+
+Using Different Datasets:
+=========================
+This script is dataset-agnostic and works with any USD-formatted scene file.
+
+To use a different dataset, modify the `usd_path` parameter in the `main()` function:
+
+    # Use default HSSD scene (current default)
+    rpy_paths = test_rpy_actions(usd_path=None, ...)
+
+    # Use custom USD file
+    rpy_paths = test_rpy_actions(
+        usd_path="/path/to/your/scene.usd",
+        initial_pose=initial_pose,
+        headless=False,
+    )
+
+    # Use HSSD scene by ID (convenience function)
+    from camera_test.scripts.hssd_scene_loader import get_hssd_usd_path
+    rpy_paths = test_rpy_actions(
+        usd_path=get_hssd_usd_path("102344022"),
+        initial_pose=initial_pose,
+        headless=False,
+    )
 """
 
 import sys
@@ -22,8 +46,11 @@ def main() -> None:
     print("=" * 80)
     print("TEST: Orientation Changes (RPY)")
     print("=" * 80)
+    # Use default HSSD scene (usd_path=None uses default)
+    # To use a different dataset, change usd_path parameter:
+    #   usd_path="/path/to/your/scene.usd"
     rpy_paths = test_rpy_actions(
-        scene_id="102343992",
+        usd_path=None,  # None = use default HSSD scene
         initial_pose=initial_pose,
         headless=False,
     )
