@@ -21,3 +21,11 @@ mental_rotation_output/
 .vscode/
 .idea/
 *.iml
+
+# output
+**output**/
+
+*.json
+
+**/*.json
+downloaded_glbs/

@@ -215,3 +215,5 @@ echo
 read -p "按 Enter 现在重启系统..." _
 reboot
 
+# 安装objaverse和huggingface_hub
+/home/user/isaacsim/kit/python/bin/python3 -m pip install -U objaverse huggingface_hub

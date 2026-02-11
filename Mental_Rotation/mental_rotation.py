@@ -1,25 +1,67 @@
 import os
 import sys
+import argparse
 import numpy as np
 import carb.settings
 from isaacsim import SimulationApp
 
-simulation_app = SimulationApp({"headless": True})
+def _parse_args():
+    parser = argparse.ArgumentParser(description="SpatialGym Mental Rotation task")
+    parser.add_argument(
+        "--mode",
+        dest="object_mode",
+        default="objaverse_plus",
+        choices=["four_L", "random_shape", "objaverse_plus", "isaac_asset"],
+        help="选择物体生成模式",
+    )
+    parser.add_argument(
+        "--seed",
+        dest="random_seed",
+        type=int,
+        default=412,
+        help="random_shape 模式的随机种子",
+    )
+    parser.add_argument(
+        "--objaverse_usd_path",
+        dest="objaverse_plus_usd_path",
+        default=None,
+        help="objaverse_plus 模式下的本地 USD 路径；不传则随机下载/转换/加载",
+    )
+    parser.add_argument(
+        "--isaac_asset_name",
+        dest="isaac_asset_name",
+        default="variant",
+        help="isaac_asset 模式下的内置物体名（如 rocket/variant）",
+    )
+    parser.add_argument(
+        "--headless",
+        dest="headless",
+        action="store_true",
+        default=True,
+        help="是否 headless 运行（默认开启）",
+    )
+    parser.add_argument(
+        "--no-headless",
+        dest="headless",
+        action="store_false",
+        help="关闭 headless，打开 GUI",
+    )
+    return parser.parse_args()
+
+
+ARGS = _parse_args()
+
+simulation_app = SimulationApp({"headless": ARGS.headless})
 
 import omni.replicator.core as rep
 from isaacsim.core.api import World
 from PIL import Image
 
-# ---------- 可配置参数：选择生成哪种物体 ----------
-OBJECT_MODE = "isaac_asset"   # "four_L" | "random_shape" | "objaverse_plus" | "isaac_asset"
-RANDOM_SEED = 412        # 仅 random_shape 时使用
-# 仅 objaverse_plus 时使用：本地 USD 路径
-OBJAVERSE_PLUS_USD_PATH = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "create_objects", "assets", "objaverse_sample.usd"
-)
-# 仅 isaac_asset 时使用：Isaac Sim 自带物体名，如 "rocket"、"variant"
-ISAAC_ASSET_NAME = "variant"
+# ---------- 可配置参数（来自命令行） ----------
+OBJECT_MODE = ARGS.object_mode
+RANDOM_SEED = ARGS.random_seed
+OBJAVERSE_PLUS_USD_PATH = ARGS.objaverse_plus_usd_path
+ISAAC_ASSET_NAME = ARGS.isaac_asset_name
 
 # 添加当前目录到路径，以便导入自定义模块
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -43,22 +85,26 @@ my_world.reset()
 base_height = 1.0
 if OBJECT_MODE == "four_L":
     print("创建 L 形物体和 xyz 轴...")
-    cubes = create_4_L(my_world, cube_size=0.4, base_height=base_height)
+    object = create_4_L(my_world, cube_size=0.4, base_height=base_height)
 elif OBJECT_MODE == "random_shape":
     print(f"创建随机物体（seed={RANDOM_SEED}）和 xyz 轴...")
-    cubes = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.4, base_height=base_height)
-    print(f"  生成了 {len(cubes)} 个方块")
+    object = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.4, base_height=base_height)
+    print(f"  生成了 {len(object)} 个方块")
 elif OBJECT_MODE == "objaverse_plus":
-    print("创建 Objaverse++ 物体（单个）和 xyz 轴...")
-    cubes = create_one_objaverse_object(
+    print(f"创建 Objaverse++ 物体（单个，seed={RANDOM_SEED}）和 xyz 轴...")
+    object = create_one_objaverse_object(
         my_world,
         usd_path=OBJAVERSE_PLUS_USD_PATH,
         base_height=base_height,
+        seed=RANDOM_SEED,
     )
-    print(f"  已加载 1 个 Objaverse++ 物体: {OBJAVERSE_PLUS_USD_PATH}")
+    if OBJAVERSE_PLUS_USD_PATH is None:
+        print(f"  已随机加载 1 个 Objaverse++ 物体（seed={RANDOM_SEED}，可复现）")
+    else:
+        print(f"  已加载 1 个 Objaverse++ 物体: {OBJAVERSE_PLUS_USD_PATH}")
 elif OBJECT_MODE == "isaac_asset":
     print(f"创建 Isaac Sim 自带物体（{ISAAC_ASSET_NAME}）和 xyz 轴...")
-    cubes = create_one_isaac_asset(
+    object = create_one_isaac_asset(
         my_world,
         asset_name=ISAAC_ASSET_NAME,
         base_height=base_height,
@@ -68,7 +114,7 @@ else:
     raise ValueError(
         f"未知 OBJECT_MODE: {OBJECT_MODE}，应为 'four_L'、'random_shape'、'objaverse_plus' 或 'isaac_asset'"
     )
-x_axis, y_axis, z_axis = create_xyz_axes(my_world, base_height=base_height)
+x_axis, y_axis, z_axis = create_xyz_axes(my_world, axis_length=2.0, axis_radius=0.05, base_height=base_height)
 
 # 等待场景加载（引用 USD 的物体需多等几帧才能完成加载并显示）
 print("等待场景加载...")
@@ -150,7 +196,7 @@ print(f"已保存旋转前的图片: {os.path.join(output_dir, 'before_rotation.
 
 # 执行旋转
 print("执行旋转：绕Y轴旋转90度")
-rotate_objects(cubes, axis="y", angle_degrees=90)
+rotate_objects(object, axis="z", angle_degrees=90)
 
 # 等待旋转完成
 print("等待旋转完成...")
