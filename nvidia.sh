@@ -11,7 +11,7 @@ log_warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
 log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
 
 ############################################################
-# Configuration (edit these as needed)
+# Configuration
 ############################################################
 DRIVER_MAJOR="${DRIVER_MAJOR:-580}"
 ISAACSIM_VER="${ISAACSIM_VER:-5.1.0}"
@@ -20,7 +20,15 @@ TORCH_VER="${TORCH_VER:-2.7.0}"
 TORCHVISION_VER="${TORCHVISION_VER:-0.22.0}"
 CUDA_CHANNEL="${CUDA_CHANNEL:-cu128}"
 CONDA_ENV="${CONDA_ENV:-isaaclab}"
-ISAACLAB_DIR="${ISAACLAB_DIR:-${HOME}/IsaacLab}"
+
+# Paths - will resolve depending on user context
+_real_user="${SUDO_USER:-$(whoami)}"
+_real_home="$(getent passwd "$_real_user" | cut -d: -f6)"
+SCRIPT_PATH="$(readlink -f "$0")"
+
+ISAACLAB_DIR="${ISAACLAB_DIR:-${_real_home}/IsaacLab}"
+ISAACSIM_INSTALL_DIR="${ISAACSIM_INSTALL_DIR:-${_real_home}/isaacsim}"
+DOWNLOAD_DIR="${DOWNLOAD_DIR:-${_real_home}/Downloads}"
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
@@ -29,21 +37,30 @@ export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 ############################################################
 need_root() { [[ $EUID -eq 0 ]] || { log_err "Run as root: sudo bash $0"; exit 1; }; }
 
-# Detect real user behind sudo
-_real_user="${SUDO_USER:-$(whoami)}"
-_real_home="$(eval echo ~"${_real_user}")"
-run_as_user() { sudo -u "${_real_user}" -- "$@"; }
+# Ensure a command runs as the real user (drops privileges if sudo)
+ensure_user() {
+  local cmd="$1"
+  if [[ $EUID -eq 0 ]]; then
+    if [[ -n "${SUDO_USER-}" ]]; then
+      log_info "Dropping root privileges for '$cmd' (running as $_real_user)..."
+      sudo -H -u "$_real_user" bash "$SCRIPT_PATH" "$cmd"
+      return 1 # Signal: handled via subprocess, return from caller
+    else
+      log_warn "Running as root (no SUDO_USER). Home is $HOME."
+    fi
+  fi
+  return 0 # Signal: proceed as current user
+}
 
-# Ensure conda is loaded in current shell
 _load_conda() {
   command -v conda &>/dev/null && return
   local d="${_real_home}/miniconda3"
   [[ -f "${d}/bin/conda" ]] && eval "$("${d}/bin/conda" shell.bash hook)" && return
-  log_err "Conda not found. Run: bash $0 conda"; exit 1
+  log_err "Conda not found. Run: bash install_conda.sh"; exit 1
 }
 
 ############################################################
-# 1. AnyDesk
+# 1. AnyDesk (Requires ROOT)
 ############################################################
 cmd_anydesk() {
   need_root
@@ -57,16 +74,45 @@ cmd_anydesk() {
 }
 
 ############################################################
-# 2. NVIDIA driver (apt, fully automatic)
+# 2. Isaac Sim binary (Run as USER)
+############################################################
+cmd_isaacsim_binary() {
+  ensure_user "binary" || return 0
+
+  local zip="isaac-sim-standalone-${ISAACSIM_VER}-linux-x86_64.zip"
+  local url="https://download.isaacsim.omniverse.nvidia.com/${zip}"
+
+  mkdir -p "${ISAACSIM_INSTALL_DIR}" "${DOWNLOAD_DIR}"
+
+  if [[ -d "${ISAACSIM_INSTALL_DIR}/kit" ]]; then
+    log_ok "Isaac Sim binary already installed at ${ISAACSIM_INSTALL_DIR}"; return
+  fi
+
+  log_info "Downloading Isaac Sim binary ${ISAACSIM_VER}"
+  [[ -f "${DOWNLOAD_DIR}/${zip}" ]] || wget -q -P "${DOWNLOAD_DIR}" "${url}"
+
+  log_info "Extracting to ${ISAACSIM_INSTALL_DIR}"
+  unzip -qo "${DOWNLOAD_DIR}/${zip}" -d "${ISAACSIM_INSTALL_DIR}"
+
+  # post_install.sh usually needs to run from its dir
+  if [[ -f "${ISAACSIM_INSTALL_DIR}/post_install.sh" ]]; then
+    chmod +x "${ISAACSIM_INSTALL_DIR}/post_install.sh"
+    # It might need some dependencies, usually safe as user
+    "${ISAACSIM_INSTALL_DIR}/post_install.sh"
+  fi
+  log_ok "Isaac Sim binary installed at ${ISAACSIM_INSTALL_DIR}"
+}
+
+############################################################
+# 3. NVIDIA driver (Requires ROOT)
 ############################################################
 cmd_driver() {
   need_root
   log_info "Kernel: $(uname -r)"
 
-  # Skip if target driver already loaded
   if command -v nvidia-smi &>/dev/null; then
     local cur; cur="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -1 || true)"
-    [[ "${cur}" == "${DRIVER_MAJOR}."* ]] && { log_ok "Driver ${cur} already matches ${DRIVER_MAJOR}.x"; return; }
+    [[ "${cur}" == "${DRIVER_MAJOR}."* ]] && { log_ok "Driver ${cur} matches ${DRIVER_MAJOR}.x"; return; }
     log_warn "Current ${cur} != target ${DRIVER_MAJOR}.x, upgrading"
   fi
 
@@ -95,13 +141,12 @@ cmd_driver() {
   log_ok "NVIDIA driver installed"
 
   if lsmod | grep -q nouveau; then
-    log_warn "Reboot required (nouveau still loaded). Re-run: sudo bash $0 post-driver"
-    read -rp "Reboot now? [Y/n] " ans; [[ "${ans,,}" != "n" ]] && reboot
+    log_warn "Reboot required (nouveau still loaded). Re-run after reboot: sudo bash $0 post-driver"
   fi
 }
 
 ############################################################
-# 3. Verify driver
+# 4. Verify driver (Run as USER or ROOT)
 ############################################################
 cmd_verify_driver() {
   command -v nvidia-smi &>/dev/null || { log_err "nvidia-smi not found"; exit 1; }
@@ -110,25 +155,11 @@ cmd_verify_driver() {
 }
 
 ############################################################
-# 4. Conda (Miniconda)
+# 5. Isaac Sim pip (Run as USER)
 ############################################################
-cmd_conda() {
-  if command -v conda &>/dev/null; then
-    log_ok "Conda already installed: $(conda --version)"; return
-  fi
-  log_info "Installing Miniconda"
-  local inst="/tmp/miniconda.sh"
-  wget -qO "${inst}" "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
-  bash "${inst}" -b -p "${_real_home}/miniconda3" && rm -f "${inst}"
-  eval "$("${_real_home}/miniconda3/bin/conda" shell.bash hook)"
-  conda init --all
-  log_ok "Miniconda installed"
-}
+cmd_isaacsim_pip() {
+  ensure_user "isaacsim-pip" || return 0
 
-############################################################
-# 5. Isaac Sim (pip into conda env)
-############################################################
-cmd_isaacsim() {
   _load_conda
   if conda env list | grep -qw "${CONDA_ENV}"; then
     log_warn "Env '${CONDA_ENV}' exists, reusing"
@@ -143,16 +174,18 @@ cmd_isaacsim() {
   pip install -U "torch==${TORCH_VER}" "torchvision==${TORCHVISION_VER}" \
     --index-url "https://download.pytorch.org/whl/${CUDA_CHANNEL}"
 
-  log_info "Installing Isaac Sim ${ISAACSIM_VER}"
+  log_info "Installing Isaac Sim ${ISAACSIM_VER} (pip)"
   pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
     --extra-index-url https://pypi.nvidia.com
-  log_ok "Isaac Sim ${ISAACSIM_VER} in env '${CONDA_ENV}'"
+  log_ok "Isaac Sim ${ISAACSIM_VER} pip in env '${CONDA_ENV}'"
 }
 
 ############################################################
-# 6. Isaac Lab
+# 6. Isaac Lab (Run as USER)
 ############################################################
 cmd_isaaclab() {
+  ensure_user "isaaclab" || return 0
+
   _load_conda && conda activate "${CONDA_ENV}"
   if [[ -d "${ISAACLAB_DIR}" ]]; then
     log_warn "Isaac Lab exists, pulling latest"
@@ -165,9 +198,29 @@ cmd_isaaclab() {
 }
 
 ############################################################
-# 7. Verify Isaac stack
+# 7. Objaverse & HuggingFace Hub (Run as USER)
 ############################################################
-cmd_verify_isaac() {
+cmd_extras() {
+  ensure_user "extras" || return 0
+
+  _load_conda && conda activate "${CONDA_ENV}"
+  log_info "Installing objaverse & huggingface_hub"
+  pip install -q -U objaverse huggingface_hub
+
+  # Also install into binary Isaac Sim python if available
+  local bin_pip="${ISAACSIM_INSTALL_DIR}/kit/python/bin/python3"
+  if [[ -x "${bin_pip}" ]]; then
+    "${bin_pip}" -m pip install -q -U objaverse huggingface_hub
+  fi
+  log_ok "objaverse & huggingface_hub installed"
+}
+
+############################################################
+# 8. Verify Isaac stack (Run as USER)
+############################################################
+cmd_verify() {
+  ensure_user "verify" || return 0
+
   _load_conda && conda activate "${CONDA_ENV}"
   python -c "import isaacsim; print(f'Isaac Sim {isaacsim.__version__}')" && log_ok "Isaac Sim OK" || log_err "Isaac Sim import failed"
   python -c "import torch; print(f'PyTorch {torch.__version__}, CUDA {torch.version.cuda}')" && log_ok "PyTorch OK" || log_err "PyTorch import failed"
@@ -180,32 +233,41 @@ cmd_verify_isaac() {
 usage() { cat <<EOF
 Usage: bash $0 <command>
 
+Commands runs as user (dropping root privileges if needed) except driver/anydesk.
+
 Commands:
-  anydesk        Install AnyDesk
-  driver         Install NVIDIA driver (requires root)
+  anydesk        Install AnyDesk (root)
+  binary         Install Isaac Sim binary (user)
+  driver         Install NVIDIA driver (root)
   verify-driver  Verify NVIDIA driver
-  conda          Install Miniconda
-  isaacsim       Conda env + Isaac Sim (pip)
-  isaaclab       Install Isaac Lab
-  verify-isaac   Verify Isaac Sim & PyTorch imports
-  post-driver    After reboot: verify + isaacsim + isaaclab
-  all            Full setup (everything above)
+  isaacsim-pip   Conda env + Isaac Sim (user)
+  isaaclab       Install Isaac Lab (user)
+  extras         Install objaverse & huggingface_hub (user)
+  verify         Verify Isaac Sim & PyTorch imports (user)
+  post-driver    After reboot: verify + binary + pip + lab + extras + verify
+  all            Full setup (everything above in order)
 EOF
 }
 
 case "${1:-all}" in
   anydesk)       cmd_anydesk ;;
+  binary)        cmd_isaacsim_binary ;;
   driver)        cmd_driver ;;
   verify-driver) cmd_verify_driver ;;
-  conda)         cmd_conda ;;
-  isaacsim)      cmd_isaacsim ;;
+  isaacsim-pip)  cmd_isaacsim_pip ;;
   isaaclab)      cmd_isaaclab ;;
-  verify-isaac)  cmd_verify_isaac ;;
+  extras)        cmd_extras ;;
+  verify)        cmd_verify ;;
   post-driver)
-    cmd_verify_driver; cmd_conda; cmd_isaacsim; cmd_isaaclab; cmd_verify_isaac ;;
+    cmd_verify_driver; cmd_isaacsim_binary; cmd_isaacsim_pip; cmd_isaaclab; cmd_extras; cmd_verify ;;
   all)
-    cmd_anydesk; cmd_driver; cmd_verify_driver
-    cmd_conda; cmd_isaacsim; cmd_isaaclab; cmd_verify_isaac
+    cmd_anydesk
+    cmd_isaacsim_binary
+    cmd_driver; cmd_verify_driver
+    cmd_isaacsim_pip
+    cmd_isaaclab
+    cmd_extras
+    cmd_verify
     log_ok "All steps completed!" ;;
   -h|--help|help) usage ;;
   *) usage; exit 1 ;;
