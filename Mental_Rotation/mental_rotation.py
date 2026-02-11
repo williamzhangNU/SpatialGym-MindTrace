@@ -1,9 +1,12 @@
 import os
 import sys
 import argparse
+import json
 import numpy as np
 import carb.settings
+import random
 from isaacsim import SimulationApp
+from datetime import datetime
 
 def _parse_args():
     parser = argparse.ArgumentParser(description="SpatialGym Mental Rotation task")
@@ -46,6 +49,30 @@ def _parse_args():
         action="store_false",
         help="关闭 headless，打开 GUI",
     )
+    parser.add_argument(
+        "--difficulty",
+        default=None,
+        type=int,
+        choices=[1, 2, 3],
+        help="难度等级，1: 简单，2: 中等，3: 困难。",
+    )
+    parser.add_argument(
+        "--rotation_axis",
+        default="z",
+        choices=["x", "y", "z"],
+        help="旋转轴，x: x轴，y: y轴，z: z轴。",
+    )
+    parser.add_argument(
+        "--rotation_angle",
+        default=90,
+        type=int,
+        help="旋转角度，单位：度。",
+    )
+    parser.add_argument(
+        "--random_rotation",
+        action="store_true",
+        help="是否随机旋转，默认否。",
+    )
     return parser.parse_args()
 
 
@@ -83,16 +110,25 @@ my_world.reset()
 
 # 根据参数创建物体和 xyz 轴
 base_height = 1.0
+# 创建输出目录
+time_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+output_dir = os.path.join("/home/user/isaacsim/SpatialGym/mental_rotation_output", f"{time_str}_{OBJECT_MODE}_seed{RANDOM_SEED}")
+os.makedirs(output_dir, exist_ok=True)
+metadata={"mode": OBJECT_MODE, "seed": RANDOM_SEED}
 if OBJECT_MODE == "four_L":
     print("创建 L 形物体和 xyz 轴...")
     object = create_4_L(my_world, cube_size=0.4, base_height=base_height)
 elif OBJECT_MODE == "random_shape":
-    print(f"创建随机物体（seed={RANDOM_SEED}）和 xyz 轴...")
-    object = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.4, base_height=base_height)
+    difficulty = None
+    if ARGS.difficulty:
+        difficulty = ARGS.difficulty
+    print(f"创建随机物体（seed={RANDOM_SEED}）和 xyz 轴...（难度：{difficulty}）")
+    object = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.4, base_height=base_height, difficulty=difficulty)
     print(f"  生成了 {len(object)} 个方块")
+    metadata["difficulty"] = difficulty
 elif OBJECT_MODE == "objaverse_plus":
     print(f"创建 Objaverse++ 物体（单个，seed={RANDOM_SEED}）和 xyz 轴...")
-    object = create_one_objaverse_object(
+    object, asset_path = create_one_objaverse_object(
         my_world,
         usd_path=OBJAVERSE_PLUS_USD_PATH,
         base_height=base_height,
@@ -102,6 +138,7 @@ elif OBJECT_MODE == "objaverse_plus":
         print(f"  已随机加载 1 个 Objaverse++ 物体（seed={RANDOM_SEED}，可复现）")
     else:
         print(f"  已加载 1 个 Objaverse++ 物体: {OBJAVERSE_PLUS_USD_PATH}")
+    metadata["asset_path"] = asset_path
 elif OBJECT_MODE == "isaac_asset":
     print(f"创建 Isaac Sim 自带物体（{ISAAC_ASSET_NAME}）和 xyz 轴...")
     object = create_one_isaac_asset(
@@ -178,9 +215,6 @@ print("获取RGB annotator...")
 rgb_annot = rep.AnnotatorRegistry.get_annotator("rgb")
 rgb_annot.attach(rp)
 
-# 创建输出目录
-output_dir = os.path.join(os.getcwd(), "mental_rotation_output")
-os.makedirs(output_dir, exist_ok=True)
 
 # 渲染并保存旋转前的图片
 print("渲染旋转前的场景...")
@@ -195,9 +229,18 @@ img_before.save(os.path.join(output_dir, "before_rotation.png"))
 print(f"已保存旋转前的图片: {os.path.join(output_dir, 'before_rotation.png')}")
 
 # 执行旋转
-print("执行旋转：绕Y轴旋转90度")
-rotate_objects(object, axis="z", angle_degrees=90)
-
+if ARGS.random_rotation:
+    axis = random.choice(["x", "y", "z"])
+    angle_degrees = random.randint(0, 360)
+    print(f"执行旋转：绕{axis}轴旋转{angle_degrees}度")
+    rotate_objects(object, axis=axis, angle_degrees=angle_degrees)
+    metadata["rotation_axis"] = axis
+    metadata["rotation_angle"] = angle_degrees
+else:
+    print(f"执行旋转：绕{ARGS.rotation_axis}轴旋转{ARGS.rotation_angle}度")
+    rotate_objects(object, axis=ARGS.rotation_axis, angle_degrees=ARGS.rotation_angle)
+    metadata["rotation_axis"] = ARGS.rotation_axis
+    metadata["rotation_angle"] = ARGS.rotation_angle
 # 等待旋转完成
 print("等待旋转完成...")
 for i in range(50):
@@ -214,6 +257,8 @@ print(f"已保存旋转后的图片: {os.path.join(output_dir, 'after_rotation.p
 
 print("\nMental Rotation任务完成！")
 print(f"图片保存在: {output_dir}")
-
+with open(os.path.join(output_dir, "metadata.json"), "w") as f:
+    json.dump(metadata, f, indent=4)
+    print(f"已保存 metadata: {os.path.join(output_dir, 'metadata.json')}")
 rep.orchestrator.wait_until_complete()
 simulation_app.close()

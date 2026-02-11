@@ -10,7 +10,9 @@ ISAACSIM_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$ISAACSIM_DIR"
 
 # 运行脚本（使用isaac-sim.sh运行standalone脚本）
-./python.sh SpatialGym/Mental_Rotation/mental_rotation.py --mode objaverse_plus
+# /home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/Mental_Rotation/mental_rotation.py --mode objaverse_plus --seed 38 --random_rotation
 
 # 运行随机形状
-# ./python.sh SpatialGym/Mental_Rotation/run_random_shape.py
+# /home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/Mental_Rotation/mental_rotation.py --mode random_shape --seed 42 --difficulty 2 --random_rotation
+
+/home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/Mental_Rotation/mental_rotation.py --mode random_shape --seed 41 --difficulty 3 --random_rotation

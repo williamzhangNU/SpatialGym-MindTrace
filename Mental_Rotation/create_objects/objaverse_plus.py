@@ -145,4 +145,4 @@ def create_one_objaverse_object(
     )
     world.scene.add(xform)
 
-    return [xform]
+    return [xform], asset_path

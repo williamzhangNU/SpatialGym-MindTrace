@@ -10,11 +10,19 @@ DIRECTIONS = [
 ]
 
 
-def generate_random_block_positions(seed, num_blocks_min=4, num_blocks_max=10):
+def generate_random_block_positions(seed, num_blocks_min=4, num_blocks_max=10, difficulty=None):
    
     random.seed(seed)
     np.random.seed(seed)
-    n = random.randint(num_blocks_min, num_blocks_max)
+    if difficulty is None:
+        n = random.randint(num_blocks_min, num_blocks_max)
+    else:
+        if difficulty == 1:
+            n = 4
+        elif difficulty == 2:
+            n = 6
+        elif difficulty == 3:
+            n = 8
     occupied = {(0, 0, 0)}
     frontier = [(0, 0, 0)]
 
@@ -35,12 +43,12 @@ def generate_random_block_positions(seed, num_blocks_min=4, num_blocks_max=10):
     return list(occupied)
 
 
-def create_random_shape(world, seed, cube_size=0.4, base_height=1.0, color=None):
+def create_random_shape(world, seed, cube_size=0.4, base_height=1.0, color=None, difficulty=None):
     
     if color is None:
         color = np.array([0, 200, 255])
 
-    positions = generate_random_block_positions(seed, num_blocks_min=4, num_blocks_max=10)
+    positions = generate_random_block_positions(seed, num_blocks_min=4, num_blocks_max=10, difficulty=difficulty)
     cubes = []
     for i, (ix, iy, iz) in enumerate(positions):
         pos = np.array([
