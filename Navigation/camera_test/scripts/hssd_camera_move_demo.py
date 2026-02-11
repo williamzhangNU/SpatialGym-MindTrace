@@ -69,12 +69,18 @@ def _create_output_dir(subdir: str) -> str:
     """Create output directory for test images with proper permissions."""
     base_dir = f"/home/user/jingwen/SpatialGym/Navigation/camera_test/output/actions/{subdir}"
     os.makedirs(base_dir, mode=0o755, exist_ok=True)
-    # Ensure write permissions for user
-    os.chmod(base_dir, 0o755)
-    # Also ensure parent directories have correct permissions
+    # Best-effort: ensure write permissions for user, but don't crash on PermissionError
+    try:
+        os.chmod(base_dir, 0o755)
+    except PermissionError:
+        print(f"WARNING: Could not chmod output dir: {base_dir}")
+    # Also try to fix parent directory permissions, but ignore failures
     parent_dir = os.path.dirname(base_dir)
     if os.path.exists(parent_dir):
-        os.chmod(parent_dir, 0o755)
+        try:
+            os.chmod(parent_dir, 0o755)
+        except PermissionError:
+            print(f"WARNING: Could not chmod parent dir: {parent_dir}")
     return base_dir
 
 
@@ -197,9 +203,15 @@ def _render_action_sequence(
     """
     if usd_path is None:
         usd_path = get_default_usd_path()
-    
-    if not os.path.exists(usd_path):
-        print(f"ERROR: USD file does not exist: {usd_path}")
+
+    # Support both local file paths and Isaac Sim asset URLs (e.g. /Isaac/Environments/...)
+    is_remote = isinstance(usd_path, str) and (
+        usd_path.startswith("/Isaac/") or usd_path.startswith("omniverse://")
+    )
+    if not is_remote and not os.path.exists(usd_path):
+        print(f"ERROR: USD file does not exist on local filesystem: {usd_path}")
+        print("If this is an Isaac Sim environment (e.g. '/Isaac/...'), pass the URL directly;")
+        print("open_stage will resolve it via the assets root/Nucleus instead of the local FS.")
         return []
 
     print("=" * 80)
@@ -220,12 +232,24 @@ def _render_action_sequence(
 
         # Import Isaac Sim stage utils and Replicator only AFTER SimulationApp is created
         from omni.isaac.core.utils.stage import get_current_stage, open_stage
+        from isaacsim.storage.native import get_assets_root_path
         import omni.replicator.core as rep
         from pxr import Sdf, UsdGeom
 
-        abs_path = os.path.abspath(usd_path)
-        if not open_stage(abs_path):
-            print(f"ERROR: Could not open stage: {abs_path}")
+        # Resolve USD path:
+        # - For /Isaac/... URLs: prefix with assets root path (Nucleus location)
+        # - For local files: use absolute filesystem path
+        if is_remote and usd_path.startswith("/Isaac/"):
+            assets_root = get_assets_root_path()
+            if not assets_root:
+                print("ERROR: Could not resolve assets root path for Isaac Sim environments.")
+                return []
+            stage_path = assets_root + usd_path
+        else:
+            stage_path = os.path.abspath(usd_path)
+
+        if not open_stage(stage_path):
+            print(f"ERROR: Could not open stage: {stage_path}")
             return []
 
         print("✓ Stage opened. Warming up simulation for 60 frames...")
@@ -472,6 +496,7 @@ def test_schema_actions(
     usd_path: Optional[str] = None,
     initial_pose: Optional[CameraPose] = None,
     headless: bool = False,
+    output_subdir: str = "schema",
 ) -> List[str]:
     """
     Test all position change actions (MOVE, MOVE_UP, MOVE_DOWN).
@@ -484,6 +509,8 @@ def test_schema_actions(
         usd_path: Path to USD scene file. If None, uses default HSSD scene.
         initial_pose: Starting camera pose. If None, uses default pose.
         headless: Whether to run in headless mode.
+        output_subdir: Subdirectory name under camera_test/output/actions/
+            where images will be saved. Default: \"schema\".
 
     Returns:
         List of saved image paths.
@@ -494,7 +521,8 @@ def test_schema_actions(
         # Start at a good viewing position
         initial_pose = CameraPose(x=5.0, y=5.0, z=1.6, yaw=-135.0, pitch=0.0, roll=0.0)
 
-    output_dir = _create_output_dir("schema")
+    # Allow tests to redirect output to other folders (e.g., 'compatible')
+    output_dir = _create_output_dir(output_subdir)
 
     # Test sequence: Test all schema actions
     action_sequence: List[Tuple[str, ActionDict]] = [
