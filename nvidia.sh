@@ -1,219 +1,212 @@
-#安装anydesk
-#!/usr/bin/env bash
-
-set -e
-
-# Variables
-TMPDIR=$(mktemp -d)
-DEB_URL="https://download.anydesk.com/linux/anydesk_7.1.2-1_amd64.deb"  # 示例版本
-DEB_FILE="$TMPDIR/anydesk.deb"
-
-RED='\033[31m'
-NC='\033[0m'   # No Color
-
-echo -e "${RED}==> 更新软件包列表${NC}"
-sudo apt update
-
-# 安装依赖
-echo -e "${RED}==> 安装依赖包${NC}"
-sudo apt install -y wget apt-transport-https ca-certificates
-
-# 下载 AnyDesk 最新 deb 包
-echo -e "${RED}==> 下载 AnyDesk 安装包${NC}"
-wget -O "$DEB_FILE" "$DEB_URL"
-
-# 安装 AnyDesk
-echo -e "${RED}==> 安装 AnyDesk${NC}"
-sudo apt install -y "$DEB_FILE"
-
-echo -e "${RED}==> 清理临时文件${NC}"
-rm -rf "$TMPDIR"
-
-echo -e "${RED}==> 安装完成！你现在可以运行: anydesk${NC}"
-
-#安装isaac sim
-#!/usr/bin/env bash
-
-set -e
-
-### 配置项
-ISAACSIM_VERSION="5.0.0"
-INSTALL_DIR="/home/user/isaacsim"
-DOWNLOAD_DIR="/home/user/Downloads"
-ZIP_NAME="isaac-sim-standalone-${ISAACSIM_VERSION}-linux-x86_64.zip"
-ZIP_URL="https://download.isaacsim.omniverse.nvidia.com/${ZIP_NAME}"
-
-GREEN='\033[32m'
-RED='\033[31m'
-NC='\033[0m'
-
-echo -e "${GREEN}==> 创建安装与下载目录${NC}"
-mkdir -p "${INSTALL_DIR}"
-mkdir -p "${DOWNLOAD_DIR}"
-
-cd "${DOWNLOAD_DIR}"
-
-echo -e "${GREEN}==> 下载 Isaac Sim ${ISAACSIM_VERSION}${NC}"
-echo -e "${GREEN}URL: ${ZIP_URL}${NC}"
-
-if [ -f "${ZIP_NAME}" ]; then
-    echo -e "${GREEN}ZIP 文件已存在，跳过下载${NC}"
-else
-    wget "${ZIP_URL}"
-fi
-
-echo -e "${GREEN}==> 解压 Isaac Sim 到 ${INSTALL_DIR}${NC}"
-unzip -o "${ZIP_NAME}" -d "${INSTALL_DIR}"
-
-echo -e "${GREEN}==> 执行 post_install.sh${NC}"
-cd "${INSTALL_DIR}"
-
-if [ -f "post_install.sh" ]; then
-    chmod +x post_install.sh
-    ./post_install.sh
-else
-    echo -e "${RED}未找到 post_install.sh，跳过该步骤${NC}"
-fi
-
-echo -e "${GREEN}==> 安装完成${NC}"
-echo -e "${GREEN}安装目录: ${INSTALL_DIR}${NC}"
-echo -e "${GREEN}启动方式:${NC}"
-echo -e "${GREEN}  cd ${INSTALL_DIR}${NC}"
-echo -e "${GREEN}  ./isaac-sim.selector.sh${NC}"
-
-#如果驱动存在问题：
 #!/usr/bin/env bash
 set -euo pipefail
 
-############################
-# 全局配置
-############################
-DRIVER_VERSION="580.105.08"
-DRIVER_RUN="NVIDIA-Linux-x86_64-${DRIVER_VERSION}.run"
-DOWNLOAD_DIR="/home/user/Downloads"
-DRIVER_URL="https://us.download.nvidia.com/XFree86/Linux-x86_64/${DRIVER_VERSION}/${DRIVER_RUN}"
+############################################################
+# Colors & logging
+############################################################
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
+log_info()  { echo -e "${BLUE}[INFO]${NC} $*"; }
+log_ok()    { echo -e "${GREEN}[ OK ]${NC} $*"; }
+log_warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
+log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
 
-############################
-# 颜色定义
-############################
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
+############################################################
+# Configuration (edit these as needed)
+############################################################
+DRIVER_MAJOR="${DRIVER_MAJOR:-580}"
+ISAACSIM_VER="${ISAACSIM_VER:-5.1.0}"
+PYTHON_VER="${PYTHON_VER:-3.11}"
+TORCH_VER="${TORCH_VER:-2.7.0}"
+TORCHVISION_VER="${TORCHVISION_VER:-0.22.0}"
+CUDA_CHANNEL="${CUDA_CHANNEL:-cu128}"
+CONDA_ENV="${CONDA_ENV:-isaaclab}"
+ISAACLAB_DIR="${ISAACLAB_DIR:-${HOME}/IsaacLab}"
 
-log_info()    { echo -e "${BLUE}[INFO]${NC} $*"; }
-log_ok()      { echo -e "${GREEN}[OK]${NC}   $*"; }
-log_warn()    { echo -e "${YELLOW}[WARN]${NC} $*"; }
-log_error()   { echo -e "${RED}[ERR]${NC}  $*"; }
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
-############################
-# 非交互 & needrestart
-############################
-export DEBIAN_FRONTEND=noninteractive
-export NEEDRESTART_MODE=a
+############################################################
+# Helpers
+############################################################
+need_root() { [[ $EUID -eq 0 ]] || { log_err "Run as root: sudo bash $0"; exit 1; }; }
 
-############################
-# Root 检查
-############################
-if [[ $EUID -ne 0 ]]; then
-  log_error "请使用 root 运行：sudo bash $0"
-  exit 1
-fi
+# Detect real user behind sudo
+_real_user="${SUDO_USER:-$(whoami)}"
+_real_home="$(eval echo ~"${_real_user}")"
+run_as_user() { sudo -u "${_real_user}" -- "$@"; }
 
-############################
-# 基本信息
-############################
-log_info "Kernel: $(uname -r)"
-log_info "OS:"
-lsb_release -a || true
+# Ensure conda is loaded in current shell
+_load_conda() {
+  command -v conda &>/dev/null && return
+  local d="${_real_home}/miniconda3"
+  [[ -f "${d}/bin/conda" ]] && eval "$("${d}/bin/conda" shell.bash hook)" && return
+  log_err "Conda not found. Run: bash $0 conda"; exit 1
+}
 
-############################
-# 创建下载目录
-############################
-log_info "确保下载目录存在：${DOWNLOAD_DIR}"
-mkdir -p "${DOWNLOAD_DIR}"
-cd "${DOWNLOAD_DIR}"
+############################################################
+# 1. AnyDesk
+############################################################
+cmd_anydesk() {
+  need_root
+  command -v anydesk &>/dev/null && { log_ok "AnyDesk already installed"; return; }
+  apt-get update -y && apt-get install -y wget gnupg ca-certificates
+  wget -qO - https://keys.anydesk.com/repos/DEB-GPG-KEY \
+    | gpg --dearmor -o /etc/apt/trusted.gpg.d/anydesk-archive-keyring.gpg
+  echo "deb http://deb.anydesk.com/ all main" > /etc/apt/sources.list.d/anydesk-stable.list
+  apt-get update -y && apt-get install -y anydesk
+  log_ok "AnyDesk installed"
+}
 
-############################
-# 下载 NVIDIA 驱动
-############################
-if [[ ! -f "${DRIVER_RUN}" ]]; then
-  log_info "下载 NVIDIA 驱动：${DRIVER_RUN}"
-  wget -c "${DRIVER_URL}"
-else
-  log_ok "驱动已存在，跳过下载"
-fi
+############################################################
+# 2. NVIDIA driver (apt, fully automatic)
+############################################################
+cmd_driver() {
+  need_root
+  log_info "Kernel: $(uname -r)"
 
-chmod +x "${DRIVER_RUN}"
+  # Skip if target driver already loaded
+  if command -v nvidia-smi &>/dev/null; then
+    local cur; cur="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -1 || true)"
+    [[ "${cur}" == "${DRIVER_MAJOR}."* ]] && { log_ok "Driver ${cur} already matches ${DRIVER_MAJOR}.x"; return; }
+    log_warn "Current ${cur} != target ${DRIVER_MAJOR}.x, upgrading"
+  fi
 
-############################
-# 清理旧 NVIDIA / CUDA
-############################
-log_info "清理已有 NVIDIA / CUDA 包"
+  apt-get purge -y '^nvidia-.*' '^libnvidia-.*' '^cuda-.*' 2>/dev/null || true
+  apt-get autoremove -y --purge 2>/dev/null || true
 
-apt purge -y '^nvidia-.*' '^libnvidia-.*' '^cuda-.*' || true
-apt autoremove -y --purge || true
-apt autoclean -y || true
+  printf 'blacklist nouveau\noptions nouveau modeset=0\n' > /etc/modprobe.d/blacklist-nouveau.conf
+  update-initramfs -u 2>/dev/null || true
 
-log_ok "旧驱动清理完成"
+  apt-get install -y software-properties-common
+  add-apt-repository -y ppa:graphics-drivers/ppa 2>/dev/null || true
 
-############################
-# 禁用 nouveau
-############################
-log_info "禁用 nouveau"
+  local kr="cuda-keyring_1.1-1_all.deb"
+  local os_ver; os_ver="$(lsb_release -rs | tr -d '.')"
+  wget -qO "/tmp/${kr}" \
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu${os_ver}/x86_64/${kr}" 2>/dev/null \
+    && dpkg -i "/tmp/${kr}" 2>/dev/null || true
+  rm -f "/tmp/${kr}"
 
-cat <<EOF >/etc/modprobe.d/blacklist-nouveau.conf
-blacklist nouveau
-options nouveau modeset=0
+  apt-get update -y
+  apt-get install -y build-essential dkms pkg-config "linux-headers-$(uname -r)"
+  apt-get install -y "nvidia-driver-${DRIVER_MAJOR}" || {
+    log_warn "nvidia-driver-${DRIVER_MAJOR} not found, trying ubuntu-drivers"
+    apt-get install -y ubuntu-drivers-common && ubuntu-drivers install || { log_err "Driver install failed"; exit 1; }
+  }
+  log_ok "NVIDIA driver installed"
+
+  if lsmod | grep -q nouveau; then
+    log_warn "Reboot required (nouveau still loaded). Re-run: sudo bash $0 post-driver"
+    read -rp "Reboot now? [Y/n] " ans; [[ "${ans,,}" != "n" ]] && reboot
+  fi
+}
+
+############################################################
+# 3. Verify driver
+############################################################
+cmd_verify_driver() {
+  command -v nvidia-smi &>/dev/null || { log_err "nvidia-smi not found"; exit 1; }
+  nvidia-smi
+  log_ok "nvidia-smi OK"
+}
+
+############################################################
+# 4. Conda (Miniconda)
+############################################################
+cmd_conda() {
+  if command -v conda &>/dev/null; then
+    log_ok "Conda already installed: $(conda --version)"; return
+  fi
+  log_info "Installing Miniconda"
+  local inst="/tmp/miniconda.sh"
+  wget -qO "${inst}" "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
+  bash "${inst}" -b -p "${_real_home}/miniconda3" && rm -f "${inst}"
+  eval "$("${_real_home}/miniconda3/bin/conda" shell.bash hook)"
+  conda init --all
+  log_ok "Miniconda installed"
+}
+
+############################################################
+# 5. Isaac Sim (pip into conda env)
+############################################################
+cmd_isaacsim() {
+  _load_conda
+  if conda env list | grep -qw "${CONDA_ENV}"; then
+    log_warn "Env '${CONDA_ENV}' exists, reusing"
+  else
+    log_info "Creating env '${CONDA_ENV}' (python ${PYTHON_VER})"
+    conda create -y -n "${CONDA_ENV}" python="${PYTHON_VER}"
+  fi
+  conda activate "${CONDA_ENV}"
+  pip install -q --upgrade pip
+
+  log_info "Installing PyTorch ${TORCH_VER} (${CUDA_CHANNEL})"
+  pip install -U "torch==${TORCH_VER}" "torchvision==${TORCHVISION_VER}" \
+    --index-url "https://download.pytorch.org/whl/${CUDA_CHANNEL}"
+
+  log_info "Installing Isaac Sim ${ISAACSIM_VER}"
+  pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
+    --extra-index-url https://pypi.nvidia.com
+  log_ok "Isaac Sim ${ISAACSIM_VER} in env '${CONDA_ENV}'"
+}
+
+############################################################
+# 6. Isaac Lab
+############################################################
+cmd_isaaclab() {
+  _load_conda && conda activate "${CONDA_ENV}"
+  if [[ -d "${ISAACLAB_DIR}" ]]; then
+    log_warn "Isaac Lab exists, pulling latest"
+    git -C "${ISAACLAB_DIR}" pull --ff-only || true
+  else
+    git clone https://github.com/isaac-sim/IsaacLab.git "${ISAACLAB_DIR}"
+  fi
+  cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh && ./isaaclab.sh --install
+  log_ok "Isaac Lab installed at ${ISAACLAB_DIR}"
+}
+
+############################################################
+# 7. Verify Isaac stack
+############################################################
+cmd_verify_isaac() {
+  _load_conda && conda activate "${CONDA_ENV}"
+  python -c "import isaacsim; print(f'Isaac Sim {isaacsim.__version__}')" && log_ok "Isaac Sim OK" || log_err "Isaac Sim import failed"
+  python -c "import torch; print(f'PyTorch {torch.__version__}, CUDA {torch.version.cuda}')" && log_ok "PyTorch OK" || log_err "PyTorch import failed"
+  log_info "Activate with: conda activate ${CONDA_ENV}"
+}
+
+############################################################
+# Main
+############################################################
+usage() { cat <<EOF
+Usage: bash $0 <command>
+
+Commands:
+  anydesk        Install AnyDesk
+  driver         Install NVIDIA driver (requires root)
+  verify-driver  Verify NVIDIA driver
+  conda          Install Miniconda
+  isaacsim       Conda env + Isaac Sim (pip)
+  isaaclab       Install Isaac Lab
+  verify-isaac   Verify Isaac Sim & PyTorch imports
+  post-driver    After reboot: verify + isaacsim + isaaclab
+  all            Full setup (everything above)
 EOF
+}
 
-update-initramfs -u
-
-log_ok "nouveau 已禁用并更新 initramfs"
-
-############################
-# 安装依赖
-############################
-log_info "安装构建依赖"
-
-apt update -y
-apt install -y \
-  build-essential \
-  dkms \
-  pkg-config \
-  linux-headers-$(uname -r)
-
-log_ok "依赖安装完成"
-
-############################
-# 人工步骤提示
-############################
-echo
-echo -e "${RED}============================================================${NC}"
-echo -e "${RED}⚠️  关键人工步骤（必须照做）${NC}"
-echo -e "${RED}------------------------------------------------------------${NC}"
-echo -e "${YELLOW}1️⃣  系统即将重启${NC}"
-echo -e "${YELLOW}2️⃣  重启后请操作：${NC}"
-echo -e "${YELLOW}   - 按 Ctrl + Alt + F3 进入 TTY${NC}"
-echo -e "${YELLOW}   - 登录后执行：${NC}"
-echo
-echo -e "${GREEN}   sudo systemctl stop gdm || sudo systemctl stop lightdm || sudo systemctl stop sddm${NC}"
-echo -e "${GREEN}   sudo ${DOWNLOAD_DIR}/${DRIVER_RUN} \\${NC}"
-echo -e "${GREEN}     --dkms \\${NC}"
-echo -e "${GREEN}     --disable-nouveau \\${NC}"
-echo -e "${GREEN}     --no-cc-version-check${NC}"
-echo
-echo -e "${YELLOW}3️⃣  安装过程中：${NC}"
-echo -e "${YELLOW}   - rebuild initramfs → Yes${NC}"
-echo -e "${YELLOW}   - 32-bit libs → Yes${NC}"
-echo -e "${YELLOW}   - nvidia-xconfig → Yes${NC}"
-echo -e "${RED}============================================================${NC}"
-echo
-
-
-read -p "按 Enter 现在重启系统..." _
-reboot
-
-# 安装objaverse和huggingface_hub
-/home/user/isaacsim/kit/python/bin/python3 -m pip install -U objaverse huggingface_hub
+case "${1:-all}" in
+  anydesk)       cmd_anydesk ;;
+  driver)        cmd_driver ;;
+  verify-driver) cmd_verify_driver ;;
+  conda)         cmd_conda ;;
+  isaacsim)      cmd_isaacsim ;;
+  isaaclab)      cmd_isaaclab ;;
+  verify-isaac)  cmd_verify_isaac ;;
+  post-driver)
+    cmd_verify_driver; cmd_conda; cmd_isaacsim; cmd_isaaclab; cmd_verify_isaac ;;
+  all)
+    cmd_anydesk; cmd_driver; cmd_verify_driver
+    cmd_conda; cmd_isaacsim; cmd_isaaclab; cmd_verify_isaac
+    log_ok "All steps completed!" ;;
+  -h|--help|help) usage ;;
+  *) usage; exit 1 ;;
+esac
