@@ -13,13 +13,12 @@ log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
 ############################################################
 # Configuration
 ############################################################
-DRIVER_MAJOR="${DRIVER_MAJOR:-580}"
 ISAACSIM_VER="${ISAACSIM_VER:-5.1.0}"
 PYTHON_VER="${PYTHON_VER:-3.11}"
 TORCH_VER="${TORCH_VER:-2.7.0}"
 TORCHVISION_VER="${TORCHVISION_VER:-0.22.0}"
 CUDA_CHANNEL="${CUDA_CHANNEL:-cu128}"
-CONDA_ENV="${CONDA_ENV:-isaaclab}"
+CONDA_ENV="${CONDA_ENV:-spatial_gym}"
 
 # Paths - will resolve depending on user context
 _real_user="${SUDO_USER:-$(whoami)}"
@@ -29,6 +28,7 @@ SCRIPT_PATH="$(readlink -f "$0")"
 ISAACLAB_DIR="${ISAACLAB_DIR:-${_real_home}/IsaacLab}"
 ISAACSIM_INSTALL_DIR="${ISAACSIM_INSTALL_DIR:-${_real_home}/isaacsim}"
 DOWNLOAD_DIR="${DOWNLOAD_DIR:-${_real_home}/Downloads}"
+CONDA_INSTALL_DIR="${_real_home}/miniconda3"
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
@@ -53,24 +53,52 @@ ensure_user() {
 }
 
 _load_conda() {
-  command -v conda &>/dev/null && return
-  local d="${_real_home}/miniconda3"
-  [[ -f "${d}/bin/conda" ]] && eval "$("${d}/bin/conda" shell.bash hook)" && return
-  log_err "Conda not found. Run: bash install_conda.sh"; exit 1
+  # If conda is already a function, we are good
+  if declare -f conda > /dev/null; then
+    return
+  fi
+
+  # Try valid locations to load hook
+  local d="${CONDA_INSTALL_DIR}"
+  if [[ -f "${d}/bin/conda" ]]; then
+    eval "$("${d}/bin/conda" shell.bash hook)" && return
+  elif command -v conda > /dev/null; then
+    eval "$(conda shell.bash hook)" && return
+  fi
+
+  log_err "Conda not found. Run: bash $0 install-conda"; exit 1
 }
 
 ############################################################
-# 1. AnyDesk (Requires ROOT)
+# 1. Install Conda (Run as USER)
 ############################################################
-cmd_anydesk() {
-  need_root
-  command -v anydesk &>/dev/null && { log_ok "AnyDesk already installed"; return; }
-  apt-get update -y && apt-get install -y wget gnupg ca-certificates
-  wget -qO - https://keys.anydesk.com/repos/DEB-GPG-KEY \
-    | gpg --dearmor -o /etc/apt/trusted.gpg.d/anydesk-archive-keyring.gpg
-  echo "deb http://deb.anydesk.com/ all main" > /etc/apt/sources.list.d/anydesk-stable.list
-  apt-get update -y && apt-get install -y anydesk
-  log_ok "AnyDesk installed"
+cmd_install_conda() {
+    ensure_user "install-conda" || return 0
+
+    if command -v conda &>/dev/null; then
+        log_ok "Conda already installed: $(conda --version)"; return
+    fi
+    
+    # Check manual install location
+    if [[ -f "${CONDA_INSTALL_DIR}/bin/conda" ]]; then
+       log_ok "Conda found at ${CONDA_INSTALL_DIR}"; return
+    fi
+
+    log_info "Installing Miniconda to ${CONDA_INSTALL_DIR}"
+    mkdir -p "${DOWNLOAD_DIR}"
+    local installer="${DOWNLOAD_DIR}/miniconda.sh"
+    wget -qO "${installer}" "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
+    bash "${installer}" -b -p "${CONDA_INSTALL_DIR}" && rm -f "${installer}"
+    
+    eval "$("${CONDA_INSTALL_DIR}/bin/conda" shell.bash hook)"
+    conda init --all
+    conda config --set auto_activate_base false
+    
+    # Optional: configure channels if desired, but defaults are usually fine
+    # conda config --add channels conda-forge
+    # conda config --set channel_priority strict
+
+    log_ok "Miniconda installed. Restart your shell or run: source ~/.bashrc"
 }
 
 ############################################################
@@ -104,69 +132,21 @@ cmd_isaacsim_binary() {
 }
 
 ############################################################
-# 3. NVIDIA driver (Requires ROOT)
-############################################################
-cmd_driver() {
-  need_root
-  log_info "Kernel: $(uname -r)"
-
-  if command -v nvidia-smi &>/dev/null; then
-    local cur; cur="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -1 || true)"
-    [[ "${cur}" == "${DRIVER_MAJOR}."* ]] && { log_ok "Driver ${cur} matches ${DRIVER_MAJOR}.x"; return; }
-    log_warn "Current ${cur} != target ${DRIVER_MAJOR}.x, upgrading"
-  fi
-
-  apt-get purge -y '^nvidia-.*' '^libnvidia-.*' '^cuda-.*' 2>/dev/null || true
-  apt-get autoremove -y --purge 2>/dev/null || true
-
-  printf 'blacklist nouveau\noptions nouveau modeset=0\n' > /etc/modprobe.d/blacklist-nouveau.conf
-  update-initramfs -u 2>/dev/null || true
-
-  apt-get install -y software-properties-common
-  add-apt-repository -y ppa:graphics-drivers/ppa 2>/dev/null || true
-
-  local kr="cuda-keyring_1.1-1_all.deb"
-  local os_ver; os_ver="$(lsb_release -rs | tr -d '.')"
-  wget -qO "/tmp/${kr}" \
-    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu${os_ver}/x86_64/${kr}" 2>/dev/null \
-    && dpkg -i "/tmp/${kr}" 2>/dev/null || true
-  rm -f "/tmp/${kr}"
-
-  apt-get update -y
-  apt-get install -y build-essential dkms pkg-config "linux-headers-$(uname -r)"
-  apt-get install -y "nvidia-driver-${DRIVER_MAJOR}" || {
-    log_warn "nvidia-driver-${DRIVER_MAJOR} not found, trying ubuntu-drivers"
-    apt-get install -y ubuntu-drivers-common && ubuntu-drivers install || { log_err "Driver install failed"; exit 1; }
-  }
-  log_ok "NVIDIA driver installed"
-
-  if lsmod | grep -q nouveau; then
-    log_warn "Reboot required (nouveau still loaded). Re-run after reboot: sudo bash $0 post-driver"
-  fi
-}
-
-############################################################
-# 4. Verify driver (Run as USER or ROOT)
-############################################################
-cmd_verify_driver() {
-  command -v nvidia-smi &>/dev/null || { log_err "nvidia-smi not found"; exit 1; }
-  nvidia-smi
-  log_ok "nvidia-smi OK"
-}
-
-############################################################
-# 5. Isaac Sim pip (Run as USER)
+# 3. Isaac Sim pip (Run as USER)
 ############################################################
 cmd_isaacsim_pip() {
   ensure_user "isaacsim-pip" || return 0
 
   _load_conda
+
+  # Create conda env if it doesn't exist
   if conda env list | grep -qw "${CONDA_ENV}"; then
-    log_warn "Env '${CONDA_ENV}' exists, reusing"
+    log_ok "Conda env '${CONDA_ENV}' already exists, reusing"
   else
-    log_info "Creating env '${CONDA_ENV}' (python ${PYTHON_VER})"
+    log_info "Creating conda env '${CONDA_ENV}' (python ${PYTHON_VER})"
     conda create -y -n "${CONDA_ENV}" python="${PYTHON_VER}"
   fi
+
   conda activate "${CONDA_ENV}"
   pip install -q --upgrade pip
 
@@ -177,28 +157,31 @@ cmd_isaacsim_pip() {
   log_info "Installing Isaac Sim ${ISAACSIM_VER} (pip)"
   pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
     --extra-index-url https://pypi.nvidia.com
-  log_ok "Isaac Sim ${ISAACSIM_VER} pip in env '${CONDA_ENV}'"
+  log_ok "Isaac Sim ${ISAACSIM_VER} pip installed in env '${CONDA_ENV}'"
 }
 
 ############################################################
-# 6. Isaac Lab (Run as USER)
+# 4. Isaac Lab (Run as USER)
 ############################################################
 cmd_isaaclab() {
   ensure_user "isaaclab" || return 0
 
   _load_conda && conda activate "${CONDA_ENV}"
+  log_info "Installing Isaac Lab into '${CONDA_ENV}'..."
+
   if [[ -d "${ISAACLAB_DIR}" ]]; then
     log_warn "Isaac Lab exists, pulling latest"
     git -C "${ISAACLAB_DIR}" pull --ff-only || true
   else
     git clone https://github.com/isaac-sim/IsaacLab.git "${ISAACLAB_DIR}"
   fi
-  cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh && ./isaaclab.sh --install
+  # install to current conda env
+  cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh && yes | ./isaaclab.sh --install
   log_ok "Isaac Lab installed at ${ISAACLAB_DIR}"
 }
 
 ############################################################
-# 7. Objaverse & HuggingFace Hub (Run as USER)
+# 5. Objaverse & HuggingFace Hub (Run as USER)
 ############################################################
 cmd_extras() {
   ensure_user "extras" || return 0
@@ -207,22 +190,18 @@ cmd_extras() {
   log_info "Installing objaverse & huggingface_hub"
   pip install -q -U objaverse huggingface_hub
 
-  # Also install into binary Isaac Sim python if available
-  local bin_pip="${ISAACSIM_INSTALL_DIR}/kit/python/bin/python3"
-  if [[ -x "${bin_pip}" ]]; then
-    "${bin_pip}" -m pip install -q -U objaverse huggingface_hub
-  fi
+
   log_ok "objaverse & huggingface_hub installed"
 }
 
 ############################################################
-# 8. Verify Isaac stack (Run as USER)
+# 6. Verify Isaac stack (Run as USER)
 ############################################################
 cmd_verify() {
   ensure_user "verify" || return 0
 
   _load_conda && conda activate "${CONDA_ENV}"
-  python -c "import isaacsim; print(f'Isaac Sim {isaacsim.__version__}')" && log_ok "Isaac Sim OK" || log_err "Isaac Sim import failed"
+  python -c "from importlib.metadata import version; print(f'Isaac Sim {version(\"isaacsim\")}')" && log_ok "Isaac Sim OK" || log_err "Isaac Sim import failed"
   python -c "import torch; print(f'PyTorch {torch.__version__}, CUDA {torch.version.cuda}')" && log_ok "PyTorch OK" || log_err "PyTorch import failed"
   log_info "Activate with: conda activate ${CONDA_ENV}"
 }
@@ -233,37 +212,27 @@ cmd_verify() {
 usage() { cat <<EOF
 Usage: bash $0 <command>
 
-Commands runs as user (dropping root privileges if needed) except driver/anydesk.
-
 Commands:
-  anydesk        Install AnyDesk (root)
+  install-conda  Install Miniconda (user)
   binary         Install Isaac Sim binary (user)
-  driver         Install NVIDIA driver (root)
-  verify-driver  Verify NVIDIA driver
   isaacsim-pip   Conda env + Isaac Sim (user)
   isaaclab       Install Isaac Lab (user)
   extras         Install objaverse & huggingface_hub (user)
   verify         Verify Isaac Sim & PyTorch imports (user)
-  post-driver    After reboot: verify + binary + pip + lab + extras + verify
   all            Full setup (everything above in order)
 EOF
 }
 
 case "${1:-all}" in
-  anydesk)       cmd_anydesk ;;
+  install-conda) cmd_install_conda ;;
   binary)        cmd_isaacsim_binary ;;
-  driver)        cmd_driver ;;
-  verify-driver) cmd_verify_driver ;;
   isaacsim-pip)  cmd_isaacsim_pip ;;
   isaaclab)      cmd_isaaclab ;;
   extras)        cmd_extras ;;
   verify)        cmd_verify ;;
-  post-driver)
-    cmd_verify_driver; cmd_isaacsim_binary; cmd_isaacsim_pip; cmd_isaaclab; cmd_extras; cmd_verify ;;
   all)
-    cmd_anydesk
+    cmd_install_conda
     cmd_isaacsim_binary
-    cmd_driver; cmd_verify_driver
     cmd_isaacsim_pip
     cmd_isaaclab
     cmd_extras
