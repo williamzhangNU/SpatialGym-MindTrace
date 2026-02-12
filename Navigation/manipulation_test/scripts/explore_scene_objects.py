@@ -15,8 +15,9 @@ from typing import Dict, List, Optional
 from isaacsim import SimulationApp
 
 
-def get_hssd_usd_path(scene_id: str = "102343992") -> str:
-    """Return absolute USD path for a converted HSSD scene."""
+def get_default_usd_path() -> str:
+    """Return default USD path (HSSD scene for backward compatibility)."""
+    scene_id = "102343992"
     base_dir = "/home/user/jingwen/Data/scene_assets/hssd-scenes/converted"
     usd_path = os.path.join(base_dir, scene_id, f"{scene_id}.usd")
     return usd_path
@@ -119,6 +120,56 @@ def is_potentially_manipulatable(prim) -> bool:
     return False
 
 
+def get_articulation_info(prim) -> Dict:
+    """Get articulation/joint information for a prim (for doors, drawers, etc.)."""
+    from pxr import UsdPhysics, PhysxSchema
+    
+    info = {
+        "has_articulation": False,
+        "has_joint": False,
+        "joint_type": None,
+        "joint_path": None,
+    }
+    
+    try:
+        # Check if prim is part of an articulation
+        # Articulations are typically defined at a parent level
+        current = prim
+        for _ in range(5):  # Check up to 5 levels up
+            if current.HasAPI(PhysxSchema.PhysxArticulationAPI):
+                info["has_articulation"] = True
+                break
+            if not current.GetParent().IsValid():
+                break
+            current = current.GetParent()
+        
+        # Check if prim has a joint (revolute for doors, prismatic for drawers)
+        if prim.IsA(UsdPhysics.Joint):
+            info["has_joint"] = True
+            joint = UsdPhysics.Joint(prim)
+            # Try to determine joint type
+            if joint.GetTypeAttr().IsValid():
+                joint_type = joint.GetTypeAttr().Get()
+                info["joint_type"] = str(joint_type) if joint_type else None
+            info["joint_path"] = str(prim.GetPath())
+        
+        # Check if prim is connected to a joint (child of joint)
+        parent = prim.GetParent()
+        if parent.IsValid() and parent.IsA(UsdPhysics.Joint):
+            info["has_joint"] = True
+            joint = UsdPhysics.Joint(parent)
+            if joint.GetTypeAttr().IsValid():
+                joint_type = joint.GetTypeAttr().Get()
+                info["joint_type"] = str(joint_type) if joint_type else None
+            info["joint_path"] = str(parent.GetPath())
+            
+    except Exception:
+        # If there's any error, just return default info
+        pass
+    
+    return info
+
+
 def _get_prim_info(prim) -> Optional[Dict]:
     """Get information for a single prim."""
     try:
@@ -139,6 +190,7 @@ def _get_prim_info(prim) -> Optional[Dict]:
             "has_physics": False,
             "children_count": 0,
             "semantic_labels": {},
+            "articulation": get_articulation_info(prim),
         }
         
         # Check for physics
@@ -216,13 +268,20 @@ def save_metadata_to_json(
     # Create output directory if needed
     output_dir = os.path.dirname(output_path)
     if output_dir:
-        os.makedirs(output_dir, mode=0o755, exist_ok=True)
-        # Only chmod the output directory itself (not parent dirs)
         try:
-            os.chmod(output_dir, 0o755)
-        except PermissionError:
-            # If we can't chmod, that's okay - directory exists and we can try to write
-            pass
+            os.makedirs(output_dir, mode=0o755, exist_ok=True)
+            # Try to set permissions, but don't fail if we can't
+            try:
+                os.chmod(output_dir, 0o755)
+            except (PermissionError, OSError):
+                # If we can't chmod, that's okay - directory exists and we can try to write
+                pass
+        except PermissionError as e:
+            print(f"WARNING: Could not create output directory {output_dir}: {e}")
+            print(f"  You may need to fix permissions manually:")
+            print(f"  sudo chown -R user:users {output_dir}")
+            print(f"  chmod -R 755 {output_dir}")
+            raise
     
     # Prepare metadata
     manipulatable = [p for p in prims if p.get("is_manipulatable", False)]
@@ -237,6 +296,7 @@ def save_metadata_to_json(
             "manipulatable_count": len(manipulatable),
             "physics_enabled_count": sum(1 for p in prims if p.get("has_physics", False)),
             "prims_with_semantics": sum(1 for p in prims if p.get("semantic_labels", {})),
+            "articulated_count": sum(1 for p in prims if p.get("articulation", {}).get("has_joint", False)),
         },
         "manipulatable_objects": [
             {
@@ -248,8 +308,20 @@ def save_metadata_to_json(
                 "has_physics": p.get("has_physics", False),
                 "semantic_labels": _convert_to_json_serializable(p.get("semantic_labels", {})),
                 "children_count": p.get("children_count", 0),
+                "articulation": _convert_to_json_serializable(p.get("articulation", {})),
             }
             for p in manipulatable
+        ],
+        "articulated_objects": [
+            {
+                "path": p["path"],
+                "name": p["name"],
+                "type": p["type"],
+                "joint_type": p.get("articulation", {}).get("joint_type"),
+                "joint_path": p.get("articulation", {}).get("joint_path"),
+                "position": _convert_to_json_serializable(p["transform"].get("translate")),
+            }
+            for p in prims if p.get("articulation", {}).get("has_joint", False)
         ],
     }
     
@@ -279,8 +351,7 @@ def save_metadata_to_json(
 
 
 def explore_scene_objects(
-    scene_id: str = "102343992",
-    scene_path: Optional[str] = None,
+    usd_path: Optional[str] = None,
     headless: bool = False,
     max_depth: int = 5,
     save_metadata: bool = True,
@@ -289,11 +360,13 @@ def explore_scene_objects(
     """
     Explore USD scene objects and return information about all prims.
     
+    This function is dataset-agnostic and works with any USD/USDA scene file.
+    
     Args:
-        scene_id: HSSD scene ID (e.g., '102343992')
-        scene_path: Full path to USD scene file (overrides scene_id if provided)
+        usd_path: Path to USD/USDA scene file. If None, uses default HSSD scene.
+                  Supports both local paths and Isaac Sim internal paths (e.g., /Isaac/...).
         headless: Run in headless mode
-        max_depth: Maximum depth to traverse the prim hierarchy
+        max_depth: Maximum depth to traverse the prim hierarchy (currently unused, traverses all)
         save_metadata: Whether to save metadata to JSON file
         metadata_output_path: Path to save metadata JSON (auto-generated if None)
     
@@ -301,14 +374,13 @@ def explore_scene_objects(
         List of dictionaries containing prim information
     """
     # Determine scene path
-    if scene_path:
-        usd_path = scene_path
-    else:
-        usd_path = get_hssd_usd_path(scene_id)
+    if usd_path is None:
+        usd_path = get_default_usd_path()
     
-    if not os.path.exists(usd_path):
-        print(f"ERROR: Scene file not found: {usd_path}")
-        return []
+    # Check if it's a remote path (Isaac Sim internal path)
+    is_remote = isinstance(usd_path, str) and (
+        usd_path.startswith("/Isaac/") or usd_path.startswith("omniverse://")
+    )
     
     # Create simulation app
     simulation_app = SimulationApp({"headless": headless})
@@ -317,15 +389,32 @@ def explore_scene_objects(
         # Import Isaac Sim modules AFTER SimulationApp is created
         from omni.isaac.core.utils.stage import open_stage, get_current_stage
         from pxr import Usd
+        from isaacsim.storage.native import get_assets_root_path
         
         print("=" * 80)
         print("USD Scene Object Explorer")
         print("=" * 80)
         print(f"Loading scene: {usd_path}")
         
-        abs_path = os.path.abspath(usd_path)
-        if not open_stage(abs_path):
-            print("ERROR: Failed to open stage")
+        # Resolve USD path:
+        # - For /Isaac/... URLs: prefix with assets root path (Nucleus location)
+        # - For local files: use absolute filesystem path
+        if is_remote and usd_path.startswith("/Isaac/"):
+            assets_root = get_assets_root_path()
+            if not assets_root:
+                print("ERROR: Could not resolve assets root path for Isaac Sim environments.")
+                return []
+            stage_path = assets_root + usd_path
+        else:
+            stage_path = os.path.abspath(usd_path)
+        
+        # Only check existence for local files (remote paths are validated by open_stage)
+        if not is_remote and not os.path.exists(stage_path):
+            print(f"ERROR: Scene file does not exist on local filesystem: {stage_path}")
+            return []
+        
+        if not open_stage(stage_path):
+            print(f"ERROR: Failed to open stage: {stage_path}")
             return []
         
         # Warmup simulation
@@ -448,7 +537,7 @@ def explore_scene_objects(
                 if metadata_output_path is None:
                     print("DEBUG: metadata_output_path is None, generating default path")
                     # Default output path
-                    base_dir = "/home/user/jingwen/SpatialGym/Navigation/manipulation_test/output"
+                    base_dir = "/home/user/jingwen/SpatialGym/Navigation/manipulation_test/output/metadata"
                     # Create directory if it doesn't exist (don't try to chmod parent dirs)
                     os.makedirs(base_dir, mode=0o755, exist_ok=True)
                     # Only chmod the output directory itself (not parent dirs)
@@ -457,8 +546,13 @@ def explore_scene_objects(
                     except PermissionError:
                         # If we can't chmod, that's okay - directory exists and we can try to write
                         pass
-                    if scene_id:
-                        metadata_output_path = os.path.join(base_dir, f"scene_metadata_{scene_id}.json")
+                    # Generate filename from usd_path
+                    if usd_path:
+                        # Extract scene name from path
+                        scene_name = os.path.splitext(os.path.basename(usd_path))[0]
+                        # Sanitize filename (remove special chars)
+                        scene_name = "".join(c if c.isalnum() or c in "_-" else "_" for c in scene_name)
+                        metadata_output_path = os.path.join(base_dir, f"scene_metadata_{scene_name}.json")
                     else:
                         metadata_output_path = os.path.join(base_dir, "scene_metadata.json")
                     print(f"DEBUG: Generated metadata_output_path = {metadata_output_path}")
@@ -467,7 +561,9 @@ def explore_scene_objects(
                 print("Saving metadata to JSON...")
                 print("=" * 80)
                 print(f"DEBUG: About to call save_metadata_to_json with {len(all_prims)} prims")
-                save_metadata_to_json(all_prims, metadata_output_path, scene_id, scene_path)
+                # Extract scene_id from path for metadata
+                scene_id = os.path.splitext(os.path.basename(usd_path))[0] if usd_path else None
+                save_metadata_to_json(all_prims, metadata_output_path, scene_id, usd_path)
                 print("DEBUG: save_metadata_to_json completed")
             except Exception as e:
                 print(f"ERROR in save_metadata block: {e}")
