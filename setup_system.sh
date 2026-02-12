@@ -14,6 +14,7 @@ log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
 # Configuration
 ############################################################
 DRIVER_MAJOR="${DRIVER_MAJOR:-580}"
+DRIVER_VERSION="${DRIVER_VERSION:-580.95.05}"    # full version for .run installer
 
 # Paths - will resolve depending on user context
 _real_user="${SUDO_USER:-$(whoami)}"
@@ -41,42 +42,64 @@ cmd_anydesk() {
 }
 
 ############################################################
-# 2. NVIDIA driver (Requires ROOT)
+# 2. NVIDIA driver via .run installer (Requires ROOT)
+#    Per Omniverse docs: use .run installer, avoid PPA/apt
 ############################################################
 cmd_driver() {
   need_root
   log_info "Kernel: $(uname -r)"
 
+  # --- Skip if correct driver already installed ---
   if command -v nvidia-smi &>/dev/null; then
     local cur; cur="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -1 || true)"
     [[ "${cur}" == "${DRIVER_MAJOR}."* ]] && { log_ok "Driver ${cur} matches ${DRIVER_MAJOR}.x"; return; }
     log_warn "Current ${cur} != target ${DRIVER_MAJOR}.x, upgrading"
   fi
 
+  # --- Purge any existing apt-based NVIDIA packages ---
+  log_info "Purging existing NVIDIA apt packages …"
   apt-get purge -y '^nvidia-.*' '^libnvidia-.*' '^cuda-.*' 2>/dev/null || true
   apt-get autoremove -y --purge 2>/dev/null || true
 
+  # --- Blacklist nouveau ---
   printf 'blacklist nouveau\noptions nouveau modeset=0\n' > /etc/modprobe.d/blacklist-nouveau.conf
   update-initramfs -u 2>/dev/null || true
 
-  apt-get install -y software-properties-common
-  add-apt-repository -y ppa:graphics-drivers/ppa 2>/dev/null || true
-
-  local kr="cuda-keyring_1.1-1_all.deb"
-  local os_ver; os_ver="$(lsb_release -rs | tr -d '.')"
-  wget -qO "/tmp/${kr}" \
-    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu${os_ver}/x86_64/${kr}" 2>/dev/null \
-    && dpkg -i "/tmp/${kr}" 2>/dev/null || true
-  rm -f "/tmp/${kr}"
-
+  # --- Install build dependencies for .run installer ---
   apt-get update -y
-  apt-get install -y build-essential dkms pkg-config "linux-headers-$(uname -r)"
-  apt-get install -y "nvidia-driver-${DRIVER_MAJOR}" || {
-    log_warn "nvidia-driver-${DRIVER_MAJOR} not found, trying ubuntu-drivers"
-    apt-get install -y ubuntu-drivers-common && ubuntu-drivers install || { log_err "Driver install failed"; exit 1; }
-  }
-  log_ok "NVIDIA driver installed"
+  apt-get install -y build-essential dkms pkg-config wget \
+    "linux-headers-$(uname -r)"
 
+  # --- Download .run installer ---
+  local run_file="NVIDIA-Linux-x86_64-${DRIVER_VERSION}.run"
+  local run_url="https://us.download.nvidia.com/XFree86/Linux-x86_64/${DRIVER_VERSION}/${run_file}"
+  local run_path="/tmp/${run_file}"
+
+  if [[ ! -f "${run_path}" ]]; then
+    log_info "Downloading ${run_file} …"
+    wget -q --show-progress -O "${run_path}" "${run_url}" \
+      || { log_err "Failed to download ${run_url}"; exit 1; }
+  else
+    log_info "Using cached ${run_path}"
+  fi
+  chmod +x "${run_path}"
+
+  # --- Run silent install ---
+  log_info "Installing NVIDIA driver ${DRIVER_VERSION} (silent) …"
+  "${run_path}" \
+    --silent \
+    --dkms \
+    --no-questions \
+    --no-backup \
+    --ui=none \
+    --no-cc-version-check \
+    --install-libglvnd \
+    || { log_err "NVIDIA .run installer failed"; exit 1; }
+
+  rm -f "${run_path}"
+  log_ok "NVIDIA driver ${DRIVER_VERSION} installed via .run"
+
+  # --- Check for nouveau still loaded ---
   if lsmod | grep -q nouveau; then
     log_warn "Reboot required (nouveau still loaded). Re-run after reboot: sudo bash $0 post-driver"
   fi
