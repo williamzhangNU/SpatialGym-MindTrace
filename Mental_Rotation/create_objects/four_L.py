@@ -45,50 +45,52 @@ def create_4_L(world, cube_size=0.4, base_height=1.0, color=None):
     return l_shape_cubes
 
 
-def create_xyz_axes(world, axis_length=1.0, axis_radius=0.05, base_height=1.0):
+def create_xyz_axes(world, axis_length=1.0, axis_radius=0.05, base_height=1.0, origin=None):
     """
     创建xyz轴可视化
-    
+
     Args:
         world: World对象
         axis_length: 轴的长度，默认1.0
         axis_radius: 轴的半径，默认0.05
-        base_height: 基础高度，默认1.0
-    
+        base_height: 未指定 origin 时使用的默认高度（z）
+        origin: 可选，(x, y, z) 坐标系原点；若指定则三轴以此点为原点。None 则用 (0, 0, base_height)
+
     Returns:
         tuple: (x_axis, y_axis, z_axis) 三个轴对象
     """
+    if origin is None:
+        origin = np.array([0.0, 0.0, base_height], dtype=np.float64)
+    else:
+        origin = np.asarray(origin, dtype=np.float64)
     x_axis = world.scene.add(
         VisualCuboid(
             prim_path="/World/x_axis",
             name="x_axis",
-            position=np.array([axis_length / 2, 0, base_height]),
+            position=origin + np.array([axis_length / 2, 0, 0]),
             size=1.0,
             scale=np.array([axis_length, axis_radius, axis_radius]),
             color=np.array([255, 0, 0]),  # 红色
         )
     )
-    
     y_axis = world.scene.add(
         VisualCuboid(
             prim_path="/World/y_axis",
             name="y_axis",
-            position=np.array([0, axis_length / 2, base_height]),
+            position=origin + np.array([0, axis_length / 2, 0]),
             size=1.0,
             scale=np.array([axis_radius, axis_length, axis_radius]),
             color=np.array([0, 255, 0]),  # 绿色
         )
     )
-    
     z_axis = world.scene.add(
         VisualCuboid(
             prim_path="/World/z_axis",
             name="z_axis",
-            position=np.array([0, 0, base_height + axis_length / 2]),
+            position=origin + np.array([0, 0, axis_length / 2]),
             size=1.0,
             scale=np.array([axis_radius, axis_radius, axis_length]),
             color=np.array([0, 0, 255]),  # 蓝色
         )
     )
-    
     return x_axis, y_axis, z_axis
