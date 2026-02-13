@@ -1,0 +1,1 @@
+/home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/objaverse++/render.py

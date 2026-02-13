@@ -55,3 +55,6 @@ htmlcov/
 
 # JSON outputs (not config/manifest files)
 **/*output*/**/*.json
+
+# Render outputs
+render_images/
