@@ -1,27 +1,48 @@
 import math
+import random
 import numpy as np
 import torch
 from isaacsim.core.utils.numpy.rotations import euler_angles_to_quats
 
 
-def rotate_objects(objects, axis="x", angle_degrees=90):
-    """
-    旋转一组物体
-    
-    Args:
-        objects: 物体列表（例如立方体列表）
-        axis: 旋转轴 ('x', 'y', 'z')
-        angle_degrees: 旋转角度（度）
-    """
-    angle_rad = math.radians(angle_degrees)
-    
-    # 计算物体的中心（所有物体的平均位置）
+def get_rotation_center(objects, center_seed=None):
+    """与 rotate_objects 使用相同规则计算旋转中心：随机选一个物体中心（可传 center_seed 复现）。"""
+    if not objects:
+        return np.array([0.0, 0.0, 1.0])
     all_positions = []
     for obj in objects:
         pos, _ = obj.get_world_pose()
         pos_np = pos.cpu().numpy() if torch.is_tensor(pos) else np.array(pos)
         all_positions.append(pos_np)
-    center = np.mean(all_positions, axis=0)
+    rng = random.Random(center_seed) if center_seed is not None else random
+    if len(all_positions) == 1:
+        return np.array(all_positions[0], dtype=np.float64)
+    idx = rng.randint(0, len(all_positions) - 1)
+    return np.array(all_positions[idx], dtype=np.float64)
+
+
+def rotate_objects(objects, axis="x", angle_degrees=90, center_seed=None, rotation_center=None):
+    """
+    旋转一组物体
+
+    Args:
+        objects: 物体列表（例如立方体列表）
+        axis: 旋转轴 ('x', 'y', 'z')
+        angle_degrees: 旋转角度（度）
+        center_seed: 可选，随机选取旋转中心时使用的种子；rotation_center 为 None 时有效。
+        rotation_center: 可选，(x,y,z) 旋转中心；若传入则直接使用，与坐标系原点一致。
+    """
+    angle_rad = math.radians(angle_degrees)
+
+    all_positions = []
+    for obj in objects:
+        pos, _ = obj.get_world_pose()
+        pos_np = pos.cpu().numpy() if torch.is_tensor(pos) else np.array(pos)
+        all_positions.append(pos_np)
+    if rotation_center is not None:
+        center = np.asarray(rotation_center, dtype=np.float64)
+    else:
+        center = get_rotation_center(objects, center_seed)
     
     # 创建旋转矩阵
     if axis == "x":

@@ -100,7 +100,7 @@ from create_objects.four_L import create_4_L, create_xyz_axes
 from create_objects.random_shape import create_random_shape
 from create_objects.objaverse_plus import create_one_objaverse_object
 from create_objects.isaac_asset import create_one_isaac_asset
-from rotation_utils import rotate_objects
+from rotation_utils import rotate_objects, get_rotation_center
 
 # 创建世界
 print("创建世界...")
@@ -123,8 +123,8 @@ elif OBJECT_MODE == "random_shape":
     if ARGS.difficulty:
         difficulty = ARGS.difficulty
     print(f"创建随机物体（seed={RANDOM_SEED}）和 xyz 轴...（难度：{difficulty}）")
-    object = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.4, base_height=base_height, difficulty=difficulty)
-    print(f"  生成了 {len(object)} 个方块")
+    object, n_cubes = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.5, base_height=base_height, difficulty=difficulty)
+    print(f"  生成了 {n_cubes} 个方块")
     metadata["difficulty"] = difficulty
 elif OBJECT_MODE == "objaverse_plus":
     print(f"创建 Objaverse++ 物体（单个，seed={RANDOM_SEED}）和 xyz 轴...")
@@ -151,7 +151,16 @@ else:
     raise ValueError(
         f"未知 OBJECT_MODE: {OBJECT_MODE}，应为 'four_L'、'random_shape'、'objaverse_plus' 或 'isaac_asset'"
     )
-x_axis, y_axis, z_axis = create_xyz_axes(my_world, axis_length=2.0, axis_radius=0.05, base_height=base_height)
+# 坐标系原点设在与旋转中心一致（随机选中的物体中心；random_shape 时只从正方体里选）
+if OBJECT_MODE == "random_shape":
+    rotation_center = get_rotation_center(object[:n_cubes], RANDOM_SEED)
+else:
+    rotation_center = get_rotation_center(object, RANDOM_SEED)
+print(f"旋转中心: {rotation_center}")
+metadata["rotation_center"] = rotation_center.tolist()
+x_axis, y_axis, z_axis = create_xyz_axes(
+    my_world, axis_length=2.0, axis_radius=0.05, base_height=base_height, origin=rotation_center
+)
 
 # 等待场景加载（引用 USD 的物体需多等几帧才能完成加载并显示）
 print("等待场景加载...")
@@ -166,7 +175,7 @@ carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
 
 # 创建相机
 print("创建相机...")
-cam = rep.create.camera(position=(4, 4, 4), look_at=(0, 0, base_height))
+cam = rep.create.camera(position=(4, 4, 4), look_at=tuple(rotation_center))
 rp = rep.create.render_product(cam, (512, 512))
 
 # 创建多个光源以改善场景照明
@@ -181,29 +190,29 @@ main_light = rep.create.light(
 # 填充光源（从左侧，强度中等，提供柔和照明）
 fill_light = rep.create.light(
     position=(-3, 2, 3),
-    intensity=500,
-    color=(0.95, 0.95, 1.0)
+    intensity=200,
+    color=(1, 1, 1.0)
 )
 
 # 背光源（从后方，强度较低，增加轮廓）
 back_light = rep.create.light(
     position=(-2, -2, 2),
-    intensity=500,
-    color=(0.9, 0.9, 0.95)
+    intensity=200,
+    color=(1, 1, 1)
 )
 
 # 顶部光源（从上方，提供整体照明）
 top_light = rep.create.light(
     position=(0, 0, 5),
-    intensity=500,
+    intensity=100,
     color=(1.0, 1.0, 1.0)
 )
 
 # 右侧补充光源
 right_light = rep.create.light(
     position=(3, -2, 3),
-    intensity=500,
-    color=(1.0, 0.98, 0.95)
+    intensity=200,
+    color=(1.0, 1, 1)
 )
 
 # 初始化replicator
@@ -233,12 +242,12 @@ if ARGS.random_rotation:
     axis = random.choice(["x", "y", "z"])
     angle_degrees = random.randint(0, 360)
     print(f"执行旋转：绕{axis}轴旋转{angle_degrees}度")
-    rotate_objects(object, axis=axis, angle_degrees=angle_degrees)
+    rotate_objects(object, axis=axis, angle_degrees=angle_degrees, center_seed=RANDOM_SEED, rotation_center=rotation_center)
     metadata["rotation_axis"] = axis
     metadata["rotation_angle"] = angle_degrees
 else:
     print(f"执行旋转：绕{ARGS.rotation_axis}轴旋转{ARGS.rotation_angle}度")
-    rotate_objects(object, axis=ARGS.rotation_axis, angle_degrees=ARGS.rotation_angle)
+    rotate_objects(object, axis=ARGS.rotation_axis, angle_degrees=ARGS.rotation_angle, center_seed=RANDOM_SEED, rotation_center=rotation_center)
     metadata["rotation_axis"] = ARGS.rotation_axis
     metadata["rotation_angle"] = ARGS.rotation_angle
 # 等待旋转完成
