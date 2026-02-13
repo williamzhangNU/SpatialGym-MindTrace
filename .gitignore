@@ -29,3 +29,4 @@ mental_rotation_output/
 
 **/*.json
 downloaded_glbs/
+render_images/

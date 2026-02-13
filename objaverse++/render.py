@@ -1,0 +1,252 @@
+"""
+渲染 objaverse++/downloaded_glbs 中的物体，每个物体只渲染一张图。
+尺寸、光照等参考 Mental_Rotation/mental_rotation.py，保存到 objaverse++/render_images。
+"""
+import os
+import sys
+import argparse
+import numpy as np
+import carb.settings
+from isaacsim import SimulationApp
+
+
+def _parse_args():
+    parser = argparse.ArgumentParser(description="渲染 Objaverse++ 物体为单张图片")
+    parser.add_argument(
+        "--glb-dir",
+        default=None,
+        help="存放 .glb/.usd 的目录，默认 objaverse++/downloaded_glbs",
+    )
+    parser.add_argument(
+        "--out-dir",
+        default=None,
+        help="输出图片目录，默认 objaverse++/render_images",
+    )
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        default=True,
+        help="无头模式运行（默认开启）",
+    )
+    parser.add_argument(
+        "--no-headless",
+        dest="headless",
+        action="store_false",
+        help="打开 GUI",
+    )
+    return parser.parse_args()
+
+
+ARGS = _parse_args()
+simulation_app = SimulationApp({"headless": ARGS.headless})
+
+import omni.replicator.core as rep
+import omni.usd
+from pxr import Usd, UsdGeom
+from isaacsim.core.api import World
+from isaacsim.core.utils.stage import add_reference_to_stage
+from isaacsim.core.utils.numpy.rotations import euler_angles_to_quats
+from isaacsim.core.prims import SingleXFormPrim
+from PIL import Image
+
+# GLB/glTF 默认 Y-up，Isaac Sim 为 Z-up。绕 X 轴 -90° 使物体“立正”
+_Y_UP_TO_Z_UP_EULER = np.array([[-90, 0, 0]], dtype=np.float64)
+_Y_UP_TO_Z_UP_QUAT = euler_angles_to_quats(_Y_UP_TO_Z_UP_EULER, degrees=True)
+if _Y_UP_TO_Z_UP_QUAT.ndim > 1:
+    _Y_UP_TO_Z_UP_QUAT = _Y_UP_TO_Z_UP_QUAT[0]
+# 再绕 Z 轴 180°，使物体面向相机（相机在 (4,4,4)）
+_FACE_CAMERA_EULER = np.array([[0, 0, 180]], dtype=np.float64)
+_FACE_CAMERA_QUAT = euler_angles_to_quats(_FACE_CAMERA_EULER, degrees=True)
+if _FACE_CAMERA_QUAT.ndim > 1:
+    _FACE_CAMERA_QUAT = _FACE_CAMERA_QUAT[0]
+
+
+def _quat_multiply(q1, q2):
+    """四元数乘法 q1 * q2，顺序 (w,x,y,z)。"""
+    w1, x1, y1, z1 = q1
+    w2, x2, y2, z2 = q2
+    return np.array([
+        w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2,
+        w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+        w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+        w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2,
+    ], dtype=np.float64)
+
+
+# 先立正 (Y→Z)，再转向相机：最终朝向 = face_camera * upright
+_DEFAULT_ORIENTATION = _quat_multiply(_FACE_CAMERA_QUAT, _Y_UP_TO_Z_UP_QUAT)
+
+# 路径
+script_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(script_dir)
+GLB_DIR = os.path.abspath(ARGS.glb_dir or os.path.join(script_dir, "downloaded_glbs"))
+OUT_DIR = os.path.abspath(ARGS.out_dir or os.path.join(script_dir, "render_images"))
+os.makedirs(OUT_DIR, exist_ok=True)
+
+# 添加 Mental_Rotation 以便复用逻辑
+mental_rotation_dir = os.path.join(parent_dir, "Mental_Rotation")
+if mental_rotation_dir not in sys.path:
+    sys.path.insert(0, mental_rotation_dir)
+
+BASE_HEIGHT = 1.0
+PRIM_PATH = "/World/ObjaverseObject_0"
+OBJECT_NAME = "objaverse_object_0"
+
+
+def _compute_bbox_scale_and_center(prim_path: str) -> tuple:
+    """计算等比例缩放系数及包围盒中心。缩放使包围盒落在 [-1,1]^3 内。
+    返回 (scale, center)，center 为 (min+max)/2 的 numpy 数组。"""
+    stage = omni.usd.get_context().get_stage()
+    prim = stage.GetPrimAtPath(prim_path)
+    if not prim:
+        raise RuntimeError(f"未找到 prim: {prim_path}")
+    bbox_cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default"])
+    bbox = bbox_cache.ComputeWorldBound(prim)
+    box = bbox.GetBox()
+    min_pt = box.GetMin()
+    max_pt = box.GetMax()
+    min_np = np.array([min_pt[0], min_pt[1], min_pt[2]], dtype=np.float64)
+    max_np = np.array([max_pt[0], max_pt[1], max_pt[2]], dtype=np.float64)
+    size = max_np - min_np
+    max_extent = float(np.max(np.abs(size)))
+    if max_extent <= 0:
+        scale = 1.0
+    else:
+        scale = 2.0 / max_extent
+    center = (min_np + max_np) * 0.5
+    return scale, center
+
+
+def _quat_rotate_vector(q, v):
+    """用四元数 q (w,x,y,z) 旋转向量 v (3,)。"""
+    w, x, y, z = q
+    vx, vy, vz = v[0], v[1], v[2]
+    return np.array([
+        (1 - 2*y*y - 2*z*z)*vx + (2*x*y - 2*w*z)*vy + (2*x*z + 2*w*y)*vz,
+        (2*x*y + 2*w*z)*vx + (1 - 2*x*x - 2*z*z)*vy + (2*y*z - 2*w*x)*vz,
+        (2*x*z - 2*w*y)*vx + (2*y*z + 2*w*x)*vy + (1 - 2*x*x - 2*y*y)*vz,
+    ], dtype=np.float64)
+
+
+def _list_assets(dir_path):
+    """列出目录下所有 .glb / .usd / .usda / .usdc 文件路径。"""
+    if not os.path.isdir(dir_path):
+        return []
+    out = []
+    for fn in os.listdir(dir_path):
+        low = fn.lower()
+        if low.endswith((".glb", ".usd", ".usda", ".usdc")):
+            out.append(os.path.join(dir_path, fn))
+    return sorted(out)
+
+
+def _load_one_object(world, asset_path):
+    """加载一个资产到场景并返回 xform。按 bbox 等比例缩放，并平移到统一位置 (0, 0, BASE_HEIGHT) 为几何中心。"""
+    add_reference_to_stage(usd_path=asset_path, prim_path=PRIM_PATH)
+    uniform_scale, bbox_center = _compute_bbox_scale_and_center(PRIM_PATH)
+    scale = np.array([uniform_scale, uniform_scale, uniform_scale], dtype=np.float64)
+    # 缩放后几何中心在局部空间为 scale * bbox_center，再经朝向旋转到世界空间
+    scaled_center = scale * bbox_center
+    rotated_center = _quat_rotate_vector(_DEFAULT_ORIENTATION, scaled_center)
+    # 使物体几何中心落在 (0, 0, BASE_HEIGHT)
+    target_center = np.array([0.0, 0.0, BASE_HEIGHT], dtype=np.float64)
+    position = target_center - rotated_center
+    xform = SingleXFormPrim(
+        prim_path=PRIM_PATH,
+        name=f"objaverse_object_{asset_path.split('/')[-1].split('.')[0]}",
+        position=position,
+        orientation=_DEFAULT_ORIENTATION,
+        reset_xform_properties=True,
+        scale=scale,
+    )
+    world.scene.add(xform)
+    return xform
+
+
+def _remove_object(world, xform):
+    """从场景和 stage 移除物体。"""
+    try:
+        world.scene.remove(xform)
+    except Exception:
+        pass
+    stage = omni.usd.get_context().get_stage()
+    prim = stage.GetPrimAtPath(PRIM_PATH)
+    if prim:
+        stage.RemovePrim(PRIM_PATH)
+
+
+def main():
+    assets = _list_assets(GLB_DIR)
+    if not assets:
+        print(f"未在 {GLB_DIR} 中找到 .glb/.usd 文件，退出。")
+        simulation_app.close()
+        return
+
+    print(f"创建世界...")
+    my_world = World(stage_units_in_meters=1.0)
+    my_world.scene.add_default_ground_plane()
+    my_world.reset()
+
+    carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
+
+    # 相机与 mental_rotation 一致：512x512，位置 (4,4,4)，看向 (0,0,base_height)
+    look_at = (0.0, 0.0, BASE_HEIGHT)
+    cam = rep.create.camera(position=(4, 4, 4), look_at=look_at)
+    rp = rep.create.render_product(cam, (768, 768))
+
+    # 光源与 mental_rotation 一致
+    rep.create.light(position=(4, 4, 4), intensity=500, color=(1.0, 1.0, 1.0))
+    rep.create.light(position=(-3, 2, 3), intensity=200, color=(1, 1, 1.0))
+    rep.create.light(position=(-2, -2, 2), intensity=200, color=(1, 1, 1))
+    rep.create.light(position=(0, 0, 5), intensity=100, color=(1.0, 1.0, 1.0))
+    rep.create.light(position=(3, -2, 3), intensity=200, color=(1.0, 1, 1))
+
+    rep.orchestrator.preview()
+    rgb_annot = rep.AnnotatorRegistry.get_annotator("rgb")
+    rgb_annot.attach(rp)
+
+    for i, asset_path in enumerate(assets):
+        stem = os.path.splitext(os.path.basename(asset_path))[0]
+        out_path = os.path.join(OUT_DIR, f"{stem}.png")
+        print(f"[{i+1}/{len(assets)}] {os.path.basename(asset_path)} -> {out_path}")
+
+        try:
+            xform = _load_one_object(my_world, asset_path)
+        except Exception as e:
+            print(f"  加载失败: {e}")
+            continue
+
+        wait_steps = 200
+        for _ in range(wait_steps):
+            my_world.step(render=False)
+            simulation_app.update()
+
+        for _ in range(50):
+            my_world.step(render=False)
+            simulation_app.update()
+
+        rep.orchestrator.step(rt_subframes=4)
+        rgb_data = rgb_annot.get_data()
+        if hasattr(rgb_data, "cpu"):
+            rgb_data = rgb_data.cpu().numpy()
+        elif not isinstance(rgb_data, np.ndarray):
+            rgb_data = np.array(rgb_data)
+        img = Image.fromarray(rgb_data)
+        img.save(out_path)
+
+        _remove_object(my_world, xform)
+
+        # 多跑几步并强制渲染几帧空场景，让阴影/RT 缓存更新，避免下一张图出现上一物体的影子
+        for _ in range(150):
+            my_world.step(render=False)
+            simulation_app.update()
+        rep.orchestrator.step(rt_subframes=4)
+        rep.orchestrator.step(rt_subframes=4)
+
+    print(f"\n渲染完成，共 {len(assets)} 个物体，图片保存在: {OUT_DIR}")
+    rep.orchestrator.wait_until_complete()
+    simulation_app.close()
+
+
+if __name__ == "__main__":
+    main()

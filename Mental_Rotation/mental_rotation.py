@@ -204,7 +204,7 @@ back_light = rep.create.light(
 # 顶部光源（从上方，提供整体照明）
 top_light = rep.create.light(
     position=(0, 0, 5),
-    intensity=100,
+    intensity=200,
     color=(1.0, 1.0, 1.0)
 )
 
