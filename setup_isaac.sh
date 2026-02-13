@@ -94,6 +94,10 @@ cmd_install_conda() {
     conda init --all
     conda config --set auto_activate_base false
     
+    # Accept ToS for main and r channels (requested fix)
+    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
+    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+    
     # Optional: configure channels if desired, but defaults are usually fine
     # conda config --add channels conda-forge
     # conda config --set channel_priority strict

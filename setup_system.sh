@@ -99,6 +99,9 @@ cmd_driver() {
   rm -f "${run_path}"
   log_ok "NVIDIA driver ${DRIVER_VERSION} installed via .run"
 
+  # Auto-fix duplicate Vulkan ICD after driver install
+  cmd_fix_vulkan_icd
+
   # --- Check for nouveau still loaded ---
   if lsmod | grep -q nouveau; then
     log_warn "Reboot required (nouveau still loaded). Re-run after reboot: sudo bash $0 post-driver"
@@ -115,26 +118,59 @@ cmd_verify_driver() {
 }
 
 ############################################################
+# 4. Fix duplicate Vulkan ICD & verify
+############################################################
+cmd_fix_vulkan_icd() {
+  need_root
+  local icd dirs=(/etc/vulkan/icd.d /usr/share/vulkan/icd.d
+    /usr/local/share/vulkan/icd.d "/home/${_real_user}/.local/share/vulkan/icd.d")
+  local found=()
+  for icd in "${dirs[@]}"; do
+    [[ -d "$icd" ]] && while IFS= read -r -d '' f; do found+=("$f"); done \
+      < <(find "$icd" -maxdepth 1 -name '*nvidia*icd*.json' -print0 2>/dev/null)
+  done
+  if (( ${#found[@]} <= 1 )); then log_ok "No duplicate NVIDIA Vulkan ICD"; return; fi
+  log_warn "Duplicate NVIDIA ICDs: ${found[*]}"
+  local bak="/tmp/vulkan-icd-backup-$(date +%s)"; mkdir -p "$bak"
+  for f in "${found[@]}"; do
+    [[ "$f" == /etc/vulkan/icd.d/* ]] && continue   # keep .run installer's copy
+    cp -a "$f" "$bak"/ && rm -f "$f" && log_warn "Removed $f (backed up)"
+  done
+  log_ok "ICD cleanup done (backup: $bak)"
+}
+
+cmd_verify_vulkan() {
+  command -v vulkaninfo &>/dev/null || { sudo apt-get update -y && sudo apt-get install -y vulkan-tools; }
+  vulkaninfo 2>/dev/null | grep -E 'deviceName|GPU id' | head -20
+  log_ok "Vulkan verify done"
+}
+
+############################################################
 # Main
 ############################################################
 usage() { cat <<EOF
 Usage: bash $0 <command>
 
 Commands:
-  anydesk        Install AnyDesk (root)
-  driver         Install NVIDIA driver (root)
-  verify-driver  Verify NVIDIA driver
-  all            Install driver + anydesk
+  anydesk          Install AnyDesk (root)
+  driver           Install NVIDIA driver (root)
+  verify-driver    Verify NVIDIA driver
+  fix-vulkan-icd   Fix duplicate Vulkan ICD entries (root)
+  verify-vulkan    Verify Vulkan GPU enumeration
+  all              Install driver + anydesk + fix Vulkan ICD
 EOF
 }
 
 case "${1:-all}" in
-  anydesk)       cmd_anydesk ;;
-  driver)        cmd_driver ;;
-  verify-driver) cmd_verify_driver ;;
+  anydesk)         cmd_anydesk ;;
+  driver)          cmd_driver ;;
+  verify-driver)   cmd_verify_driver ;;
+  fix-vulkan-icd)  cmd_fix_vulkan_icd ;;
+  verify-vulkan)   cmd_verify_vulkan ;;
   all)
     cmd_anydesk
     cmd_driver; cmd_verify_driver
+    cmd_verify_vulkan
     log_ok "All steps completed!" ;;
   -h|--help|help) usage ;;
   *) usage; exit 1 ;;
