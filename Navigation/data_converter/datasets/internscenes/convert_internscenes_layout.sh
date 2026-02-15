@@ -5,7 +5,7 @@
 # Layout_info/3rscan/.../StructureMesh/{ceiling,floor,wall}.glb folders.
 #
 # Usage (run as user, NOT root):
-#   cd /home/user/jingwen/SpatialGym/Navigation/data_converter
+#   cd /home/user/jingwen/SpatialGym/Navigation/data_converter/datasets/internscenes
 #   bash convert_internscenes_layout.sh
 #
 # Prerequisites:
@@ -21,7 +21,8 @@ LAYOUT_DIR="${INTERN_DIR}/Layout_info/3rscan"
 OUT_DIR="${INTERN_DIR}/converted"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CONVERT_SCRIPT="${SCRIPT_DIR}/scene_format_convert/glb2usd.py"
+DATA_CONVERTER_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+CONVERT_SCRIPT="${DATA_CONVERTER_DIR}/scene_format_convert/glb2usd.py"
 
 # List of 3RScan room IDs to convert.
 # For now we only convert one example room that you already extracted:

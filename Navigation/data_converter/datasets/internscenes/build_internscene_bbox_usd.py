@@ -7,7 +7,7 @@ visible scene in Isaac Sim.
 
 Usage (run with Isaac Sim Python):
 
-  cd /home/user/jingwen/SpatialGym/Navigation/data_converter
+  cd /home/user/jingwen/SpatialGym/Navigation/data_converter/datasets/internscenes
   /home/user/isaacsim/python.sh build_internscene_bbox_usd.py \
       --layout-json /home/user/jingwen/Data/scene_assets/intern-scenes/InternScenes/data/Layout_info/scannet/scene0000_00/layout.json \
       --output-usd /home/user/jingwen/Data/scene_assets/intern-scenes/converted/scannet_scene0000_00/scene0000_00_bbox.usd

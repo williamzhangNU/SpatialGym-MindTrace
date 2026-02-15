@@ -4,8 +4,10 @@
 
 RAW_DIR="/home/user/jingwen/Data/scene_assets/replica-scenes/raw"
 CONVERTED_DIR="/home/user/jingwen/Data/scene_assets/replica-scenes/converted"
-PLY2OBJ_SCRIPT="/home/user/jingwen/SpatialGym/Navigation/data_converter/scene_format_convert/ply2obj_blender.py"
-OBJ2USD_SCRIPT="/home/user/jingwen/SpatialGym/Navigation/data_converter/object_format_convert/obj_usd/obj_usd.py"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DATA_CONVERTER_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+PLY2OBJ_SCRIPT="${DATA_CONVERTER_DIR}/scene_format_convert/ply2obj_blender.py"
+OBJ2USD_SCRIPT="${DATA_CONVERTER_DIR}/object_format_convert/obj_usd/obj_usd.py"
 ISAACSIM_DIR="/home/user/isaacsim"
 BLENDER_PATH="/usr/bin/blender"
 
@@ -84,7 +86,7 @@ for ply_file in $PLY_FILES; do
     output_usd_file="$output_scene_dir/${scene_name}.usd"
     
     echo "Step 2: Converting OBJ to USD using Isaac Sim..."
-    OBJ2USD_HELPER="/home/user/jingwen/SpatialGym/Navigation/data_converter/convert_replica_obj2usd.py"
+    OBJ2USD_HELPER="${SCRIPT_DIR}/convert_replica_obj2usd.py"
     cd "$ISAACSIM_DIR"
     ./python.sh "$OBJ2USD_HELPER" --input "$temp_obj_file" --output "$output_usd_file" 2>&1 | tail -10
     

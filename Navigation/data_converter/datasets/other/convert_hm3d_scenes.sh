@@ -4,7 +4,9 @@
 
 RAW_DIR="/home/user/jingwen/Data/scene_assets/habitat-matterport-3dresearch/scenes/raw/hm3d-example-glb-v0.2"
 CONVERTED_DIR="/home/user/jingwen/Data/scene_assets/habitat-matterport-3dresearch/scenes/converted"
-GLB2USD_SCRIPT="/home/user/jingwen/SpatialGym/Navigation/data_converter/scene_format_convert/glb2usd.py"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DATA_CONVERTER_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+GLB2USD_SCRIPT="${DATA_CONVERTER_DIR}/scene_format_convert/glb2usd.py"
 
 # Create converted directory if it doesn't exist
 mkdir -p "$CONVERTED_DIR"

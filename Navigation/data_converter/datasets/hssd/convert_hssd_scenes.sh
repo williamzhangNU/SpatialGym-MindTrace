@@ -10,7 +10,8 @@ GLB_DIR="${HSSD_DIR}/scenes"
 OUT_DIR="${HSSD_DIR}/converted"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CONVERT_SCRIPT="${SCRIPT_DIR}/scene_format_convert/glb2usd.py"
+DATA_CONVERTER_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+CONVERT_SCRIPT="${DATA_CONVERTER_DIR}/scene_format_convert/glb2usd.py"
 
 # List of scene IDs to convert (you can extend this list later)
 SCENE_IDS=(
