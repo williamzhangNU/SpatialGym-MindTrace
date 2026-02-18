@@ -74,7 +74,7 @@ else
 fi
 
 # Verify installation
-${HF_CMD} --version
+${HF_CMD} version
 echo ""
 
 # Step 2: Login to Hugging Face
