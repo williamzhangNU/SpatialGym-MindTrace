@@ -67,7 +67,7 @@ def copy_structure_mesh(scene_info_dir, scene_name, output_dir):
     return True
 
 
-def compose_scene(internscenes_root, scene_name, use_texture=True, add_structure=True):
+def compose_scene(internscenes_root, scene_name, use_texture=True, add_floor=True, add_wall=True, add_ceiling=True):
     """Compose GLB scene using official compose_scenes.py logic."""
     BASE_DIR = Path(internscenes_root)
     sys.path.insert(0, str(BASE_DIR))
@@ -101,19 +101,21 @@ def compose_scene(internscenes_root, scene_name, use_texture=True, add_structure
     print(f"[compose] Output directory: {output_dir}")
     
     # Copy StructureMesh BEFORE composing (official code expects it in output dir)
-    if add_structure:
+    # Only copy if at least one structure component is needed
+    if add_floor or add_wall or add_ceiling:
         copy_structure_mesh(cs.SCENE_INFO_DIR, scene_name, str(output_dir))
     
     # Compose scene (use the same module `cs` we already imported above)
     scene_composer = cs.SceneComposer()
     
     print(f"\n[compose] Composing scene: {scene_name}")
+    print(f"[compose] Structure options: floor={add_floor}, wall={add_wall}, ceiling={add_ceiling}")
     scene_composer.compose_one_scene(
         scene_name,
         use_texture=use_texture,
-        add_floor=add_structure,
-        add_wall=add_structure,
-        add_ceiling=add_structure,
+        add_floor=add_floor,
+        add_wall=add_wall,
+        add_ceiling=add_ceiling,
     )
     
     glb_path = output_dir / 'glb_scene.glb'
@@ -172,16 +174,36 @@ def main():
     parser.add_argument('--no-texture', action='store_true',
                         help='Disable texture loading')
     parser.add_argument('--no-structure', action='store_true',
-                        help='Skip floor/wall/ceiling')
+                        help='Skip all structure (floor/wall/ceiling) - shortcut for --no-floor --no-wall --no-ceiling')
+    parser.add_argument('--no-floor', action='store_true',
+                        help='Skip floor')
+    parser.add_argument('--no-wall', action='store_true',
+                        help='Skip wall')
+    parser.add_argument('--no-ceiling', action='store_true',
+                        help='Skip ceiling')
     
     args = parser.parse_args()
+    
+    # Determine structure flags
+    if args.no_structure:
+        # If --no-structure is set, disable all
+        add_floor = False
+        add_wall = False
+        add_ceiling = False
+    else:
+        # Otherwise, use individual flags
+        add_floor = not args.no_floor
+        add_wall = not args.no_wall
+        add_ceiling = not args.no_ceiling
     
     # Compose GLB
     glb_path = compose_scene(
         args.internscenes_root,
         args.scene_name,
         use_texture=not args.no_texture,
-        add_structure=not args.no_structure,
+        add_floor=add_floor,
+        add_wall=add_wall,
+        add_ceiling=add_ceiling,
     )
     
     if not glb_path:

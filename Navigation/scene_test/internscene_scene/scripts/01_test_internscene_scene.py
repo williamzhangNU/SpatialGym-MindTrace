@@ -103,18 +103,90 @@ except Exception as e:
 
 print("✓ Scene loaded successfully!")
 
+# Enhance lighting - increase intensity of existing lights
+print("\n" + "-" * 80)
+print("Enhancing lighting...")
+print("-" * 80)
+
+try:
+    from pxr import UsdLux
+    
+    stage = get_current_stage()
+    lights_enhanced = 0
+    
+    # Find and enhance all lights
+    for prim in stage.Traverse():
+        if "Light" in prim.GetTypeName():
+            lights_enhanced += 1
+            light_type = prim.GetTypeName()
+            path = str(prim.GetPath())
+            
+            # Increase intensity
+            intensity_attr = prim.GetAttribute("inputs:intensity")
+            if intensity_attr:
+                current_intensity = intensity_attr.Get()
+                if current_intensity is None:
+                    current_intensity = 1.0
+                
+                # Increase intensity (multiply by 3-5x for better visibility)
+                new_intensity = current_intensity * 2.0
+                intensity_attr.Set(new_intensity)
+                print(f"  {light_type} at {path}:")
+                print(f"    Intensity: {current_intensity} -> {new_intensity}")
+            
+            # For DomeLight, also increase exposure if available
+            if light_type == "DomeLight":
+                exposure_attr = prim.GetAttribute("inputs:exposure")
+                if exposure_attr:
+                    current_exposure = exposure_attr.Get()
+                    if current_exposure is None:
+                        current_exposure = 0.0
+                    # Increase exposure by 2 stops (add 2.0)
+                    new_exposure = current_exposure + 2.0
+                    exposure_attr.Set(new_exposure)
+                    print(f"    Exposure: {current_exposure} -> {new_exposure}")
+    
+    if lights_enhanced > 0:
+        print(f"\n  ✓ Enhanced {lights_enhanced} lights")
+    else:
+        print("  ⚠ No lights found to enhance")
+        
+except Exception as e:
+    print(f"  ⚠ Could not enhance lights: {e}")
+    import traceback
+    traceback.print_exc()
+
 # Basic scene info
 stage = get_current_stage()
 prim_count = 0
 mesh_count = 0
 light_count = 0
 xform_count = 0
+lights_info = []
+
 for prim in stage.Traverse():
     prim_count += 1
     if prim.IsA(UsdGeom.Mesh):
         mesh_count += 1
     elif "Light" in prim.GetTypeName():
         light_count += 1
+        # Collect light information
+        light_info = {
+            "path": str(prim.GetPath()),
+            "name": prim.GetName(),
+            "type": prim.GetTypeName(),
+            "attributes": {}
+        }
+        # Get all attributes
+        for attr in prim.GetAttributes():
+            attr_name = attr.GetName()
+            try:
+                value = attr.Get()
+                if value is not None:
+                    light_info["attributes"][attr_name] = value
+            except:
+                pass
+        lights_info.append(light_info)
     elif prim.IsA(UsdGeom.Xform):
         xform_count += 1
 
@@ -125,7 +197,27 @@ print(f"Total prims in scene: {prim_count}")
 print(f"  - Meshes: {mesh_count}")
 print(f"  - Xforms: {xform_count}")
 print(f"  - Lights: {light_count}")
-print(f"Scene file size: {os.path.getsize(scene_path) / (1024*1024):.2f} MB")
+
+# Print detailed light information
+if lights_info:
+    print("\n" + "-" * 80)
+    print("Light Prims in Scene:")
+    print("-" * 80)
+    for i, light in enumerate(lights_info, 1):
+        print(f"\nLight {i}:")
+        print(f"  Path: {light['path']}")
+        print(f"  Name: {light['name']}")
+        print(f"  Type: {light['type']}")
+        if light['attributes']:
+            print(f"  Attributes:")
+            for attr_name, attr_value in light['attributes'].items():
+                print(f"    {attr_name}: {attr_value}")
+        else:
+            print(f"  Attributes: (none)")
+else:
+    print("\n⚠ No lights found in scene")
+
+print(f"\nScene file size: {os.path.getsize(scene_path) / (1024*1024):.2f} MB")
 
 # Check if scene has objects (not just structure)
 if mesh_count > 10:  # Structure meshes (floor, wall, ceiling) + objects
