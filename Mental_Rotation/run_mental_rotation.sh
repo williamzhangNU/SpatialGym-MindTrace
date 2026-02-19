@@ -15,4 +15,4 @@ cd "$ISAACSIM_DIR"
 # 运行随机形状
 # /home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/Mental_Rotation/mental_rotation.py --mode random_shape --seed 42 --difficulty 2 --random_rotation
 
-/home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/Mental_Rotation/mental_rotation.py --mode random_shape --seed 41 --difficulty 3 --random_rotation
+/home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/Mental_Rotation/mental_rotation.py --mode random_shape --seed 42 --difficulty 1 --random_rotation
