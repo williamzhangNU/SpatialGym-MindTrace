@@ -18,8 +18,8 @@ def _parse_args():
         help="存放 .glb/.usd 的目录，默认 objaverse++/downloaded_glbs",
     )
     parser.add_argument(
-        "--out-dir",
-        default=None,
+        "--out_dir",
+        default='objaverse++/render_images',
         help="输出图片目录，默认 objaverse++/render_images",
     )
     parser.add_argument(
