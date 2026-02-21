@@ -129,7 +129,7 @@ try:
                     current_intensity = 1.0
                 
                 # Increase intensity (multiply by 3-5x for better visibility)
-                new_intensity = current_intensity * 2.0
+                new_intensity = current_intensity * 4.0
                 intensity_attr.Set(new_intensity)
                 print(f"  {light_type} at {path}:")
                 print(f"    Intensity: {current_intensity} -> {new_intensity}")
