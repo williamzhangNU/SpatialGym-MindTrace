@@ -1,14 +1,31 @@
 #!/usr/bin/env bash
+# setup_isaac.sh — Isaac Sim / Lab setup (run as user; some steps auto-drop root)
+#
+# Installs (all under ~/):
+#   - Miniconda            → ~/miniconda3/
+#   - Conda env            → ~/miniconda3/envs/spatial_gym/   (python 3.11)
+#   - PyTorch              → inside conda env (pip, cu128)
+#   - Isaac Sim binary     → ~/isaacsim/
+#   - Isaac Sim pip pkg    → inside conda env
+#   - Isaac Lab            → ~/IsaacLab/
+#   - objaverse, hf_hub    → inside conda env
+#
+# Also sets:
+#   - VK_ICD_FILENAMES     → conda env activate.d/vulkan_icd.sh (fixes duplicate GPU)
+#
+# Log: ./setup_isaac.log
 set -euo pipefail
 
 ############################################################
 # Colors & logging
 ############################################################
+LOG_FILE="$(pwd)/setup_isaac.log"
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
-log_info()  { echo -e "${BLUE}[INFO]${NC} $*"; }
-log_ok()    { echo -e "${GREEN}[ OK ]${NC} $*"; }
-log_warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
-log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
+_log() { echo -e "$*" | tee -a "$LOG_FILE"; }
+log_info()  { _log "${BLUE}[INFO]${NC} $*"; }
+log_ok()    { _log "${GREEN}[ OK ]${NC} $*"; }
+log_warn()  { _log "${YELLOW}[WARN]${NC} $*"; }
+log_err()   { _log "${RED}[ERR ]${NC} $*"; }
 
 ############################################################
 # Configuration
@@ -162,6 +179,13 @@ cmd_isaacsim_pip() {
   pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
     --extra-index-url https://pypi.nvidia.com
   log_ok "Isaac Sim ${ISAACSIM_VER} pip installed in env '${CONDA_ENV}'"
+
+  # Pin Vulkan ICD to system driver's canonical path to prevent duplicate GPU in Isaac Sim
+  # (pip install drops its own ICD; VK_ICD_FILENAMES overrides all discovery)
+  local activate_d="${CONDA_INSTALL_DIR}/envs/${CONDA_ENV}/etc/conda/activate.d"
+  mkdir -p "$activate_d"
+  echo 'export VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.json' > "$activate_d/vulkan_icd.sh"
+  log_ok "VK_ICD_FILENAMES pinned in '${CONDA_ENV}' activation"
 }
 
 ############################################################

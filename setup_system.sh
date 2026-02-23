@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
+# setup_system.sh — System-level setup (run as root: sudo bash setup_system.sh)
+#
+# Installs:
+#   - AnyDesk              → via apt (/usr/bin/anydesk)
+#   - NVIDIA driver        → via .run installer (/usr/bin/nvidia-smi, /etc/vulkan/icd.d/)
+#
+# Fixes:
+#   - Duplicate Vulkan ICD → removes nvidia ICDs outside /etc/vulkan/icd.d/
+#
+# Log: ./setup_system.log
 set -euo pipefail
 
 ############################################################
 # Colors & logging
 ############################################################
+LOG_FILE="$(pwd)/setup_system.log"
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
-log_info()  { echo -e "${BLUE}[INFO]${NC} $*"; }
-log_ok()    { echo -e "${GREEN}[ OK ]${NC} $*"; }
-log_warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
-log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
+_log() { echo -e "$*" | tee -a "$LOG_FILE"; }
+log_info()  { _log "${BLUE}[INFO]${NC} $*"; }
+log_ok()    { _log "${GREEN}[ OK ]${NC} $*"; }
+log_warn()  { _log "${YELLOW}[WARN]${NC} $*"; }
+log_err()   { _log "${RED}[ERR ]${NC} $*"; }
 
 ############################################################
 # Configuration
@@ -122,21 +134,15 @@ cmd_verify_driver() {
 ############################################################
 cmd_fix_vulkan_icd() {
   need_root
-  local icd dirs=(/etc/vulkan/icd.d /usr/share/vulkan/icd.d
-    /usr/local/share/vulkan/icd.d "/home/${_real_user}/.local/share/vulkan/icd.d")
-  local found=()
-  for icd in "${dirs[@]}"; do
-    [[ -d "$icd" ]] && while IFS= read -r -d '' f; do found+=("$f"); done \
-      < <(find "$icd" -maxdepth 1 -name '*nvidia*icd*.json' -print0 2>/dev/null)
-  done
-  if (( ${#found[@]} <= 1 )); then log_ok "No duplicate NVIDIA Vulkan ICD"; return; fi
-  log_warn "Duplicate NVIDIA ICDs: ${found[*]}"
+  # Remove nvidia ICDs outside /etc/vulkan/icd.d (.run installer's canonical path)
+  # Searches broadly to catch pip/conda installs (e.g. ~/miniconda3/envs/.../share/vulkan/icd.d/)
+  local -a dupes
+  mapfile -t dupes < <(find /usr /home /opt -name '*nvidia*icd*.json' 2>/dev/null)
+  (( ${#dupes[@]} == 0 )) && { log_ok "No duplicate NVIDIA Vulkan ICD"; return; }
+  log_warn "Removing duplicates: ${dupes[*]}"
   local bak="/tmp/vulkan-icd-backup-$(date +%s)"; mkdir -p "$bak"
-  for f in "${found[@]}"; do
-    [[ "$f" == /etc/vulkan/icd.d/* ]] && continue   # keep .run installer's copy
-    cp -a "$f" "$bak"/ && rm -f "$f" && log_warn "Removed $f (backed up)"
-  done
-  log_ok "ICD cleanup done (backup: $bak)"
+  for f in "${dupes[@]}"; do cp -a "$f" "$bak"/ && rm -f "$f"; done
+  log_ok "ICD deduped (backup: $bak)"
 }
 
 cmd_verify_vulkan() {
