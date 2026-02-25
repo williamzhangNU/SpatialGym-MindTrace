@@ -4,15 +4,18 @@ Batch pipeline for InternScenes-Gen:
 
 For each room type, select up to N scenes, then for each scene:
 1) Convert GLB layout to USD using compose_genscene.py (with --no-ceiling)
-2) Compute camera poses (top + two corner views) using render_internscenes_gen_single.py
-3) Render RGB images in Isaac Sim using render_internscenes_gen_images.py
+2) Render RGB images in Isaac Sim using render_internscenes_gen_images.py
+   (camera poses are computed from the USD stage bbox inside the render script)
 
-This script only orchestrates the existing per-scene scripts. It assumes:
+No separate camera-pose step is needed: render_internscenes_gen_images.py opens the USD,
+computes world bbox, derives top + two corner views, and writes camera_poses.json.
+
+Assumes:
 - The "internscenes" conda environment is available for compose_genscene.py
-- Isaac Sim is installed at /home/user/isaacsim and python.sh can be used to run Omniverse scripts
-- Layout_info and Asset_Library for InternScenes-Gen are fully downloaded
+- Isaac Sim at /home/user/isaacsim with python.sh for the render script
+- Layout_info and Asset_Library for InternScenes-Gen are available
 
-Typical usage (from Navigation root):
+Typical usage:
 
     cd /home/user/jingwen/SpatialGym/Navigation/filter_test
 
@@ -22,7 +25,9 @@ Typical usage (from Navigation root):
         --converted-root /home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted \
         --glb2usd-script /home/user/jingwen/SpatialGym/Navigation/data_converter/scene_format_convert/glb2usd.py \
         --room-types bathroom bedroom diningroom kitchen livingroom \
-        --scenes-per-type 10
+        --scenes-per-type 10 \
+        --skip-existing-usd \
+        --skip-existing-renders
 """
 
 import argparse
@@ -35,7 +40,6 @@ NAV_ROOT = Path("/home/user/jingwen/SpatialGym/Navigation").resolve()
 DATA_ROOT = Path("/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen").resolve()
 
 COMPOSE_SCRIPT = NAV_ROOT / "data_converter/datasets/internscenes/compose_genscene.py"
-CAMERA_POSES_SCRIPT = NAV_ROOT / "filter_test/render_internscenes_gen_single.py"
 RENDER_IMAGES_SCRIPT = NAV_ROOT / "filter_test/render_internscenes_gen_images.py"
 ISAAC_PYTHON = Path("/home/user/isaacsim/python.sh")
 
@@ -109,21 +113,7 @@ def process_scene(
         ]
         run(cmd)
 
-    # Step 2: camera poses (always regenerate to keep consistent)
-    print(f"[batch] Computing camera poses for scene {scene_id}")
-    cmd_poses = [
-        "python",
-        str(CAMERA_POSES_SCRIPT),
-        "--scene-id",
-        scene_id,
-        "--converted-root",
-        str(converted_root),
-        "--layout-info-root",
-        str(layout_info_root),
-    ]
-    run(cmd_poses)
-
-    # Step 3: render images in Isaac Sim
+    # Step 2: render images in Isaac Sim (poses are computed from USD bbox inside the script)
     renders_dir.mkdir(parents=True, exist_ok=True)
     top_png = renders_dir / "top.png"
     corner_ne_png = renders_dir / "corner_ne.png"

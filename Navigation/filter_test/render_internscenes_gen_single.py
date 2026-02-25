@@ -73,17 +73,15 @@ def make_camera_poses_from_bounds(
     top_target = [cx, cy, cz]
     top_up = [0.0, 1.0, 0.0]  # Y-up in view plane, Z-up in world
 
-    # Corner views: cameras just inside opposite corners at a medium-high viewpoint,
-    # so they see more of the layout while still being oblique (not pure top-down).
-    corner_cam_z = z_max + 0.9 * max_extent_xy
+    # Corner views: lower height so room content is centered in frame, not at bottom.
+    corner_cam_z = z_max + 0.4 * max_extent_xy
     inset_x = 0.45 * ex
     inset_y = 0.45 * ey
     corner_ne_pos = [cx + inset_x, cy + inset_y, corner_cam_z]
     corner_sw_pos = [cx - inset_x, cy - inset_y, corner_cam_z]
 
-    # Look towards the geometric center but closer to camera height so that
-    # the view is more oblique (looking "out" across the room, not straight down).
-    target_z = cz + 0.8 * ez
+    # Look toward middle-lower part of room so walls/furniture fill the frame.
+    target_z = cz + 0.2 * ez
     corner_target = [cx, cy, target_z]
     corner_up = [0.0, 0.0, 1.0]      # Z-up
 

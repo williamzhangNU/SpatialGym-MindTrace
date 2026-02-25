@@ -10,15 +10,14 @@ This script is meant to be run with Isaac Sim's python:
 
 It expects:
 - USD:
-    /home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/<room_type>/<scene_index>/composed_scene.usd
-- Camera poses JSON (from render_internscenes_gen_single.py):
-    /home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/<room_type>/<scene_index>/renders/camera_poses.json
+    .../Converted/<room_type>/<scene_index>/composed_scene.usd
 
 It will:
 1) Open the USD scene
-2) Add basic lighting (DomeLight + DistantLight) if needed
-3) For each camera pose in camera_poses.json, create a camera and render an RGB image
-4) Save images under:
+2) Compute world bbox of all geometry in the stage and derive camera poses from it
+   (so top/corner views are centered on the actual scene; camera_poses.json is written back)
+3) Add basic lighting (DomeLight + DistantLight) if needed
+4) For each camera (top, corner_ne, corner_sw), render an RGB image and save under:
     Converted/<room_type>/<scene_index>/renders/<view_id>.png
 """
 
@@ -81,7 +80,68 @@ simulation_app = SimulationApp({"headless": args.headless})
 
 import omni.replicator.core as rep  # noqa: E402
 from omni.isaac.core.utils.stage import open_stage, get_current_stage  # noqa: E402
-from pxr import UsdLux, Sdf, Gf  # noqa: E402
+from pxr import Usd, UsdGeom, UsdLux, Sdf, Gf  # noqa: E402
+
+
+def compute_stage_world_bbox(stage) -> tuple:
+    """
+    Compute world-space axis-aligned bounding box of all geometry in the stage.
+    Returns (bounds_min, bounds_max) as lists [x, y, z], or (None, None) if empty/invalid.
+    """
+    bbox_cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_])
+    root = stage.GetPseudoRoot()
+    world_bbox = bbox_cache.ComputeWorldBound(root)
+    r = world_bbox.ComputeAlignedRange()
+    min_pt = r.GetMin()
+    max_pt = r.GetMax()
+    bounds_min = [float(min_pt[0]), float(min_pt[1]), float(min_pt[2])]
+    bounds_max = [float(max_pt[0]), float(max_pt[1]), float(max_pt[2])]
+    if bounds_min[0] > bounds_max[0] or bounds_min[1] > bounds_max[1] or bounds_min[2] > bounds_max[2]:
+        return (None, None)
+    return (bounds_min, bounds_max)
+
+
+def make_camera_poses_from_bounds(
+    bounds_min: List[float],
+    bounds_max: List[float],
+    scene_id: str,
+) -> List[Dict[str, Any]]:
+    """
+    Same logic as render_internscenes_gen_single.make_camera_poses_from_bounds.
+    Returns list of camera dicts with view_id, position, target, up.
+    """
+    cx = (bounds_min[0] + bounds_max[0]) * 0.5
+    cy = (bounds_min[1] + bounds_max[1]) * 0.5
+    cz = (bounds_min[2] + bounds_max[2]) * 0.5
+    ex = bounds_max[0] - bounds_min[0]
+    ey = bounds_max[1] - bounds_min[1]
+    ez = bounds_max[2] - bounds_min[2]
+    max_extent_xy = max(ex, ey)
+    z_min = bounds_min[2]
+    z_max = bounds_max[2]
+
+    top_cam_z = z_max + 1.5 * max_extent_xy  # 2.0 too high
+    top_position = [cx, cy, top_cam_z]
+    top_target = [cx, cy, cz]
+    top_up = [0.0, 1.0, 0.0]
+
+    # Lower corner height so the view is less "from the sky" and room content
+    # sits more in the center of the frame instead of at the bottom.
+    corner_cam_z = z_max + 0.4 * max_extent_xy
+    inset_x = 0.45 * ex
+    inset_y = 0.45 * ey
+    corner_ne_pos = [cx + inset_x, cy + inset_y, corner_cam_z]
+    corner_sw_pos = [cx - inset_x, cy - inset_y, corner_cam_z]
+    # Look toward the middle-lower part of the room so walls/furniture fill the frame.
+    target_z = cz + 0.2 * ez
+    corner_target = [cx, cy, target_z]
+    corner_up = [0.0, 0.0, 1.0]
+
+    return [
+        {"view_id": "top", "position": top_position, "target": top_target, "up": top_up},
+        {"view_id": "corner_ne", "position": corner_sw_pos, "target": corner_target, "up": corner_up},
+        {"view_id": "corner_sw", "position": corner_ne_pos, "target": corner_target, "up": corner_up},
+    ]
 
 
 def read_camera_poses(path: Path) -> Dict[str, Any]:
@@ -106,27 +166,29 @@ def ensure_lights() -> None:
     dome_path = Sdf.Path("/World/FilterTest_DomeLight")
     dome = UsdLux.DomeLight.Define(stage, dome_path)
     dome.CreateIntensityAttr(3.0)  # default 1.0, slightly brighter
-    dome.CreateExposureAttr(9.0)
+    dome.CreateExposureAttr(11.0)  # initial 9.0
     dome.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
     dome.CreateDiffuseAttr(1.0)
     dome.CreateSpecularAttr(1.0)
     print(f"[render-images] Created FilterTest DomeLight at {dome_path}")
 
-    # Distant light similar to /OmniKit_Viewport_LightRig/Lights/DistantLight
+    # Distant light: must use Xformable.AddRotateXYZOp() so the rotation is in the
+    # xform stack (xformOpOrder). Otherwise the light stays at identity and shadows
+    # are straight down. (55, 0, 135) matches Omniverse viewport default for side shadows.
     dist_path = Sdf.Path("/World/FilterTest_DistantLight")
     dist = UsdLux.DistantLight.Define(stage, dist_path)
     dist.CreateIntensityAttr(2.5)  # default 1.0, slightly brighter
-    dist.CreateExposureAttr(10.0)
+    dist.CreateExposureAttr(12.0)  # initial 10.0
     dist.CreateAngleAttr(0.53)
     dist.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
 
-    # Match the default orientation approximately: rotateXYZ = (55, 0, 135)
-    xform_prim = stage.GetPrimAtPath(dist_path)
-    if xform_prim:
-        rot_attr = xform_prim.GetAttribute("xformOp:rotateXYZ")
-        if not rot_attr:
-            rot_attr = xform_prim.CreateAttribute("xformOp:rotateXYZ", Sdf.ValueTypeNames.Float3)
-        rot_attr.Set(Gf.Vec3f(55.0, 0.0, 135.0))
+    DISTANT_LIGHT_ROTATE_XYZ = (25.0, 0.0, 160.0)  # pitch, 0, yaw (degrees) for diagonal shadows
+    dist_prim = stage.GetPrimAtPath(dist_path)
+    if dist_prim:
+        xform = UsdGeom.Xformable(dist_prim)
+        if not dist_prim.HasAttribute("xformOp:rotateXYZ"):
+            xform.AddRotateXYZOp()
+        dist_prim.GetAttribute("xformOp:rotateXYZ").Set(Gf.Vec3f(*DISTANT_LIGHT_ROTATE_XYZ))
 
     print(f"[render-images] Created FilterTest DistantLight at {dist_path}")
 
@@ -205,17 +267,11 @@ def main() -> None:
         raise FileNotFoundError(f"USD file not found for scene {scene_id}: {usd_path}")
 
     renders_dir = scene_dir / args.renders_subdir
+    renders_dir.mkdir(parents=True, exist_ok=True)
     camera_poses_path = renders_dir / args.camera_poses_name
-
-    if not camera_poses_path.exists():
-        raise FileNotFoundError(
-            f"Camera poses JSON not found for scene {scene_id}: {camera_poses_path}\n"
-            f"Please run render_internscenes_gen_single.py first."
-        )
 
     print(f"[render-images] Scene id: {scene_id}")
     print(f"[render-images] USD path: {usd_path}")
-    print(f"[render-images] Camera poses: {camera_poses_path}")
 
     # Open stage
     if not open_stage(str(usd_path)):
@@ -224,19 +280,48 @@ def main() -> None:
     # Ensure we have some basic lighting
     ensure_lights()
 
+    # Compute camera poses from the actual USD stage bbox so the view is centered
+    # on the rendered geometry (avoids StructureMesh vs composed-scene mismatch).
+    stage = get_current_stage()
+    bounds_min, bounds_max = compute_stage_world_bbox(stage)
+    if bounds_min is not None and bounds_max is not None:
+        cameras = make_camera_poses_from_bounds(bounds_min, bounds_max, scene_id)
+        cx = (bounds_min[0] + bounds_max[0]) * 0.5
+        cy = (bounds_min[1] + bounds_max[1]) * 0.5
+        cz = (bounds_min[2] + bounds_max[2]) * 0.5
+        print(f"[render-images] Camera poses from USD stage bbox; center=({cx:.2f}, {cy:.2f}, {cz:.2f})")
+        # Write back so camera_poses.json stays in sync with what we rendered
+        import json
+        ex = bounds_max[0] - bounds_min[0]
+        ey = bounds_max[1] - bounds_min[1]
+        ez = bounds_max[2] - bounds_min[2]
+        poses = {
+            "scene_id": scene_id,
+            "bbox": {"min": bounds_min, "max": bounds_max, "center": [cx, cy, cz], "extents": [ex, ey, ez]},
+            "cameras": cameras,
+        }
+        with camera_poses_path.open("w", encoding="utf-8") as f:
+            json.dump(poses, f, indent=2)
+    else:
+        # Fallback: use precomputed camera_poses.json if stage bbox was empty
+        if not camera_poses_path.exists():
+            raise FileNotFoundError(
+                f"Stage has no geometry bbox and no camera poses file: {camera_poses_path}"
+            )
+        poses = read_camera_poses(camera_poses_path)
+        cameras = poses.get("cameras", [])
+        print(f"[render-images] Using camera poses from {camera_poses_path}")
+
+    if not cameras:
+        print(f"[render-images] No cameras to render")
+        simulation_app.close()
+        return
+
     # Configure replicator to capture on explicit orchestrator steps (not on Play)
     carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
 
     # Initialize replicator rendering pipeline
     rep.orchestrator.preview()
-
-    # Read camera poses
-    poses = read_camera_poses(camera_poses_path)
-    cameras = poses.get("cameras", [])
-    if not cameras:
-        print(f"[render-images] No cameras found in {camera_poses_path}")
-        simulation_app.close()
-        return
 
     # Render each view
     for cam in cameras:
