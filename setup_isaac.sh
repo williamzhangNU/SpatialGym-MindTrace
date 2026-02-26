@@ -184,8 +184,16 @@ cmd_isaacsim_pip() {
   # (pip install drops its own ICD; VK_ICD_FILENAMES overrides all discovery)
   local activate_d="${CONDA_INSTALL_DIR}/envs/${CONDA_ENV}/etc/conda/activate.d"
   mkdir -p "$activate_d"
-  echo 'export VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.json' > "$activate_d/vulkan_icd.sh"
-  log_ok "VK_ICD_FILENAMES pinned in '${CONDA_ENV}' activation"
+  # Dynamically locate the system ICD: prefer /usr/share/vulkan/icd.d (default for .run installer),
+  # fall back to /etc/vulkan/icd.d (legacy/override path).
+  local icd_file
+  icd_file="$(find /usr/share/vulkan/icd.d /etc/vulkan/icd.d -name '*nvidia*icd*.json' 2>/dev/null | head -1 || true)"
+  if [[ -n "${icd_file}" ]]; then
+    echo "export VK_ICD_FILENAMES=${icd_file}" > "$activate_d/vulkan_icd.sh"
+    log_ok "VK_ICD_FILENAMES pinned to ${icd_file} in '${CONDA_ENV}' activation"
+  else
+    log_warn "System NVIDIA ICD not found under /usr/share/vulkan/icd.d or /etc/vulkan/icd.d; VK_ICD_FILENAMES not set"
+  fi
 }
 
 ############################################################

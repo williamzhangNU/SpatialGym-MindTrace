@@ -134,10 +134,16 @@ cmd_verify_driver() {
 ############################################################
 cmd_fix_vulkan_icd() {
   need_root
-  # Remove nvidia ICDs outside /etc/vulkan/icd.d (.run installer's canonical path)
+  # Remove nvidia ICDs outside the two canonical system paths:
+  #   /usr/share/vulkan/icd.d/   ← .run installer default
+  #   /etc/vulkan/icd.d/         ← legacy / override location
   # Searches broadly to catch pip/conda installs (e.g. ~/miniconda3/envs/.../share/vulkan/icd.d/)
   local -a dupes
-  mapfile -t dupes < <(find /usr /home /opt -name '*nvidia*icd*.json' 2>/dev/null)
+  mapfile -t dupes < <(
+    find /usr /home /opt -name '*nvidia*icd*.json' 2>/dev/null \
+      | grep -v '^/usr/share/vulkan/icd\.d/' \
+      | grep -v '^/etc/vulkan/icd\.d/'
+  )
   (( ${#dupes[@]} == 0 )) && { log_ok "No duplicate NVIDIA Vulkan ICD"; return; }
   log_warn "Removing duplicates: ${dupes[*]}"
   local bak="/tmp/vulkan-icd-backup-$(date +%s)"; mkdir -p "$bak"
