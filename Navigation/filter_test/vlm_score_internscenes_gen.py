@@ -49,8 +49,7 @@ class SceneScores:
 # Prompt template
 ###############################################################################
 
-
-RUBRIC_TEXT = """
+'''  # duplicate of RUBRIC_TEXT
 You are evaluating indoor scenes for a spatial navigation benchmark in Isaac Sim.
 
 Each scene is a single indoor room rendered from three views:
@@ -70,6 +69,11 @@ For each dimension:
 - Provide a short, precise explanation (1 sentence)
 - Base your judgment only on visible evidence
 - If uncertain, mention the uncertainty
+'''
+
+# Dimension definitions only; role, task, and "be strict" are in the user prompt.
+RUBRIC_TEXT = """
+Evaluation is in three categories with six dimensions. For each: score 1–10, one short reason; judge only on visible evidence.
 
 ---------------------------------------
 SCENE-LEVEL
@@ -152,14 +156,6 @@ Consider:
 - Avoidance of excessive blockage
 
 Higher score means better navigability.
-
----------------------------------------
-
-General Instructions:
-- Be strict and consistent.
-- Use the full 1–10 scale when appropriate.
-- Do not assume hidden geometry; judge only what is visible.
-- Avoid giving uniformly high scores.
 """
 
 
@@ -180,12 +176,8 @@ def build_user_prompt(
 ) -> str:
     """Build the user prompt including rubric, JSON template and an example."""
 
-    template = {
-        "dataset": "internscenes-gen",
-        "room_type": "bathroom",
-        "room_topology": "single-room",
-        "scene_id": "bathroom/0",
-        "usd_path": "/abs/path/to/Converted/bathroom/0/composed_scene.usd",
+    # VLM only outputs scores + overall_comment; we fill in dataset, room_type, scene_id, usd_path ourselves.
+    output_template = {
         "scores": {
             "structural_complexity": {"score": 7, "reason": "Short reason here."},
             "structural_plausibility": {"score": 8, "reason": "Short reason here."},
@@ -217,12 +209,11 @@ Use the following rubric and instructions:
 {RUBRIC_TEXT}
 
 Output format:
-- Respond with a single JSON object.
-- Do NOT include any extra keys.
+- Respond with a single JSON object containing only "scores" and "overall_comment". Do NOT include dataset, room_type, scene_id, or usd_path.
 - Do NOT add any commentary outside the JSON.
 
 The JSON must have exactly this structure:
-{json.dumps(template, indent=2)}
+{json.dumps(output_template, indent=2)}
 
 Now produce your scores and reasons for this specific scene.
 Remember:
@@ -365,23 +356,20 @@ def call_vlm_api(
 ###############################################################################
 
 
-def load_and_validate_scores(raw_json: str) -> SceneScores:
-    """Parse the model JSON output and validate it matches the expected schema."""
+def load_and_validate_scores(
+    raw_json: str,
+    dataset: str,
+    room_type: str,
+    room_topology: str,
+    scene_id: str,
+    usd_path: str,
+) -> SceneScores:
+    """Parse VLM output (scores + overall_comment only) and merge with our metadata."""
     data = json.loads(raw_json)
-
-    # Basic keys
-    required_top_keys = {
-        "dataset",
-        "room_type",
-        "room_topology",
-        "scene_id",
-        "usd_path",
-        "scores",
-        "overall_comment",
-    }
+    required_top_keys = {"scores", "overall_comment"}
     missing = required_top_keys - set(data.keys())
     if missing:
-        raise ValueError(f"Missing top-level keys in VLM output: {missing}")
+        raise ValueError(f"Missing keys in VLM output: {missing}")
 
     scores_dict_raw = data["scores"]
     required_score_keys = [
@@ -392,7 +380,6 @@ def load_and_validate_scores(raw_json: str) -> SceneScores:
         "object_plausibility",
         "traversable_space",
     ]
-
     scores: Dict[str, ScoreDetail] = {}
     for key in required_score_keys:
         if key not in scores_dict_raw:
@@ -408,16 +395,15 @@ def load_and_validate_scores(raw_json: str) -> SceneScores:
             raise ValueError(f"Reason for '{key}' must be a non-empty string.")
         scores[key] = ScoreDetail(score=score, reason=reason.strip())
 
-    scene_scores = SceneScores(
-        dataset=str(data["dataset"]),
-        room_type=str(data["room_type"]),
-        room_topology=str(data["room_topology"]),
-        scene_id=str(data["scene_id"]),
-        usd_path=str(data["usd_path"]),
+    return SceneScores(
+        dataset=dataset,
+        room_type=room_type,
+        room_topology=room_topology,
+        scene_id=scene_id,
+        usd_path=usd_path,
         scores=scores,
         overall_comment=str(data["overall_comment"]).strip(),
     )
-    return scene_scores
 
 
 def score_single_scene(
@@ -462,7 +448,14 @@ def score_single_scene(
         model=model,
         api_key=api_key,
     )
-    scores = load_and_validate_scores(raw_json)
+    scores = load_and_validate_scores(
+        raw_json,
+        dataset=dataset,
+        room_type=room_type,
+        room_topology=room_topology,
+        scene_id=scene_id,
+        usd_path=str(usd_path),
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as f:
