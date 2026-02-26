@@ -11,21 +11,23 @@ DEFAULT_OUT_JSON = os.path.join(SCRIPT_DIR, "select_object_results.json")
 
 GEMINI_MODEL = "gemini-2.5-flash"
 
-PROMPT = """You are evaluating a 3D-rendered object image for a single-object dataset.
+PROMPT = """You are evaluating a 3D-rendered object for a single-object dataset. You are given **three images**: view0, view1, and view2 — they are three different viewpoints of the **same object**.
 
-Look at the image and:
+**Context**: Each image may show coordinate axes (X/Y/Z arrows or lines) for reference only — **ignore the axes; they do not count as an object**. Only evaluate the main 3D object (the mesh) across all three views.
+
+Look at all three images and:
 
 1) **Object category**: Identify the primary object category (e.g. chair, cup, car, table, lamp, animal, plant, toy, tool, vehicle, furniture, appliance). Use a short, common noun. If unclear, use "unknown".
 
 2) **Pass / Fail**: Decide whether this sample should be **accepted** (true) or **rejected** (false) for a clean single-object dataset. Accept only if ALL of the following hold:
-   - The object has a **regular, well-defined shape** (not broken, overly abstract, blurry, or messy).
+   - The main object (ignore axes) has a **regular, well-defined shape** (not broken, overly abstract, blurry, or messy).
    - The **category is clear and unambiguous** (not a vague or mixed object).
-   - The image shows **exactly one object** (no multi-object scenes, no composite or merged objects).
+   - Aside from the reference axes, the image shows **exactly one object** (no multi-object scenes, no composite or merged objects).
 
 Output your answer as exactly one valid JSON object, with no other text or markdown:
 {"category": "<category>", "pass": <true or false>, "reason": "<brief explanation in one sentence>"}
 
-Example: {"category": "chair", "pass": true, "reason": "Single clear chair with regular shape."}
+Example: {"category": "chair", "pass": true, "reason": "Single clear chair with regular shape; axes are reference only."}
 """
 
 
@@ -65,29 +67,26 @@ def extract_json_from_response(text: str) -> dict:
     return {}
 
 
-def analyze_image(client, model: str, image_path: str, prompt: str) -> dict:
-    """Call Gemini with one image; return dict with category, pass, reason (and raw if needed)."""
-    from google import genai
+def analyze_three_views(client, model: str, image_paths: list, prompt: str) -> dict:
+    """Call Gemini with three images (view0, view1, view2); return dict with category, pass, reason."""
     from google.genai import types
 
-    with open(image_path, "rb") as f:
-        image_bytes = f.read()
+    contents = [prompt]
+    for path in image_paths:
+        with open(path, "rb") as f:
+            contents.append(types.Part.from_bytes(data=f.read(), mime_type="image/png"))
 
     response = client.models.generate_content(
         model=model,
-        contents=[
-            prompt,
-            types.Part.from_bytes(data=image_bytes, mime_type="image/png"),
-        ],
+        contents=contents,
     )
     text = response.text if hasattr(response, "text") and response.text else str(response)
     parsed = extract_json_from_response(text)
-    out = {
+    return {
         "category": parsed.get("category", "unknown"),
         "pass": bool(parsed.get("pass", False)),
         "reason": parsed.get("reason", "") or text[:200],
     }
-    return out
 
 
 def main():
@@ -107,34 +106,46 @@ def main():
         print(f"Error: Not a directory: {images_dir}", file=sys.stderr)
         sys.exit(1)
 
-    paths = sorted(
-        [os.path.join(images_dir, f) for f in os.listdir(images_dir) if f.lower().endswith(".png")]
-    )
-    if args.limit > 0:
-        paths = paths[: args.limit]
+    # 与 render.py 一致：render_images/{stem}/view0.png, view1.png, view2.png；需 3 个视角都在
+    def has_three_views(stem):
+        d = os.path.join(images_dir, stem)
+        return (
+            os.path.isdir(d)
+            and os.path.isfile(os.path.join(d, "view0.png"))
+            and os.path.isfile(os.path.join(d, "view1.png"))
+            and os.path.isfile(os.path.join(d, "view2.png"))
+        )
 
-    if not paths:
-        print(f"No PNG files in {images_dir}")
+    stems = sorted([d for d in os.listdir(images_dir) if has_three_views(d)])
+    if args.limit > 0:
+        stems = stems[: args.limit]
+
+    if not stems:
+        print(f"No object folders with view0.png, view1.png, view2.png in {images_dir}")
         return
 
     from google import genai
     client = genai.Client(api_key=api_key)
 
     results = []
-    for i, path in enumerate(paths):
-        stem = os.path.splitext(os.path.basename(path))[0]
-        print(f"[{i+1}/{len(paths)}] {os.path.basename(path)} ... ", end="", flush=True)
+    for i, stem in enumerate(stems):
+        paths = [
+            os.path.join(images_dir, stem, "view0.png"),
+            os.path.join(images_dir, stem, "view1.png"),
+            os.path.join(images_dir, stem, "view2.png"),
+        ]
+        print(f"[{i+1}/{len(stems)}] {stem} (view0, view1, view2) ... ", end="", flush=True)
         try:
-            row = analyze_image(client, GEMINI_MODEL, path, PROMPT)
+            row = analyze_three_views(client, GEMINI_MODEL, paths, PROMPT)
             row["image_id"] = stem
-            row["filename"] = os.path.basename(path)
+            row["image_path"] = f"{stem}/view0,view1,view2"
             results.append(row)
             print(f"category={row['category']} pass={row['pass']}")
         except Exception as e:
             print(f"Error: {e}")
             results.append({
                 "image_id": stem,
-                "filename": os.path.basename(path),
+                "image_path": f"{stem}/view0,view1,view2",
                 "category": "unknown",
                 "pass": False,
                 "reason": str(e),
@@ -153,7 +164,7 @@ def main():
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(out_data, f, ensure_ascii=False, indent=2)
 
-    print(f"\nWrote {out_path} (passed: {out_data['passed']}/{out_data['total']})")
+        print(f"\nWrote {out_path} (passed: {out_data['passed']}/{out_data['total']})")
 
 
 if __name__ == "__main__":

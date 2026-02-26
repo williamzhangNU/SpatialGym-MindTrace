@@ -189,10 +189,21 @@ def main():
 
     carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
 
-    # 相机与 mental_rotation 一致：512x512，位置 (4,4,4)，看向 (0,0,base_height)
+    # 3 个视角：同高度绕物体 120° 分布，看向 (0, 0, base_height)
     look_at = (0.0, 0.0, BASE_HEIGHT)
-    cam = rep.create.camera(position=(4, 4, 4), look_at=look_at)
-    rp = rep.create.render_product(cam, (768, 768))
+    # 视角 0: (4,4,4)；视角 1:  azimuth +120°；视角 2: azimuth +240°
+    r_xy = 4 * (2 ** 0.5)  # 水平半径，与 (4,4,4) 一致
+    z_cam = 4.0
+    _az = [np.pi / 4, np.pi / 4 + 2 * np.pi / 3, np.pi / 4 + 4 * np.pi / 3]
+    CAM_POSITIONS = [
+        (float(r_xy * np.cos(a)), float(r_xy * np.sin(a)), z_cam) for a in _az
+    ]
+    NUM_VIEWS = len(CAM_POSITIONS)
+    cams = [rep.create.camera(position=pos, look_at=look_at) for pos in CAM_POSITIONS]
+    rps = [rep.create.render_product(cam, (768, 768)) for cam in cams]
+    rgb_annots = [rep.AnnotatorRegistry.get_annotator("rgb") for _ in range(NUM_VIEWS)]
+    for i, ann in enumerate(rgb_annots):
+        ann.attach(rps[i])
 
     # 光源与 mental_rotation 一致
     rep.create.light(position=(4, 4, 4), intensity=500, color=(1.0, 1.0, 1.0))
@@ -202,13 +213,21 @@ def main():
     rep.create.light(position=(3, -2, 3), intensity=200, color=(1.0, 1, 1))
 
     rep.orchestrator.preview()
-    rgb_annot = rep.AnnotatorRegistry.get_annotator("rgb")
-    rgb_annot.attach(rp)
-
+    # 在 SimulationApp 启动后再导入，避免 isaacsim.core 未就绪
+    if mental_rotation_dir not in sys.path:
+        sys.path.insert(0, mental_rotation_dir)
+    from Mental_Rotation.create_objects import create_xyz_axes
+    x_axis, y_axis, z_axis = create_xyz_axes(
+        my_world, axis_length=2.0, axis_radius=0.05, base_height=BASE_HEIGHT, origin=look_at
+    )
     for i, asset_path in enumerate(assets):
         stem = os.path.splitext(os.path.basename(asset_path))[0]
-        out_path = os.path.join(OUT_DIR, f"{stem}.png")
-        print(f"[{i+1}/{len(assets)}] {os.path.basename(asset_path)} -> {out_path}")
+        print(f"[{i+1}/{len(assets)}] {os.path.basename(asset_path)}")
+        id_path = os.path.join(OUT_DIR, stem)
+        if os.path.exists(id_path):
+            if os.path.exists(os.path.join(id_path, "view0.png")) and os.path.exists(os.path.join(id_path, "view1.png")) and os.path.exists(os.path.join(id_path, "view2.png")):
+                print(f"  已存在: {id_path}")
+                continue
 
         try:
             xform = _load_one_object(my_world, asset_path)
@@ -226,13 +245,17 @@ def main():
             simulation_app.update()
 
         rep.orchestrator.step(rt_subframes=4)
-        rgb_data = rgb_annot.get_data()
-        if hasattr(rgb_data, "cpu"):
-            rgb_data = rgb_data.cpu().numpy()
-        elif not isinstance(rgb_data, np.ndarray):
-            rgb_data = np.array(rgb_data)
-        img = Image.fromarray(rgb_data)
-        img.save(out_path)
+        os.makedirs(os.path.join(OUT_DIR, stem), exist_ok=True)
+        for v in range(NUM_VIEWS):
+            rgb_data = rgb_annots[v].get_data()
+            if hasattr(rgb_data, "cpu"):
+                rgb_data = rgb_data.cpu().numpy()
+            elif not isinstance(rgb_data, np.ndarray):
+                rgb_data = np.array(rgb_data)
+            img = Image.fromarray(rgb_data)
+            out_path_v = os.path.join(OUT_DIR, f"{stem}",f"view{v}.png")
+            img.save(out_path_v)
+        print(f"  -> {stem}/view0.png, {stem}/view1.png, {stem}/view2.png")
 
         _remove_object(my_world, xform)
 
