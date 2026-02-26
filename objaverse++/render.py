@@ -19,7 +19,7 @@ def _parse_args():
     )
     parser.add_argument(
         "--out_dir",
-        default='objaverse++/render_images',
+        default='/home/user/isaacsim/SpatialGym/objaverse++/render_images',
         help="输出图片目录，默认 objaverse++/render_images",
     )
     parser.add_argument(
@@ -50,7 +50,7 @@ from isaacsim.core.prims import SingleXFormPrim
 from PIL import Image
 
 # GLB/glTF 默认 Y-up，Isaac Sim 为 Z-up。绕 X 轴 -90° 使物体“立正”
-_Y_UP_TO_Z_UP_EULER = np.array([[-90, 0, 0]], dtype=np.float64)
+_Y_UP_TO_Z_UP_EULER = np.array([[0, 0, 0]], dtype=np.float64)
 _Y_UP_TO_Z_UP_QUAT = euler_angles_to_quats(_Y_UP_TO_Z_UP_EULER, degrees=True)
 if _Y_UP_TO_Z_UP_QUAT.ndim > 1:
     _Y_UP_TO_Z_UP_QUAT = _Y_UP_TO_Z_UP_QUAT[0]
@@ -83,14 +83,26 @@ GLB_DIR = os.path.abspath(ARGS.glb_dir or os.path.join(script_dir, "downloaded_g
 OUT_DIR = os.path.abspath(ARGS.out_dir or os.path.join(script_dir, "render_images"))
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# 添加 Mental_Rotation 以便复用逻辑
-mental_rotation_dir = os.path.join(parent_dir, "Mental_Rotation")
-if mental_rotation_dir not in sys.path:
-    sys.path.insert(0, mental_rotation_dir)
+# 添加 SpatialGym 到 path，以便 from Mental_Rotation.create_objects 能找到包
+spatial_gym_dir = parent_dir  # SpatialGym
+if spatial_gym_dir not in sys.path:
+    sys.path.insert(0, spatial_gym_dir)
 
 BASE_HEIGHT = 1.0
 PRIM_PATH = "/World/ObjaverseObject_0"
 OBJECT_NAME = "objaverse_object_0"
+
+
+def _wait_for_stage_loaded(max_iters: int = 2000):
+    """阻塞等待当前 stage 里所有资源加载完成，避免 bbox / 渲染拿到旧资产或空场景。"""
+    ctx = omni.usd.get_context()
+    for _ in range(max_iters):
+        _, _, pending = ctx.get_stage_loading_status()
+        if pending == 0:
+            return
+        # 驱动一次 Kit 更新，让加载过程推进
+        simulation_app.update()
+    print("[warn] Stage 仍有资源未加载完成（已达到最大等待步数）")
 
 
 def _compute_bbox_scale_and_center(prim_path: str) -> tuple:
@@ -143,6 +155,8 @@ def _list_assets(dir_path):
 def _load_one_object(world, asset_path):
     """加载一个资产到场景并返回 xform。按 bbox 等比例缩放，并平移到统一位置 (0, 0, BASE_HEIGHT) 为几何中心。"""
     add_reference_to_stage(usd_path=asset_path, prim_path=PRIM_PATH)
+    # 等待新引用的资产真正加载完成，避免 bbox 读到上一个资产的数据
+    _wait_for_stage_loaded()
     uniform_scale, bbox_center = _compute_bbox_scale_and_center(PRIM_PATH)
     scale = np.array([uniform_scale, uniform_scale, uniform_scale], dtype=np.float64)
     # 缩放后几何中心在局部空间为 scale * bbox_center，再经朝向旋转到世界空间
@@ -214,8 +228,8 @@ def main():
 
     rep.orchestrator.preview()
     # 在 SimulationApp 启动后再导入，避免 isaacsim.core 未就绪
-    if mental_rotation_dir not in sys.path:
-        sys.path.insert(0, mental_rotation_dir)
+    if spatial_gym_dir not in sys.path:
+        sys.path.insert(0, spatial_gym_dir)
     from Mental_Rotation.create_objects import create_xyz_axes
     x_axis, y_axis, z_axis = create_xyz_axes(
         my_world, axis_length=2.0, axis_radius=0.05, base_height=BASE_HEIGHT, origin=look_at
@@ -234,6 +248,9 @@ def main():
         except Exception as e:
             print(f"  加载失败: {e}")
             continue
+
+        # 再次确保与该资产相关的加载任务全部完成（大资产可能仍在 streaming）
+        _wait_for_stage_loaded()
 
         wait_steps = 200
         for _ in range(wait_steps):

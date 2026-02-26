@@ -40,7 +40,7 @@ print(f"筛选后的数据量: {len(select_data)}")
 
 # 随机选择5个对象
 random.seed(42)  # 设置随机种子以便结果可复现
-save_sum=1000
+save_sum=10
 # selected_items = random.sample(select_data, min(save_sum, len(select_data)))
 
 selected_items = select_data[:save_sum]
