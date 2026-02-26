@@ -218,3 +218,5 @@ reboot
 # 安装objaverse和huggingface_hub
 pip install -U objaverse huggingface_hub
 
+wget https://huggingface.co/datasets/cindyxl/ObjaversePlusPlus/resolve/main/annotated_800k.json
+mv annotated_800k.json /home/user/isaacsim/SpatialGym/objaverse++/annotated_800k.json
