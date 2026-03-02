@@ -212,7 +212,7 @@ cmd_isaaclab() {
     git clone https://github.com/isaac-sim/IsaacLab.git "${ISAACLAB_DIR}"
   fi
   # install to current conda env
-  cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh && yes | ./isaaclab.sh --install
+  cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh && { yes || true; } | ./isaaclab.sh --install
   log_ok "Isaac Lab installed at ${ISAACLAB_DIR}"
 }
 
