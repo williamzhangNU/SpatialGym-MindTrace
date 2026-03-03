@@ -2,16 +2,17 @@
 # setup_isaac.sh — Isaac Sim / Lab setup (run as user; some steps auto-drop root)
 #
 # Installs (all under ~/):
-#   - Miniconda            → ~/miniconda3/
+#   - Miniconda            → ~/miniconda3/  (+ ToS acceptance for main & r channels)
 #   - Conda env            → ~/miniconda3/envs/spatial_gym/   (python 3.11)
-#   - PyTorch              → inside conda env (pip, cu128)
-#   - Isaac Sim binary     → ~/isaacsim/
-#   - Isaac Sim pip pkg    → inside conda env
-#   - Isaac Lab            → ~/IsaacLab/
+#   - PyTorch + torchvision → inside conda env (pip, cu128)
+#   - Isaac Sim binary     → ~/isaacsim/   (+ post_install.sh)
+#   - Isaac Sim pip pkg    → inside conda env (isaacsim[all,extscache])
+#   - Isaac Lab            → ~/IsaacLab/   (git clone + ./isaaclab.sh --install)
 #   - objaverse, hf_hub    → inside conda env
 #
 # Also sets:
-#   - VK_ICD_FILENAMES     → conda env activate.d/vulkan_icd.sh (fixes duplicate GPU)
+#   - VK_ICD_FILENAMES     → conda env activate.d/vulkan_icd.sh
+#                             (pins system NVIDIA ICD to prevent duplicate GPU)
 #
 # Log: ./setup_isaac.log
 set -euo pipefail
