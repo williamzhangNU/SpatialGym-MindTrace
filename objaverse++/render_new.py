@@ -13,6 +13,7 @@ def _parse_args():
     parser = argparse.ArgumentParser(description="渲染 Objaverse++ 物体为单张图片")
     parser.add_argument(
         "--render_num",
+        type=int,
         default=10,
         help="渲染数量，默认 2",
     )
@@ -71,6 +72,10 @@ def main():
     for uid, local_path in downloaded_objects.items():
         print(f"  ✓ {uid}: {local_path}")
         filename = os.path.basename(local_path)
+        render_path = os.path.join(RENDER_DIR, uid)
+        if os.path.exists(render_path):
+            print(f"  已存在: {render_path}")
+            continue
         dest_path = os.path.join(TEMP_DIR, filename)
         shutil.copy2(local_path, dest_path)
         print(f"    已复制到: {dest_path}")

@@ -92,6 +92,23 @@ BASE_HEIGHT = 1.0
 PRIM_PATH = "/World/ObjaverseObject_0"
 OBJECT_NAME = "objaverse_object_0"
 
+def _add_overlay_ground_plane_no_grid():
+    """在默认地面上方加一层无网格的简单平面，用来遮住网格线。"""
+    size = 30.0
+    z = 0.01  # 稍微抬高，避免和默认地面 Z-fighting
+    # 近似 Isaac 默认地面的蓝色
+    color = (0.25, 0.35, 0.7)
+
+    plane = rep.create.plane(
+        position=(0.0, 0.0, z),
+        scale=(size, size, 1.0),
+    )
+    mat = rep.create.material_omnipbr(
+        diffuse=color,
+    )
+    with plane:
+        rep.modify.material(mat)
+
 
 def _wait_for_stage_loaded(max_iters: int = 2000):
     """阻塞等待当前 stage 里所有资源加载完成，避免 bbox / 渲染拿到旧资产或空场景。"""
@@ -198,7 +215,9 @@ def main():
 
     print(f"创建世界...")
     my_world = World(stage_units_in_meters=1.0)
+    # 先添加默认地面，再用一层无网格平面遮住默认网格
     my_world.scene.add_default_ground_plane()
+    _add_overlay_ground_plane_no_grid()
     my_world.reset()
 
     carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)

@@ -58,3 +58,4 @@ htmlcov/
 
 # Render outputs
 render_images/
+*glbs*/
