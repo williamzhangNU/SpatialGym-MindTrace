@@ -3,6 +3,8 @@
 #
 # Installs:
 #   - NVIDIA driver        → via .run installer (/usr/bin/nvidia-smi)
+#   - Vulkan loader        → libvulkan1 from LunarG SDK (Ubuntu 22.04's 1.3.204 is
+#                             too old for 580.x drivers → ERROR_INCOMPATIBLE_DRIVER)
 #
 # Fixes:
 #   - Duplicate Vulkan ICD → removes nvidia ICDs outside /usr/share/ and /etc/vulkan/
@@ -20,6 +22,7 @@ log_err()   { echo -e "${RED}[ERR ]${NC} $*"; }
 
 DRIVER_MAJOR="${DRIVER_MAJOR:-580}"
 DRIVER_VERSION="${DRIVER_VERSION:-580.95.05}"
+VULKAN_SDK_VER="${VULKAN_SDK_VER:-1.4.304}"
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
 need_root() { [[ $EUID -eq 0 ]] || { log_err "Run as root: sudo bash $0"; exit 1; }; }
@@ -65,11 +68,44 @@ cmd_driver() {
   rm -f "${run_path}"
   log_ok "NVIDIA driver ${DRIVER_VERSION} installed"
 
+  cmd_upgrade_vulkan
   cmd_fix_vulkan_icd
 
   if lsmod | grep -q nouveau; then
     log_warn "Reboot required (nouveau still loaded)"
   fi
+}
+
+############################################################
+# Upgrade Vulkan loader (libvulkan1)
+# Ubuntu 22.04 ships 1.3.204 which is too old for 580.x drivers.
+# Pull a newer version from the LunarG Vulkan SDK repo.
+############################################################
+cmd_upgrade_vulkan() {
+  need_root
+
+  local cur_ver
+  cur_ver="$(dpkg-query -W -f='${Version}' libvulkan1 2>/dev/null || echo "none")"
+  log_info "Current libvulkan1 version: ${cur_ver}"
+
+  # Add LunarG Vulkan SDK repo
+  local codename
+  codename="$(lsb_release -cs 2>/dev/null || echo jammy)"
+  local keyring="/etc/apt/keyrings/lunarg-signing-key-pub.asc"
+  local list="/etc/apt/sources.list.d/lunarg-vulkan.list"
+
+  if [[ ! -f "${keyring}" ]]; then
+    log_info "Adding LunarG Vulkan SDK repo (${VULKAN_SDK_VER}) …"
+    mkdir -p /etc/apt/keyrings
+    wget -qO "${keyring}" https://packages.lunarg.com/lunarg-signing-key-pub.asc
+  fi
+
+  echo "deb [signed-by=${keyring}] https://packages.lunarg.com/vulkan/${VULKAN_SDK_VER}/ ${codename} main" \
+    > "${list}"
+
+  apt-get update -y
+  apt-get install -y libvulkan1 vulkan-tools
+  log_ok "libvulkan1 upgraded to $(dpkg-query -W -f='${Version}' libvulkan1)"
 }
 
 ############################################################
@@ -109,14 +145,15 @@ cmd_verify_vulkan() {
 # Main
 ############################################################
 case "${1:-all}" in
-  driver)          cmd_driver ;;
-  verify-driver)   cmd_verify_driver ;;
-  fix-vulkan-icd)  cmd_fix_vulkan_icd ;;
-  verify-vulkan)   cmd_verify_vulkan ;;
+  driver)            cmd_driver ;;
+  upgrade-vulkan)    cmd_upgrade_vulkan ;;
+  fix-vulkan-icd)    cmd_fix_vulkan_icd ;;
+  verify-driver)     cmd_verify_driver ;;
+  verify-vulkan)     cmd_verify_vulkan ;;
   all)
     cmd_driver; cmd_verify_driver; cmd_verify_vulkan
     log_ok "All steps completed!" ;;
   -h|--help|help)
-    echo "Usage: sudo bash $0 {driver|verify-driver|fix-vulkan-icd|verify-vulkan|all}" ;;
+    echo "Usage: sudo bash $0 {driver|upgrade-vulkan|fix-vulkan-icd|verify-driver|verify-vulkan|all}" ;;
   *) echo "Unknown: $1"; exit 1 ;;
 esac

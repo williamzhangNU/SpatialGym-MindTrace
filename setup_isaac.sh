@@ -10,10 +10,6 @@
 #   - Isaac Lab            → ~/IsaacLab/   (git clone + ./isaaclab.sh --install)
 #   - objaverse, hf_hub    → inside conda env
 #
-# Also sets:
-#   - VK_ICD_FILENAMES     → conda env activate.d/vulkan_icd.sh
-#                             (pins system NVIDIA ICD to prevent duplicate GPU)
-#
 # Log: ./setup_isaac.log
 set -euo pipefail
 
@@ -180,21 +176,6 @@ cmd_isaacsim_pip() {
   pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
     --extra-index-url https://pypi.nvidia.com
   log_ok "Isaac Sim ${ISAACSIM_VER} pip installed in env '${CONDA_ENV}'"
-
-  # Pin Vulkan ICD to system driver's canonical path to prevent duplicate GPU in Isaac Sim
-  # (pip install drops its own ICD; VK_ICD_FILENAMES overrides all discovery)
-  local activate_d="${CONDA_INSTALL_DIR}/envs/${CONDA_ENV}/etc/conda/activate.d"
-  mkdir -p "$activate_d"
-  # Dynamically locate the system ICD: prefer /usr/share/vulkan/icd.d (default for .run installer),
-  # fall back to /etc/vulkan/icd.d (legacy/override path).
-  local icd_file
-  icd_file="$(find /usr/share/vulkan/icd.d /etc/vulkan/icd.d -name '*nvidia*icd*.json' 2>/dev/null | head -1 || true)"
-  if [[ -n "${icd_file}" ]]; then
-    echo "export VK_ICD_FILENAMES=${icd_file}" > "$activate_d/vulkan_icd.sh"
-    log_ok "VK_ICD_FILENAMES pinned to ${icd_file} in '${CONDA_ENV}' activation"
-  else
-    log_warn "System NVIDIA ICD not found under /usr/share/vulkan/icd.d or /etc/vulkan/icd.d; VK_ICD_FILENAMES not set"
-  fi
 }
 
 ############################################################

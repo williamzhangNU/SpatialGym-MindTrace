@@ -7,10 +7,11 @@
 #   - XFCE4 desktop        → lightweight desktop for remote access
 #
 # Logic:
-#   1. Install AnyDesk
+#   1. Fix any broken anydesk dpkg state (from a prior failed run)
 #   2. If GPU :0 already exists → skip display creation
 #      If not                   → install Xorg + LightDM + XFCE4, create :0
-#   3. Configure AnyDesk systemd override (DISPLAY=:0) + enable + restart
+#   3. Install AnyDesk (after display exists, so postinst succeeds)
+#   4. Configure AnyDesk systemd override (DISPLAY=:0) + enable + restart
 set -euo pipefail
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -46,6 +47,24 @@ install_anydesk() {
   echo "deb http://deb.anydesk.com/ all main" > /etc/apt/sources.list.d/anydesk-stable.list
   apt-get update -y && apt-get install -y anydesk
   log_ok "AnyDesk installed"
+}
+
+# Clear broken anydesk dpkg state so apt-get works for other packages.
+# The postinst fails because it tries to start the service before a display exists.
+# We replace it with a no-op, let dpkg mark the package configured, then restore it.
+fix_broken_anydesk() {
+  dpkg -s anydesk 2>/dev/null | grep -q 'Status:.*half' || return 0
+  log_warn "anydesk is in a broken dpkg state, neutralizing postinst …"
+  local postinst="/var/lib/dpkg/info/anydesk.postinst"
+  if [[ -f "$postinst" ]]; then
+    cp "$postinst" "${postinst}.bak"
+    printf '#!/bin/sh\nexit 0\n' > "$postinst"
+    chmod 755 "$postinst"
+  fi
+  dpkg --configure anydesk
+  # Restore original postinst for future upgrades
+  [[ -f "${postinst}.bak" ]] && mv "${postinst}.bak" "$postinst"
+  log_ok "anydesk package state cleared"
 }
 
 ############################################################
@@ -105,8 +124,12 @@ EOF
 # Main
 ############################################################
 need_root
-install_anydesk
 
+# Fix broken anydesk state from a prior failed run (if any)
+fix_broken_anydesk
+
+# Ensure GPU display :0 exists BEFORE installing AnyDesk,
+# so anydesk's postinst can start its service successfully.
 if has_gpu_display; then
   log_ok "GPU display :0 already exists"
 else
@@ -114,5 +137,6 @@ else
   create_gpu_display
 fi
 
+install_anydesk
 start_anydesk_on_display
 log_ok "Done! AnyDesk is operating on GPU-accelerated :0"
