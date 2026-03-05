@@ -2,13 +2,17 @@
 """
 VLM-based scoring for InternScenes-Gen navigation scenes.
 
-Providers: --provider openai (GPT) or gemini. Install: pip install openai and/or google-generativeai.
-Keys: OPENAI_API_KEY for OpenAI; GEMINI_API_KEY or GOOGLE_API_KEY for Gemini (env or .env or --api-key).
+Pipeline (--stage):
+  full    : One API call per scene: combined prompt returns binary (plausibility + color) and 6-dim scores.
+            Save one JSON with: binary result, all 6 scores, avg_score_higher, difficulty.
+  binary  : Plausibility + color only (1 call per scene). Output: <scene_id>_binary.json.
+  rank    : Read existing score JSONs, sort by avg_score_higher, write ranked_list.json (no API).
 
-Convenience scripts (in same dir): run_vlm_gpt.sh, run_vlm_gemini.sh — pass same args, provider is set.
+Four dimensions are "higher is better" (avg_score_higher): structural_plausibility, visual_clarity,
+object_plausibility, traversable_space. Two are "moderate is better" (difficulty): structural_complexity,
+object_density.
 
-Output: vlm_scores/<room_type>/<scene_index>.json with dataset, room_type, room_topology, scene_id,
-usd_path, scores (6 dimensions: score 1–10 + reason), overall_comment.
+Providers: --provider openai (GPT) or gemini. Keys: OPENAI_API_KEY; GEMINI_API_KEY or GOOGLE_API_KEY.
 """
 
 from __future__ import annotations
@@ -20,7 +24,25 @@ import os
 import re
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+
+###############################################################################
+# Constants: which dimensions for ranking vs difficulty
+###############################################################################
+
+# Used for ranking: average these and take higher.
+HIGHER_IS_BETTER_DIMS = [
+    "structural_plausibility",
+    "visual_clarity",
+    "object_plausibility",
+    "traversable_space",
+]
+# Stored as difficulty metadata only (moderate is better).
+MODERATE_IS_BETTER_DIMS = [
+    "structural_complexity",
+    "object_density",
+]
 
 
 ###############################################################################
@@ -32,6 +54,19 @@ from typing import Any, Dict, List, Optional
 class ScoreDetail:
     score: int
     reason: str
+
+
+@dataclass
+class BinaryCheckResult:
+    """Result of plausibility + color binary checks."""
+    dataset: str
+    room_type: str
+    scene_id: str
+    usd_path: str
+    plausibility_pass: bool
+    plausibility_reason: str
+    color_pass: bool
+    color_reason: str
 
 
 @dataclass
@@ -158,6 +193,75 @@ Consider:
 Higher score means better navigability.
 """
 
+# Binary check: pass/fail only. Used as gate before running the full 6-dim rubric.
+BINARY_CHECK_PROMPT = """
+You are screening an indoor scene for a spatial navigation benchmark.
+
+You must perform two binary checks based only on the three provided images:
+- top-down view
+- corner_ne view
+- corner_sw view
+
+Your goal is to reject scenes that are clearly unrealistic or visually unsuitable for navigation evaluation.
+
+---------------------------------------
+1) PLAUSIBILITY CHECK
+(pass = scene structure and object placement are physically and semantically plausible)
+
+FAIL the scene if you observe any of the following:
+- Floating objects or furniture not supported by the floor or walls
+- Objects intersecting or embedded inside other objects in unrealistic ways
+- Architectural inconsistencies (e.g., disconnected walls, impossible geometry)
+- Curtains or window treatments on walls that have no window
+- Furniture or objects placed in clearly impossible positions (e.g., bed on wall or ceiling)
+- Any other layout that is clearly unrealistic or physically impossible
+
+PASS only if the scene appears structurally coherent and physically plausible.
+
+---------------------------------------
+2) COLOR CHECK
+(pass = colors and materials are suitable for navigation evaluation)
+
+FAIL the scene if you observe:
+- Floors or walls that are extremely dark (near black) or extremely bright (washed-out white) such that boundaries, objects, or layout become difficult to perceive
+- Excessively saturated colors that dominate the scene
+- Very busy or noisy patterns on walls or floors
+- Highly distracting textures that make the layout difficult to perceive
+
+PASS if:
+- Walls and floors are reasonably bright and readable
+- Colors are moderate and not overly saturated
+- Materials and textures are visually simple enough to clearly perceive the scene layout
+
+---------------------------------------
+
+Output format: return exactly one JSON object and nothing else.
+
+{
+  "plausibility_pass": true or false,
+  "plausibility_reason": "One short sentence explaining the decision.",
+  "color_pass": true or false,
+  "color_reason": "One short sentence explaining the decision."
+}
+"""
+
+# Combined output schema: binary + 6-dim in one JSON (one API call per scene).
+FULL_OUTPUT_TEMPLATE = {
+    "plausibility_pass": True,
+    "plausibility_reason": "One short sentence.",
+    "color_pass": True,
+    "color_reason": "One short sentence.",
+    "scores": {
+        "structural_complexity": {"score": 7, "reason": "Short reason."},
+        "structural_plausibility": {"score": 8, "reason": "Short reason."},
+        "visual_clarity": {"score": 8, "reason": "Short reason."},
+        "object_density": {"score": 5, "reason": "Short reason."},
+        "object_plausibility": {"score": 7, "reason": "Short reason."},
+        "traversable_space": {"score": 8, "reason": "Short reason."},
+    },
+    "overall_comment": "One or two sentences summarizing the scene.",
+}
+
 
 def build_system_prompt() -> str:
     """Return the system-level instructions for the VLM."""
@@ -165,6 +269,59 @@ def build_system_prompt() -> str:
         "You are a careful and strict scene evaluator for indoor navigation benchmarks. "
         "You only respond with valid JSON according to the provided schema."
     )
+
+
+def build_user_prompt_binary(
+    dataset: str,
+    room_type: str,
+    scene_id: str,
+    usd_path: str,
+) -> str:
+    """Build the user prompt for binary (plausibility + color) check only."""
+    room_type_label = room_type.replace("_", " ").strip() or "indoor"
+    return f"""
+You are evaluating a **{room_type_label}** scene for a navigation benchmark. Based on the three images (top, corner_ne, corner_sw), perform the two binary checks below.
+
+Scene: dataset={dataset}, room_type={room_type}, scene_id={scene_id}, usd_path={usd_path}
+
+{BINARY_CHECK_PROMPT}
+
+Output only the JSON object with the four keys: plausibility_pass, plausibility_reason, color_pass, color_reason.
+""".strip()
+
+
+def build_user_prompt_full(
+    dataset: str,
+    room_type: str,
+    room_topology: str,
+    scene_id: str,
+    usd_path: str,
+) -> str:
+    """Build combined prompt: binary (plausibility + color) + 6-dim rubric. One JSON response. Task only, no usage/selection wording."""
+    room_type_label = room_type.replace("_", " ").strip() or "indoor"
+    return f"""
+You are evaluating a **{room_type_label}** scene. You are given three images: top (top-down), corner_ne, corner_sw.
+
+**Task:** (A) Do two binary checks. (B) Score six dimensions 1–10 with one short reason each. Output exactly one JSON; no other text.
+
+---
+(A) Binary checks (pass/fail)
+---
+1) PLAUSIBILITY: PASS only if the scene is structurally and semantically plausible. FAIL if you see: floating walls or disconnected structure; curtains on walls with no window; floating/intersecting objects; impossible object positions (e.g. furniture on ceiling).
+2) COLOR: PASS only if floor and walls are not excessively dark, patterns are not overly busy, and overall tone is harmonious without exaggerated colors. FAIL if too dark, too busy, or harsh/clashing.
+
+---
+(B) Six dimensions (1–10 each, one short reason)
+---
+{RUBRIC_TEXT}
+
+---
+Output format (exactly this JSON structure, no other text):
+---
+{json.dumps(FULL_OUTPUT_TEMPLATE, indent=2)}
+
+Be strict and consistent; use the full 1–10 range when appropriate.
+""".strip()
 
 
 def build_user_prompt(
@@ -242,12 +399,85 @@ def _image_bytes(path: Path) -> bytes:
 
 
 def _extract_json_from_response(text: str) -> str:
-    """Strip markdown code fences if present and return the JSON string."""
+    """
+    Try to robustly extract a JSON object from a model response.
+
+    Handles:
+    - Pure JSON
+    - Markdown code fences with or without extra text around them
+    - Extra explanatory text before/after the JSON
+    """
+    if not text:
+        return ""
     text = text.strip()
-    m = re.search(r"^```(?:json)?\s*\n?(.*?)\n?```\s*$", text, re.DOTALL)
+
+    # 1) Prefer a fenced ```json ... ``` block anywhere in the text (capture first { to last } in block)
+    m = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text, re.DOTALL)
     if m:
-        return m.group(1).strip()
+        block = m.group(1).strip()
+        start = block.find("{")
+        end = block.rfind("}")
+        if start != -1 and end != -1 and start < end:
+            return block[start : end + 1].strip()
+        return block
+
+    # 2) Fallback: take the first {...} region in the response
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end != -1 and start < end:
+        candidate = text[start : end + 1].strip()
+        return candidate or text
+
+    # 3) If response starts with ``` (e.g. truncated so no closing ```), strip and retry from first {
+    text_clean = text.strip()
+    if text_clean.startswith("```"):
+        first_nl = text_clean.find("\n")
+        if first_nl != -1:
+            text_clean = text_clean[first_nl + 1 :].strip()
+            start = text_clean.find("{")
+            end = text_clean.rfind("}")
+            if start != -1 and end != -1 and start < end:
+                return text_clean[start : end + 1].strip()
+
+    # 4) Last resort: return raw text (will likely fail json.loads and be logged)
     return text
+
+
+def _repair_json(s: str) -> str:
+    """Try to fix common invalid JSON from VLMs (e.g. trailing commas)."""
+    if not s or not s.strip():
+        return s
+    # Remove trailing comma before } or ]
+    s = re.sub(r",\s*}", "}", s)
+    s = re.sub(r",\s*]", "]", s)
+    return s
+
+
+def _parse_json(json_str: str) -> Any:
+    """Parse JSON string; strip ``` prefix, try repair, optionally json5. Raises on final failure."""
+    if not json_str or not json_str.strip():
+        raise ValueError("Empty or whitespace-only JSON string (model may have returned no JSON or was blocked).")
+    s = json_str.strip()
+    # Strip leading ```json or ``` so truncated markdown still parses
+    if s.startswith("```"):
+        first_nl = s.find("\n")
+        if first_nl != -1:
+            s = s[first_nl + 1 :].strip()
+    last_err = None
+    for attempt_str in (s, _repair_json(s)):
+        try:
+            return json.loads(attempt_str)
+        except json.JSONDecodeError as e:
+            last_err = e
+    try:
+        import json5
+        return json5.loads(s)
+    except ImportError:
+        pass
+    except Exception:
+        pass
+    preview = (json_str[:500] + "..." if len(json_str) > 500 else json_str)
+    raise ValueError(f"Invalid JSON ({last_err}). Preview: {preview!r}") from last_err
 
 
 def _call_openai(
@@ -365,7 +595,7 @@ def load_and_validate_scores(
     usd_path: str,
 ) -> SceneScores:
     """Parse VLM output (scores + overall_comment only) and merge with our metadata."""
-    data = json.loads(raw_json)
+    data = _parse_json(raw_json)
     required_top_keys = {"scores", "overall_comment"}
     missing = required_top_keys - set(data.keys())
     if missing:
@@ -404,6 +634,147 @@ def load_and_validate_scores(
         scores=scores,
         overall_comment=str(data["overall_comment"]).strip(),
     )
+
+
+def _to_bool(v: Any) -> bool:
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        return v.strip().lower() in ("true", "1", "yes")
+    return bool(v)
+
+
+def load_and_validate_binary(
+    raw_json: str,
+    dataset: str,
+    room_type: str,
+    scene_id: str,
+    usd_path: str,
+) -> BinaryCheckResult:
+    """Parse VLM output for binary check (plausibility + color)."""
+    data = _parse_json(raw_json)
+    for key in ("plausibility_pass", "plausibility_reason", "color_pass", "color_reason"):
+        if key not in data:
+            raise ValueError(f"Missing key '{key}' in binary check output.")
+    return BinaryCheckResult(
+        dataset=dataset,
+        room_type=room_type,
+        scene_id=scene_id,
+        usd_path=usd_path,
+        plausibility_pass=_to_bool(data["plausibility_pass"]),
+        plausibility_reason=str(data["plausibility_reason"]).strip(),
+        color_pass=_to_bool(data["color_pass"]),
+        color_reason=str(data["color_reason"]).strip(),
+    )
+
+
+def load_and_validate_full(
+    raw_json: str,
+    dataset: str,
+    room_type: str,
+    room_topology: str,
+    scene_id: str,
+    usd_path: str,
+) -> Tuple[BinaryCheckResult, SceneScores]:
+    """Parse combined VLM output: binary + 6-dim scores. Returns (binary_result, scores_result)."""
+    data = _parse_json(raw_json)
+    for key in ("plausibility_pass", "plausibility_reason", "color_pass", "color_reason", "scores", "overall_comment"):
+        if key not in data:
+            raise ValueError(f"Missing key '{key}' in combined output.")
+    binary = BinaryCheckResult(
+        dataset=dataset,
+        room_type=room_type,
+        scene_id=scene_id,
+        usd_path=usd_path,
+        plausibility_pass=_to_bool(data["plausibility_pass"]),
+        plausibility_reason=str(data["plausibility_reason"]).strip(),
+        color_pass=_to_bool(data["color_pass"]),
+        color_reason=str(data["color_reason"]).strip(),
+    )
+    scores_dict_raw = data["scores"]
+    required_score_keys = [
+        "structural_complexity",
+        "structural_plausibility",
+        "visual_clarity",
+        "object_density",
+        "object_plausibility",
+        "traversable_space",
+    ]
+    scores: Dict[str, ScoreDetail] = {}
+    for key in required_score_keys:
+        if key not in scores_dict_raw:
+            raise ValueError(f"Missing score key '{key}' in combined output.")
+        entry = scores_dict_raw[key]
+        if not isinstance(entry, dict):
+            raise ValueError(f"Score entry for '{key}' must be an object.")
+        score = entry.get("score")
+        reason = entry.get("reason", "")
+        if not isinstance(score, int) or not (1 <= score <= 10):
+            raise ValueError(f"Score for '{key}' must be an integer 1–10.")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"Reason for '{key}' must be a non-empty string.")
+        scores[key] = ScoreDetail(score=score, reason=reason.strip())
+    scene_scores = SceneScores(
+        dataset=dataset,
+        room_type=room_type,
+        room_topology=room_topology,
+        scene_id=scene_id,
+        usd_path=usd_path,
+        scores=scores,
+        overall_comment=str(data["overall_comment"]).strip(),
+    )
+    return binary, scene_scores
+
+
+def score_binary_single_scene(
+    dataset: str,
+    room_type: str,
+    scene_id: str,
+    usd_path: Path,
+    renders_dir: Path,
+    out_path: Path,
+    provider: str = "openai",
+    model: str = "gpt-4o",
+    api_key: Optional[str] = None,
+) -> None:
+    """Run binary (plausibility + color) check for one scene; save to out_path (_binary.json)."""
+    image_paths = [
+        renders_dir / "top.png",
+        renders_dir / "corner_ne.png",
+        renders_dir / "corner_sw.png",
+    ]
+    for p in image_paths:
+        if not p.exists():
+            raise FileNotFoundError(f"Render image not found: {p}")
+
+    system_prompt = build_system_prompt()
+    user_prompt = build_user_prompt_binary(
+        dataset=dataset,
+        room_type=room_type,
+        scene_id=scene_id,
+        usd_path=str(usd_path),
+    )
+
+    print(f"[vlm] Binary check scene {scene_id} (provider={provider}, model={model})")
+    raw_json = call_vlm_api(
+        provider=provider,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        image_paths=image_paths,
+        model=model,
+        api_key=api_key,
+    )
+    result = load_and_validate_binary(
+        raw_json,
+        dataset=dataset,
+        room_type=room_type,
+        scene_id=scene_id,
+        usd_path=str(usd_path),
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
+        json.dump(asdict(result), f, indent=2, ensure_ascii=False)
+    print(f"[vlm] Saved binary result to {out_path} (plausibility={result.plausibility_pass}, color={result.color_pass})")
 
 
 def score_single_scene(
@@ -463,6 +834,163 @@ def score_single_scene(
     print(f"[vlm] Saved scores to {out_path}")
 
 
+def _scores_to_avg_and_difficulty(scores: Dict[str, ScoreDetail]) -> Tuple[float, Dict[str, int]]:
+    """Compute avg of 4 higher-is-better dims and dict of 2 moderate (difficulty)."""
+    higher = [scores[k].score for k in HIGHER_IS_BETTER_DIMS if k in scores]
+    avg = sum(higher) / len(higher) if higher else 0.0
+    difficulty = {}
+    for k in MODERATE_IS_BETTER_DIMS:
+        if k in scores:
+            difficulty[k] = scores[k].score
+    return round(avg, 2), difficulty
+
+
+def score_single_scene_full(
+    dataset: str,
+    room_type: str,
+    room_topology: str,
+    scene_id: str,
+    usd_path: Path,
+    renders_dir: Path,
+    out_path: Path,
+    provider: str = "openai",
+    model: str = "gpt-4o",
+    api_key: Optional[str] = None,
+) -> None:
+    """
+    One API call: combined prompt returns binary + 6-dim. Save one JSON with
+    binary result, all 6 scores, avg_score_higher, and difficulty.
+    """
+    image_paths = [
+        renders_dir / "top.png",
+        renders_dir / "corner_ne.png",
+        renders_dir / "corner_sw.png",
+    ]
+    for p in image_paths:
+        if not p.exists():
+            raise FileNotFoundError(f"Render image not found: {p}")
+
+    system_prompt = build_system_prompt()
+    user_prompt = build_user_prompt_full(
+        dataset=dataset,
+        room_type=room_type,
+        room_topology=room_topology,
+        scene_id=scene_id,
+        usd_path=str(usd_path),
+    )
+    print(f"[vlm] Scene {scene_id} (1 call: binary + 6-dim) provider={provider}, model={model}")
+    raw_json = call_vlm_api(
+        provider=provider,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        image_paths=image_paths,
+        model=model,
+        api_key=api_key,
+    )
+    try:
+        binary_result, scores_result = load_and_validate_full(
+            raw_json,
+            dataset=dataset,
+            room_type=room_type,
+            room_topology=room_topology,
+            scene_id=scene_id,
+            usd_path=str(usd_path),
+        )
+    except (ValueError, json.JSONDecodeError) as e:
+        # Save full raw response for offline repair when parse fails
+        raw_failed_path = out_path.parent / f"{out_path.stem}_raw_failed.txt"
+        try:
+            raw_failed_path.write_text(raw_json, encoding="utf-8")
+            print(f"[vlm] Saved raw response to {raw_failed_path} for offline repair")
+        except Exception:
+            pass
+        raise
+    avg_higher, difficulty = _scores_to_avg_and_difficulty(scores_result.scores)
+    scores_dict = {k: asdict(v) for k, v in scores_result.scores.items()}
+    out_data = {
+        "dataset": scores_result.dataset,
+        "room_type": scores_result.room_type,
+        "room_topology": scores_result.room_topology,
+        "scene_id": scores_result.scene_id,
+        "usd_path": scores_result.usd_path,
+        "plausibility_pass": binary_result.plausibility_pass,
+        "plausibility_reason": binary_result.plausibility_reason,
+        "color_pass": binary_result.color_pass,
+        "color_reason": binary_result.color_reason,
+        "scores": scores_dict,
+        "overall_comment": scores_result.overall_comment,
+        "avg_score_higher": avg_higher,
+        "difficulty": difficulty,
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
+        json.dump(out_data, f, indent=2, ensure_ascii=False)
+    print(f"[vlm] Saved to {out_path} (plausibility={binary_result.plausibility_pass}, color={binary_result.color_pass}, avg_higher={avg_higher})")
+
+
+def run_rank_stage(scores_dir: Path, output_rank_path: Path) -> None:
+    """
+    Read all score JSONs (exclude *_binary.json). Use avg_score_higher from file if present,
+    else compute from scores. Sort by avg_score_higher descending, write ranked list.
+    """
+    scores_dir = scores_dir.resolve()
+    if not scores_dir.is_dir():
+        raise FileNotFoundError(f"Scores directory not found: {scores_dir}")
+
+    entries: List[Dict[str, Any]] = []
+    for room_type_dir in sorted(scores_dir.iterdir()):
+        if not room_type_dir.is_dir():
+            continue
+        rt = room_type_dir.name
+        for p in sorted(room_type_dir.iterdir()):
+            if not p.suffix == ".json" or p.stem.endswith("_binary"):
+                continue
+            try:
+                with p.open("r", encoding="utf-8") as f:
+                    data = json.load(f)
+            except Exception as e:
+                print(f"[rank] Skip {p}: {e}")
+                continue
+            scores_dict = data.get("scores") or {}
+            # Use stored avg_score_higher if present (from full-stage output), else compute
+            if "avg_score_higher" in data and isinstance(data["avg_score_higher"], (int, float)):
+                avg_higher = float(data["avg_score_higher"])
+            else:
+                higher_scores = []
+                for k in HIGHER_IS_BETTER_DIMS:
+                    if k in scores_dict and isinstance(scores_dict[k], dict):
+                        s = scores_dict[k].get("score")
+                        if isinstance(s, (int, float)):
+                            higher_scores.append(int(s))
+                if len(higher_scores) != len(HIGHER_IS_BETTER_DIMS):
+                    print(f"[rank] Skip {p}: missing higher-is-better scores")
+                    continue
+                avg_higher = sum(higher_scores) / len(higher_scores)
+            difficulty = data.get("difficulty") or {}
+            if not difficulty and scores_dict:
+                for k in MODERATE_IS_BETTER_DIMS:
+                    if k in scores_dict and isinstance(scores_dict[k], dict):
+                        difficulty[k] = scores_dict[k].get("score")
+
+            scene_id = data.get("scene_id") or f"{rt}/{p.stem}"
+            entries.append({
+                "scene_id": scene_id,
+                "room_type": rt,
+                "avg_score_higher": round(avg_higher, 2),
+                "difficulty": difficulty,
+                "plausibility_pass": data.get("plausibility_pass"),
+                "color_pass": data.get("color_pass"),
+                "scores_full": scores_dict,
+                "overall_comment": data.get("overall_comment", ""),
+            })
+
+    entries.sort(key=lambda x: x["avg_score_higher"], reverse=True)
+    output_rank_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_rank_path.open("w", encoding="utf-8") as f:
+        json.dump({"ranked": entries}, f, indent=2, ensure_ascii=False)
+    print(f"[rank] Wrote {len(entries)} scenes to {output_rank_path} (sorted by avg of {HIGHER_IS_BETTER_DIMS})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Score InternScenes-Gen scenes with a VLM based on rendered images."
@@ -508,7 +1036,20 @@ def main() -> None:
         "--output-dir",
         type=str,
         default="vlm_scores",
-        help="Directory to store score JSONs; can be absolute or relative to script dir.",
+        help="Directory to store score JSONs (or, for stage=rank, directory to read full scores from).",
+    )
+    parser.add_argument(
+        "--stage",
+        type=str,
+        choices=["binary", "full", "rank"],
+        default="full",
+        help="full: binary + 6-dim per scene, one JSON with avg_score_higher and difficulty; binary: only binary; rank: sort by avg, no API.",
+    )
+    parser.add_argument(
+        "--rank-output",
+        type=str,
+        default=None,
+        help="When stage=rank: output path for ranked list JSON (default: <output-dir>/ranked_list.json).",
     )
     parser.add_argument(
         "--provider",
@@ -528,6 +1069,11 @@ def main() -> None:
         type=str,
         default=None,
         help="API key (default: OPENAI_API_KEY for OpenAI, GEMINI_API_KEY or GOOGLE_API_KEY for Gemini).",
+    )
+    parser.add_argument(
+        "--missing-only",
+        action="store_true",
+        help="When scoring (binary or full): only run for scenes that do not yet have an output JSON (re-run failed/missing).",
     )
 
     args = parser.parse_args()
@@ -587,6 +1133,28 @@ def main() -> None:
         out_dir = (Path(__file__).resolve().parent / out_dir).resolve()
     output_root = out_dir
 
+    # Stage: rank — no VLM calls, just read existing score JSONs and output ranked list
+    if args.stage == "rank":
+        rank_out = args.rank_output
+        if not rank_out:
+            rank_out = str(output_root / "ranked_list.json")
+        run_rank_stage(output_root, Path(rank_out))
+        return
+
+    # Optional: only score scenes that don't have output yet (retry missing/failed)
+    if args.missing_only:
+        missing = []
+        for scene_id, room_type, room_topology, dataset in scenes:
+            scene_index = scene_id.split("/", 1)[1] if "/" in scene_id else scene_id
+            if args.stage == "binary":
+                out_path = output_root / room_type / f"{scene_index}_binary.json"
+            else:
+                out_path = output_root / room_type / f"{scene_index}.json"
+            if not out_path.exists():
+                missing.append((scene_id, room_type, room_topology, dataset))
+        scenes = missing
+        print(f"[vlm] --missing-only: {len(scenes)} scenes without output (will run these only)")
+
     for scene_id, room_type, room_topology, dataset in scenes:
         scene_index = scene_id.split("/", 1)[1] if "/" in scene_id else scene_id
         scene_dir = converted_root / room_type / scene_index
@@ -597,22 +1165,40 @@ def main() -> None:
             print(f"[vlm] WARNING: USD not found for scene {scene_id}, skipping: {usd_path}")
             continue
 
-        out_path = output_root / room_type / f"{scene_index}.json"
-        try:
-            score_single_scene(
-                dataset=dataset,
-                room_type=room_type,
-                room_topology=room_topology,
-                scene_id=scene_id,
-                usd_path=usd_path,
-                renders_dir=renders_dir,
-                out_path=out_path,
-                provider=provider,
-                model=model,
-                api_key=args.api_key,
-            )
-        except Exception as exc:  # noqa: BLE001
-            print(f"[vlm] ERROR scoring {scene_id}: {exc}")
+        if args.stage == "binary":
+            out_path = output_root / room_type / f"{scene_index}_binary.json"
+            try:
+                score_binary_single_scene(
+                    dataset=dataset,
+                    room_type=room_type,
+                    scene_id=scene_id,
+                    usd_path=usd_path,
+                    renders_dir=renders_dir,
+                    out_path=out_path,
+                    provider=provider,
+                    model=model,
+                    api_key=args.api_key,
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"[vlm] ERROR binary check {scene_id}: {exc}")
+        else:
+            # stage == "full": binary + 6-dim for each scene, one JSON with avg_score_higher and difficulty
+            out_path = output_root / room_type / f"{scene_index}.json"
+            try:
+                score_single_scene_full(
+                    dataset=dataset,
+                    room_type=room_type,
+                    room_topology=room_topology,
+                    scene_id=scene_id,
+                    usd_path=usd_path,
+                    renders_dir=renders_dir,
+                    out_path=out_path,
+                    provider=provider,
+                    model=model,
+                    api_key=args.api_key,
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"[vlm] ERROR scoring {scene_id}: {exc}")
 
 
 if __name__ == "__main__":

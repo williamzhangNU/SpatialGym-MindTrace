@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10001",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10001/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene is structurally sound with no floating elements or impossible object placements.",
+  "color_pass": false,
+  "color_reason": "The wall patterns are overly busy and somewhat dark, making the overall tone less harmonious.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The room geometry is a simple rectangle with no turns, alcoves, or significant occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The room has coherent, closed walls and properly placed door frames, with no visible structural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "While lighting is adequate, the very busy and patterned walls reduce overall visual clarity and can be distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a reasonable number of objects, feeling neither too sparse nor overly cluttered for its size."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are placed logically on surfaces or against walls, appearing physically consistent with no floating or intersecting elements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The central area is very open, allowing for easy navigation and ample turning space around furniture."
+    }
+  },
+  "overall_comment": "This dining room scene features a simple, structurally plausible layout with logically placed objects and good navigability. The primary detractor is the excessively busy and dark pattern on the walls.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

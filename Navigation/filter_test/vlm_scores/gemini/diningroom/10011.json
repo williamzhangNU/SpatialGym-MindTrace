@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10011",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10011/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene's structure is coherent, and objects are grounded without obvious floating or intersection issues.",
+  "color_pass": true,
+  "color_reason": "The color palette is harmonious with light walls and neutral furniture, avoiding excessive darkness or busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped main room and connected alcoves provide significant turns and variations in spatial layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The walls are coherent and fully enclose the space, with no floating architectural elements or inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good, and objects have clear boundaries with sufficient contrast against surfaces, making the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is reasonably furnished with various items along walls and in the main areas, providing a balanced, realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and grounded, with furniture arranged in a semantically realistic manner for a dining space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers a continuous and clear path throughout, with adequate space for an agent to move and turn, avoiding excessive blockages."
+    }
+  },
+  "overall_comment": "This dining room scene features a structurally complex L-shaped layout with an appropriate density of realistically placed objects. The environment is visually clear and offers good traversability for navigation tasks.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

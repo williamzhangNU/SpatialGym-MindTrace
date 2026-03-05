@@ -178,7 +178,43 @@ def copy_structure_mesh(layout_info_root, scene_name, output_dir):
     return True
 
 
-def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layout_info_root, scene_name, use_texture=True, add_floor=True, add_wall=True, add_ceiling=True):
+def _room_z_range_from_layout(layout):
+    """Compute room z min/max from all layout bboxes (center +/- half size in z)."""
+    z_mins, z_maxs = [], []
+    for obj in layout:
+        bbox = obj.get('bbox')
+        if not bbox or len(bbox) < 6:
+            continue
+        cz, sz = bbox[2], bbox[5]
+        z_mins.append(cz - sz / 2)
+        z_maxs.append(cz + sz / 2)
+    if not z_mins:
+        return 0.0, 3.0
+    return min(z_mins), max(z_maxs)
+
+
+def _is_ceiling_light(obj, room_z_max, threshold=0.4):
+    """True if object is a light/lamp mounted near the ceiling (to be excluded when ceiling is removed)."""
+    category = (obj.get('category') or '').lower()
+    model_uid = (obj.get('model_uid') or '')
+    bbox = obj.get('bbox')
+    if not bbox or len(bbox) < 6:
+        return False
+    cz, sz = bbox[2], bbox[5]
+    z_top = cz + sz / 2
+    # Ceiling zone: within threshold (meters) of room top
+    in_ceiling_zone = z_top >= room_z_max - threshold
+    if not in_ceiling_zone:
+        return False
+    # Must be a light/lamp type
+    if category in ('light', 'lamp'):
+        return True
+    if 'CeilingLight' in model_uid or 'ceilinglight' in model_uid.lower():
+        return True
+    return False
+
+
+def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layout_info_root, scene_name, use_texture=True, add_floor=True, add_wall=True, add_ceiling=True, exclude_ceiling_lights=False):
     """Compose scene from layout.json by loading and placing GLB assets.
     
     Following the official compose_scenes.py logic:
@@ -188,6 +224,9 @@ def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layou
     4. Apply translation from bbox center
     5. Apply final rotation to make scene Y-up
     6. Add StructureMesh (floor/wall/ceiling) if available
+
+    When exclude_ceiling_lights is True (e.g. used with --no-ceiling), objects that are
+    lights/lamps in the ceiling zone (by bbox) are skipped so they do not float in the scene.
     """
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -201,6 +240,9 @@ def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layou
         layout = json.load(f)
     
     print(f"[compose] Loaded layout with {len(layout)} objects")
+    room_z_min, room_z_max = _room_z_range_from_layout(layout)
+    if exclude_ceiling_lights:
+        print(f"[compose] Excluding ceiling lights (room z range: {room_z_min:.2f} .. {room_z_max:.2f})")
     
     # Create scene
     scene = trimesh.Scene()
@@ -208,6 +250,7 @@ def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layou
     loaded_count = 0
     failed_count = 0
     failed_uids = []
+    skipped_ceiling_lights = 0
     
     for idx, obj in enumerate(layout):
         obj_id = obj.get('id', idx)
@@ -218,6 +261,12 @@ def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layou
         if not model_uid or not bbox:
             print(f"[compose] WARNING: Object {obj_id} missing model_uid or bbox, skipping")
             failed_count += 1
+            continue
+        
+        if exclude_ceiling_lights and _is_ceiling_light(obj, room_z_max):
+            skipped_ceiling_lights += 1
+            if skipped_ceiling_lights <= 5:
+                print(f"[compose] Skipping ceiling light: {category} {model_uid[:50]}... z_top={bbox[2]+bbox[5]/2:.2f}")
             continue
         
         # Find GLB file
@@ -295,6 +344,8 @@ def compose_scene_from_layout(layout_path, asset_library_root, output_dir, layou
             failed_uids.append(model_uid)
             continue
     
+    if skipped_ceiling_lights:
+        print(f"[compose] Skipped {skipped_ceiling_lights} ceiling light(s)")
     print(f"[compose] Loaded {loaded_count} objects, {failed_count} failed")
     if failed_uids:
         print(f"[compose] Failed model_uids (first 5): {failed_uids[:5]}")
@@ -631,6 +682,9 @@ def main():
     print(f"[INFO] Texture: {not args.no_texture}")
     print(f"[INFO] Structure: floor={add_floor}, wall={add_wall}, ceiling={add_ceiling}")
     
+    # When ceiling is removed, also exclude ceiling-mounted lights (pendant/ceiling lights) so they do not float in the scene
+    exclude_ceiling_lights = not add_ceiling
+
     # Compose GLB scene
     glb_path = compose_scene_from_layout(
         layout_path,
@@ -641,7 +695,8 @@ def main():
         use_texture=not args.no_texture,
         add_floor=add_floor,
         add_wall=add_wall,
-        add_ceiling=add_ceiling
+        add_ceiling=add_ceiling,
+        exclude_ceiling_lights=exclude_ceiling_lights,
     )
     
     if not glb_path:

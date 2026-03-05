@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10009",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10009/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene's structure and object placements are coherent and realistic without any floating or intersecting elements.",
+  "color_pass": true,
+  "color_reason": "The lighting is bright, and the color palette is generally harmonious, avoiding excessively dark or clashing tones.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has a non-trivial, elongated layout with multiple turns and recesses, offering moderate structural complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structure is fully enclosed and coherent with no visible floating or physically inconsistent elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "The scene is well-lit with clear object boundaries and good contrast, making the layout easy to visually parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene has a good balance of furniture and decorative items, providing realistic density without feeling overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent, creating a semantically plausible functional space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides ample open floor area and clear pathways around furniture, allowing for good traversability."
+    }
+  },
+  "overall_comment": "This diningroom scene features a moderately complex structural layout and good visual clarity. Object density and placement are realistic, contributing to a highly traversable environment.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

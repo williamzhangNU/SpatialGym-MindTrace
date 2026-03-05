@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10401",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10401/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The architectural structure is coherent, and objects are placed on surfaces without apparent floating or intersecting.",
+  "color_pass": false,
+  "color_reason": "The prominent hexagonal floor pattern is quite busy and clashes somewhat with the light green wall color, creating a visually jarring effect.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an angled wall section and multiple doorways, adding moderate complexity beyond a simple rectangular box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is well-formed with coherent walls and properly integrated doorways, lacking any major inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "While lighting is adequate and object boundaries are clear, the busy floor pattern and clashing colors reduce overall visual harmony and parsing ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a reasonable number of furniture pieces, providing a balanced and realistic level of furnishing without being sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically arranged on surfaces without floating or intersecting, and their placement generally aligns with typical living room setups."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The floor plan offers clear pathways around the central furnishing, providing ample continuous walkable area and sufficient turning space for navigation."
+    }
+  },
+  "overall_comment": "This living room scene features a unique architectural layout with an angled wall and multiple doors. While the object density and placement are generally plausible, the busy and somewhat clashing floor and wall colors detract from the visual harmony and clarity. The scene offers good traversable space for navigation.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

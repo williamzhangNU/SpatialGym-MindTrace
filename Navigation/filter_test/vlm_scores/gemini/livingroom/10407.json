@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10407",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10407/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene is structurally sound with no floating elements or impossible object placements.",
+  "color_pass": true,
+  "color_reason": "The color scheme is generally harmonious with white walls, a dark floor, and a green accent wall, without being excessively dark or overly busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout combined with a narrow, curved alcove provides meaningful structural complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural elements are coherent and physically consistent, with solid walls and appropriately placed doors."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast between objects and surfaces make the layout and individual elements easy to discern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is furnished with a balanced number of objects, feeling neither too sparse nor overly cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and appear grounded, forming a semantically realistic arrangement for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides ample open floor area and clear pathways, allowing for good agent navigability throughout the space."
+    }
+  },
+  "overall_comment": "This living room features an engaging L-shaped layout with an interesting curved alcove, providing good structural complexity. The scene is realistically furnished and well-lit, ensuring high visual clarity and excellent navigability for an agent.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

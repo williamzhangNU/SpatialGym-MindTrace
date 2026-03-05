@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Temporary script: run OpenAI and Gemini for 5 scenes per room type.
-# Output: vlm_scores/openai/<room_type>/*.json and vlm_scores/gemini/<room_type>/*.json
+# [TEMP] Run OpenAI and Gemini for 5 scenes per room type.
+# Output: filter_test/vlm_scores/openai/<room_type>/*.json and vlm_scores/gemini/<room_type>/*.json
 
 set -e
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+THIS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FILTER_TEST_DIR="$(cd "$THIS_DIR/.." && pwd)"
+cd "$FILTER_TEST_DIR"
 
 CONVERTED_ROOT="/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted"
 ROOM_TYPES=(bathroom bedroom diningroom kitchen livingroom)
@@ -13,7 +14,6 @@ OPENAI_MODEL="gpt-4o"
 GEMINI_MODEL="gemini-2.5-flash"
 
 for room in "${ROOM_TYPES[@]}"; do
-  # First 5 scene indices under Converted/<room>
   SCENE_IDS=()
   for id in $(ls "$CONVERTED_ROOT/$room" 2>/dev/null | head -"$NUM_PER_ROOM"); do
     SCENE_IDS+=("$room/$id")
@@ -29,7 +29,7 @@ for room in "${ROOM_TYPES[@]}"; do
     --converted-root "$CONVERTED_ROOT" \
     --room-type "$room" \
     --scene-ids "${SCENE_IDS[@]}" \
-    --output-dir "vlm_scores/openai" \
+    --output-dir "$FILTER_TEST_DIR/vlm_scores/openai" \
     --provider openai \
     --model "$OPENAI_MODEL"
 
@@ -38,7 +38,7 @@ for room in "${ROOM_TYPES[@]}"; do
     --converted-root "$CONVERTED_ROOT" \
     --room-type "$room" \
     --scene-ids "${SCENE_IDS[@]}" \
-    --output-dir "vlm_scores/gemini" \
+    --output-dir "$FILTER_TEST_DIR/vlm_scores/gemini" \
     --provider gemini \
     --model "$GEMINI_MODEL"
 done

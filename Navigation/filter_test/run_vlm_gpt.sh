@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# VLM scoring with OpenAI (GPT). Edit the variables below and run: ./run_vlm_gpt.sh
+# [TEMP] VLM scoring with OpenAI (GPT). Edit the variables below and run from filter_test or temp.
 
 set -e
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+FILTER_TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$FILTER_TEST_DIR"
 
 # ---------- Edit these ----------
 CONVERTED_ROOT="/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted"
-# Option A: scene list JSON (recommended)
-SCENE_LIST="internscenes_gen_scenes_bedroom.json"
+# Option A: scene list JSON (under scene_lists/)
+SCENE_LIST="$FILTER_TEST_DIR/scene_lists/internscenes_gen_scenes_bedroom.json"
 # Option B: or set scene ids + room type (leave SCENE_LIST empty to use this)
 # SCENE_LIST=""
 # ROOM_TYPE="bathroom"
 # SCENE_IDS="bathroom/10000 bathroom/10001"
 
-OUTPUT_DIR="vlm_scores/openai"
+OUTPUT_DIR="$FILTER_TEST_DIR/vlm_scores/openai"
 MODEL="gpt-4o"
 # ---------- End edit ----------
 

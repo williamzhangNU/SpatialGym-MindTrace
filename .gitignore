@@ -1,3 +1,4 @@
+
 # Output directories
 mental_rotation_output/
 # **output**/
@@ -52,3 +53,6 @@ htmlcov/
 
 # # JSON outputs (not config/manifest files)
 # **/*output*/**/*.json
+
+.env.example
+# vlm_scores/

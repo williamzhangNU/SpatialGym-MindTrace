@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10002",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10002/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several small decorative objects appear to be slightly floating above surfaces.",
+  "color_pass": true,
+  "color_reason": "The color palette is harmonious with light walls, a muted floor, and natural wood and dark furniture, without being overly dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room layout with an alcove offers moderate complexity beyond a simple rectangular box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure of the room, including walls, floor, door, and window openings, is coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and sufficient contrast allow for clear distinction of objects and easy parsing of the room's layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is well-furnished with a realistic amount of objects for a dining room, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed; however, several small decorative items exhibit minor floating issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers ample continuous walkable floor area, particularly in the central and extended sections, allowing for good agent movement."
+    }
+  },
+  "overall_comment": "This dining room scene features a moderately complex L-shaped layout and generally good visual clarity. While the overall structure and furniture placement are plausible, minor floating objects slightly reduce the scene's realism.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

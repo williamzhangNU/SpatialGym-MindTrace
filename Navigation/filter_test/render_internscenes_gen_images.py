@@ -165,8 +165,8 @@ def ensure_lights() -> None:
     # Dome light similar to /OmniKit_Viewport_LightRig/Lights/DomeLight
     dome_path = Sdf.Path("/World/FilterTest_DomeLight")
     dome = UsdLux.DomeLight.Define(stage, dome_path)
-    dome.CreateIntensityAttr(3.0)  # default 1.0, slightly brighter
-    dome.CreateExposureAttr(11.0)  # initial 9.0
+    dome.CreateIntensityAttr(2.0)  # default 1.0, slightly brighter
+    dome.CreateExposureAttr(10.0)  # initial 9.0
     dome.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
     dome.CreateDiffuseAttr(1.0)
     dome.CreateSpecularAttr(1.0)
@@ -178,7 +178,7 @@ def ensure_lights() -> None:
     dist_path = Sdf.Path("/World/FilterTest_DistantLight")
     dist = UsdLux.DistantLight.Define(stage, dist_path)
     dist.CreateIntensityAttr(2.5)  # default 1.0, slightly brighter
-    dist.CreateExposureAttr(12.0)  # initial 10.0
+    dist.CreateExposureAttr(11.0)  # initial 10.0
     dist.CreateAngleAttr(0.53)
     dist.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
 

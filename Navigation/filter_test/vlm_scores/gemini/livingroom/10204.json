@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10204",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10204/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "The layout consists of a non-functional maze of narrow corridors with doors placed on thin partition walls.",
+  "color_pass": true,
+  "color_reason": "The color scheme is neutral and the lighting provides good visibility across the scene.",
+  "scores": {
+    "structural_complexity": {
+      "score": 8,
+      "reason": "The S-shaped layout with multiple turns and narrow segments provides high spatial complexity for navigation."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "The architectural design is unrealistic, featuring thin, seemingly disconnected walls and an illogical floor plan for a living room."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "The scene is very well-lit with high contrast, making all boundaries and objects clearly visible."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "The scene is quite sparse, with most furniture tucked into corners and large areas of empty floor space."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Placement of furniture feels disjointed and lacks a logical domestic arrangement due to the odd room geometry."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "The floor area is largely unobstructed, allowing for continuous navigation through the corridors."
+    }
+  },
+  "overall_comment": "The scene is more of an abstract navigation maze than a plausible living room, characterized by unrealistic thin walls and a confusing, non-standard layout.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 8,
+    "object_density": 3
+  }
+}

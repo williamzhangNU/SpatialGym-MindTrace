@@ -1,0 +1,422 @@
+[
+  {
+    "scene_id": "livingroom/10001",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10001/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10001/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10001/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10002",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10002/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10002/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10002/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10012",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10012/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10012/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10012/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10013",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10013/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10013/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10013/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10202",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10202/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10202/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10202/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10204",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10204/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10204/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10204/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10205",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10205/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10205/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10205/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10206",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10206/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10206/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10206/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10207",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10207/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10207/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10207/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10400",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10400/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10400/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10400/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10401",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10401/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10401/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10401/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10404",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10404/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10404/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10404/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10405",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10405/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10405/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10405/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10406",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10406/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10406/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10406/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "livingroom/10407",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10407/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/livingroom/10407/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10407/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10000",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10000/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10000/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10000/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10001",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10001/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10001/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10001/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10002",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10002/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10002/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10002/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10004",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10004/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10004/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10004/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10005",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10005/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10005/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10005/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10006",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10006/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10006/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10006/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10007",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10007/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10007/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10008",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10008/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10008/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10008/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10009",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10009/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10009/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10009/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10010",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10010/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10010/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10010/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10011",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10011/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10011/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10011/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10012",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10012/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10012/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10012/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10014",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10014/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10014/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10014/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10015",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10015/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10015/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10015/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  },
+  {
+    "scene_id": "diningroom/10016",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room",
+    "layout_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10016/layout.json",
+    "structuremesh_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Layout_info/diningroom/10016/StructureMesh/StructureMesh.glb",
+    "converted_usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10016/composed_scene.usd",
+    "flags": {
+      "has_layout": true,
+      "has_structuremesh": true,
+      "has_converted_usd": true
+    }
+  }
+]

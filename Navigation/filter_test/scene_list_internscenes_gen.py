@@ -124,14 +124,27 @@ def main() -> None:
     parser.add_argument(
         "--room-type",
         type=str,
-        required=True,
-        help="Room type directory name (e.g. 'bathroom', 'bedroom', 'livingroom').",
+        default=None,
+        help="Single room type (e.g. 'bathroom', 'livingroom'). Ignored if --room-types is set.",
+    )
+    parser.add_argument(
+        "--room-types",
+        type=str,
+        nargs="+",
+        default=None,
+        help="Multiple room types; each gets up to --max-scenes-per-type. E.g. livingroom diningroom.",
     )
     parser.add_argument(
         "--max-scenes",
         type=int,
         default=10,
-        help="Maximum number of scenes to list (default: 10, use <=0 for all).",
+        help="Maximum number of scenes when using single --room-type (default: 10, use <=0 for all).",
+    )
+    parser.add_argument(
+        "--max-scenes-per-type",
+        type=int,
+        default=100,
+        help="When using --room-types, max scenes per room type (default: 100).",
     )
     parser.add_argument(
         "--output",
@@ -139,22 +152,35 @@ def main() -> None:
         default=None,
         help=(
             "Output JSON file path. "
-            "Default: internscenes_gen_scenes_<room-type>.json in current directory."
+            "Default: internscenes_gen_scenes_<room-type>.json or internscenes_gen_scenes_living_dining.json."
         ),
     )
 
     args = parser.parse_args()
 
     layout_info_root = Path(args.layout_info_root).resolve()
-    room_type = args.room_type
-    max_scenes = int(args.max_scenes)
 
-    scenes = find_scenes(layout_info_root, room_type, max_scenes)
-
-    if args.output:
-        output_path = Path(args.output)
+    if args.room_types:
+        scenes = []
+        for rt in args.room_types:
+            n = args.max_scenes_per_type
+            sub = find_scenes(layout_info_root, rt, n)
+            scenes.extend(sub)
+            print(f"  {rt}: {len(sub)} scenes")
+        if args.output:
+            output_path = Path(args.output)
+        else:
+            output_path = Path.cwd() / "internscenes_gen_scenes_living_dining.json"
+    elif args.room_type:
+        room_type = args.room_type
+        max_scenes = int(args.max_scenes)
+        scenes = find_scenes(layout_info_root, room_type, max_scenes)
+        if args.output:
+            output_path = Path(args.output)
+        else:
+            output_path = Path.cwd() / f"internscenes_gen_scenes_{room_type}.json"
     else:
-        output_path = Path.cwd() / f"internscenes_gen_scenes_{room_type}.json"
+        parser.error("Provide either --room-type or --room-types")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 

@@ -74,6 +74,22 @@ def iter_scene_ids_for_room(layout_info_root: Path, room_type: str, max_scenes: 
     return scene_ids
 
 
+def iter_scene_ids_from_converted(converted_root: Path) -> List[str]:
+    """Discover all scene ids that already have composed_scene.usd under Converted."""
+    scene_ids: List[str] = []
+    for room_dir in sorted(converted_root.iterdir()):
+        if not room_dir.is_dir():
+            continue
+        room_type = room_dir.name
+        for scene_dir in sorted(room_dir.iterdir()):
+            if not scene_dir.is_dir():
+                continue
+            usd_path = scene_dir / "composed_scene.usd"
+            if usd_path.exists():
+                scene_ids.append(f"{room_type}/{scene_dir.name}")
+    return scene_ids
+
+
 def process_scene(
     scene_id: str,
     layout_info_root: Path,
@@ -185,6 +201,14 @@ def main() -> None:
         action="store_true",
         help="If set, skip Isaac render when all three PNGs already exist.",
     )
+    parser.add_argument(
+        "--only-render-existing",
+        action="store_true",
+        help=(
+            "Discover scenes from Converted dir only: render every scene that already has composed_scene.usd. "
+            "Optional: use --room-types to limit to specific room types (e.g. one terminal livingroom, one diningroom)."
+        ),
+    )
 
     args = parser.parse_args()
 
@@ -192,6 +216,32 @@ def main() -> None:
     asset_library_root = Path(args.asset_library_root).resolve()
     converted_root = Path(args.converted_root).resolve()
     glb2usd_script = Path(args.glb2usd_script).resolve()
+
+    if args.only_render_existing:
+        scene_ids = iter_scene_ids_from_converted(converted_root)
+        if args.room_types:
+            allowed = set(args.room_types)
+            scene_ids = [sid for sid in scene_ids if sid.split("/", 1)[0] in allowed]
+            print(f"[batch] Only render existing (room_types={args.room_types}): {len(scene_ids)} scenes")
+        else:
+            print(f"[batch] Only render existing: found {len(scene_ids)} scenes with composed_scene.usd in {converted_root}")
+        if not scene_ids:
+            print("[batch] Nothing to do.")
+            return
+        for scene_id in scene_ids:
+            try:
+                process_scene(
+                    scene_id=scene_id,
+                    layout_info_root=layout_info_root,
+                    asset_library_root=asset_library_root,
+                    converted_root=converted_root,
+                    glb2usd_script=glb2usd_script,
+                    skip_existing_usd=True,
+                    skip_existing_renders=args.skip_existing_renders,
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"[batch] ERROR processing {scene_id}: {exc}")
+        return
 
     if args.room_types:
         room_types = args.room_types

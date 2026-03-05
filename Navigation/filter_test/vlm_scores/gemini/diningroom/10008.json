@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10008",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10008/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects, including the dining table, chairs, and several cabinets, appear to float slightly above the floor.",
+  "color_pass": true,
+  "color_reason": "The light walls and muted furniture create a harmonious tone, though the dark floor pattern is quite busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout offers good spatial variation and turns, enhancing complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is sound and coherent, with walls and doorways placed realistically."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is even and objects are distinct, although the floor texture is quite busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene feels adequately furnished without being sparse or overly cluttered, striking a good balance."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object arrangement is logical for a dining room setup, but several items visibly float or are slightly submerged."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The L-shaped room offers ample clear floor area and turning space for navigation around furniture."
+    }
+  },
+  "overall_comment": "This L-shaped diningroom features a structurally plausible layout and good navigational paths. However, multiple objects exhibit minor floating issues, and the floor pattern is visually busy.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

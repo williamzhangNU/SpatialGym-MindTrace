@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10207",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10207/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene exhibits structurally sound walls and coherently placed architectural elements and furniture.",
+  "color_pass": true,
+  "color_reason": "The color scheme is harmonious with light walls and floor, accented by a few distinct object colors, without being overly dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an irregular, multi-segmented layout with several turns and distinct areas, providing good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are consistently closed and connected, and architectural elements like doors and windows are appropriately integrated."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear color contrast ensure objects and structural elements are easily distinguishable and the layout is legible."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene contains a balanced amount of furniture and decor, avoiding both sparseness and excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned on surfaces and floors, and their arrangements form semantically coherent groupings without intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor space, and pathways between furniture are sufficiently wide for easy navigation."
+    }
+  },
+  "overall_comment": "This living room scene features a complex, multi-segmented layout with well-placed objects, offering a good balance of structural detail and traversable space. Visual clarity is high, supporting ease of perception.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

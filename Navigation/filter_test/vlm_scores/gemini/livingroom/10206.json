@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10206",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10206/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene is structurally sound with no floating elements or impossible object placements.",
+  "color_pass": false,
+  "color_reason": "The large area rug features an overly busy and somewhat clashing pattern with vibrant purple and various shapes/colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room is not a simple rectangle, featuring an angled wall and furniture arrangement that creates turns and some minor occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structures like walls and doors are coherent and physically consistent, with no visible anomalies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "The scene is well-lit with clear object boundaries, making the overall layout easy to visually parse despite the rug's busy pattern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a realistic and balanced number of furniture pieces and decorative items, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed for a living room setup, resting on surfaces or walls without any visible floating or intersecting elements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene provides ample open floor space around the furniture, allowing for continuous and unhindered navigation and turning."
+    }
+  },
+  "overall_comment": "This living room scene features a moderately complex architectural layout with generally plausible object placement and good traversable space. While the large patterned rug is visually busy, the scene is well-lit and functionally sound for navigation.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

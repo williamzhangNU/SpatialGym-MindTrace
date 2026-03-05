@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10007",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene is structurally coherent with no floating elements or impossible object positions.",
+  "color_pass": true,
+  "color_reason": "The color palette is harmonious with light walls and floor, and no overly busy patterns or harsh contrasts.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has a generally rectangular shape but includes a small recess and varying wall treatments, providing moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structure is entirely plausible, with coherent walls, a door, and a sensible room layout."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Excellent lighting and good contrast make all objects and the layout clearly distinguishable and easy to interpret."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene is well-furnished with a dining set and several storage units, achieving a realistic and balanced density without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed according to their function, with no visible intersections or physically impossible arrangements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is a generous amount of open floor space around the central dining table and along the walls, allowing for easy navigation."
+    }
+  },
+  "overall_comment": "This dining room scene presents a bright, well-organized interior with a plausible layout and realistic object placement. It offers a good balance of furnished areas and open space, contributing to excellent visual clarity and navigability.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

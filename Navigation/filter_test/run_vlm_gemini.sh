@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# VLM scoring with Google Gemini. Edit the variables below and run: ./run_vlm_gemini.sh
+# [TEMP] VLM scoring with Google Gemini. Edit the variables below and run from filter_test or temp.
 # Requires: GEMINI_API_KEY or GOOGLE_API_KEY in .env or environment.
 
 set -e
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+FILTER_TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$FILTER_TEST_DIR"
 
 # ---------- Edit these ----------
 CONVERTED_ROOT="/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted"
-#### Option A: scene list JSON (recommended)
-SCENE_LIST="internscenes_gen_scenes_bedroom.json"
-#### Option B: or set scene ids + room type (leave SCENE_LIST empty to use this)
+# Option A: scene list JSON (under scene_lists/)
+SCENE_LIST="$FILTER_TEST_DIR/scene_lists/internscenes_gen_scenes_bedroom.json"
+# Option B: or set scene ids + room type (leave SCENE_LIST empty to use this)
 # SCENE_LIST=""
 # ROOM_TYPE="bedroom"
 # SCENE_IDS="bedroom/10001"
 
-OUTPUT_DIR="vlm_scores/gemini"
+OUTPUT_DIR="$FILTER_TEST_DIR/vlm_scores/gemini"
 MODEL="gemini-2.5-flash"
 # ---------- End edit ----------
 

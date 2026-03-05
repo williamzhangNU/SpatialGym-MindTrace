@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10013",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10013/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene has coherent structural elements and objects are placed mostly realistically without obvious floating issues.",
+  "color_pass": true,
+  "color_reason": "The color palette is harmonious with light walls and floors, and varied but not overly busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room geometry creates a significant turn and two distinct zones, offering good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The walls are coherent, and the inclusion of doors and a window-like opening makes the architecture appear structurally sound and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is bright and balanced, and objects have good contrast against their surroundings, making the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is adequately furnished without feeling either too sparse or overly cluttered, providing a balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically grounded, although the secondary sofa's orientation is slightly ambiguous."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The open L-shaped layout offers continuous walkable floor area and ample space for an agent to move and turn freely."
+    }
+  },
+  "overall_comment": "This L-shaped living room scene features a realistic architectural layout and good visual clarity. The object density and placement are generally plausible, contributing to a highly navigable environment.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

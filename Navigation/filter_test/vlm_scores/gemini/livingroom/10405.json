@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10405",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10405/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene exhibits a coherent structure, and all objects are logically grounded and placed.",
+  "color_pass": true,
+  "color_reason": "The color palette is generally harmonious, and while the floor is dark, it is not excessively so, and patterns are not overly busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room is a simple rectangular shape but features multiple large openings, creating distinct zones and moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structures are coherent, fully enclosed, and appear physically consistent with no visible floating or illogical elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "The scene has balanced lighting, good contrast between elements, and clear object boundaries, making the layout easy to visually interpret."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene is furnished with a realistic number of objects, providing a balanced density without being sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are placed logically and consistently, with furniture arranged plausibly for a living room setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers a continuous and generous walkable floor area with ample space for an agent to navigate and turn without significant obstructions."
+    }
+  },
+  "overall_comment": "This livingroom scene is structurally sound and visually clear with a balanced object density, offering good navigability. The color scheme is pleasant, and object placements are generally logical.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

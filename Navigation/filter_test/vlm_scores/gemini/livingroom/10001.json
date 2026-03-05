@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10001",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10001/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene is structurally sound with logically placed furniture, though some decorative choices are unique.",
+  "color_pass": false,
+  "color_reason": "The floor features an overly busy and patterned texture that can be distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with an internal partition and two doorways provides meaningful spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures like doors and partitions are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good and objects are distinguishable, but the busy floor pattern slightly detracts from overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced amount of furniture, feeling neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally logically positioned and physically grounded, with minor quirks in decorative placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides ample continuous walkable floor area and sufficient space for navigation and turning."
+    }
+  },
+  "overall_comment": "This living room offers good structural complexity and traversability for an agent. While mostly plausible, the excessively busy floor pattern is a notable visual drawback.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}
