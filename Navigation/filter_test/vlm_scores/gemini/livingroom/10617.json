@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10617",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10617/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects outside room and blind without window.",
+  "color_pass": false,
+  "color_reason": "Dark, chaotic wall patterns are distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple openings provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "External floating elements and a blind without a window are unrealistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but dark patterned walls slightly hinder visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture and open space, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects within the room are logically placed and physically grounded."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample open floor space and clear pathways for easy navigation."
+    }
+  },
+  "overall_comment": "The living room offers good traversability and moderate complexity, but is hindered by architectural inconsistencies and distracting wall patterns.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

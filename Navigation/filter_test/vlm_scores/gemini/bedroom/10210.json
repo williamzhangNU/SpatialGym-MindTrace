@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10210",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10210/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All major furniture and architecture appear grounded and coherent.",
+  "color_pass": false,
+  "color_reason": "The high-contrast, dense checkered floor pattern is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no architectural features or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Generally coherent, but a floor lamp base appears slightly floating and wall art is offset."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast checkered floor pattern strongly distracts from layout perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of furniture for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Some objects, like the green item on the bed and the two bed setup, are unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A moderately furnished bedroom with good navigability but a visually distracting floor and some minor object oddities.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

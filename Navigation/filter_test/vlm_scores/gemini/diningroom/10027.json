@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10027",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10027/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The basic architectural structure and object placements are physically consistent and plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal and bright, though the floor pattern is high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with a connecting corridor and an alcove offers good navigational complexity beyond a simple box room."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "The architectural structure is coherent, but the scene lacks a ceiling and walls appear very thin, reducing overall realism."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good and objects are distinguishable, but the high-contrast checkered floor pattern is visually very busy."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "The scene is very sparsely furnished with only a few basic objects, making the space feel largely empty."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, with the dining set forming a clear functional area."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "The layout offers a large, continuous walkable area with ample turning space and no significant blockages for navigation."
+    }
+  },
+  "overall_comment": "This dining room scene presents a moderately complex layout suitable for navigation, but it is quite sparse in objects and lacks a ceiling, impacting its overall realism and visual richness.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

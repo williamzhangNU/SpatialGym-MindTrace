@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10045",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10045/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible, with no floating or intersecting elements.",
+  "color_pass": true,
+  "color_reason": "The floor and wall colors are of normal brightness and the overall palette does not distract from perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has an irregular, L-shaped layout with an angled wall and a partial divider, offering moderate spatial complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The room structure is consistent and well-defined, with no architectural inconsistencies or floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "The scene has good, even lighting and sufficient contrast, making object boundaries and the overall layout easy to distinguish."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene has a balanced and realistic amount of furniture and objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed logically and realistically within the bedroom context, with no significant physical inconsistencies or semantic misplacements."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "The room offers a large, open central area and clear pathways around furniture, ensuring excellent navigability."
+    }
+  },
+  "overall_comment": "This bedroom scene features a moderately complex L-shaped layout with an angled wall, providing interesting spatial dynamics. The scene is visually clear with well-placed objects and ample traversable space.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

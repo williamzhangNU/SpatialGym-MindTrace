@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10232",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10232/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and brightness are generally normal, patterns are busy but do not obscure layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a distinct low wall creating an alcove, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and the architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The high-contrast, busy floor pattern reduces overall visual clarity and parsing ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some items like the fridge are unusual for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space around furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with moderate structural complexity and good traversable space, but a visually busy floor pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

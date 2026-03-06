@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10042",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10042/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Thin wall shelf is floating without visible support.",
+  "color_pass": true,
+  "color_reason": "Colors are balanced and do not impede perception of layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove and offset entrance adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Presence of a floating shelf and unrealistic door framing detract from architectural realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and easy-to-parse layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, providing a balanced sense of furnishing without clutter."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Floating shelf and very tight placement of some furniture compromise physical consistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation, though some areas are tighter."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with moderate structural complexity and good navigability, but marred by minor architectural and object placement inconsistencies, particularly a floating shelf.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

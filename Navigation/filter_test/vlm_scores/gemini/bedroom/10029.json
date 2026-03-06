@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10029",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10029/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are generally physically and semantically plausible, with minor exceptions.",
+  "color_pass": true,
+  "color_reason": "Colors and materials, though high-contrast on the floor, are suitable and do not impede layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The elongated room with two distinct bed alcoves provides more complexity than a simple box, offering varied navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural elements are coherent and physically consistent, forming a realistic room structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is even, and object boundaries are clear, making the layout and objects easy to visually parse despite the busy floor pattern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene features a balanced number of objects, furnishing the space realistically without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically positioned for a bedroom, though some minor intersections with walls and a slightly floating lamp are observed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is a substantial continuous walkable floor area and adequate turning space, allowing for good navigability throughout the room."
+    }
+  },
+  "overall_comment": "This scene presents an elongated bedroom with distinct sleeping areas, offering a good level of structural complexity and clear traversable paths. It is well-suited for navigation tasks, providing a realistic yet engaging environment.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

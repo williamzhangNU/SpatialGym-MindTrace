@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10030",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10030/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects (lamp, mattress, rug) appear to be floating or intersecting, and the two-bed layout is highly unusual for a single bedroom.",
+  "color_pass": false,
+  "color_reason": "The highly contrasting and dense checkerboard floor pattern is visually distracting and makes the layout hard to parse.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with some recesses and a non-trivial arrangement of furniture."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Minor floating objects and the semantically unusual layout of two beds reduce realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The busy floor pattern and high-contrast elements reduce the overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A significant number of objects, especially two large beds, make the scene somewhat dense."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "The presence and arrangement of two beds in a single bedroom is semantically implausible, and some objects float."
+    },
+    "traversable_space": {
+      "score": 5,
+      "reason": "The two beds, especially the central one, significantly obstruct the continuous walkable floor area and turning space."
+    }
+  },
+  "overall_comment": "This bedroom scene features an unconventional two-bed layout with some floating objects and a visually distracting floor pattern.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

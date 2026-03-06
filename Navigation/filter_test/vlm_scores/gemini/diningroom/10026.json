@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10026",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10026/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the architectural structure is coherent with no impossible placements or floating elements.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have normal brightness, and colors are distinct without being overly saturated or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The scene consists of a single, simple rectangular room without any internal architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The walls are consistent and closed, and all architectural elements are physically sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and sufficient contrast between surfaces allow for clear perception of object boundaries and room layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The room is appropriately furnished for a dining room, providing a balanced and realistic level of clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is arranged functionally, and all objects are placed logically without floating or intersection issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There are wide open areas around the dining table and clear paths to allow for easy agent navigation."
+    }
+  },
+  "overall_comment": "This dining room offers a clear and plausible environment with a good balance of objects and ample traversable space, despite its structurally simple layout.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10066",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10066/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Extensive dark walls and floor make parts of the layout hard to discern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct zones offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped architecture with no floating or impossible elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark materials, especially walls, reduce overall brightness and visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture pieces; not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the main table and clear pathways throughout the room."
+    }
+  },
+  "overall_comment": "This L-shaped dining room offers a moderately complex layout with well-placed objects, though its dark color scheme might challenge visual perception.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

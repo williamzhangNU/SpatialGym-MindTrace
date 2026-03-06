@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10417",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10417/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Doors on the left wall and the golden door open into unrendered voids.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and contrast; no overly saturated or distracting colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped main room with varied wall features and distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Architectural inconsistencies due to doors opening into blank voids."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Main layout is clear, but some dark wall panels and doors are visually ambiguous."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable floor area with good turning space around furniture."
+    }
+  },
+  "overall_comment": "This living room offers good navigability and object density but is marred by significant architectural implausibilities.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

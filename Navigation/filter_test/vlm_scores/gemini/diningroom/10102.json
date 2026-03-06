@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10102",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10102/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating green wall panels and a solid green 'window' are unrealistic.",
+  "color_pass": true,
+  "color_reason": "Colors are generally balanced, and busy floor texture does not obscure layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Very simple rectangular room with minimal architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating wall panels and a non-functional 'window' are architecturally unsound."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast, but the floor texture is quite busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some wall elements are ambiguous."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear paths around central furniture."
+    }
+  },
+  "overall_comment": "A simple dining room scene with good navigability, but suffers from architectural inconsistencies and busy floor textures.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

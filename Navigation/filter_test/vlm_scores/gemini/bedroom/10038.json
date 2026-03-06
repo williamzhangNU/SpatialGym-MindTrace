@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10038",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10038/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene's structure and object placements are physically and semantically plausible, with no floating items or impossible geometry.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have normal brightness, and the color scheme, while featuring some vibrant accents, does not interfere with perceiving the room layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The rectangular room features furniture arrangements and an open door that create moderate complexity and varied navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are physically consistent and well-formed with no floating or incomplete structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is clear and balanced, and object boundaries are well-defined, making the layout easy to visually parse despite some vibrant colors."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced number of objects for a bedroom, providing visual interest without feeling sparse or overly cramped."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are placed logically and consistently within the scene, reflecting a realistic bedroom arrangement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is a generous amount of continuous, open floor space and clear pathways around furniture, allowing for easy navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a good balance of open space and strategically placed furniture, creating a moderately complex but easily navigable environment. The visual clarity and structural integrity are high, making it suitable for navigation benchmarks.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

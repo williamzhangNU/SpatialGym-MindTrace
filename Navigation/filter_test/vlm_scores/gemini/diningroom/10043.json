@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10043",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10043/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple large objects, including screens and decorative elements, are floating unrealistically.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and colors, with a non-distracting floor pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room, objects introduce minimal navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Numerous objects are floating without physical support, highly implausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, clear object boundaries and layout are easily discernible."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, avoiding extreme sparsity or clutter."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Many objects are floating and their arrangement lacks semantic coherence for a dining room."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample continuous walkable floor area and sufficient turning space around furniture."
+    }
+  },
+  "overall_comment": "The scene presents a basic rectangular room with moderate object density, but suffers from significant physical implausibility due to numerous floating objects and an inconsistent 'diningroom' theme.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

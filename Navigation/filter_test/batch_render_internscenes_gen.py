@@ -32,6 +32,7 @@ Typical usage:
 
 import argparse
 import subprocess
+import sys
 from pathlib import Path
 from typing import Iterable, List
 
@@ -111,11 +112,7 @@ def process_scene(
     else:
         print(f"[batch] Composing USD for scene {scene_id}")
         cmd = [
-            "conda",
-            "run",
-            "-n",
-            "internscenes",
-            "python",
+            sys.executable,
             str(COMPOSE_SCRIPT),
             "--scene-name",
             scene_id,

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10027",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10027/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Structure and object placement are plausible.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and colors, no visual interference.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Alcove and doorway add moderate geometric complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and consistent architectural elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and contrast, easy to parse layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced furniture density, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Mostly logical object placement; door swing path is tight."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around the bed provide good navigability."
+    }
+  },
+  "overall_comment": "A well-lit and plausible bedroom with moderate complexity and reasonable navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

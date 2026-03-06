@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10031",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10031/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically coherent and plausible, despite an unusual angled wall.",
+  "color_pass": true,
+  "color_reason": "Colors are generally neutral, and while the floor has a pattern, it does not excessively distract from the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an angled wall and a recessed section, offering good complexity beyond a simple rectangular shape."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural elements are consistently constructed, with no floating parts or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is even and object boundaries are clear, making the scene layout easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced amount of furniture for a dining or meeting room, avoiding both sparse and cluttered extremes."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed on surfaces or the floor, and their arrangement is semantically consistent for the room type."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor space around the central table and to the exit, allowing for good navigability."
+    }
+  },
+  "overall_comment": "This dining room scene offers good structural complexity with its non-rectangular shape and provides a clear, navigable space for an agent. Object placement is logical and visually consistent.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

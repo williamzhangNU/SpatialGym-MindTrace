@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10000",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10000/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All furniture is supported by the floor, and architectural elements are consistent.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are muted, and brighter objects do not obscure the room layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features two beds and a desk, creating distinct zones and pathways, making it more complex than a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structure of the room is entirely coherent and realistic with no visible flaws."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good, and while some colors are vibrant, object boundaries and the overall layout are easy to discern."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The room has a balanced number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed logically within the bedroom context, with no clear physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The arrangement of furniture allows for continuous and ample clear pathways for an agent to traverse the room."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a moderately complex layout with good traversable space and generally clear visuals, making it suitable for navigation benchmarks. The use of vibrant colors for some objects adds visual interest without hindering clarity.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

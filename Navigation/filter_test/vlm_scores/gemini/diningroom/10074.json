@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10074",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10074/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A cabinet is intersecting with the door frame in an unrealistic manner.",
+  "color_pass": true,
+  "color_reason": "Colors are muted and natural, floor and walls have normal brightness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct areas and a large central table offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is consistent, walls are coherent, and architectural elements are generally plausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, objects are distinct, and layout is easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, neither too sparse nor overly cluttered for a dining room."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "A cabinet intersects with the door frame, reducing placement realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable area and adequate turning space around objects and room bend."
+    }
+  },
+  "overall_comment": "A generally well-designed L-shaped dining room with good navigability, though it has one notable object placement flaw.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

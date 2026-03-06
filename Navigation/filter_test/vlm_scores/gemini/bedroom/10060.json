@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10060",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10060/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural elements are physically plausible and coherent.",
+  "color_pass": false,
+  "color_reason": "Floor and large rug feature extremely saturated and harsh colors/patterns that dominate the scene.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct zones and various corners, not a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and coherent; architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong floor color and patterned rug detract from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically stable within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with sufficient space for movement and turns."
+    }
+  },
+  "overall_comment": "A structurally sound bedroom scene with good object placement, but the intense color scheme presents a significant visual challenge.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

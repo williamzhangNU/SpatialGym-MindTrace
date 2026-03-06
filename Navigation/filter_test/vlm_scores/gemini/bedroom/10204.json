@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10204",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10204/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects, especially two beds, are intersecting unrealistically.",
+  "color_pass": true,
+  "color_reason": "Colors are normal, brightness is good, and patterns are not distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with an angled wall and recesses adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and sufficient contrast make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furniture items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Two beds are severely clipping and several items are intersecting unrealistically."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Large central open space and clear paths around most furniture items."
+    }
+  },
+  "overall_comment": "This bedroom scene has decent navigability and visual clarity, but its plausibility is severely compromised by unrealistic object intersections.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

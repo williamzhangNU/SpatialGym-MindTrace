@@ -8,6 +8,12 @@ Pipeline (--stage):
   binary  : Plausibility + color only (1 call per scene). Output: <scene_id>_binary.json.
   rank    : Read existing score JSONs, sort by avg_score_higher, write ranked_list.json (no API).
 
+Output layout: <output-dir>/<provider>/<room_type>/<scene_index>.json (full) or .../<scene_index>_binary.json.
+Parse failures: full raw model response is saved to .../<scene_index>_raw_failed.txt for offline repair.
+
+Tracking / no duplicate spend: Use --missing-only so only scenes with no .json and no _raw_failed.txt are scored;
+scenes that already have either file are skipped and no extra API calls are made.
+
 Four dimensions are "higher is better" (avg_score_higher): structural_plausibility, visual_clarity,
 object_plausibility, traversable_space. Two are "moderate is better" (difficulty): structural_complexity,
 object_density.
@@ -142,13 +148,11 @@ Higher score means more realistic and structurally coherent.
 
 3) Visual Clarity (1–10)
 Evaluates perceptual readability of the scene.
-
 Consider:
 - Lighting quality and balance
 - Color saturation and contrast
 - Whether object boundaries are distinguishable
 - Whether layout is easy to visually parse
-
 Higher score means clearer and more interpretable.
 
 ---------------------------------------
@@ -184,12 +188,10 @@ NAVIGATION-LEVEL
 
 6) Traversable Space (1–10)
 Evaluates whether an agent could reasonably navigate the room.
-
 Consider:
 - Continuous walkable floor area
 - Adequate turning space
 - Avoidance of excessive blockage
-
 Higher score means better navigability.
 """
 
@@ -203,7 +205,6 @@ You must perform two binary checks based only on the three provided images:
 - corner_sw view
 
 Your goal is to reject scenes that are clearly unrealistic or visually unsuitable for navigation evaluation.
-
 ---------------------------------------
 1) PLAUSIBILITY CHECK
 (pass = scene structure and object placement are physically and semantically plausible)
@@ -217,22 +218,16 @@ FAIL the scene if you observe any of the following:
 - Any other layout that is clearly unrealistic or physically impossible
 
 PASS only if the scene appears structurally coherent and physically plausible.
-
 ---------------------------------------
 2) COLOR CHECK
 (pass = colors and materials are suitable for navigation evaluation)
 
 FAIL the scene if you observe:
-- Floors or walls that are extremely dark (near black) or extremely bright (washed-out white) such that boundaries, objects, or layout become difficult to perceive
-- Excessively saturated colors that dominate the scene
-- Very busy or noisy patterns on walls or floors
-- Highly distracting textures that make the layout difficult to perceive
+- Floors or walls that are extremely dark (near black) and make the layout hard to see
+- Extremely saturated or harsh color schemes that dominate the scene
+- Very dense or chaotic patterns on walls or floors that strongly distract from perceiving the room layout
 
-PASS if:
-- Walls and floors are reasonably bright and readable
-- Colors are moderate and not overly saturated
-- Materials and textures are visually simple enough to clearly perceive the scene layout
-
+PASS only if the floors and walls have generally normal brightness and color, and the overall materials and textures do not significantly interfere with perceiving the scene layout.
 ---------------------------------------
 
 Output format: return exactly one JSON object and nothing else.
@@ -248,18 +243,18 @@ Output format: return exactly one JSON object and nothing else.
 # Combined output schema: binary + 6-dim in one JSON (one API call per scene).
 FULL_OUTPUT_TEMPLATE = {
     "plausibility_pass": True,
-    "plausibility_reason": "One short sentence.",
+    "plausibility_reason": "short phrase as reason",
     "color_pass": True,
-    "color_reason": "One short sentence.",
+    "color_reason": "short phrase as reason",
     "scores": {
-        "structural_complexity": {"score": 7, "reason": "Short reason."},
-        "structural_plausibility": {"score": 8, "reason": "Short reason."},
-        "visual_clarity": {"score": 8, "reason": "Short reason."},
-        "object_density": {"score": 5, "reason": "Short reason."},
-        "object_plausibility": {"score": 7, "reason": "Short reason."},
-        "traversable_space": {"score": 8, "reason": "Short reason."},
+        "structural_complexity": {"score": 7, "reason": "short phrase as reason"},
+        "structural_plausibility": {"score": 8, "reason": "short phrase as reason"},
+        "visual_clarity": {"score": 8, "reason": "short phrase as reason"},
+        "object_density": {"score": 5, "reason": "short phrase as reason"},
+        "object_plausibility": {"score": 7, "reason": "short phrase as reason"},
+        "traversable_space": {"score": 8, "reason": "short phrase as reason"},
     },
-    "overall_comment": "One or two sentences summarizing the scene.",
+    "overall_comment": "One short sentence summarizing the scene.",
 }
 
 
@@ -290,6 +285,7 @@ Output only the JSON object with the four keys: plausibility_pass, plausibility_
 """.strip()
 
 
+### final version of the prompt
 def build_user_prompt_full(
     dataset: str,
     room_type: str,
@@ -300,27 +296,58 @@ def build_user_prompt_full(
     """Build combined prompt: binary (plausibility + color) + 6-dim rubric. One JSON response. Task only, no usage/selection wording."""
     room_type_label = room_type.replace("_", " ").strip() or "indoor"
     return f"""
-You are evaluating a **{room_type_label}** scene. You are given three images: top (top-down), corner_ne, corner_sw.
+You are evaluating a **{room_type_label}** scene for a spatial navigation benchmark.
+Judge whether it is suitable for navigation and whether the layout, objects, and space are appropriate.
 
-**Task:** (A) Do two binary checks. (B) Score six dimensions 1–10 with one short reason each. Output exactly one JSON; no other text.
+You are given three RGB images of this scene:
+- top: a top-down overview
+- corner_ne: an oblique view from one corner
+- corner_sw: an oblique view from the opposite corner
 
----
+**Task:** (A) Do two binary checks. (B) Score six dimensions 1–10 with one short reason each.
+And output one JSON object with the given structure exactly.
+
+---------------------------------------
 (A) Binary checks (pass/fail)
----
-1) PLAUSIBILITY: PASS only if the scene is structurally and semantically plausible. FAIL if you see: floating walls or disconnected structure; curtains on walls with no window; floating/intersecting objects; impossible object positions (e.g. furniture on ceiling).
-2) COLOR: PASS only if floor and walls are not excessively dark, patterns are not overly busy, and overall tone is harmonious without exaggerated colors. FAIL if too dark, too busy, or harsh/clashing.
+---------------------------------------
+In this part, your goal is to reject scenes that are clearly unrealistic or visually unsuitable for navigation evaluation.
 
----
+1) PLAUSIBILITY CHECK
+(pass = scene structure and object placement are physically and semantically plausible)
+
+FAIL the scene if you observe any of the following, e.g.
+- Floating objects or furniture not supported by the floor or walls
+- Objects intersecting or embedded inside other objects in unrealistic ways
+- Architectural inconsistencies (e.g., disconnected walls, impossible geometry)
+- Curtains or window treatments on walls that have no window
+- Furniture or objects placed in clearly impossible positions (e.g., bed on wall or ceiling)
+- Any other layout that is clearly unrealistic or physically impossible
+PASS only if the scene appears structurally coherent and physically plausible.
+
+2) COLOR CHECK
+(pass = colors and materials are suitable for navigation evaluation)
+
+FAIL the scene if you observe:
+- Floors or walls that are extremely dark (near black) and make the layout hard to see
+- Extremely saturated or harsh color schemes that dominate the scene
+- Very dense or chaotic patterns on walls or floors that strongly distract from perceiving the room layout
+PASS only if the floors and walls have generally normal brightness and color, and the overall materials and textures do not significantly interfere with perceiving the scene layout.
+
+---------------------------------------
 (B) Six dimensions (1–10 each, one short reason)
----
+---------------------------------------
+Use the following rubric to score the scene:
 {RUBRIC_TEXT}
 
----
-Output format (exactly this JSON structure, no other text):
----
+Finally, output one JSON object of part (A) and part (B) with the following structure exactly:
 {json.dumps(FULL_OUTPUT_TEMPLATE, indent=2)}
 
-Be strict and consistent; use the full 1–10 range when appropriate.
+Remember:
+- Be strict and consistent.
+- Avoid overly generous scoring.
+- Use the full 1–10 range when appropriate.
+- Only write short phrases less than one sentence in the reason field.
+- Output exactly one JSON object following the above structure and nothing else. Do not add any commentary outside the JSON.
 """.strip()
 
 
@@ -331,7 +358,7 @@ def build_user_prompt(
     scene_id: str,
     usd_path: str,
 ) -> str:
-    """Build the user prompt including rubric, JSON template and an example."""
+    """Legacy: 6-dim rubric only (no binary). Not used by default pipeline; stage=full uses build_user_prompt_full."""
 
     # VLM only outputs scores + overall_comment; we fill in dataset, room_type, scene_id, usd_path ourselves.
     output_template = {
@@ -444,12 +471,15 @@ def _extract_json_from_response(text: str) -> str:
 
 
 def _repair_json(s: str) -> str:
-    """Try to fix common invalid JSON from VLMs (e.g. trailing commas)."""
+    """Try to fix common invalid JSON from VLMs (trailing commas, stray commas after { or [)."""
     if not s or not s.strip():
         return s
     # Remove trailing comma before } or ]
     s = re.sub(r",\s*}", "}", s)
     s = re.sub(r",\s*]", "]", s)
+    # Remove stray comma right after { or [ (e.g. "scores": { , "key": ...)
+    s = re.sub(r"\{\s*,", "{", s)
+    s = re.sub(r"\[\s*,", "[", s)
     return s
 
 
@@ -464,14 +494,15 @@ def _parse_json(json_str: str) -> Any:
         if first_nl != -1:
             s = s[first_nl + 1 :].strip()
     last_err = None
-    for attempt_str in (s, _repair_json(s)):
+    repaired = _repair_json(s)
+    for attempt_str in (s, repaired):
         try:
             return json.loads(attempt_str)
         except json.JSONDecodeError as e:
             last_err = e
     try:
         import json5
-        return json5.loads(s)
+        return json5.loads(repaired)
     except ImportError:
         pass
     except Exception:
@@ -514,10 +545,9 @@ def _call_openai(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": content},
         ],
-        max_tokens=2048,
+        max_tokens=8192,  # 4096 suitable， 2048 only suitable for half
     )
-    raw = (response.choices[0].message.content or "").strip()
-    return _extract_json_from_response(raw)
+    return (response.choices[0].message.content or "").strip()
 
 
 def _call_gemini(
@@ -553,11 +583,11 @@ def _call_gemini(
 
     response = gemini_model.generate_content(
         parts,
-        generation_config=genai.types.GenerationConfig(max_output_tokens=2048),
+        generation_config=genai.types.GenerationConfig(max_output_tokens=8192),
     )
     if not response.text:
         raise RuntimeError("Gemini returned empty response.")
-    return _extract_json_from_response(response.text.strip())
+    return response.text.strip()
 
 
 def call_vlm_api(
@@ -571,7 +601,7 @@ def call_vlm_api(
     """
     Call a VLM (OpenAI or Gemini) with the given prompts and images.
     provider: "openai" | "gemini"
-    Returns the raw JSON string from the model (after stripping markdown fences).
+    Returns the full raw response text from the model (caller should use _extract_json_from_response before parsing).
     """
     provider = provider.lower().strip()
     if provider == "openai" or provider == "gpt":
@@ -756,7 +786,7 @@ def score_binary_single_scene(
     )
 
     print(f"[vlm] Binary check scene {scene_id} (provider={provider}, model={model})")
-    raw_json = call_vlm_api(
+    raw_response = call_vlm_api(
         provider=provider,
         system_prompt=system_prompt,
         user_prompt=user_prompt,
@@ -764,6 +794,7 @@ def score_binary_single_scene(
         model=model,
         api_key=api_key,
     )
+    raw_json = _extract_json_from_response(raw_response)
     result = load_and_validate_binary(
         raw_json,
         dataset=dataset,
@@ -789,7 +820,7 @@ def score_single_scene(
     model: str = "gpt-4o",
     api_key: Optional[str] = None,
 ) -> None:
-    """Run VLM scoring for one scene and save the JSON to out_path."""
+    """Legacy: 6-dim only, one call. Not used by default pipeline; stage=full uses score_single_scene_full (binary+6-dim in one call)."""
     image_paths = [
         renders_dir / "top.png",
         renders_dir / "corner_ne.png",
@@ -811,7 +842,7 @@ def score_single_scene(
     print(f"[vlm] Scoring scene {scene_id} (provider={provider}, model={model})")
     print(f"[vlm] Images: {[str(p) for p in image_paths]}")
 
-    raw_json = call_vlm_api(
+    raw_response = call_vlm_api(
         provider=provider,
         system_prompt=system_prompt,
         user_prompt=user_prompt,
@@ -819,6 +850,7 @@ def score_single_scene(
         model=model,
         api_key=api_key,
     )
+    raw_json = _extract_json_from_response(raw_response)
     scores = load_and_validate_scores(
         raw_json,
         dataset=dataset,
@@ -879,7 +911,7 @@ def score_single_scene_full(
         usd_path=str(usd_path),
     )
     print(f"[vlm] Scene {scene_id} (1 call: binary + 6-dim) provider={provider}, model={model}")
-    raw_json = call_vlm_api(
+    raw_response = call_vlm_api(
         provider=provider,
         system_prompt=system_prompt,
         user_prompt=user_prompt,
@@ -887,6 +919,7 @@ def score_single_scene_full(
         model=model,
         api_key=api_key,
     )
+    raw_json = _extract_json_from_response(raw_response)
     try:
         binary_result, scores_result = load_and_validate_full(
             raw_json,
@@ -897,11 +930,11 @@ def score_single_scene_full(
             usd_path=str(usd_path),
         )
     except (ValueError, json.JSONDecodeError) as e:
-        # Save full raw response for offline repair when parse fails
+        # Save full raw model output for offline repair / debugging (not just extracted snippet)
         raw_failed_path = out_path.parent / f"{out_path.stem}_raw_failed.txt"
         try:
-            raw_failed_path.write_text(raw_json, encoding="utf-8")
-            print(f"[vlm] Saved raw response to {raw_failed_path} for offline repair")
+            raw_failed_path.write_text(raw_response, encoding="utf-8")
+            print(f"[vlm] Saved full raw response to {raw_failed_path} for offline repair")
         except Exception:
             pass
         raise
@@ -1141,19 +1174,21 @@ def main() -> None:
         run_rank_stage(output_root, Path(rank_out))
         return
 
-    # Optional: only score scenes that don't have output yet (retry missing/failed)
+    # Optional: only score scenes that do not yet have a successful .json (retry raw_failed; no duplicate API for success)
     if args.missing_only:
         missing = []
         for scene_id, room_type, room_topology, dataset in scenes:
             scene_index = scene_id.split("/", 1)[1] if "/" in scene_id else scene_id
             if args.stage == "binary":
                 out_path = output_root / room_type / f"{scene_index}_binary.json"
+                skip = out_path.exists()
             else:
                 out_path = output_root / room_type / f"{scene_index}.json"
-            if not out_path.exists():
+                skip = out_path.exists()
+            if not skip:
                 missing.append((scene_id, room_type, room_topology, dataset))
         scenes = missing
-        print(f"[vlm] --missing-only: {len(scenes)} scenes without output (will run these only)")
+        print(f"[vlm] --missing-only: {len(scenes)} scenes to run (skipped: already have .json)")
 
     for scene_id, room_type, room_topology, dataset in scenes:
         scene_index = scene_id.split("/", 1)[1] if "/" in scene_id else scene_id

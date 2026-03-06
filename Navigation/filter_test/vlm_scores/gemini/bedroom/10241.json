@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10241",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10241/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic object arrangement and potential intersections.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast floor patterns and dark walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with objects creating turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is consistent, though some elements are ambiguous."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Distracting floor pattern and dark walls hinder perception."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Room is quite packed with two beds and several furniture pieces."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Unconventional bed arrangement and dubious object placements."
+    },
+    "traversable_space": {
+      "score": 4,
+      "reason": "Narrow pathways and significant floor area blocked by objects."
+    }
+  },
+  "overall_comment": "An unusual bedroom scene with dense, poorly placed objects and visually distracting floor patterns.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

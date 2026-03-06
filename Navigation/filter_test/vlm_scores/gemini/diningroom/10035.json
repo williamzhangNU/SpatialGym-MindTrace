@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10035",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10035/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All furniture and architectural elements are physically grounded and arranged realistically.",
+  "color_pass": true,
+  "color_reason": "Colors are generally visible, though the floor and one wall have a busy, high-contrast pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The room is a very simple rectangular box with one open doorway, lacking complex features."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural elements are coherent and physically realistic with no floating structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good, but the high-contrast hexagonal pattern on the floor and wall is somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced amount of furniture for a functional office/meeting room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are realistically placed and semantically consistent for an office setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space exists around the main table and along the walls for an agent to navigate comfortably."
+    }
+  },
+  "overall_comment": "This scene depicts a plausible office/meeting room with a standard layout and good traversable space. The busy floor and wall patterns are the main visual characteristic.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

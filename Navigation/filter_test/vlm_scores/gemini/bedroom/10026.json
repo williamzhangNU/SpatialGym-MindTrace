@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10026",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10026/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials have normal brightness and do not hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an alcove and varied wall segments provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and clear object definition ensure good perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic and balanced number of furniture pieces and decor items."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed and physically stable, with minor stylistic choices."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and sufficient maneuvering space around all furniture."
+    }
+  },
+  "overall_comment": "A uniquely shaped bedroom with a balanced furniture density, offering good navigability and visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

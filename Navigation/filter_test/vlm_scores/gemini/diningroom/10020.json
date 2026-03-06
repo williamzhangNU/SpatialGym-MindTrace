@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10020",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10020/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically consistent and realistic.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal and brightness allows for clear perception of the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with distinct floor areas and multiple doors provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is coherent and walls are properly formed with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrasting colors make the scene and object boundaries very clear and easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, furnishing the space without being sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are realistically placed and physically consistent, although the specific furniture (office chairs, many bookshelves) makes it lean more towards a study than a typical dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The L-shaped room provides ample continuous walkable floor area and sufficient space for turning and navigation."
+    }
+  },
+  "overall_comment": "This scene offers a moderately complex L-shaped layout with good visual clarity and clear paths for navigation. The furniture arrangement, while physically plausible, might challenge its classification as a typical 'diningroom'.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

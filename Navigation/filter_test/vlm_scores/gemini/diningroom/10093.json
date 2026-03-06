@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10093",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10093/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable, with good overall brightness and contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an angled corner and a doorway adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and easy-to-parse layout for navigation."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects, avoiding both sparsity and clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent around the table and walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and adequate turning space around furniture."
+    }
+  },
+  "overall_comment": "This dining room features a moderately complex layout and realistic object placement, providing good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

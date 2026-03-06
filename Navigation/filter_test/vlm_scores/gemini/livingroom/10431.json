@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10431",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10431/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness, and textures do not significantly interfere with perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple turns and alcoves creates good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is coherent and physically possible, despite an unconventional room shape."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good overall lighting and object distinguishability, though the busy floor pattern is slightly distracting."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene is well-furnished with a realistic and balanced number of objects."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers ample continuous walkable area and turning space for navigation."
+    }
+  },
+  "overall_comment": "This living room scene features an unusual but plausible architectural layout with sufficient furnishing. The visual clarity is good, and the space offers adequate traversable area for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

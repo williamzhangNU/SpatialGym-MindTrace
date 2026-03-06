@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10428",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10428/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Doors open to voids, and room boundaries are incomplete and unrealistic.",
+  "color_pass": true,
+  "color_reason": "Colors and textures are discernible, not overly dark or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Complex L-shaped layout with multiple turns, alcoves, and internal walls."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Multiple doors lead to voids, and scene boundaries are unnaturally cut off."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of layout and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object placement, neither too sparse nor too cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly placed logically and arranged plausibly within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space and varied pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A spatially complex living room with realistic object placement, but suffers from implausible architectural boundaries.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

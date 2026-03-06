@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10037",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10037/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are properly supported, and the architectural structure is coherent and physically realistic.",
+  "color_pass": true,
+  "color_reason": "Colors are generally well-balanced, and the floor pattern, though busy, does not overly distract from the room layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout creates distinct areas and turns, offering moderate spatial complexity beyond a simple box room."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The walls are continuous, and the room's geometry appears structurally sound and consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is even, and objects are well-defined against the walls and floor, making the layout easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a reasonable number of objects, creating a realistic density without feeling sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed within the scene, with typical dining furniture arrangements and no obvious physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample open floor space in both arms of the L-shaped room, allowing for good agent movement and turning."
+    }
+  },
+  "overall_comment": "This L-shaped dining room presents a moderately complex and plausible environment. The scene is visually clear with a balanced object density, providing good traversable space for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

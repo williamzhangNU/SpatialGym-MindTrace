@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10023",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10023/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and logically placed.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness, though floor pattern is dense.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a large table and wall units creating distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and doorway are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but the high-contrast checkered floor is somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic number of furniture items for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are grounded and placed logically within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the dining table and along walls for navigation."
+    }
+  },
+  "overall_comment": "A well-furnished dining room with a distinct checkerboard floor, offering clear but moderately complex navigation paths.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10054",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10054/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically coherent and realistic.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are generally normal and do not interfere with scene perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with multiple distinct areas and a doorway."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, connected, and the architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and clear object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor overly cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically positioned and physically consistent with realistic arrangements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor area and sufficient space to navigate around furniture and corners."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped diningroom scene with good visual clarity and realistic object placement, offering good navigability.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

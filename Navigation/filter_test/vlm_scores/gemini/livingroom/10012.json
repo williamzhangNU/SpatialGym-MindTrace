@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10012",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10012/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Layout and objects are generally physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are bright but do not obscure layout or create chaotic patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple access points and internal turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed, consistent, and architectural elements are physically sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, with one minor floating element visible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space with continuous paths for navigation and turning."
+    }
+  },
+  "overall_comment": "A clearly laid out L-shaped living room with a bright color scheme and sufficient traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10094",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10094/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating external object and unrealistic doorways/windows.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and color; busy floor pattern does not obscure layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Primarily a rectangular room with a few openings, moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Unrealistic door/window structures and a floating external object."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object definition, but busy floor pattern slightly detracts."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture and decorative items."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically placed and grounded, suitable for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around the central table and along the walls."
+    }
+  },
+  "overall_comment": "A dining room scene with functional object placement, but suffers from poorly rendered architectural elements and a busy floor texture.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

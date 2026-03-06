@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10221",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10221/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable for navigation, not too dark or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an alcove and slight irregularities, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and closed; architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear contrast make the layout and objects easy to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, providing a realistic density without clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed; some minor placements are unconventional but not impossible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths allow for good navigability."
+    }
+  },
+  "overall_comment": "A clearly lit bedroom scene with a distinct floor pattern and functional furniture arrangement.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

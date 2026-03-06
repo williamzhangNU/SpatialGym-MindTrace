@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10004",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10004/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "An object strongly resembling a toilet is placed in an open bedroom alcove, which is highly implausible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness; patterns are not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an alcove and internal occlusions from furniture."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and high contrast make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, furnishing the room without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The toilet-like object is illogically placed in an open bedroom alcove."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center, with generally clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A furnished bedroom with an interesting layout, but its overall plausibility is compromised by an implausibly placed toilet-like fixture.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

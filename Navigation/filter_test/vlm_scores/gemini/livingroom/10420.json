@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10420",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10420/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible with no observed inconsistencies.",
+  "color_pass": true,
+  "color_reason": "The floor is light and clear, and while walls are patterned, they are not overly dark or saturated to obstruct layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room geometry and distinct sub-areas provide good navigational complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are consistent and physically plausible, with no floating or impossible structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of the layout and object boundaries, despite the busy wall texture."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced amount of furniture and decorative items, avoiding both sparsity and excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and arranged in semantically plausible groupings, such as distinct seating areas."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout offers continuous and spacious pathways, allowing for easy movement and turning within the L-shaped space."
+    }
+  },
+  "overall_comment": "This living room scene provides a good balance of structural complexity and visual clarity. The L-shaped layout creates interesting navigation paths, and object density is realistic without being cluttered.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

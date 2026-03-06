@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10091",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10091/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable for navigation evaluation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow layout with internal partition walls creating recesses and turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and distinct, moderate colors."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and decor, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and semantically consistent for a dining space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good central open area around the table, with clear paths along the sides."
+    }
+  },
+  "overall_comment": "A well-furnished, long dining room with good traversability and a realistic layout.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

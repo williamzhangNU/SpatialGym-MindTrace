@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10611",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10611/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "scene structure and object placements are physically plausible and coherent",
+  "color_pass": true,
+  "color_reason": "colors are generally balanced, with accent colors not overwhelming, and floor patterns are clear",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple doorways creates moderate and meaningful complexity"
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "walls are closed, coherent, and architectural structures appear physically consistent"
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "good lighting, clear object boundaries, and distinct textures make the layout easy to parse"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "a realistic and balanced number of objects, neither too sparse nor cluttered"
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "objects are logically positioned and physically consistent within their respective zones"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "ample continuous walkable floor area with good turning space and minimal blockages"
+    }
+  },
+  "overall_comment": "A well-structured L-shaped living room scene with distinct functional zones and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10003",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10003/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible, with no floating objects or architectural inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable; walls and floor are light, and no overly saturated or distracting patterns are present.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room provides good complexity with distinct zones, exceeding a simple box layout."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structure is entirely coherent and realistic, with all walls connected and no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is bright and even, object boundaries are clear, and the overall layout is easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic amount of furniture for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the bedroom context, with no unrealistic intersections."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "The L-shaped layout combined with moderate object density creates extensive continuous walkable space and ample turning room."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a well-defined L-shaped layout with realistic object placement, providing a good balance of complexity and navigability. The visual clarity is high, making it suitable for navigation tasks.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

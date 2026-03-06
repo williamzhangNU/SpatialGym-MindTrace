@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10032",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10032/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically coherent, with no floating objects or impossible geometry.",
+  "color_pass": true,
+  "color_reason": "The colors are generally bright and contrasting, with no overly dark areas or distracting patterns on walls or floors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The unique curved wall with integrated segments and multiple corners adds moderate complexity beyond a simple rectangular room."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural elements are structurally coherent and realistic, despite the distinctive curved wall design."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear contrast between surfaces and objects make the scene easy to visually parse and understand."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene features a balanced amount of furniture and objects, providing a realistic density without being either sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and consistently grounded within the scene, fitting a realistic bedroom arrangement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene provides a large, continuous walkable floor area and sufficient space around furniture for unobstructed navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene features a unique architectural layout with a curved wall, offering moderate structural complexity. It is visually clear and well-furnished, providing good traversable space for navigation.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

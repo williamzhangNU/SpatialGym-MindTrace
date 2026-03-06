@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10008",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10008/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible, with no floating or intersecting objects.",
+  "color_pass": true,
+  "color_reason": "Colors are generally balanced, and while the floor pattern is distinct, it does not obscure the layout or create visual fatigue.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "The rectangular room is broken up by two beds and other furniture, creating distinct zones and moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements like walls, windows, and doors are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good and objects are distinguishable, though the patterned floor is quite busy and somewhat detracts from overall clarity."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The scene contains two beds and several other furniture pieces, making it quite dense for a bedroom, but not overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, although having two large beds makes the room feel very full."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There are clear, continuous paths around all major furniture pieces, providing adequate space for navigation and turning."
+    }
+  },
+  "overall_comment": "This bedroom scene features a relatively dense but plausibly arranged layout with two beds. It offers good navigability and visual clarity despite a busy floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 7
+  }
+}

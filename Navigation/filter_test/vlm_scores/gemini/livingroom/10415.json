@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10415",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10415/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating geometric elements are visible outside the main room boundaries.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal, though the floor pattern is quite busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple doorways and furniture layout provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "The interior architecture is consistent, but floating external elements are implausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries, despite the busy floor texture."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The number of objects is realistic and balanced for a living room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically fit the living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable space is available around furniture and near doorways."
+    }
+  },
+  "overall_comment": "A well-furnished living room with clear internal layout, but external floating elements diminish its overall realism.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10022",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10022/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable; the floor pattern is prominent but does not obscure the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The room has a simple rectangular geometry with minimal architectural features or turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is coherent with no obvious physical inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries contribute to a well-parsed visual scene."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene contains a good number of objects, creating a realistic, lived-in feel without being overly dense."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are placed logically and consistently on surfaces within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers ample open floor space around the central furniture for easy navigation."
+    }
+  },
+  "overall_comment": "This dining room scene is well-constructed with plausible object placement and good visual clarity. Its simple rectangular geometry is offset by a reasonable object density and clear paths for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

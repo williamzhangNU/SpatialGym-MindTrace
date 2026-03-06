@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10601",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10601/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "The colors and materials are generally bright and do not interfere with perceiving the scene layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with distinct zones and a long hallway-like section provides good structural variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structures are coherent, walls are complete, and elements like doors and windows are realistically placed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is balanced, object boundaries are clear, and the overall layout is easy to visually parse."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene is somewhat sparse with relatively few objects, especially in the long corridor-like section."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent, with a plausible arrangement for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor area and sufficient turning space throughout the L-shaped layout."
+    }
+  },
+  "overall_comment": "This living room scene features an interesting L-shaped layout that offers good structural complexity. While object density is a bit low, the overall scene is highly plausible and provides excellent traversable space for navigation tasks.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

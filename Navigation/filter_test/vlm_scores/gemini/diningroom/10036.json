@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10036",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10036/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and scene geometry is consistent.",
+  "color_pass": true,
+  "color_reason": "Colors are well-lit and not distracting, materials are clear.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple distinct zones and recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and architectural geometry is physically sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast ensure easy visual parsing of the scene."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced object distribution, furnishing the space without excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Objects like office chairs, files, and a washing machine are highly inconsistent with a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide open central area and clear paths offer excellent navigation."
+    }
+  },
+  "overall_comment": "The scene offers good navigability and structural coherence, but the objects are largely inconsistent with a typical diningroom setting.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

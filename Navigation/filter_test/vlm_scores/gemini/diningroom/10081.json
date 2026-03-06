@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10081",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10081/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Room layout and object placements are generally physically consistent.",
+  "color_pass": true,
+  "color_reason": "Muted colors and patterns do not significantly obscure the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Long, narrow rectangular room with minimal architectural features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room is structurally coherent, though a door panel is missing."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture for a dining room, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically appropriate for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A long, narrow dining room with realistic furnishing, good traversable space, but simple structural complexity.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

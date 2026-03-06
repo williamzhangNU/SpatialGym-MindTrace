@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10633",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10633/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically consistent.",
+  "color_pass": false,
+  "color_reason": "One wall features a very dark and chaotic pattern that distracts from perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Furniture arrangement creates distinct areas and moderate occlusions for navigation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are sound, but one patterned wall is unconventional for a living room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The dark, busy patterned wall and checkered floor reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though a tall black object is somewhat oddly positioned."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable area is present, with clear paths around furniture and a central rug."
+    }
+  },
+  "overall_comment": "A functional living room with decent navigation paths, though a distracting patterned wall impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

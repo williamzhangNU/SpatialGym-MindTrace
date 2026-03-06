@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10030",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10030/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Inconsistent black panel on wall in `corner_sw` view not present in `top` view.",
+  "color_pass": true,
+  "color_reason": "Dominant magenta table, but overall layout remains clear.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with basic furniture arrangement."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Architecturally inconsistent wall panel and rudimentary doorframes."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Functional lighting and clear object boundaries despite saturated colors."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally logical placement, but some simplified objects and potential minor clipping."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around furniture and sufficient turning space."
+    }
+  },
+  "overall_comment": "A simple dining room with decent navigability, but marred by architectural inconsistencies and simplified object models.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

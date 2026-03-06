@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10040",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10040/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically sound.",
+  "color_pass": true,
+  "color_reason": "Main floors and walls have normal brightness and color, despite some strong patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The partition and alcove create meaningful complexity and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent, with no floating or impossible structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Well-furnished without being overly sparse or cluttered, providing realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though the dual-bed setup is somewhat unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways exist for an agent to navigate."
+    }
+  },
+  "overall_comment": "A well-defined bedroom scene with moderate complexity and clear visual properties, featuring an unconventional dual-bed layout.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

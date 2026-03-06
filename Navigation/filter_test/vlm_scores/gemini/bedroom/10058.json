@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10058",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10058/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects clip into walls, and the toilet placement is physically impossible.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and varied colors, floor pattern is busy but not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple distinct areas and recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Generally coherent L-shaped structure, minor ambiguity with wall panels."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, though floor pattern is quite busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Many objects clip into walls, and the toilet placement is highly impractical."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Good open central space, but certain areas like the toilet alcove and around beds are restricted."
+    }
+  },
+  "overall_comment": "A multi-purpose L-shaped bedroom with some functional layout challenges and significant object clipping issues.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

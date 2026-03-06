@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10025",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10025/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Very dark walls and strong colors reduce visibility in some areas.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Features a curved wall and an alcove, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structure is coherent and realistic despite the unusual curved wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark walls absorb light and reduce visibility in corners, hindering clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a bedroom, with minor visual inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor area allows for easy and continuous navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene features an interesting architectural layout and balanced object density, but its dark walls impact visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

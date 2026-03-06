@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10043",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10043/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible with no floating or intersecting elements.",
+  "color_pass": true,
+  "color_reason": "While the bedspread is vibrant, the overall colors and lighting allow for clear perception of the scene layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room with a curved wall and distinct alcoves offers good structural complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural elements are coherent and consistent, despite the non-standard room shape."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good and object boundaries are clear, making the scene easy to visually parse despite some strong colors."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene has a balanced and realistic object density for a bedroom, providing enough interest without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, contributing to a realistic bedroom setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides ample continuous floor space around furniture for an agent to navigate and turn."
+    }
+  },
+  "overall_comment": "This bedroom scene features an engaging, non-rectangular layout with good structural and object plausibility. It offers clear visual parsing and ample traversable space for navigation tasks.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10038",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10038/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the architectural structures are physically consistent.",
+  "color_pass": false,
+  "color_reason": "The highly saturated magenta table and high-contrast yellow/black checkerboard floor are visually distracting and harsh.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Predominantly rectangular but with two doorways and furniture arrangements creating some occlusions and pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The room's architecture is consistent with a normal room, featuring complete walls and plausible doorways."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The extremely high-contrast floor pattern and saturated magenta table detract from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects for a dining room, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the scene, appropriate for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the central dining table and along the walls provides good traversability for an agent."
+    }
+  },
+  "overall_comment": "This dining room features a clear layout with functionally placed furniture, offering good traversable space for navigation. However, the bold color scheme, particularly the high-contrast floor pattern and bright magenta table, is visually distracting.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

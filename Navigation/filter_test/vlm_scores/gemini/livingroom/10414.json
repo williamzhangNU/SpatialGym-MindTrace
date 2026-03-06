@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10414",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10414/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural layout is highly fragmented and unrealistic, with incomplete walls and some object intersections.",
+  "color_pass": true,
+  "color_reason": "Muted colors and simple textures do not hinder scene perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The layout is complex with many turns and partitions, offering varied navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Architectural structure is largely incomplete and unrealistic for an enclosed indoor space."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable and balanced number of objects for the expansive layout."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects are placed illogically, intersecting walls, or seem incomplete/uninstalled."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers ample open floor space and clear paths for an agent to navigate."
+    }
+  },
+  "overall_comment": "This scene features a complex, fragmented architectural layout with moderate object density, providing varied but spatially inconsistent navigation paths.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10086",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10086/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent with no impossible elements.",
+  "color_pass": true,
+  "color_reason": "Colors are bright and distinguishable, not overly dark or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room includes alcoves, varying wall elements, and distinct functional zones, exceeding a simple box layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and walls are coherent without any floating structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrasting colors make objects and the overall layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, feeling neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are physically soundly placed, though the mix of dining and office furniture is slightly unconventional for a pure dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample open floor area around furniture, providing clear and continuous paths for navigation."
+    }
+  },
+  "overall_comment": "This is a bright and spacious multi-functional room with a mix of dining and office furniture, offering good visual clarity and navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

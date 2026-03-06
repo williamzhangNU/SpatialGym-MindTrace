@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10000",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10000/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "The colors and materials are suitable for navigation, with good brightness and contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with multiple doorways provides good structural complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architecture is plausible, with clear walls and doorways creating a realistic room structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast ensure that the layout and objects are clearly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are realistically placed and semantically appropriate for a dining room and connecting space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The L-shaped layout and object placement provide ample continuous walkable space and clear turning areas."
+    }
+  },
+  "overall_comment": "This diningroom scene features a functionally distinct L-shaped layout with a good balance of structural complexity and object density. The scene offers clear visual parsing and good navigability, making it well-suited for navigation benchmarks.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10202",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10202/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene architecture and object placements are physically coherent and realistic.",
+  "color_pass": true,
+  "color_reason": "Colors are muted and bright, not interfering with layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The 'C' shaped main area with branching rooms and a curved wall provides moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural layout is consistent, with fully formed walls and no floating structures."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Good, even lighting and clear contrast between objects and surfaces make the scene highly readable."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The main pathways are quite open, with objects concentrated on peripheral shelves and in the side rooms, leaning towards sparse."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically positioned and appear physically supported without intersections."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "The main pathways are wide and clear, offering ample space for navigation and turns."
+    }
+  },
+  "overall_comment": "This scene offers a good balance of structural complexity and traversable space. The visual clarity is excellent, and object placement is realistic, making it suitable for navigation benchmarks.",
+  "avg_score_higher": 9.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

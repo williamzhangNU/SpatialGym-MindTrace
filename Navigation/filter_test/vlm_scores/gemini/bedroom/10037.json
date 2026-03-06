@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10037",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10037/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible with no floating or intersecting elements.",
+  "color_pass": false,
+  "color_reason": "Significant portions of the floor near the walls are extremely dark, making the layout and details hard to perceive in those areas.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with distinct zones and a partial wall creates meaningful navigational complexity beyond a simple box room."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural elements are coherent, walls are closed, and structures are physically consistent and believable."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Even lighting is present, but the extremely dark floor sections severely hinder detail perception and layout understanding in those areas."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene features a realistic and balanced number of furniture pieces and decorative items, avoiding both sparseness and excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are appropriate for a bedroom context and are placed in logical, physically consistent, and semantically realistic positions."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The L-shaped design provides a continuous walkable area with ample space around furniture and sufficient room for navigation and turns."
+    }
+  },
+  "overall_comment": "This bedroom scene features a moderately complex L-shaped layout with plausible furniture arrangement. However, the use of very dark floor areas significantly reduces visual clarity in certain parts of the room.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

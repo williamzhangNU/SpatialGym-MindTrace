@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10051",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10051/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating clipboard and an external door frame are physically implausible.",
+  "color_pass": true,
+  "color_reason": "Colors are bright and distinct, not overly dark or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove offers moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating objects and questionable architectural features reduce realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries, easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of objects for a dining room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged for a dining room, mostly physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and ample space around furniture for navigation."
+    }
+  },
+  "overall_comment": "A reasonably furnished dining room with good traversability, but hampered by several architectural and object placement inconsistencies.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

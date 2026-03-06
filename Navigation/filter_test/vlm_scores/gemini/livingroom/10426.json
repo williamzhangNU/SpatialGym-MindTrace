@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10426",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10426/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating or intersecting objects, and architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Colors are strong but do not completely obscure the scene layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with multiple features and some occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong floor and wall patterns reduce overall visual parsing ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A living room scene with an irregular layout and strong patterns, offering good navigability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

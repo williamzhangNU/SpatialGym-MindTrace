@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10616",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10616/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Small side table is embedded into the armchair's armrest.",
+  "color_pass": false,
+  "color_reason": "High-contrast, dense hexagonal floor pattern is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct zones and a large central rug."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural structures are consistently closed and coherent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but the busy floor pattern can be visually distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Object density is balanced, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are mostly logically placed, but one table intersects an armchair."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A livingroom scene with an interesting layout and good navigability, but with a distracting floor pattern and an object intersection.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

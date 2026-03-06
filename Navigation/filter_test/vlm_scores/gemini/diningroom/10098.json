@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10098",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10098/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal, though the magenta table is very vibrant.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with large wall-mounted units and furniture creating defined pathways and some occlusion."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed, doors are present, and all architectural elements are coherent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and distinct colors make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, furnishing the space realistically without overcrowding."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are placed logically against walls and centrally, with plausible arrangements for a dining space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around the central table and along walls, allowing good traversability."
+    }
+  },
+  "overall_comment": "A well-furnished dining room with good navigability, featuring a distinct central table.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

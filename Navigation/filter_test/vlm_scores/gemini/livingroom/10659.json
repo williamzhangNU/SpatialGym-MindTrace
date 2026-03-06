@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10659",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10659/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors are light; dark walls and bold rug pattern are noticeable but don't obscure layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped room geometry with multiple doorways and furniture creating occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, doors and windows are integrated properly, no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Objects and layout are clearly distinguishable, but dark walls and busy rug affect overall brightness."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture, leaving sufficient open space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed for a living room setup, with minor stylistic choices like layered rugs."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture, allowing good navigability."
+    }
+  },
+  "overall_comment": "This living room scene offers a plausible and visually distinct environment with good navigational potential due to its irregular shape and balanced object density.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

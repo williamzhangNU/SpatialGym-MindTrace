@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10655",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10655/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically consistent.",
+  "color_pass": true,
+  "color_reason": "Colors are generally balanced, and patterns do not obscure the layout significantly.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular, winding layout with multiple turns, recesses, and varied wall structures."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements or impossible architectural geometry observed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make objects and layout features distinct."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, not overly sparse or cluttered for the expansive layout."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, though typical living room furniture is absent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide, continuous pathways with adequate space for movement and turning."
+    }
+  },
+  "overall_comment": "This scene features a structurally complex and visually clear winding layout with sparse but plausibly placed objects, providing a good challenge for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

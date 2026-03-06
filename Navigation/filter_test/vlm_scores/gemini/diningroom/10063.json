@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10063",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10063/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic table texture and floating chair components visible.",
+  "color_pass": false,
+  "color_reason": "Extremely saturated and jarring pink table surface is distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied furniture arrangements create moderate spatial interest and pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, no major architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The highly saturated and patterned table texture significantly detracts from visual coherence."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Table texture is unrealistic, and some chair components appear disconnected or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and ample space around central furniture allow for good navigation."
+    }
+  },
+  "overall_comment": "A dining room with good navigability and structural layout, but significantly hampered by object texture issues and some floating elements.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

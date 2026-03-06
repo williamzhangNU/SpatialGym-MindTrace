@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10095",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10095/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness, and textures do not interfere with layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an alcove and an open doorway, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make the scene and objects clearly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced object density, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned, though some wall art is abstract."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and space around the table allow for good navigation."
+    }
+  },
+  "overall_comment": "A well-lit dining room scene with a plausible layout and moderate object density, offering good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

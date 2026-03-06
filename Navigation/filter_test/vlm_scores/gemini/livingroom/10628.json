@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10628",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10628/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Walls abruptly terminate into black voids, creating architecturally incomplete boundaries.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are normal; no extreme saturation or distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped main room with doorways and a recess offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Walls terminate abruptly into black voids, creating implausible architectural boundaries."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Uneven lighting with strong shadows affects clarity, and black voids obscure full room extent."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of typical living room objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically arranged in typical living room configurations, no obvious physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A living room with an L-shaped layout and typical furnishings, but compromised by incomplete architectural boundaries.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

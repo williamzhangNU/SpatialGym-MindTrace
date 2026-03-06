@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10041",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10041/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible, with no floating items or impossible geometry.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark, making it difficult to discern subtle details or obstacles on the ground, and the pink table is very saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room geometry and varied wall elements create moderate spatial complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural features like the door are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is balanced, but the very dark floor and highly saturated table reduce overall clarity and contrast for some objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced object density, with enough furnishings to define the space without being cluttered or sparse."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the dining room context, with no unrealistic intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor area and sufficient turning space around the dining table and throughout the room."
+    }
+  },
+  "overall_comment": "This dining room scene offers a moderately complex L-shaped layout with generally plausible object arrangements. While the dark floor and saturated table color impact visual clarity, the room provides good traversable space for navigation.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

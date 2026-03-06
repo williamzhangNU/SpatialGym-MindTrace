@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10089",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10089/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, highly patterned walls strongly distract from perceiving layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Predominantly a long, narrow room with minimal spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Simple architectural structures are physically consistent and coherent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, highly patterned walls reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Room feels full, with central area approaching crowded density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and semantically plausible for the room type."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Main path is clear, but narrowness and central furniture limit turning space."
+    }
+  },
+  "overall_comment": "A long, narrow multi-functional room with plausible object placement, but hindered by dark, busy wall textures.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 6
+  }
+}

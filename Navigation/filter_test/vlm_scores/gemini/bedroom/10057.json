@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10057",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10057/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible, despite an unusual window rendering.",
+  "color_pass": false,
+  "color_reason": "Highly saturated and chaotic patterns on the rug and bed textiles significantly distract from the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with an angled wall and varied furniture arrangement provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, with no floating architectural elements, though one window is rendered unusually."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Bright, saturated, and highly patterned textiles on the rug and bed reduce overall visual parsing ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects furnishes the room without being too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned within the bedroom context and appear physically supported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor area, with adequate space for navigation around major furniture."
+    }
+  },
+  "overall_comment": "A structurally interesting bedroom with plausible object placement, but the highly patterned textiles are visually distracting.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

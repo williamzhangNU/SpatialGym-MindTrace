@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10238",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10238/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Wall panels strongly resemble window treatments with no visible window.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dense and distracting pattern with high-contrast colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and an alcove provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Room geometry is mostly coherent, but wall panels resemble window treatments without a clear window."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong floor pattern and high-contrast colors make the layout slightly harder to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, but some minor intersections are visible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "This bedroom features an irregular layout and moderate object density, but its visual elements and architectural anomalies detract from its suitability.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

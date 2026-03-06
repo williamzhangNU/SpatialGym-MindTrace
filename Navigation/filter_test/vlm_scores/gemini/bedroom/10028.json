@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10028",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10028/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are generally normal, and textures do not significantly interfere with perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room is rectangular but includes an alcove near the door and a clear furniture arrangement, providing moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The room's architecture is coherent, with clear walls, floor, and a door, presenting a realistic structural foundation."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "The scene is well-lit and objects are clearly defined, though some deep shadows reduce visibility in certain floor areas."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced amount of furniture and decorative items without feeling sparse or overly crowded."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed in logical and physically consistent positions appropriate for a bedroom environment."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample clear floor space and continuous paths, allowing for easy navigation throughout most of the room."
+    }
+  },
+  "overall_comment": "This scene depicts a plausible and well-furnished bedroom with a clear layout and realistic object density. The environment is suitable for spatial navigation tasks.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

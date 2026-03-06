@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10419",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10419/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible with no observed inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable for navigation, featuring normal brightness and without distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with multiple doorways and a partial wall creates meaningful navigational complexity beyond a simple box room."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements like walls, windows, and doorways are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "The scene is well-lit with good contrast, allowing for clear distinction of objects and the overall layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The object density is balanced, providing enough furniture for a living room without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room, forming a realistic arrangement."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "The scene offers continuous and ample walkable space with clear pathways around furniture, facilitating easy navigation."
+    }
+  },
+  "overall_comment": "This living room scene is well-suited for navigation benchmarks, featuring an L-shaped layout that provides good structural complexity. The scene is visually clear with plausible object placement and ample traversable space.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

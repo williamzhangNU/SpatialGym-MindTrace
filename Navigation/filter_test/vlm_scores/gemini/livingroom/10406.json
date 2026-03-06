@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10406",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10406/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable; dark patterned wall does not obscure layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Mostly rectangular room with multiple door openings and furniture creating moderate occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent with appropriate openings."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast ensure objects and layout are easily distinguishable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced object density, filling the space without being overly cluttered or sparse."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically placed and arranged for a realistic and functional living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and clear pathways allow for good navigation."
+    }
+  },
+  "overall_comment": "A functionally arranged living room with clear paths and realistic object placement, suitable for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

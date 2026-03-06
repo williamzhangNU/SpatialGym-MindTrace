@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10061",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10061/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large central block is floating, and the bed clips into a shelf.",
+  "color_pass": true,
+  "color_reason": "Colors and brightness are acceptable; floor pattern is busy but clear.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and large central block create non-trivial paths and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "The prominent central white block is a large floating architectural element."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of objects are arranged around the room's perimeter."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The central floating block is implausible, and the bed clips into a shelf."
+    },
+    "traversable_space": {
+      "score": 5,
+      "reason": "The large central block significantly obstructs the main traversable floor area."
+    }
+  },
+  "overall_comment": "A bedroom scene with moderate complexity, but severely impacted by an implausible large floating central object.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

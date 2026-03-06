@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10021",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10021/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "scene structure and object placements are generally consistent, with minor floor level changes",
+  "color_pass": true,
+  "color_reason": "dark walls contrast with a bright, patterned floor without obscuring layout",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "room has an L-shaped recess and multiple access points beyond a simple box shape"
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "minor floor level discontinuity and potentially cut-off door in corner_sw reduce realism"
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "good contrast between floor and objects, and clear object boundaries"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "realistic and balanced density of dining furniture and storage items"
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "furniture is logically positioned, though some minor visual imperfections on objects exist"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "ample space to navigate around the table and other objects"
+    }
+  },
+  "overall_comment": "A dining room with a distinct floor pattern, moderate furniture density, and generally good navigability.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

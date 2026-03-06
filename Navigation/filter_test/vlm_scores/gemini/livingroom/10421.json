@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10421",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10421/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene architecture is coherent, and all objects are realistically placed without floating or intersecting.",
+  "color_pass": true,
+  "color_reason": "Colors are well-balanced with normal brightness and do not distract from the scene layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room with an alcove and multiple doorways offers a good level of spatial complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are fully enclosed, and architectural features like doorways appear physically consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object-surface contrast ensure the scene's layout and contents are easily perceivable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of furniture pieces and decorative items, avoiding extreme sparseness or clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and objects are arranged in a logical and semantically appropriate manner for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area exists around furniture, providing clear and continuous paths for navigation."
+    }
+  },
+  "overall_comment": "This living room scene is well-structured and visually clear, offering moderate spatial complexity suitable for navigation tasks. The object placement and density contribute to a realistic environment without impeding traversability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

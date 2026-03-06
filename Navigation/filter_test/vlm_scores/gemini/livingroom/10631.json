@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10631",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10631/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Chaotic, patchy, and partially black floor pattern severely distracts from layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved section and multiple doors offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and connected, architecture is structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Chaotic floor pattern with black patches significantly hinders visual parsing and clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene is somewhat sparse with large empty floor areas for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are placed logically and consistently within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Layout offers ample, continuous walkable space with good turning areas."
+    }
+  },
+  "overall_comment": "A structurally complex living room with good traversable space, but the distracting floor pattern hinders visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

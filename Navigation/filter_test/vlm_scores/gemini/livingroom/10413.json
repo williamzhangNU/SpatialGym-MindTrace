@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10413",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10413/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements appear physically and semantically plausible with no floating or intersecting objects.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark and patterned, and the rugs feature very dense, chaotic patterns that significantly distract from perceiving the room layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "The room has a very simple, rectangular box-like geometry with no complex architectural features."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structure is coherent and realistic, representing a standard living room without inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The dark, busy floor pattern and the highly abstract, clashing patterns on the rugs significantly reduce the scene's readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a moderate number of primary furniture items, creating a balanced and realistic density."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent, with a plausible arrangement for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers clear pathways and adequate space around furniture, allowing for good agent navigability."
+    }
+  },
+  "overall_comment": "This scene offers a structurally plausible and navigable living room layout with a moderate object density. However, the extremely dark and chaotically patterned floor and rugs severely detract from visual clarity, making the scene challenging for perceptual tasks.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 5
+  }
+}

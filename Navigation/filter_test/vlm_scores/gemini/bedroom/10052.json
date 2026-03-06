@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10052",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10052/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "The high-contrast, chaotic floor pattern significantly interferes with perceiving the scene layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an alcove and furniture creates varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "All architectural elements are consistent and well-formed."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Chaotic floor pattern makes the room layout difficult to visually parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains a good number of objects, creating a moderately dense environment."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is generally logical, though some elements are unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths are present, though the two beds occupy a large central area."
+    }
+  },
+  "overall_comment": "A plausible bedroom scene with reasonable object density, but its busy floor pattern significantly hinders visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

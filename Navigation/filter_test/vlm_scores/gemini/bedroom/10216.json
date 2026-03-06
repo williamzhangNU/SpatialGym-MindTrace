@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10216",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10216/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Blanket on bed is clipping into the mattress and bed frame.",
+  "color_pass": true,
+  "color_reason": "Colors are vibrant but do not hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled walls and multiple small recesses provide moderate geometric complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Overall architecture is consistent and well-formed, with no impossible structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to understand."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic balance of essential furniture and decorative items for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Some objects, like the blanket, show noticeable clipping with other furniture."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around furniture allows for good agent navigation paths."
+    }
+  },
+  "overall_comment": "A bedroom scene with an interesting room shape and good navigability, but notable object clipping.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

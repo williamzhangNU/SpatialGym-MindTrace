@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10439",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10439/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent, and object placements are mostly plausible with only minor, common intersections.",
+  "color_pass": true,
+  "color_reason": "Colors are varied with some vibrant elements, but overall brightness is normal and patterns do not significantly hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room geometry with multiple doorways and a large open central area offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is sound and coherent with no floating elements or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is balanced, and objects are distinguishable, though the floor and rug patterns are somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is adequately furnished for a living room, providing a balanced and realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed, though there are minor intersections and the rug-on-rug layering is a bit unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is a continuous and sufficient walkable area, allowing for clear paths around furniture and adequate turning space."
+    }
+  },
+  "overall_comment": "This living room scene offers a good level of structural complexity and visual clarity for navigation. The furniture arrangement is mostly plausible, creating a realistic and navigable environment despite some minor object intersections and busy patterns.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10062",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10062/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Moderate complexity with a long counter, door, and slight alcove."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls, no floating objects, and consistent architecture."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, making scene elements distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent for a dining area."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable space and turning room around the main furniture."
+    }
+  },
+  "overall_comment": "A well-appointed dining room offering good navigational challenge and visual clarity.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

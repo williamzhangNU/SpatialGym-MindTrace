@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10242",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10242/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and patterns are bold but do not obscure the scene layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with an angled wall and a prominent partial divider."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Well-formed walls and structure, though the partial divider is an unusual design."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good, object boundaries are clear, and the overall layout is easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of essential furniture items provides a realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is positioned logically and consistently, with no obvious physical errors."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigability."
+    }
+  },
+  "overall_comment": "This scene presents an irregularly shaped bedroom with moderate object density, suitable for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -5,36 +5,36 @@
   "scene_id": "livingroom/10002",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10002/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene is structurally coherent and objects are placed plausibly without floating or intersecting.",
+  "plausibility_reason": "Scene structure and object placements appear physically consistent.",
   "color_pass": true,
-  "color_reason": "The color scheme is muted and harmonious, with good light balance and no overly busy patterns.",
+  "color_reason": "Colors and patterns are neutral and do not hinder layout perception.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped layout combined with a curved wall and interior corners provides good spatial complexity."
+      "reason": "U-shaped layout with both straight and curved sections provides moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The room features fully enclosed and consistent architectural elements without any floating or impossible structures."
+      "reason": "Walls are coherent, and the U-shaped layout is architecturally plausible."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "The scene is evenly lit with clear object boundaries and a harmonious color palette, making it easy to visually parse."
+      "reason": "Good lighting, neutral colors, and clear object boundaries aid perception."
     },
     "object_density": {
       "score": 5,
-      "reason": "Objects are concentrated in a main living area, leaving large sections open, resulting in a balanced overall density."
+      "reason": "Objects are present but not overly sparse or cluttered, creating a balanced density."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "The main furniture is arranged logically, and other items like the cabinet and leaning frames are plausibly placed."
+      "reason": "Objects are mostly placed logically and appear physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The L-shaped layout offers a continuous and wide walkable path with ample room for navigation and turning."
+      "reason": "Abundant open floor space and clear pathways ensure good navigability."
     }
   },
-  "overall_comment": "This living room scene features a unique L-shaped and curved layout with good structural and visual clarity. The object placement is logical, providing a balanced density and excellent navigability for an agent.",
+  "overall_comment": "A U-shaped living room scene with clear visual elements and good traversable space.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

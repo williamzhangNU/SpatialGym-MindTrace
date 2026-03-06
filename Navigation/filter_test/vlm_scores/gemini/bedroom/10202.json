@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10202",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10202/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are vibrant, and brightness is adequate, but patterns are busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room and distinct functional zones create moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast, but busy patterns reduce overall cleanliness."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Well-furnished with balanced density, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is mostly logical, with only minor clipping issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear and sufficient pathways for navigation throughout the room."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with good navigability and realistic furnishing.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

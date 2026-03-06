@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10005",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10005/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "scene structure and object placements are physically plausible",
+  "color_pass": true,
+  "color_reason": "colors and materials are normal, suitable for perception",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "room has a curved wall and a defined entry area, adding moderate complexity"
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "walls are coherent, no floating elements or impossible geometry"
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "good contrast and clear lighting enable easy perception of the layout"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "balanced object density, not too sparse or overly cluttered"
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "objects are semantically inappropriate for a diningroom, appearing as an office"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "large open central area and clear paths provide good navigability"
+    }
+  },
+  "overall_comment": "This scene presents as an office rather than a dining room, featuring a plausible layout and good navigability.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

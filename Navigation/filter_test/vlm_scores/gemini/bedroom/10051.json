@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10051",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10051/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": true,
+  "color_reason": "Colors are vibrant but do not prevent perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with partitioned sleeping zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent architecture despite unusual, segmented room layout."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor texture and patterned bedding reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate amount of bedroom furniture, neither sparse nor crowded."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and small objects are logically and realistically placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways provided, with sufficient room to navigate around beds."
+    }
+  },
+  "overall_comment": "This bedroom features a segmented layout with two sleeping areas, good object placement, and generally clear pathways despite vibrant textures.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

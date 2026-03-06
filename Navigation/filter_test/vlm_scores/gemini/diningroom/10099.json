@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10099",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10099/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bathroom fixtures are present in a scene labeled as a diningroom, making it semantically implausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials have normal brightness and patterns do not significantly distract.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry provides turns and occlusions, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed, coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is balanced, object boundaries are clear, and the layout is easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, neither overly sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Dining furniture is plausibly placed, but bathroom fixtures are semantically incongruous for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable floor area and sufficient space around objects allow for good navigation."
+    }
+  },
+  "overall_comment": "The scene offers an L-shaped layout with good traversable space and visual clarity, but fails in semantic plausibility due to inappropriate object types for a diningroom.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10641",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10641/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Prominent dark 'holes' in the floor suggest missing geometry or implausible voids.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness, with no extreme saturation or distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple alcoves and large central obstacles."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Prominent dark 'holes' in the floor suggest missing geometry or implausible voids."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Generally clear object boundaries and layout, but lighting is somewhat flat and dark patches reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorative items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically positioned, though some furniture choices are slightly unusual for a living room."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Large central obstacle and ambiguous dark patches on the floor limit continuous traversable paths."
+    }
+  },
+  "overall_comment": "A living room with an interesting layout but significant structural flaws due to prominent floor anomalies.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

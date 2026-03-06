@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10002",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10002/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Abstract, flat representations of windows are architecturally implausible.",
+  "color_pass": true,
+  "color_reason": "Colors are well-balanced and do not hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with a curved wall adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Highly abstract and unrealistic window representations diminish architectural realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "The room contains very few pieces of furniture and feels sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Main furniture is logically placed, but abstract floor markings are unusual."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Large open floor area provides excellent space for navigation."
+    }
+  },
+  "overall_comment": "This bedroom features an unusual room shape and minimalist furniture, but suffers from unrealistic architectural details.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

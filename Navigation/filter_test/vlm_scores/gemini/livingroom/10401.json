@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10401",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10401/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The architectural structure is coherent, and objects are placed on surfaces without apparent floating or intersecting.",
-  "color_pass": false,
-  "color_reason": "The prominent hexagonal floor pattern is quite busy and clashes somewhat with the light green wall color, creating a visually jarring effect.",
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are normal brightness, and patterns do not distract from layout.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room features an angled wall section and multiple doorways, adding moderate complexity beyond a simple rectangular box."
+      "reason": "Angled walls and L-shaped entrance provide moderate layout complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The architectural structure is well-formed with coherent walls and properly integrated doorways, lacking any major inconsistencies."
+      "reason": "Walls are coherent, and architectural structures are consistent."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "While lighting is adequate and object boundaries are clear, the busy floor pattern and clashing colors reduce overall visual harmony and parsing ease."
+      "score": 8,
+      "reason": "Good lighting and color contrast allow clear distinction of objects and layout."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene contains a reasonable number of furniture pieces, providing a balanced and realistic level of furnishing without being sparse or cluttered."
+      "reason": "Balanced number of objects, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically arranged on surfaces without floating or intersecting, and their placement generally aligns with typical living room setups."
+      "reason": "Most objects are logically placed and physically consistent for a living room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The floor plan offers clear pathways around the central furnishing, providing ample continuous walkable area and sufficient turning space for navigation."
+      "reason": "Sufficient open floor space and clear paths around the central obstacle."
     }
   },
-  "overall_comment": "This living room scene features a unique architectural layout with an angled wall and multiple doors. While the object density and placement are generally plausible, the busy and somewhat clashing floor and wall colors detract from the visual harmony and clarity. The scene offers good traversable space for navigation.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A well-defined living room with moderate architectural complexity and clear traversable paths.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

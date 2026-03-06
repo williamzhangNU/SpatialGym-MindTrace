@@ -5,39 +5,39 @@
   "scene_id": "livingroom/10404",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10404/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene features coherent architecture with grounded objects, and all elements appear physically consistent.",
-  "color_pass": false,
-  "color_reason": "The floor has an overly busy hexagonal pattern, and the bright magenta sofa clashes with the floor's colors, creating a harsh visual tone.",
+  "plausibility_reason": "The scene structure and object placements appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Walls are bright and while the floor pattern is busy, it does not obscure the room layout entirely.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room has an L-shaped layout with distinct zones and recesses, providing moderate navigational complexity beyond a simple box."
+      "reason": "The L-shaped layout with distinct zones and multiple doorways offers moderate navigational complexity beyond a simple box room."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "The room's architecture is coherent, with continuous walls and no obvious structural inconsistencies."
+      "score": 9,
+      "reason": "All architectural elements are coherent, structurally sound, and physically consistent, with no floating or impossible structures."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "While lighting is good and object boundaries are clear, the extremely busy and clashing floor pattern significantly reduces overall visual readability."
+      "score": 7,
+      "reason": "Lighting is even and object boundaries are clear, but the highly patterned floor can be visually busy and somewhat distracting."
     },
     "object_density": {
-      "score": 5,
-      "reason": "The scene has a balanced amount of furniture, feeling neither sparse nor overly cluttered for a living room."
+      "score": 6,
+      "reason": "The scene contains a balanced amount of furniture and decor, which feels realistic without being overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically placed and physically consistent, with common living room furniture arranged in plausible configurations."
+      "score": 9,
+      "reason": "All objects are logically placed, physically consistent (no intersections or floating), and semantically appropriate for a living room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The room offers ample continuous walkable space and clear pathways, with furniture placed to allow easy navigation."
+      "reason": "The layout provides continuous walkable paths and ample turning space, as objects are mostly arranged along the perimeter, leaving central areas clear."
     }
   },
-  "overall_comment": "This living room scene is structurally sound and offers good navigability, with a plausible arrangement of objects. However, the choice of a highly busy and clashing floor pattern significantly detracts from its visual clarity and aesthetic harmony.",
-  "avg_score_higher": 7.0,
+  "overall_comment": "This living room scene features a plausible L-shaped layout with appropriate object density and clear navigation paths. While the floor pattern is quite vibrant, it does not hinder the overall readability or navigability of the space.",
+  "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

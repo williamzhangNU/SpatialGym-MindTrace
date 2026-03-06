@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10034",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10034/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "scene objects and layout are not semantically plausible for a diningroom",
+  "color_pass": true,
+  "color_reason": "colors and lighting allow for clear perception of layout and objects",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "very simple, narrow rectangular room with no turns or alcoves"
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "architectural elements are consistent, walls are closed, and door is plausible"
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "lighting is adequate but dark floor and wall reduce overall clarity in some areas"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "objects are present in a balanced amount for the space, neither sparse nor overly cluttered"
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "objects like a sink, speaker, and various storage units are semantically inappropriate for a diningroom"
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "provides a clear, continuous path down the center, but narrowness limits turning space"
+    }
+  },
+  "overall_comment": "This narrow, rectangular room contains objects and a layout that are not suitable for a diningroom scene.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 5
+  }
+}

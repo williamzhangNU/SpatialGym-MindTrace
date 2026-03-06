@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10007",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10007/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating or intersecting (items on beds, lamp base, bed headboards).",
+  "color_pass": false,
+  "color_reason": "The extremely bright yellow, heavily patterned floor is harsh and distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has a simple box geometry but furniture creates distinct pathways and minor occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure of the room is coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The highly saturated and patterned floor reduces overall visual clarity, though object boundaries are mostly distinct."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene has a balanced number of objects, creating a realistic density without being sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Several objects exhibit minor floating or intersection issues, detracting from overall realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture ensure good navigability."
+    }
+  },
+  "overall_comment": "A twin bedroom with moderate structural complexity and good traversability, but suffers from distracting colors and minor object placement flaws.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10625",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10625/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unsupported decorative strip extends from a wall.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and suitable color scheme.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an internal partial wall creates turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are mostly realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good color contrast make the layout easy to read."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed, but a decorative strip is unsupported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable area and sufficient turning space."
+    }
+  },
+  "overall_comment": "A generally navigable L-shaped living room with some minor object placement oddities.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

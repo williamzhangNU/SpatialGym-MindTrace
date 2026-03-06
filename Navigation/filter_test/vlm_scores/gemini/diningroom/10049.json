@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10049",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10049/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Blind on wall without a window is a clear architectural inconsistency",
+  "color_pass": true,
+  "color_reason": "Colors are normal brightness and do not distract from the layout",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with some wall breaks and central objects."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Blind on a solid wall is a clear architectural inconsistency."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically grounded but generic and not semantically typical for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A navigable scene with moderate complexity, but it has architectural flaws and generic object semantics for a diningroom.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

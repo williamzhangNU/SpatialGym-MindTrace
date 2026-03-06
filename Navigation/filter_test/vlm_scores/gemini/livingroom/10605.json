@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10605",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10605/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Colors are generally bright, despite strong patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an alcove and internal partition creating varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and all architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong, busy patterns on floor and feature wall reduce readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic density, neither sparse nor overly cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent with good semantic realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways around furniture and ample space for navigation."
+    }
+  },
+  "overall_comment": "A living room with strong patterns, realistic object placement, and good traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

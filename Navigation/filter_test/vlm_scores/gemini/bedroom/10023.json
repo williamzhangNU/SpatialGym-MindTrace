@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10023",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10023/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically consistent, with all items grounded.",
+  "color_pass": true,
+  "color_reason": "Colors are not extremely saturated, and brightness is adequate despite a busy floor pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features a non-rectangular shape with a distinct curved wall, offering moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The room's architecture is coherent and enclosed, with no obvious impossible structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good and objects are distinguishable, though the floor texture is a bit busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a balanced amount of furniture and decor, avoiding both sparseness and excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are realistically placed, although the 'dresser' on the curved wall is abstract in composition."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample open floor space for navigation, with no significant blockages or tight passages."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a moderately complex layout with a curved wall and a balanced amount of plausible objects, providing good traversable space for navigation. Visual clarity is generally good, though the floor texture is somewhat busy.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

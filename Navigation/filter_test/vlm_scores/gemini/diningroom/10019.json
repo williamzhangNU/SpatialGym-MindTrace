@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10019",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10019/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects, object intersection, and a large hole in the floor.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and desaturated colors, no distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove adds moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A significant hole in the floor and some questionable wall/door geometry."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Decent lighting and distinguishable objects, but some harsh shadows."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most furniture is well-placed, but there are intersecting objects and architectural oddities."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Generally good space around objects, but a large hole in the floor obstructs a significant area."
+    }
+  },
+  "overall_comment": "This dining room scene presents structural inconsistencies and object intersection issues, despite having a moderate layout and decent visual clarity.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10010",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10010/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are properly supported and placed; architecture is consistent.",
+  "color_pass": true,
+  "color_reason": "Colors are generally balanced, and materials do not obscure the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with varied furniture placement creating distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced amount of furniture, making the space feel used but not crowded."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged for a bedroom and physically well-placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A clear and adequately wide path allows good maneuverability throughout the room."
+    }
+  },
+  "overall_comment": "A well-laid-out bedroom with clear paths and appropriate object density, suitable for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

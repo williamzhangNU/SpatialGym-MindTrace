@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10101",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10101/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable for navigation evaluation, generally normal brightness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long rectangular room with furniture lining walls, creating distinct pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Bright, even lighting with clear object boundaries and good contrast for parsing the layout."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of furniture and decorative items; not too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Most objects are logically placed and physically consistent within the scene context."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear pathways exist around the central table, though some areas are a bit tight."
+    }
+  },
+  "overall_comment": "A bright dining room with a plausible and well-defined layout, offering reasonable navigation paths.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

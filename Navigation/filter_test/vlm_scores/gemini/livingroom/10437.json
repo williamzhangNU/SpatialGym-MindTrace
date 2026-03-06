@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10437",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10437/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All architecture and object placements are physically realistic without any floating or intersecting elements.",
+  "color_pass": true,
+  "color_reason": "Colors are well-balanced and do not distract from the scene layout, with normal brightness for floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room with an extended hallway provides moderate navigational turns and alcoves, creating good complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural elements are entirely coherent and physically consistent, with well-placed doors and a window."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to visually parse, with adequate contrast."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic amount of furniture and objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and arranged in a semantically realistic manner typical for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides ample open floor and turning space for an agent to navigate without excessive blockage."
+    }
+  },
+  "overall_comment": "This living room scene provides a realistic L-shaped layout with an extended hallway, offering good navigational complexity and clear visual cues. Object placement is logical, ensuring plenty of traversable space for agents.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

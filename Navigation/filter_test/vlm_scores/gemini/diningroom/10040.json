@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10040",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10040/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable; the dark floor pattern is readable and does not overly distract.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an irregular L-shape with an angled wall and an alcove, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural layout, though unconventional, is coherent and physically realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast ensure object boundaries and the overall layout are clearly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, defining areas without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and arranged, consistent with a functional dining or meeting room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers ample clear floor area and wide pathways, facilitating good navigability."
+    }
+  },
+  "overall_comment": "This irregularly shaped dining/meeting room scene presents a plausible and structurally complex environment. It offers good visual clarity and sufficient traversable space for navigation tasks.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10224",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10224/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable; vibrant accents do not dominate the scene.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped room with angled walls and a distinct alcove for the bed."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, closed, and all architectural features are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and clear contrast make room layout and objects easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, leaving a good amount of open floor space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, with a minor wall intersection at the bed headboard."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open areas and clear paths provide good traversability around objects and corners."
+    }
+  },
+  "overall_comment": "A bedroom scene with an interesting, irregular layout and appropriate furnishing for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

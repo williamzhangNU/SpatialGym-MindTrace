@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10438",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10438/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple fragmented architectural elements float outside room boundaries.",
+  "color_pass": false,
+  "color_reason": "High contrast, dense checkerboard floor pattern is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple access points and internal furniture arrangements."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "External floating architectural fragments and an unrealistic black window."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely busy and high-contrast floor pattern hinders visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a living room setting."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed and semantically consistent for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "The scene features a moderately complex layout with realistic object density, but its visual design and external architectural elements present issues.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

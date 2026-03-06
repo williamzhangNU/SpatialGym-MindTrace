@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10207",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10207/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "The scene exhibits structurally sound walls and coherently placed architectural elements and furniture.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating desk and full bathroom elements in a livingroom scene.",
   "color_pass": true,
-  "color_reason": "The color scheme is harmonious with light walls and floor, accented by a few distinct object colors, without being overly dark or busy.",
+  "color_reason": "Normal brightness and color scheme, no distracting patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room features an irregular, multi-segmented layout with several turns and distinct areas, providing good complexity."
+      "reason": "Irregular L-shaped layout with multiple distinct zones and turns."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are consistently closed and connected, and architectural elements like doors and windows are appropriately integrated."
+      "score": 3,
+      "reason": "The 'desk' is visibly floating without support."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear color contrast ensure objects and structural elements are easily distinguishable and the layout is legible."
+      "reason": "Good lighting, clear object boundaries, and distinct floor patterns."
     },
     "object_density": {
-      "score": 6,
-      "reason": "The scene contains a balanced amount of furniture and decor, avoiding both sparseness and excessive clutter."
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically positioned on surfaces and floors, and their arrangements form semantically coherent groupings without intersections."
+      "score": 4,
+      "reason": "The 'desk' floats and full bathroom objects are atypical for a livingroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is ample continuous walkable floor space, and pathways between furniture are sufficiently wide for easy navigation."
+      "reason": "Clear and continuous pathways with sufficient space for movement."
     }
   },
-  "overall_comment": "This living room scene features a complex, multi-segmented layout with well-placed objects, offering a good balance of structural detail and traversable space. Visual clarity is high, supporting ease of perception.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "The scene features an unusually designed living space with a floating desk and integrated bathroom, though navigation is generally clear.",
+  "avg_score_higher": 5.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

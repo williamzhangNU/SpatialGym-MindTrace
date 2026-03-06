@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10055",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10055/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wood object above doorway and detached wall panels visible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness; floor pattern is busy but not distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with two open doorways and one closed door, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating architectural elements (wood piece, wall panels) reduce realism significantly."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make objects and layout clearly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally placed logically and are physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the central table and along walls for clear navigation."
+    }
+  },
+  "overall_comment": "This moderately furnished dining room has good navigability and visual clarity, but architectural inconsistencies detract from its plausibility.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

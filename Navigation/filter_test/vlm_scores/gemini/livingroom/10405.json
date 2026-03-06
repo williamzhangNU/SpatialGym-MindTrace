@@ -5,39 +5,39 @@
   "scene_id": "livingroom/10405",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10405/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene exhibits a coherent structure, and all objects are logically grounded and placed.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "The color palette is generally harmonious, and while the floor is dark, it is not excessively so, and patterns are not overly busy.",
+  "color_reason": "Colors are generally normal and contrast is good; dark floor is balanced by light rug.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room is a simple rectangular shape but features multiple large openings, creating distinct zones and moderate navigational complexity."
+      "reason": "Rectangular room with multiple objects and doorways creating varied navigation paths."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "The architectural structures are coherent, fully enclosed, and appear physically consistent with no visible floating or illogical elements."
+      "score": 8,
+      "reason": "Architecture is simple, coherent, and physically consistent with no obvious flaws."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "The scene has balanced lighting, good contrast between elements, and clear object boundaries, making the layout easy to visually interpret."
+      "reason": "Good lighting and contrast make the layout and object boundaries easy to perceive."
     },
     "object_density": {
-      "score": 6,
-      "reason": "The scene is furnished with a realistic number of objects, providing a balanced density without being sparse or overly cluttered."
+      "score": 5,
+      "reason": "The scene has a realistic and balanced density of furniture and decorative items."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are placed logically and consistently, with furniture arranged plausibly for a living room setting."
+      "reason": "Objects are physically consistent and generally placed in logical positions, though some are abstract."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The scene offers a continuous and generous walkable floor area with ample space for an agent to navigate and turn without significant obstructions."
+      "reason": "Ample open floor space and clear pathways around furniture ensure good navigability."
     }
   },
-  "overall_comment": "This livingroom scene is structurally sound and visually clear with a balanced object density, offering good navigability. The color scheme is pleasant, and object placements are generally logical.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A well-lit and structurally sound living room with a balanced arrangement of objects, offering clear navigational possibilities.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

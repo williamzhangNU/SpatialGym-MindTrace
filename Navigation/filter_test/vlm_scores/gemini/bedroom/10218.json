@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10218",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10218/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Brightness is normal, and colors/patterns do not obscure the room layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a raised platform and alcove, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and coherent; the raised platform is a plausible architectural feature."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good, but busy floor patterns and high saturation on objects can be distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furnishings; the room is well-furnished without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor area, especially around the beds and in the main section of the room, allowing good navigation."
+    }
+  },
+  "overall_comment": "This bedroom offers moderate structural complexity and good navigability, though some visual elements are quite busy.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

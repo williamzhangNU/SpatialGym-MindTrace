@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10047",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10047/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet and sink are implausibly located directly inside a bedroom.",
+  "color_pass": true,
+  "color_reason": "Colors are generally normal brightness; patterns are busy but not distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove adds moderate complexity beyond a simple rectangle."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Architectural features like a toilet and sink are unrealistically placed within a bedroom."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct objects; floor pattern is busy but does not hinder parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with multiple furniture items without feeling overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bathroom fixtures are semantically misplaced in a bedroom; beds are tightly packed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways, with only minor tight spots."
+    }
+  },
+  "overall_comment": "A bedroom with two beds, a toilet, and a sink, presenting a unique but semantically questionable layout for its designated room type.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}
