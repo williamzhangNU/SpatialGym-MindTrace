@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12104",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12104/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns/textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct functional areas and multiple doorways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Well-formed L-shaped room with consistent walls and realistic architectural features."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Bright, even lighting and good contrast make objects and layout highly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a combined living/sleeping space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically consistent with a living room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area with clear paths around furniture, providing ample navigation space."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped room with plausible furniture arrangement and good visual clarity suitable for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

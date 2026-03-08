@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12091",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12091/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible with no floating elements.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and an alcove provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor pattern reduces overall visual clarity and can be distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic density of objects."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, with a minor clipping issue between the rug and sofa."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths allow for good navigability."
+    }
+  },
+  "overall_comment": "This living room offers a distinctive L-shaped layout with a curved wall, providing good navigational complexity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

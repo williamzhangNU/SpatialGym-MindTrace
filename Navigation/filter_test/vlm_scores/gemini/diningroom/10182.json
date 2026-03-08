@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10182",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10182/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A toilet is present within the dining room area, which is semantically implausible.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark and visually heavy, hindering perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a central architectural block offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Architectural elements are physically sound, but the inclusion of a toilet within the dining space is semantically questionable."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The very dark floor texture significantly reduces overall visual clarity and detail perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The placement of a toilet in a dining room is highly unrealistic and semantically implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The L-shaped layout and object arrangement provide ample and continuous walkable areas."
+    }
+  },
+  "overall_comment": "This L-shaped dining room offers good structural complexity and traversable space, but a very dark floor and the presence of a toilet significantly impact plausibility and visual clarity.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

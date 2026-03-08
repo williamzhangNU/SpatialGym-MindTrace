@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "living room",
+  "room_topology": "single-room",
+  "scene_id": "20251213_040122_layout_ce0c7f91",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_040122_layout_ce0c7f91/scene_composed.usda",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unsupported copper frame and some ambiguous wall elements.",
+  "color_pass": true,
+  "color_reason": "Normal brightness and colors, floor pattern not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple box room, furniture arrangement adds some navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unsupported copper frame and some questionable wall fixtures reduce realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, easy to visually parse layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorative objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Generally realistic, but some items on tables are stacked haphazardly."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and turning room for easy navigation."
+    }
+  },
+  "overall_comment": "A well-lit living room with good navigability, though some decorative elements are structurally peculiar.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

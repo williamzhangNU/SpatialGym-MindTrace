@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10034",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10034/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are mostly physically and semantically plausible, with minor oddities like the rug's shape and placement.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are generally normal brightness, and patterns do not significantly interfere with perceiving the scene layout.",
+  "color_reason": "Floor and walls have moderate brightness and simple patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The angled wall and arrangement of two beds create a moderately complex layout, offering more than a simple box room."
+      "reason": "Angled wall and furniture arrangement create good spatial complexity beyond a simple box."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "The architectural structure is coherent and plausible, with well-defined walls and a functional door."
+      "score": 9,
+      "reason": "Architecture is coherent, and all structures appear physically consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "The scene has good, uniform lighting and clear object boundaries, making the layout easy to visually parse."
+      "reason": "Good lighting and contrast make object boundaries and layout clear."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene has a realistic and balanced density of objects without feeling sparse or overly crowded."
+      "reason": "Realistic object density, neither too sparse nor too cluttered for a bedroom."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically placed and physically consistent, though the irregular rug placement and some tight fits are slightly unusual."
+      "score": 9,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is a good amount of continuous walkable space and sufficient room to maneuver around the furniture."
+      "reason": "Ample continuous walkable floor area with good turning space around furniture."
     }
   },
-  "overall_comment": "This bedroom scene presents a moderately complex layout with two beds and other furniture, offering decent navigational challenges. The architectural structure and visual elements are clear, making it suitable for benchmark evaluation.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This bedroom scene offers a good balance of structural complexity, realistic object placement, and clear traversable space for navigation.",
+  "avg_score_higher": 8.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

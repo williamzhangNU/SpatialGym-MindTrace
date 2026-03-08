@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10267",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10267/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment (blinds/shutters) placed on a wall with no window.",
+  "color_pass": false,
+  "color_reason": "Floor has a dark, busy, high-contrast brick pattern creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct furniture zones provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Window treatment present on a wall with no actual window behind it."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor texture and highly patterned objects reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture for a bedroom, neither sparse nor overly dense."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Stylized bed designs are visually questionable and two large beds are unusual for a single room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and turning room around furniture."
+    }
+  },
+  "overall_comment": "The scene provides good structural complexity and traversable space, but lacks realism in architecture and suffers from visually busy textures.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

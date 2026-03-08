@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10843",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10843/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and heavily textured, creating visual noise and heaviness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct main and secondary areas adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture forms a coherent L-shape with no visible structural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, heavily textured walls significantly reduce overall clarity and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and turning space are available, facilitating navigation."
+    }
+  },
+  "overall_comment": "This living room features a plausible L-shaped layout with appropriately placed furniture, but its very dark and heavily textured walls diminish visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

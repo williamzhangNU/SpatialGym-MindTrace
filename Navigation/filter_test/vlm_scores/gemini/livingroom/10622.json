@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10622",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10622/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Some furniture and small objects are visibly floating above the floor.",
-  "color_pass": true,
-  "color_reason": "Floor pattern is busy but does not hinder layout perception.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal pattern on the floor is visually distracting.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a few small recesses provides good complexity."
+      "reason": "L-shaped room geometry provides moderate turns and occlusions."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls and architectural elements are coherent and realistic."
+      "reason": "Walls and openings are architecturally consistent and coherent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and clear object separation, despite busy floor pattern."
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern makes visual parsing challenging."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither too sparse nor cluttered."
+      "reason": "Moderate number of furniture pieces, neither sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically placed, but some objects are floating."
+      "score": 8,
+      "reason": "Furniture and decor are logically placed and physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Generous open floor area and wide paths for navigation."
+      "reason": "Sufficient open floor area and clear pathways for navigation."
     }
   },
-  "overall_comment": "A well-lit, L-shaped living room with a distinctive floor pattern, offering good traversable space but with some physically implausible floating objects.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A moderately complex L-shaped living room with a visually challenging floor pattern.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

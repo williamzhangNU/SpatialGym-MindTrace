@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10426",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10426/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible despite an unconventional room shape.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually noisy and distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a cut-off corner provides meaningful spatial variation beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The high-contrast floor pattern and dark bed area hinder perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate amount of furniture creates a balanced density, not too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are generally well-placed, though the lamp slightly clips the nightstand and the picture frame floats slightly."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room provides continuous walkable floor area with adequate space for navigation, despite a narrower bed section."
+    }
+  },
+  "overall_comment": "This bedroom features an interesting L-shaped layout and plausible object placement, but the distracting floor pattern impacts visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10195",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10195/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Blinds are present on a solid wall with no visible window behind them.",
+  "color_pass": false,
+  "color_reason": "Floor has very dark, unusual green-yellow color and busy, high-contrast texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with various alcoves and distinct functional zones."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Architecture is physically consistent, but blinds on a solid wall reduce realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture reduces overall clarity and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Mix of dining, office, and kitchenette items reduces semantic coherence for a single 'diningroom'."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good continuous floor space and ample room around obstacles for navigation."
+    }
+  },
+  "overall_comment": "A spatially complex scene with good traversable space, but let down by an unusual mix of furniture and a visually challenging floor.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

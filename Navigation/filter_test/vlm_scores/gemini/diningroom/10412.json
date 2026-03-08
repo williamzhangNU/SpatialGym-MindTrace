@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10412",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10412/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Walls are incomplete and open to the outside; the 'door' is an unintegrated floating panel.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, neutral colors, and non-distracting wall patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct functional zones provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Walls are incomplete and the 'door' is a floating panel, lacking architectural realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow clear distinction of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density, not too sparse or cluttered, but some areas feel a bit empty."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are logically placed, but some minor intersections and slightly off-center items reduce realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and width for easy navigation and turning."
+    }
+  },
+  "overall_comment": "The scene has a good layout and visual clarity but is hampered by significant architectural incompleteness and some minor object placement flaws.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

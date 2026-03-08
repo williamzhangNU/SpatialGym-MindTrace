@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12141",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12141/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural layout is fragmented and open, not forming a coherent living room.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, neutral colors, and discernible textures on surfaces.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape and fragmented internal walls create significant spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Walls are fragmented and do not form a coherent, enclosed room structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, providing functionality without feeling cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged and grounded, with no obvious physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and wide pathways ensure easy agent navigation."
+    }
+  },
+  "overall_comment": "The scene features an abstract, open living area with plausible object placement but an architecturally inconsistent room structure.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

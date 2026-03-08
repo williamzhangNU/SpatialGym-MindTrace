@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12092",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12092/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct areas and a corner turn."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, no floating elements, and overall geometry is realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Even lighting but the high-contrast floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "Room is quite empty with only minimal furniture."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Large open floor area with clear paths and ample turning space."
+    }
+  },
+  "overall_comment": "A structurally plausible L-shaped living room with clear paths but sparse objects and a busy floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

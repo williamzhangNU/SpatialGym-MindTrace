@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10063",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10063/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Unrealistic table texture and floating chair components visible.",
-  "color_pass": false,
-  "color_reason": "Extremely saturated and jarring pink table surface is distracting.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Varied furniture arrangements create moderate spatial interest and pathways."
+      "score": 4,
+      "reason": "Rectangular room with some large furniture creating mild occlusions."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are closed and coherent, no major architectural inconsistencies."
+      "reason": "Architecture is sound, but some abstract design elements."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "The highly saturated and patterned table texture significantly detracts from visual coherence."
+      "reason": "Bright lighting and neutral walls, but the table is overly saturated and noisy."
     },
     "object_density": {
       "score": 5,
-      "reason": "Good balance of furniture and decor, not too sparse or cluttered."
+      "reason": "Balanced number of objects for a dining room setting."
     },
     "object_plausibility": {
-      "score": 3,
-      "reason": "Table texture is unrealistic, and some chair components appear disconnected or floating."
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear pathways and ample space around central furniture allow for good navigation."
+      "reason": "Adequate open floor space around the central table for navigation."
     }
   },
-  "overall_comment": "A dining room with good navigability and structural layout, but significantly hampered by object texture issues and some floating elements.",
-  "avg_score_higher": 6.25,
+  "overall_comment": "A long dining room with plausible layout and good navigability, but a very distracting central table.",
+  "avg_score_higher": 7.25,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 4,
     "object_density": 5
   }
 }

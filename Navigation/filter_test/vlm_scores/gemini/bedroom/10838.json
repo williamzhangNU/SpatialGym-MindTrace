@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10838",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10838/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bedding and wall art are clearly floating above surfaces.",
+  "color_pass": false,
+  "color_reason": "Dark, busy floor pattern and highly saturated rug create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no complex architectural features."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Basic room structure is coherent, but window definitions are ambiguous."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but dark busy floor and floating objects reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of objects for a bedroom, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Multiple objects are visibly floating or clipping unrealistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor space allows for easy navigation paths."
+    }
+  },
+  "overall_comment": "A rectangular bedroom with a moderate number of objects, but significant issues with floating objects, a busy floor, and ambiguous architectural details.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

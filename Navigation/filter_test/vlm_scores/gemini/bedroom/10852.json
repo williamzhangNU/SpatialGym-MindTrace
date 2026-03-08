@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10852",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10852/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed mattress floats due to incomplete frame; plant object is 2D.",
+  "color_pass": false,
+  "color_reason": "Floor has dark, high-contrast patterns and saturated green circle, creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "Simple rectangular room with no architectural variations or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Basic room geometry is structurally sound, with coherent walls and ceiling."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy, high-contrast floor pattern and grainy wall textures detract from readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderately furnished with sufficient objects, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Bed mattress is visibly unsupported on one side, and a decorative plant appears 2D."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear paths around furniture, providing adequate space for an agent to navigate."
+    }
+  },
+  "overall_comment": "This bedroom scene has a simple layout and adequate traversable space, but its visual appeal and realism are significantly hampered by an unsupported bed structure and a visually busy floor pattern.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 5
+  }
+}

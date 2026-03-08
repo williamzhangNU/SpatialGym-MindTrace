@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10211",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10211/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating door and multiple objects are partially embedded in walls or cut off by boundaries.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with a subtle pattern do not hinder visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "A basic rectangular room with no complex alcoves or architectural features."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "The door is floating, and several objects are inconsistently cut off by room boundaries."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object separation, although some textures are very basic."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Sufficient furniture and decor items without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Main dining set is plausible, but many peripheral objects are oddly clipped or embedded at edges."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the central table and furniture allows for good movement."
+    }
+  },
+  "overall_comment": "A generally navigable dining room with a simple layout, but severely hampered by significant architectural and object placement inconsistencies at the room edges.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

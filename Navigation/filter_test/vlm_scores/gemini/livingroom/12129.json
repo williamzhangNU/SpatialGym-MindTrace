@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12129",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12129/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple materials, and neutral colors on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with multiple doorways and an open archway provides good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped room with standard doors and openings, no architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and moderate contrast make all structural elements clearly visible."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Contains a few small furniture items and wall decorations, making it somewhat sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "All present objects are realistically placed on floors or walls without intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open L-shaped floor area with minimal obstacles, offering ample navigation space."
+    }
+  },
+  "overall_comment": "A well-lit and structurally plausible L-shaped living room with clear visual parsing, though somewhat sparsely furnished.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

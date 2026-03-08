@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10220",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10220/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": false,
-  "color_reason": "High-contrast, dense floor pattern and dark wall panels are visually distracting.",
+  "color_reason": "High-contrast repeating hexagonal pattern on the floor creates strong visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 4,
-      "reason": "Long, narrow, and largely rectilinear room geometry."
+      "score": 3,
+      "reason": "Very simple, elongated rectangular room geometry with minimal spatial features."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are closed and coherent with a functional door."
+      "score": 9,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "Strong floor pattern and dark wall colors reduce overall readability."
+      "score": 6,
+      "reason": "Distracting, high-contrast floor pattern and unusual texture on the green bed reduce visual parseability."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Adequate number of objects creates a somewhat dense but not cluttered feel."
+      "score": 5,
+      "reason": "Realistic and balanced density of furniture for a long bedroom, neither sparse nor cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Major furniture is logically placed, but some smaller items seem randomly positioned."
+      "reason": "Objects are logically positioned, but the primary green bed object has an unrealistic, complex texture."
     },
     "traversable_space": {
       "score": 7,
-      "reason": "A clear central path exists, but the room's narrowness limits turning space."
+      "reason": "A continuous clear path is available, but the narrowness of the room limits turning space."
     }
   },
-  "overall_comment": "A long, narrow bedroom with a distinctive floor pattern, offering a moderately complex navigation path.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "This long, narrow bedroom features a high-contrast patterned floor and a moderately furnished layout, offering a clear but constrained navigation path.",
+  "avg_score_higher": 7.25,
   "difficulty": {
-    "structural_complexity": 4,
-    "object_density": 6
+    "structural_complexity": 3,
+    "object_density": 5
   }
 }

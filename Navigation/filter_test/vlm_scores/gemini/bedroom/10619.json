@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10619",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10619/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet and sink are unrealistically placed next to the bed; a small object floats near the toilet.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and textures are not excessively dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular, winding layout with multiple turns and distinct alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and physically consistent, with no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Moderate lighting and distinguishable objects, but the floor texture is somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density for a multi-functional space, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Toilet and sink placed unrealistically close to the bed; floating object next to toilet."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and sufficient turning space throughout the layout."
+    }
+  },
+  "overall_comment": "This scene features a structurally complex layout and moderate visual clarity, but its semantic plausibility is significantly compromised by the placement of bathroom fixtures within the bedroom.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

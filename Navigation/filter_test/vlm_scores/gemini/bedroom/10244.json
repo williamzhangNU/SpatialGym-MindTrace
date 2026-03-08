@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10244",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10244/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects intersect, including a lamp with a block and art with a bed.",
+  "color_pass": false,
+  "color_reason": "The floor has a dark, high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct zones provides good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structure is coherent and plausible, with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Generally good lighting, but the busy dark floor pattern slightly reduces clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A balanced number of objects creates a realistic, non-cluttered feel."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Objects clearly intersect, and the dual sleeping area layout is unconventional for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space allows for good navigability."
+    }
+  },
+  "overall_comment": "An L-shaped bedroom with good structural complexity, but suffers from significant object intersection and a busy floor pattern.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

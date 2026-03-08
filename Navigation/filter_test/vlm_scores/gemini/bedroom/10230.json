@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10230",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10230/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Toilet placement is semantically implausible for a bedroom scene.",
-  "color_pass": true,
-  "color_reason": "Normal brightness and colors, patterns do not obscure layout.",
+  "plausibility_reason": "Doorway is completely blocked by a bookshelf, making it non-functional.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, which is visually busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with distinct zones and some occlusions."
+      "reason": "Room features an alcove/recess and varied object placement creating moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Room architecture is consistent and well-formed."
+      "reason": "Room architecture is coherent and walls are properly closed and consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and object boundaries are mostly clear."
+      "score": 4,
+      "reason": "High-contrast checkerboard floor and noisy wall textures reduce overall scene readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+      "score": 6,
+      "reason": "Realistic number of objects for a bedroom, moderately furnished without being overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 4,
-      "reason": "Toilet placement and some object clusters are semantically implausible."
+      "score": 3,
+      "reason": "Main door is completely blocked by a bookshelf; toilet is placed too close to a cabinet."
     },
     "traversable_space": {
-      "score": 8,
-      "reason": "Sufficient open floor space for navigation around objects."
+      "score": 6,
+      "reason": "Central area is open, but periphery has narrow passages and a completely blocked door."
     }
   },
-  "overall_comment": "A moderately complex bedroom scene with good navigability, but notable semantic implausibilities in object placement.",
-  "avg_score_higher": 7.0,
+  "overall_comment": "A bedroom scene with a spacious central area but compromised navigability and realism due to a highly patterned floor and an obstructed door.",
+  "avg_score_higher": 5.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

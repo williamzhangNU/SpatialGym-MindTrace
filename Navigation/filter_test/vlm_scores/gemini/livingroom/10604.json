@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10604",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10604/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure is coherent, and all objects are realistically placed on the floor without any floating or impossible configurations.",
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
   "color_pass": false,
-  "color_reason": "The walls are extremely dark (near black), making them difficult to perceive, and the floor's bright, busy pattern is somewhat distracting.",
+  "color_reason": "Walls are extremely dark and visually heavy, hindering perception of depth and boundaries.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room features an irregular, non-rectangular geometry with multiple wall angles, doors, and window features, offering moderate complexity."
+      "reason": "Non-rectangular room shape with multiple wall segments and openings provides good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The architectural elements like walls, doors, and window blinds are consistently constructed and appear physically plausible."
+      "reason": "Walls are closed and coherent, and architectural elements are consistent."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "The extremely dark walls and strong, harsh shadows, coupled with a busy floor pattern, make some areas difficult to discern."
+      "score": 4,
+      "reason": "Extremely dark walls reduce contrast and obscure object boundaries, making the scene hard to parse."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene contains a balanced number of furniture pieces and decor, providing visual interest without being overly cluttered or sparse."
+      "reason": "Balanced number of objects, providing a realistic density without being cluttered or sparse."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "All objects are placed on the floor without intersections, and their arrangement is semantically reasonable for a living room."
+      "reason": "Objects are logically placed and physically consistent within the room layout."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The central area is clear, and furniture is positioned to allow for wide paths and sufficient turning space for navigation."
+      "reason": "Ample open floor space in the center and clear paths around furniture for navigation."
     }
   },
-  "overall_comment": "This living room scene presents an interesting, irregularly shaped layout with a plausible arrangement of objects. However, the extremely dark walls and high-contrast lighting with strong shadows reduce its overall visual clarity for evaluation.",
-  "avg_score_higher": 7.0,
+  "overall_comment": "A structurally plausible living room with good navigational complexity, but its extremely dark walls severely impact visual clarity.",
+  "avg_score_higher": 6.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

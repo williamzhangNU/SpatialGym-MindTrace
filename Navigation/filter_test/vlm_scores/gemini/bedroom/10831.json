@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10831",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10831/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent and plausible.",
+  "color_pass": true,
+  "color_reason": "Floor pattern is low contrast and walls are light, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room and partition wall add good, navigationally meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architecture is consistent and realistic with no floating elements or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow for clear perception of the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects for a bedroom, not sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, though the two floor lamps near the bed are a bit unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers ample open space and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A well-lit and structurally plausible bedroom with moderate complexity and good traversable space.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

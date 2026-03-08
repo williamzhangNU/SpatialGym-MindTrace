@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12139",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12139/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible and coherent.",
+  "color_pass": false,
+  "color_reason": "One wall features a high-contrast, busy, and saturated floral pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct functional areas and multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent architecture with walls, openings, and a door placed realistically."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Mostly clear, but the busy patterned wall could hinder visual parsing in that area."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density, providing a balanced and realistic furnishing level."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically positioned and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area for continuous movement and sufficient turning space."
+    }
+  },
+  "overall_comment": "A plausible L-shaped living room with moderate object density and good traversable space, though one wall's pattern is visually busy.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10226",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10226/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
+  "plausibility_reason": "All objects are physically supported, and scene structure is coherent.",
   "color_pass": false,
-  "color_reason": "The dense, high-contrast checkered floor pattern is visually distracting.",
+  "color_reason": "Floor features a high-contrast, repeating checkerboard pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape and angled walls provide moderate complexity."
+      "reason": "Irregular room shape and varied furniture placement provide moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and the irregular geometry is consistently rendered."
+      "reason": "Walls are coherent, and no impossible architectural elements are present."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "The highly patterned, high-contrast floor reduces visual clarity and parsing ease."
+      "reason": "Busy, high-contrast floor pattern reduces overall visual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic amount of furniture, not too sparse or overly cluttered."
+      "reason": "Realistic and balanced number of furniture pieces and decorations for a bedroom."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed for a bedroom, with only minor stylistic peculiarities."
+      "reason": "Furniture is logically placed, and objects are physically consistent within the room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space, especially in the center, allowing for good movement."
+      "reason": "Ample open floor space allows for good navigability and turning."
     }
   },
-  "overall_comment": "This bedroom scene features an unusual room geometry and a distinctive floor pattern, providing moderate complexity and good traversable space, though visual clarity is impacted by the floor.",
+  "overall_comment": "This bedroom scene features an irregular layout and balanced object density, but the high-contrast floor pattern reduces visual clarity for navigation.",
   "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,

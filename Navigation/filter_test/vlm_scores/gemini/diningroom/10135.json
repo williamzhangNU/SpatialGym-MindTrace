@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10135",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10135/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported and architectural structures are coherent.",
+  "color_pass": false,
+  "color_reason": "Floor features a dark, high-contrast, busy repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with multiple doorways and a recess."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are connected and architectural elements are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinct object boundaries, though floor pattern is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains essential furniture without being overly crowded or sparse."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Furniture (desk, office chair, bookshelf) is not typical or semantically plausible for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor around furniture and clear paths to doorways."
+    }
+  },
+  "overall_comment": "The scene features a plausible office-like layout with an irregular shape, but its dark, busy floor texture and inappropriate furniture for a dining room are significant drawbacks.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

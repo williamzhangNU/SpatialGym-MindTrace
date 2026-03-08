@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10114",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10114/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A large shelf extends impossibly outside the room's architectural boundary.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and patterns do not hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating distinct zones and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A large shelf extends impossibly outside the room's architectural boundary."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to interpret."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture and small items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "One large shelf extends impossibly beyond the room's physical boundary."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths exist around the central table and chairs with adequate turning space."
+    }
+  },
+  "overall_comment": "A moderately complex dining room setup with good navigability, but seriously flawed by an impossible external shelf.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

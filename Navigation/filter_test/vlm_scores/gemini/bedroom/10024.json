@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10024",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10024/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "All objects and architectural structures appear physically sound.",
+  "plausibility_reason": "No floating objects, impossible geometry, or architectural inconsistencies.",
   "color_pass": false,
-  "color_reason": "Overly busy floor pattern and highly saturated wall pattern are distracting.",
+  "color_reason": "High-contrast, busy hexagonal floor and saturated, patterned purple wall create visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with distinct functional zones and occlusions."
+      "reason": "L-shaped room with distinct areas offers good spatial variation."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent; architectural elements are unusual but physically consistent."
+      "score": 9,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Busy floor and wall patterns reduce overall readability of the layout."
+      "score": 4,
+      "reason": "Busy floor pattern and saturated, detailed wall significantly hinder visual parsing."
     },
     "object_density": {
       "score": 6,
-      "reason": "Realistic object count without being excessively sparse or cluttered."
+      "reason": "Two beds and numerous furniture items make the space feel somewhat dense."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent within the scene."
+      "score": 7,
+      "reason": "Most objects are logically placed, though some wall decorations are unconventional."
     },
     "traversable_space": {
-      "score": 8,
-      "reason": "Clear paths and reasonable turning space are available throughout the room."
+      "score": 6,
+      "reason": "Narrow passages between the beds and other furniture restrict easy movement."
     }
   },
-  "overall_comment": "This L-shaped bedroom presents moderate complexity and object density, though its strong patterns may impact visual clarity.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "This L-shaped twin bedroom is structurally sound and plausible but has poor visual clarity due to busy and saturated patterns on the floor and a main wall.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 6

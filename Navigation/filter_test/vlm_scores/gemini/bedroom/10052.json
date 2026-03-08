@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10052",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10052/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
   "color_pass": false,
-  "color_reason": "The high-contrast, chaotic floor pattern significantly interferes with perceiving the scene layout.",
+  "color_reason": "The floor has an extremely dark, high-contrast, and busy repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Room features an alcove and furniture creates varied pathways."
+      "reason": "The elongated room includes a significant alcove, adding more complexity than a simple box."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "All architectural elements are consistent and well-formed."
+      "reason": "Walls are coherent, and architectural structures appear physically consistent."
     },
     "visual_clarity": {
-      "score": 4,
-      "reason": "Chaotic floor pattern makes the room layout difficult to visually parse."
+      "score": 6,
+      "reason": "The dark, busy floor texture reduces overall visual clarity and object boundary distinction."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Contains a good number of objects, creating a moderately dense environment."
+      "score": 5,
+      "reason": "The scene has a realistic and balanced density of objects for a bedroom."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Object placement is generally logical, though some elements are unconventional."
+      "reason": "Objects are logically positioned, though the integrated toilet area is slightly unconventional."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear paths are present, though the two beds occupy a large central area."
+      "reason": "There is a continuous and ample walkable floor area with good turning space."
     }
   },
-  "overall_comment": "A plausible bedroom scene with reasonable object density, but its busy floor pattern significantly hinders visual clarity.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "This bedroom scene offers a good layout and object density for navigation, but its dark, busy floor texture reduces visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

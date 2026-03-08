@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10834",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10834/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very high-contrast, busy repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with several distinct alcoves and turns provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are fully enclosed and architecture is consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The busy floor pattern creates visual noise, reducing overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically grouped into functional seating areas."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear paths around furniture allow good navigation."
+    }
+  },
+  "overall_comment": "A structurally sound and well-furnished living room with good navigational space, but hindered by a visually distracting floor pattern.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

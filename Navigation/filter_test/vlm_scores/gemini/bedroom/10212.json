@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10212",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10212/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Floor is dark but visible; colors are not overly saturated or distracting.",
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor and accent wall textures are extremely busy and high-contrast, creating visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Alcoves and varied wall structures provide good navigational complexity."
+      "score": 6,
+      "reason": "Room is mostly rectangular with a slight L-shape/recess, offering moderate complexity."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent and connected; architecture is consistent."
+      "reason": "Architectural elements are coherent, closed, and physically consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast; object boundaries are clearly distinguishable."
+      "score": 4,
+      "reason": "Busy, high-contrast patterns on the floor and accent wall significantly reduce clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+      "reason": "The scene has a balanced and realistic amount of furniture for a bedroom."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically placed and physically consistent within the room."
+      "reason": "Objects are logically positioned and physically consistent within the room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths for navigation."
+      "reason": "Ample open floor space is available for an agent to navigate and turn easily."
     }
   },
-  "overall_comment": "This bedroom scene offers a realistic layout with good navigational complexity and clear traversable paths.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "A structurally sound bedroom layout with plausible object placement, but visually distracting floor and wall textures.",
+  "avg_score_higher": 7.25,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 6,
     "object_density": 5
   }
 }

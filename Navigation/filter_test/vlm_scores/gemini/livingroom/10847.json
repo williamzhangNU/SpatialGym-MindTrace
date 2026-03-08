@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10847",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10847/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Inconsistent architectural openings with black voids and several floating/embedded abstract elements.",
+  "color_pass": false,
+  "color_reason": "Central rug features a very busy, high-contrast abstract pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple openings and some interior segmentation creates good complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unrealistic black voids in openings and abstract elements floating or partially embedded in walls."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting but high-contrast rug and inconsistent black voids reduce overall scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture and decorative objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most primary furniture is realistically placed, but some abstract decorative objects have questionable support or placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center and clear pathways around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "This scene presents a moderately complex layout with adequate traversable space but is marred by inconsistent architectural elements and a visually noisy central rug.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

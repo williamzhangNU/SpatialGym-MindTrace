@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12086",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12086/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor texture is busy, and rug edges have high-contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistently placed."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is a bit flat, and busy floor/rug textures reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a living room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A generally plausible living room scene with clear object placement, but the floor and rug textures are visually busy.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

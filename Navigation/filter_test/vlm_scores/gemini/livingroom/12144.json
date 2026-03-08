@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12144",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12144/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A toilet-like fixture is present in a scene designated as a living room.",
+  "color_pass": true,
+  "color_reason": "Surfaces have moderate brightness, simple colors, and unobtrusive patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct alcoves and multiple doorways offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements appear consistent and structurally sound, with closed walls."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and clear object boundaries make the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are distributed realistically, avoiding both sparse and excessively cluttered areas."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The placement of a toilet-like object in a living room is highly semantically unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways ensure good freedom of movement for navigation."
+    }
+  },
+  "overall_comment": "This L-shaped living room offers good structural complexity and visual clarity but is significantly undermined by the presence of a semantically implausible object.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

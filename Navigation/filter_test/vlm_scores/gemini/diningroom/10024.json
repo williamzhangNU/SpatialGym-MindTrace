@@ -5,37 +5,37 @@
   "scene_id": "diningroom/10024",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10024/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement appear physically consistent.",
+  "plausibility_reason": "Scene structure and object placements appear physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are not overly dark or saturated, and patterns are not distracting.",
+  "color_reason": "Floor and wall colors are moderate, and patterns do not create excessive visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped area, angled wall, and long layout create moderate complexity."
+      "reason": "Long, narrow space with an L-shaped offset dining area provides moderate complexity."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent, and architectural features are realistic."
+      "reason": "All walls and architectural elements are coherent and physically consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast make object boundaries clear and layout easy to parse."
+      "reason": "Good lighting and clear contrast make objects and layout easily distinguishable."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced density, not too sparse or cluttered, allowing for movement."
+      "reason": "Realistic and balanced amount of furniture and decorations for the space."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically positioned and physically consistent."
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent, though the dining setup is minimal."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths for navigation."
+      "reason": "Wide main corridor and adequate space around the dining table for navigation."
     }
   },
-  "overall_comment": "A long, L-shaped room with office-like furniture, offering clear paths for navigation.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "This is a plausible, moderately complex diningroom scene with good visual clarity and traversable space.",
+  "avg_score_higher": 8.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

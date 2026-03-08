@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12153",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12153/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Contains bathroom and kitchen fixtures, making it semantically unrealistic for a living room.",
+  "color_pass": true,
+  "color_reason": "Moderate wall colors and a low-contrast checkerboard floor pattern are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with rounded corners and distinct functional recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and easily parsable layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object placement, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Inclusion of a toilet, sink, and stove is highly inappropriate for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths for navigation throughout the space."
+    }
+  },
+  "overall_comment": "A structurally complex and visually clear scene that is semantically unrealistic as a living room due to its object content.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12006",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12006/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically realistic.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with angled walls and multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, openings are standard, structure appears physically sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and distinct object boundaries, scene layout is readable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, leaving ample open space for navigation."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is generally logical and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large central area and clear paths around objects for easy movement."
+    }
+  },
+  "overall_comment": "A living room with an unconventional layout that offers good navigability and generally plausible object placement.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

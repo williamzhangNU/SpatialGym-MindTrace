@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10819",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10819/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple small tables and shelves are unrealistically floating off the walls or floor.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "T-shaped layout with multiple branches offers moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Several small shelves and tables are unrealistically floating off the walls or floor."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern and complex rug reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count, not too sparse or overly cluttered for a living area."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Many small tables and shelves are floating and not supported by the floor or walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and sufficient space around furniture allow for good navigability."
+    }
+  },
+  "overall_comment": "A living room scene with an interesting T-shaped layout, but marred by visually distracting floor patterns and several floating objects.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

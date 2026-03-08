@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10175",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10175/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern, explicitly disallowed.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has doorways, an alcove, and central furniture creating varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, structures are physically consistent, and doorways are well-defined."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor and bright magenta table make the scene visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects; not sparse, not overly cluttered for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically placed, physically consistent, and semantically realistic."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient walkable area, though space immediately around the table and chairs is somewhat constrained."
+    }
+  },
+  "overall_comment": "A moderately complex dining room scene with a very busy floor pattern but generally plausible object placement.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

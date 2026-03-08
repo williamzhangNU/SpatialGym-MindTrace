@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10206",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10206/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are normal, and do not distract from the layout.",
+  "color_reason": "Floors and walls have moderate brightness and simple textures, not overly dark or busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped main room with an additional recess, providing moderate complexity."
+      "reason": "Non-rectangular room with an L-shaped alcove and furniture creating moderate spatial variation."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are closed and coherent, and the L-shaped room structure is plausible."
+      "reason": "Walls are closed and coherent, and architectural structures are physically consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear contrast make objects and layout easily distinguishable."
+      "reason": "Even lighting, neutral walls, and clear object boundaries aid perceptual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, furnishing the room without being overly cluttered."
+      "reason": "Realistic number of furniture pieces and decorations, avoiding both sparseness and clutter."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed; no floating or intersecting elements observed."
+      "reason": "Objects are logically positioned and physically consistent, with no floating or intersecting items."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths for navigation, especially in the main area."
+      "reason": "Ample clear floor area in the center and around furniture allows for good navigability."
     }
   },
-  "overall_comment": "A well-lit bedroom with a moderately complex L-shaped layout and balanced object density, offering good navigability.",
+  "overall_comment": "A well-lit bedroom scene with a non-rectangular layout, featuring a moderate number of plausibly placed objects and good traversable space.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

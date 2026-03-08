@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10827",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10827/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and non-distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with a partial wall creates distinct zones and moderate occlusion."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the open-plan layout with a partial wall is architecturally consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, making objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of furnishings, providing a realistic, not-too-sparse or cluttered feel."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged for a living room, with consistent and plausible placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and good spacing between furniture allows for easy navigation."
+    }
+  },
+  "overall_comment": "A well-furnished living room with an open, multi-zone layout that offers good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

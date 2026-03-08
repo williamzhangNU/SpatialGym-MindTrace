@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12151",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12151/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Highly abstract floor patterns are semantically implausible for a living room.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast repeating floor pattern creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with multiple doorways and some occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls, correctly placed doors and window, no floating architecture."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy floor patterns and abstract elements reduce overall readability."
+    },
+    "object_density": {
+      "score": 2,
+      "reason": "Very few distinct objects, leading to an extremely sparse feel."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Highly abstract floor elements and ambiguous objects reduce realism."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample continuous floor space with good turning room."
+    }
+  },
+  "overall_comment": "This living room scene provides good structural complexity and traversable space but struggles with visual realism due to abstract floor designs and sparse, ambiguous objects.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 2
+  }
+}

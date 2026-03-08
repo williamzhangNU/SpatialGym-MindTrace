@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10214",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10214/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "All objects are supported, no intersections, and architectural structures are consistent.",
   "color_pass": true,
-  "color_reason": "Colors and patterns are not overly dark, saturated, or distracting.",
+  "color_reason": "Moderate floor and wall colors with discernible patterns, not overly dark or busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular walls, a curved section, and an attached bathroom provide good complexity."
+      "reason": "Irregular L-shape room with an attached bathroom and curved wall section."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural elements are consistent, albeit with an unconventional shape."
+      "reason": "Walls are coherent, and the layout forms a consistent, functional space."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Well-lit with clear object boundaries, making the layout easy to perceive."
+      "reason": "Good lighting allows clear perception of objects and layout, with moderate colors."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic amount of furniture and decor, avoiding both sparseness and clutter."
+      "reason": "Realistic number of essential bedroom and bathroom furniture, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "All objects are appropriately placed and semantically consistent with a bedroom."
+      "score": 7,
+      "reason": "Furniture is logically arranged and grounded, fitting common bedroom and bathroom layouts."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths around furniture allow for good navigation."
+      "reason": "Ample open floor area allows for continuous movement and turning, despite furniture."
     }
   },
-  "overall_comment": "This bedroom scene features an engaging, complex layout with plausible objects and good traversability, suitable for navigation tasks.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A well-structured bedroom scene with an attached bathroom, featuring realistic object placement and good navigability.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

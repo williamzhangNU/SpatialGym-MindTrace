@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10051",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10051/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Floating clipboard and an external door frame are physically implausible.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically coherent.",
   "color_pass": true,
-  "color_reason": "Colors are bright and distinct, not overly dark or distracting.",
+  "color_reason": "Walls and floors have moderate brightness and simple textures, despite bright furniture.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with an alcove offers moderate navigational complexity."
+      "reason": "L-shaped room geometry with distinct areas and object arrangements provides good complexity."
     },
     "structural_plausibility": {
-      "score": 4,
-      "reason": "Floating objects and questionable architectural features reduce realism."
+      "score": 9,
+      "reason": "Room geometry is coherent with well-defined walls, floor, and a plausible door."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object boundaries, easy to visually parse."
+      "reason": "Good lighting and clear object boundaries make the scene layout easy to perceive."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Appropriate number of objects for a dining room, neither sparse nor overly cluttered."
+      "score": 6,
+      "reason": "Sufficient furniture and decor create a balanced, functional space without being cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Furniture is logically arranged for a dining room, mostly physically consistent."
+      "score": 8,
+      "reason": "Objects are logically placed and semantically appropriate for a dining room environment."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear pathways and ample space around furniture for navigation."
+      "reason": "Ample open floor space and clear pathways allow for easy agent movement and turning."
     }
   },
-  "overall_comment": "A reasonably furnished dining room with good traversability, but hampered by several architectural and object placement inconsistencies.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A well-structured L-shaped dining room with functional furniture and good traversable space for navigation.",
+  "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

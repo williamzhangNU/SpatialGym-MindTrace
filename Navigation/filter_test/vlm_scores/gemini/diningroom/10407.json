@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10407",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10407/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent, though the L-shape is unusual.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and visually heavy, impacting readability.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped geometry with varying widths provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Architectural elements are consistent, despite an unusual L-shape for a dining room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Very dark walls reduce overall brightness and visual parseability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object placement, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged and objects are physically consistent."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Main area is spacious, but the narrow L-arm limits maneuverability."
+    }
+  },
+  "overall_comment": "An unusually shaped dining room with very dark walls and logically placed objects.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10270",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10270/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bedding intersects with glass panel and exhibits visual artifacts.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with subtle textures are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove and long corridor provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, windows, and overall room structure are coherent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Uneven lighting creates dark areas and strong reflections."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, avoiding sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bedding intersects with glass panel and exhibits visual artifacts."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear and continuous walkable path available throughout the room."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom scene offers moderate structural complexity but is hampered by significant object rendering issues and intersections.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

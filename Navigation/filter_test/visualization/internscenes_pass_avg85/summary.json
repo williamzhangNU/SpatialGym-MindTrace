@@ -1,0 +1,10 @@
+{
+  "selection_rule": "binary pass (plaus+color) + avg_score_higher >= 8.5",
+  "matched_scene_count": 24,
+  "shown_scene_count": 24,
+  "left_out_count": 0,
+  "view_used_for_corner_sheets": "corner_ne",
+  "grid": "5x5",
+  "num_sheets_per_view": 1,
+  "note": "Each shown scene appears in top, corner, and egocentric sheets."
+}

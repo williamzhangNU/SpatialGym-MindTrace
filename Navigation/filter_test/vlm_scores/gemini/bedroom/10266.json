@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10266",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10266/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating pattern and busy texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a distinct recess and furniture creating pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but the busy, high-contrast floor pattern reduces clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of furniture for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, though the bed arrangement is unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and clear pathways allow for reasonable navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with an unconventional two-bed layout and a highly patterned floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

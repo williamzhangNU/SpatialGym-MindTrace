@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10003",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10003/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible, with no floating objects or architectural inconsistencies.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Small black side table is partially embedded under the bed frame.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable; walls and floor are light, and no overly saturated or distracting patterns are present.",
+  "color_reason": "Floor and wall colors are moderate with subtle patterns, not visually noisy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped room provides good complexity with distinct zones, exceeding a simple box layout."
+      "reason": "L-shaped room provides good navigational turns and distinct areas."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "The architectural structure is entirely coherent and realistic, with all walls connected and no floating elements."
+      "reason": "Room geometry and wall structures are coherent and physically realistic."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Lighting is bright and even, object boundaries are clear, and the overall layout is easy to visually parse."
+      "reason": "Good lighting and clear contrast make objects and layout easy to discern."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene has a balanced and realistic amount of furniture for a bedroom, neither sparse nor overly cluttered."
+      "reason": "Realistic object density, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically positioned and physically consistent within the bedroom context, with no unrealistic intersections."
+      "score": 5,
+      "reason": "One side table is unrealistically embedded under the bed frame."
     },
     "traversable_space": {
-      "score": 9,
-      "reason": "The L-shaped layout combined with moderate object density creates extensive continuous walkable space and ample turning room."
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for easy agent navigation."
     }
   },
-  "overall_comment": "This bedroom scene offers a well-defined L-shaped layout with realistic object placement, providing a good balance of complexity and navigability. The visual clarity is high, making it suitable for navigation tasks.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "A visually clear L-shaped bedroom with good navigational potential, despite a minor object intersection.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10256",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10256/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic open toilet area integrated into the bedroom space.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple angles and a central partition."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unusual room geometry and an unseparated toilet area reduce architectural realism."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast, busy hexagonal floor pattern significantly reduces visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Adequate number of objects, providing a balanced, realistic density for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Open toilet and sink area integrated into the bedroom is highly implausible."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient open floor space and clear paths for an agent, despite obstacles."
+    }
+  },
+  "overall_comment": "An unusually shaped bedroom with an integrated open toilet area and a distracting floor pattern, affecting realism and visual clarity.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

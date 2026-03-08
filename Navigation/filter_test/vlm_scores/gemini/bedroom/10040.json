@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10040",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10040/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally physically sound.",
-  "color_pass": true,
-  "color_reason": "Main floors and walls have normal brightness and color, despite some strong patterns.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Glitched bed textures and blanket intersection with walls are unrealistic.",
+  "color_pass": false,
+  "color_reason": "One wall features a high-contrast, highly saturated, busy repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The partition and alcove create meaningful complexity and occlusions."
+      "reason": "L-shaped room with distinct functional areas creates moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent, with no floating or impossible structures."
+      "reason": "Overall room geometry is coherent and walls are properly connected."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and clear object boundaries make the layout easy to parse."
+      "score": 5,
+      "reason": "Busy, high-contrast wall pattern and glitched bed textures reduce clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "Well-furnished without being overly sparse or cluttered, providing realistic density."
+      "reason": "Contains a good variety of furniture items without feeling overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically placed, though the dual-bed setup is somewhat unconventional."
+      "score": 4,
+      "reason": "Object placement is generally logical, but glitched bed textures and blanket intersections are unrealistic."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways exist for an agent to navigate."
+      "reason": "Ample open floor space allows for easy movement and turning."
     }
   },
-  "overall_comment": "A well-defined bedroom scene with moderate complexity and clear visual properties, featuring an unconventional dual-bed layout.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "The L-shaped bedroom has a good layout and object density, but glitched textures and a distracting wall pattern compromise realism and visual clarity.",
+  "avg_score_higher": 6.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

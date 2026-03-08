@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10190",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10190/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast repeating hexagonal pattern that is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an L-shape variant, offering more complexity than a simple rectangle."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The floor's busy pattern slightly detracts from overall visual parsing."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains a realistic and balanced number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space around the dining table."
+    }
+  },
+  "overall_comment": "A structurally plausible dining room with good navigability, though the floor pattern is visually distracting.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

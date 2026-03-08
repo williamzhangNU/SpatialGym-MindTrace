@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10852",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10852/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible with minor clipping.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy patterns on floors and walls create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple interconnected zones and wall structures create meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast, busy floor and wall patterns significantly reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture, not too sparse or cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically positioned, with minor clipping/floating for some items."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous and clear navigation paths."
+    }
+  },
+  "overall_comment": "A multi-zone living room with good spatial complexity and traversable space, but visual clarity is significantly hindered by busy textures.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

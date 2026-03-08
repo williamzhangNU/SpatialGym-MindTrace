@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10261",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10261/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually busy and distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and varied furniture create a moderately complex layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and geometry is consistent despite an unusual angled wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor pattern creates visual noise and reduces clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furniture items creates a balanced, not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are placed logically, though the central floor item is unusually large."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide open central area and clear paths around furniture allow for good traversability."
+    }
+  },
+  "overall_comment": "A bedroom with an unusual angled wall and a high-contrast floor pattern, but offering decent traversable space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

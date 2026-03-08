@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10425",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10425/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast patterns and saturated colors on floor and wall create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct zones provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "L-shape and internal divider are realistic and coherent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very busy floor and patterned wall significantly reduce clarity and create visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density for a typical bedroom setting."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "L-shaped layout provides ample traversable space with clear paths."
+    }
+  },
+  "overall_comment": "A bedroom with an L-shaped layout and realistic object placement, but suffers from distracting and high-contrast patterns on the floor and one wall.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

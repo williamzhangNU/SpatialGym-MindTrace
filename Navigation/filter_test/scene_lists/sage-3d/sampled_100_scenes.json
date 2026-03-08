@@ -1,0 +1,502 @@
+[
+  {
+    "scene_id": "0747_841602",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0747_841602"
+  },
+  {
+    "scene_id": "0878_841806",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0878_841806"
+  },
+  {
+    "scene_id": "0066_839900",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0066_839900"
+  },
+  {
+    "scene_id": "0064_839907",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0064_839907"
+  },
+  {
+    "scene_id": "0033_839873",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0033_839873"
+  },
+  {
+    "scene_id": "0410_840051",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0410_840051"
+  },
+  {
+    "scene_id": "0421_840022",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0421_840022"
+  },
+  {
+    "scene_id": "0661_841476",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0661_841476"
+  },
+  {
+    "scene_id": "0560_840936",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0560_840936"
+  },
+  {
+    "scene_id": "0254_840831",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0254_840831"
+  },
+  {
+    "scene_id": "0311_840541",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0311_840541"
+  },
+  {
+    "scene_id": "0360_840321",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0360_840321"
+  },
+  {
+    "scene_id": "0537_840891",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0537_840891"
+  },
+  {
+    "scene_id": "0475_840911",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0475_840911"
+  },
+  {
+    "scene_id": "0238_840875",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0238_840875"
+  },
+  {
+    "scene_id": "0094_839965",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0094_839965"
+  },
+  {
+    "scene_id": "0463_840754",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0463_840754"
+  },
+  {
+    "scene_id": "0196_840121",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0196_840121"
+  },
+  {
+    "scene_id": "0200_840150",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0200_840150"
+  },
+  {
+    "scene_id": "0112_839996",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0112_839996"
+  },
+  {
+    "scene_id": "0257_840812",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0257_840812"
+  },
+  {
+    "scene_id": "0109_839983",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0109_839983"
+  },
+  {
+    "scene_id": "0937_841853",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0937_841853"
+  },
+  {
+    "scene_id": "0380_840204",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0380_840204"
+  },
+  {
+    "scene_id": "0979_841920",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0979_841920"
+  },
+  {
+    "scene_id": "0396_840157",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0396_840157"
+  },
+  {
+    "scene_id": "0162_840082",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0162_840082"
+  },
+  {
+    "scene_id": "0545_840905",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0545_840905"
+  },
+  {
+    "scene_id": "0099_839974",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0099_839974"
+  },
+  {
+    "scene_id": "0949_841872",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0949_841872"
+  },
+  {
+    "scene_id": "0085_839946",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0085_839946"
+  },
+  {
+    "scene_id": "0762_840865",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0762_840865"
+  },
+  {
+    "scene_id": "0452_840428",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0452_840428"
+  },
+  {
+    "scene_id": "0607_841176",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0607_841176"
+  },
+  {
+    "scene_id": "0260_840805",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0260_840805"
+  },
+  {
+    "scene_id": "0435_839884",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0435_839884"
+  },
+  {
+    "scene_id": "0633_840123",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0633_840123"
+  },
+  {
+    "scene_id": "0026_839976",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0026_839976"
+  },
+  {
+    "scene_id": "0694_841524",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0694_841524"
+  },
+  {
+    "scene_id": "0737_841590",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0737_841590"
+  },
+  {
+    "scene_id": "0334_840467",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0334_840467"
+  },
+  {
+    "scene_id": "0284_840761",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0284_840761"
+  },
+  {
+    "scene_id": "0662_841479",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0662_841479"
+  },
+  {
+    "scene_id": "0968_841900",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0968_841900"
+  },
+  {
+    "scene_id": "0484_841002",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0484_841002"
+  },
+  {
+    "scene_id": "0163_840078",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0163_840078"
+  },
+  {
+    "scene_id": "0054_839895",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0054_839895"
+  },
+  {
+    "scene_id": "0008_840170",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0008_840170"
+  },
+  {
+    "scene_id": "0432_839899",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0432_839899"
+  },
+  {
+    "scene_id": "0444_840325",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0444_840325"
+  },
+  {
+    "scene_id": "0288_840769",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0288_840769"
+  },
+  {
+    "scene_id": "0300_840573",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0300_840573"
+  },
+  {
+    "scene_id": "0423_840010",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0423_840010"
+  },
+  {
+    "scene_id": "0700_841535",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0700_841535"
+  },
+  {
+    "scene_id": "0551_840917",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0551_840917"
+  },
+  {
+    "scene_id": "0455_840479",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0455_840479"
+  },
+  {
+    "scene_id": "0873_841800",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0873_841800"
+  },
+  {
+    "scene_id": "0047_839892",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0047_839892"
+  },
+  {
+    "scene_id": "0239_840874",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0239_840874"
+  },
+  {
+    "scene_id": "0316_840531",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0316_840531"
+  },
+  {
+    "scene_id": "0401_840132",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0401_840132"
+  },
+  {
+    "scene_id": "0786_841232",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0786_841232"
+  },
+  {
+    "scene_id": "0879_841807",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0879_841807"
+  },
+  {
+    "scene_id": "0023_840016",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0023_840016"
+  },
+  {
+    "scene_id": "0844_841764",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0844_841764"
+  },
+  {
+    "scene_id": "0324_840503",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0324_840503"
+  },
+  {
+    "scene_id": "0860_841782",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0860_841782"
+  },
+  {
+    "scene_id": "0486_841010",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0486_841010"
+  },
+  {
+    "scene_id": "0046_839894",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0046_839894"
+  },
+  {
+    "scene_id": "0774_840299",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0774_840299"
+  },
+  {
+    "scene_id": "0157_840072",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0157_840072"
+  },
+  {
+    "scene_id": "0173_840081",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0173_840081"
+  },
+  {
+    "scene_id": "0081_839958",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0081_839958"
+  },
+  {
+    "scene_id": "0051_839903",
+    "room_count": 1,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0051_839903"
+  },
+  {
+    "scene_id": "0030_839913",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0030_839913"
+  },
+  {
+    "scene_id": "0760_840290",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0760_840290"
+  },
+  {
+    "scene_id": "0685_841509",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0685_841509"
+  },
+  {
+    "scene_id": "0895_841146",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0895_841146"
+  },
+  {
+    "scene_id": "0169_840096",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0169_840096"
+  },
+  {
+    "scene_id": "0973_841906",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0973_841906"
+  },
+  {
+    "scene_id": "0272_840787",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0272_840787"
+  },
+  {
+    "scene_id": "0371_840235",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0371_840235"
+  },
+  {
+    "scene_id": "0437_840213",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0437_840213"
+  },
+  {
+    "scene_id": "0464_840768",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0464_840768"
+  },
+  {
+    "scene_id": "0818_841446",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0818_841446"
+  },
+  {
+    "scene_id": "0376_840222",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0376_840222"
+  },
+  {
+    "scene_id": "0496_840877",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0496_840877"
+  },
+  {
+    "scene_id": "0866_841789",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0866_841789"
+  },
+  {
+    "scene_id": "0192_840120",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0192_840120"
+  },
+  {
+    "scene_id": "0135_840032",
+    "room_count": 4,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0135_840032"
+  },
+  {
+    "scene_id": "0005_840050",
+    "room_count": 2,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0005_840050"
+  },
+  {
+    "scene_id": "0681_841505",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0681_841505"
+  },
+  {
+    "scene_id": "0705_841541",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0705_841541"
+  },
+  {
+    "scene_id": "0668_841486",
+    "room_count": 6,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0668_841486"
+  },
+  {
+    "scene_id": "0561_840937",
+    "room_count": 7,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0561_840937"
+  },
+  {
+    "scene_id": "0749_840247",
+    "room_count": 9,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0749_840247"
+  },
+  {
+    "scene_id": "0399_840130",
+    "room_count": 3,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0399_840130"
+  },
+  {
+    "scene_id": "0419_840025",
+    "room_count": 5,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0419_840025"
+  },
+  {
+    "scene_id": "0321_840514",
+    "room_count": 10,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0321_840514"
+  },
+  {
+    "scene_id": "0580_840979",
+    "room_count": 8,
+    "scene_dir": "/home/user/jingwen/Data/scene_assets/SAGE-3D/0580_840979"
+  }
+]

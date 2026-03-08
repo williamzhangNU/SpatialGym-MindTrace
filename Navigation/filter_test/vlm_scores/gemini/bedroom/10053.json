@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10053",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10053/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet is placed directly within the bedroom, which is semantically implausible.",
   "color_pass": false,
-  "color_reason": "Extremely dark floor and highly saturated, chaotic rug patterns strongly distract from layout.",
+  "color_reason": "Central rug has busy, high-contrast, and strongly saturated patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with distinct zones and some occlusions offers good complexity."
+      "reason": "Room features an L-shape and distinct zones, offering good spatial variation."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent, no floating structures."
+      "reason": "Architectural elements are coherent and physically consistent, with no floating structures."
     },
     "visual_clarity": {
       "score": 5,
-      "reason": "Dark floor and busy, high-contrast rug make perceiving the layout challenging."
+      "reason": "Dark floor and highly patterned rug diminish overall visual readability and object distinction."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced number of objects for a bedroom, neither sparse nor cluttered."
+      "reason": "The scene has a balanced and realistic number of objects for a bedroom."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned and arranged, though some textures are abstract."
+      "score": 2,
+      "reason": "The toilet is placed directly adjacent to the bed, which is highly unrealistic."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous walkable floor area and turning space provided for navigation."
+      "reason": "Ample open floor area and clear pathways ensure good navigability."
     }
   },
-  "overall_comment": "A structurally sound bedroom with moderate complexity, but visually distracting colors and patterns detract from clarity.",
-  "avg_score_higher": 7.0,
+  "overall_comment": "A bedroom scene with good structural complexity and navigability, but severely impacted by unrealistic object placement and visually distracting floor textures.",
+  "avg_score_higher": 5.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

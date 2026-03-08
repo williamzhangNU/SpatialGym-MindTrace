@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10433",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10433/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Features a curved wall with alcoves and a non-trivial overall room shape."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and room geometry is consistent, though curved wall is uncommon."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Two beds in one room is slightly unusual; some wall objects are basic floating panels."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A large central area is clear for movement with ample turning space."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with good visual clarity, but the floor pattern is problematic and object arrangement has some minor implausibilities.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

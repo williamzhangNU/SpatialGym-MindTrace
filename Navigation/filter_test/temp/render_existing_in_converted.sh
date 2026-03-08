@@ -10,7 +10,7 @@ cd "$FILTER_TEST_DIR"
 
 CONVERTED_ROOT="${CONVERTED_ROOT:-/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted}"
 
-python3 batch_render_internscenes_gen.py \
+python3 internscenes/batch_render_internscenes_gen.py \
   --converted-root "$CONVERTED_ROOT" \
   --only-render-existing \
   --skip-existing-renders

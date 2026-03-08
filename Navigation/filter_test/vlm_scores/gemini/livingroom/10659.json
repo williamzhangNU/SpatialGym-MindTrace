@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10659",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10659/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
-  "color_pass": true,
-  "color_reason": "Floors are light; dark walls and bold rug pattern are noticeable but don't obscure layout.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and heavily textured; rugs feature busy, high-contrast patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular L-shaped room geometry with multiple doorways and furniture creating occlusions."
+      "reason": "Not a simple box, includes multiple doorways and furniture-defined paths."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, doors and windows are integrated properly, no floating architectural elements."
+      "reason": "Walls are coherent, no floating elements, and overall structure is consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Objects and layout are clearly distinguishable, but dark walls and busy rug affect overall brightness."
+      "score": 5,
+      "reason": "Dark, textured walls and busy rugs reduce overall visual readability and parsing ease."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced amount of furniture, leaving sufficient open space."
+      "reason": "Furnished realistically, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Furniture is logically placed for a living room setup, with minor stylistic choices like layered rugs."
+      "score": 9,
+      "reason": "Objects are logically arranged and physically consistent for a living room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways around furniture, allowing good navigability."
+      "reason": "Sufficient continuous floor area and turning space are available for navigation."
     }
   },
-  "overall_comment": "This living room scene offers a plausible and visually distinct environment with good navigational potential due to its irregular shape and balanced object density.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A living room scene with an interesting layout, but its dark textured walls and busy rug patterns detract from visual clarity.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

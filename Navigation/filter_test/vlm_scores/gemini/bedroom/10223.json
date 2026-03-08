@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10223",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10223/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and main objects are physically coherent.",
+  "plausibility_reason": "All objects are grounded, and the layout is physically consistent.",
   "color_pass": true,
-  "color_reason": "Normal brightness and color scheme, patterns do not obscure layout.",
+  "color_reason": "Floor and walls have moderate brightness and simple textures.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Rectangular room with a wall recess and furniture arrangement creating distinct paths."
+      "reason": "Rectangular room with an L-shaped entry, offering moderate spatial variation."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are continuous and coherent, with no floating architectural elements."
+      "reason": "Walls are fully enclosed and architectural elements are consistent and plausible."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object boundaries make the scene easy to parse."
+      "reason": "Good lighting allows for clear object distinction and easy parsing of the layout."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Contains a realistic amount of objects for a bedroom, neither sparse nor overly cluttered."
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorations, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are placed logically, with only minor clipping visible."
+      "score": 8,
+      "reason": "Objects are logically placed and physically grounded within the bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Sufficient clear floor area around the bed and towards the door for navigation."
+      "reason": "Ample open floor space and clear pathways allow for good traversability."
     }
   },
-  "overall_comment": "A well-structured bedroom scene with realistic object placement and good navigability.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A well-structured bedroom scene with plausible object placement and good navigability.",
+  "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

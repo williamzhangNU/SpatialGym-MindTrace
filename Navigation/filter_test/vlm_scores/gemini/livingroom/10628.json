@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10628",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10628/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Walls abruptly terminate into black voids, creating architecturally incomplete boundaries.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Floor and wall colors are normal; no extreme saturation or distracting patterns.",
+  "color_reason": "Moderate brightness and subtle textures on walls and floor.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped main room with doorways and a recess offers moderate complexity."
+      "reason": "Partial wall and multiple openings create a non-trivial layout."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "Walls terminate abruptly into black voids, creating implausible architectural boundaries."
+      "score": 8,
+      "reason": "All architectural elements are coherent and physically sound."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Uneven lighting with strong shadows affects clarity, and black voids obscure full room extent."
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make the scene clear."
     },
     "object_density": {
       "score": 5,
-      "reason": "A balanced number of typical living room objects, not too sparse or cluttered."
+      "reason": "Realistic number of furniture pieces without being cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically arranged in typical living room configurations, no obvious physical inconsistencies."
+      "reason": "Furniture and objects are logically positioned for a living room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways allow for good traversability."
+      "reason": "Sufficient open floor area and clear paths for agent movement."
     }
   },
-  "overall_comment": "A living room with an L-shaped layout and typical furnishings, but compromised by incomplete architectural boundaries.",
-  "avg_score_higher": 6.0,
+  "overall_comment": "A well-structured living room scene with appropriate object density and clear navigation paths.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

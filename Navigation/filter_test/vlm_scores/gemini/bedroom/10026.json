@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10026",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10026/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "plausibility_reason": "No floating objects or architectural inconsistencies.",
   "color_pass": true,
-  "color_reason": "Colors and materials have normal brightness and do not hinder layout perception.",
+  "color_reason": "Moderate colors and textures on walls and floors.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape with an alcove and varied wall segments provides good complexity."
+      "reason": "L-shaped room with alcoves provides moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural elements are physically consistent."
+      "reason": "Walls are closed and architectural structures are consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Even lighting and clear object definition ensure good perceptual readability."
+      "reason": "Well-lit scene with distinct object boundaries."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Contains a realistic and balanced number of furniture pieces and decor items."
+      "score": 6,
+      "reason": "Balanced number of objects, neither too sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are generally well-placed and physically stable, with minor stylistic choices."
+      "score": 6,
+      "reason": "Two tall decorative panels are unusually placed for a bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear pathways and sufficient maneuvering space around all furniture."
+      "reason": "Wide clear pathways around furniture."
     }
   },
-  "overall_comment": "A uniquely shaped bedroom with a balanced furniture density, offering good navigability and visual clarity.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A multi-sectioned bedroom with varied furniture, offering good navigability despite some unusual object placements.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10161",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10161/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls have a very busy, highly detailed texture, and the dining table is a strongly saturated, unusual color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an entryway, a small recess, and a typical furniture layout."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed, structures are coherent, and architecture is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall texture and the highly saturated table color reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furniture pieces and decorative objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically positioned and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around the central table and along the walls for navigation."
+    }
+  },
+  "overall_comment": "A plausible dining room with a moderate layout and object density, but visually busy wall textures and a very saturated table color.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

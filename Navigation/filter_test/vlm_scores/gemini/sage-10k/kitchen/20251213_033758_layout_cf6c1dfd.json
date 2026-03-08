@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "kitchen",
+  "room_topology": "single-room",
+  "scene_id": "20251213_033758_layout_cf6c1dfd",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_033758_layout_cf6c1dfd/scene_composed.usda",
+  "plausibility_pass": false,
+  "plausibility_reason": "Central object is embedded into the floor.",
+  "color_pass": true,
+  "color_reason": "Colors are not excessively dark or saturated, and patterns are not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "The room geometry is a very simple rectangular box."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Walls are coherent, but a non-functional white frame exists on one wall."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good, and object boundaries are generally clear."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene is quite dense with many large ornate furniture pieces."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "A large central object is embedded in the floor, and objects do not fit a kitchen theme."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Despite density, clear paths are available around object clusters."
+    }
+  },
+  "overall_comment": "This scene features an ornate aesthetic with high object density, but its central object is physically implausible and the object types do not match a kitchen.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "shoe_store",
+  "room_topology": "single-room",
+  "scene_id": "20251213_035441_layout_7ff33042",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_035441_layout_7ff33042/scene_composed.usda",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are somewhat dark but do not prevent perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple distinct furniture arrangements creating clear zones and paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent, forming a simple and realistic room structure."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is dim and the floor pattern is busy, slightly reducing overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A good amount of furniture and display items, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed for a shoe store, with no major physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways exist between furniture groupings, providing good traversable space."
+    }
+  },
+  "overall_comment": "A dark, luxuriously furnished shoe store with clear navigation paths and plausible object arrangements.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

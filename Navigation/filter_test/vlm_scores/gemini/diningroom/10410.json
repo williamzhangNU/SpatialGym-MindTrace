@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10410",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10410/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and logically placed without unrealistic intersections.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and floor texture, though somewhat busy, does not obscure visibility.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with multiple doorways and some furniture creating varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are consistent and realistic with no floating structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good overall lighting, but some areas under furniture are quite shadowed."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically appropriate for a dining room scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways around the dining table and between furniture allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-structured and furnished dining room scene with good navigability and realistic object placement.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

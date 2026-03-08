@@ -5,36 +5,36 @@
   "scene_id": "livingroom/10650",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10650/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "All objects are physically supported, and architecture is consistent.",
-  "color_pass": true,
-  "color_reason": "Colors and textures are generally bright enough, not overly dark or distracting from the layout.",
+  "plausibility_reason": "Generally plausible object placement and room structure.",
+  "color_pass": false,
+  "color_reason": "Walls have busy texture and strong color, creating visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped layout and multiple doorways provide moderate navigational complexity."
+      "reason": "L-shaped room with multiple openings provides good navigational complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "The room has consistent walls and doorways, forming a plausible architectural structure."
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, though the wall texture is quite dominant."
+      "score": 6,
+      "reason": "Busy wall textures detract from overall visual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "A balanced amount of furniture, not too sparse nor too cluttered for a living room."
+      "reason": "Balanced object count, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are realistically placed and arranged, though one box is a bit generic."
+      "score": 8,
+      "reason": "Object placement is logical and mostly consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample walkable space and clear paths for navigation, even with furniture."
+      "reason": "Ample open floor space and clear paths for movement."
     }
   },
-  "overall_comment": "A moderately complex living room with plausible architecture and furnishings, offering good traversable space.",
+  "overall_comment": "A well-structured L-shaped living room with realistic object placement, but with visually busy walls.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

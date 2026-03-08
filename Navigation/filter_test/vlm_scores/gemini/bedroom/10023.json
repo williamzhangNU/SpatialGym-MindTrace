@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10023",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10023/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically consistent, with all items grounded.",
-  "color_pass": true,
-  "color_reason": "Colors are not extremely saturated, and brightness is adequate despite a busy floor pattern.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast repeating pattern that creates visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room features a non-rectangular shape with a distinct curved wall, offering moderate spatial complexity."
+      "reason": "Non-rectangular room geometry with a curved wall and defined functional areas."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The room's architecture is coherent and enclosed, with no obvious impossible structures."
+      "reason": "Walls are coherent, and the curved structure is plausible though uncommon."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Lighting is good and objects are distinguishable, though the floor texture is a bit busy."
+      "score": 7,
+      "reason": "Good lighting and contrast, but the floor pattern adds some visual busyness."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene contains a balanced amount of furniture and decor, avoiding both sparseness and excessive clutter."
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are realistically placed, although the 'dresser' on the curved wall is abstract in composition."
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is ample open floor space for navigation, with no significant blockages or tight passages."
+      "reason": "Large open floor area with clear pathways for movement and turning."
     }
   },
-  "overall_comment": "This bedroom scene offers a moderately complex layout with a curved wall and a balanced amount of plausible objects, providing good traversable space for navigation. Visual clarity is generally good, though the floor texture is somewhat busy.",
+  "overall_comment": "A bedroom with a unique curved wall, offering reasonable structural complexity and good traversable space, though the floor pattern is somewhat busy.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12119",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12119/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bathroom fixtures are inexplicably integrated into the main living room space.",
+  "color_pass": false,
+  "color_reason": "Floor colors are highly saturated, and wall textures are busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a few internal turns and distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Bathroom fixtures are inexplicably placed directly within the living room space."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Highly saturated floor and distinct wall textures somewhat detract from overall visual neutrality."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Relatively sparse with minimal furniture for a living room setup."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Bathroom fixtures are located directly within the main living space."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Wide open floor space with minimal obstacles provides excellent navigability."
+    }
+  },
+  "overall_comment": "This scene features an L-shaped layout with an unusual integration of bathroom fixtures into the living space and a somewhat saturated color scheme.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

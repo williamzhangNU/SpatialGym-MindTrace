@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12096",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12096/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor has a high-contrast, busy repeating pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a distinct long narrow section offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and realistic for a living room."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The high-contrast, busy floor pattern significantly reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced amount of furniture and decor, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable areas and sufficient space for an agent to maneuver."
+    }
+  },
+  "overall_comment": "A well-structured living room with plausible object placement, but the busy floor pattern could hinder visual perception.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

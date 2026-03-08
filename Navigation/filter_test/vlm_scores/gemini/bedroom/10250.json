@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10250",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10250/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has extremely dark, high-contrast, and busy speckled pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room creates turns and occlusions, offering good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The dark, high-contrast floor pattern significantly reduces perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density of objects for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable floor area with adequate turning space and clear paths around objects."
+    }
+  },
+  "overall_comment": "An L-shaped bedroom with plausible architecture and object placement, but hampered by a visually challenging floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

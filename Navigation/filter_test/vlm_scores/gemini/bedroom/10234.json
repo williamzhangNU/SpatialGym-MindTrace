@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10234",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10234/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "All objects are supported and architectural structure is consistent.",
-  "color_pass": true,
-  "color_reason": "Colors are well-balanced; patterns do not impede layout perception.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal pattern on the floor creates strong visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Non-rectangular room with a curved wall and some recessed areas."
+      "reason": "L-shaped room geometry with a half-wall offers moderate spatial complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent."
+      "reason": "Architectural elements are coherent and physically consistent, including the half-wall."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, clearly distinguishable objects and layout."
+      "score": 5,
+      "reason": "The busy, high-contrast floor pattern reduces overall perceptual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced number of objects for a bedroom scene."
+      "reason": "The scene has a realistic and balanced number of objects, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are appropriate and mostly placed logically, with some unconventional elements."
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths for navigation around objects."
+      "reason": "The central area and paths around furniture provide ample continuous walkable space."
     }
   },
-  "overall_comment": "This bedroom features a unique layout and a balanced set of furnishings, offering good navigability.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This bedroom scene offers an interesting layout and good object placement, but the busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

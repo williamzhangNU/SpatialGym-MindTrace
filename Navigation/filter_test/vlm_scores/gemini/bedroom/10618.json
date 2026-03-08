@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10618",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10618/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and built-in units provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent, walls are complete, and structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy checkerboard floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic amount of furniture and decor, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned, though some are unusual for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the main area, with clear paths around major furniture."
+    }
+  },
+  "overall_comment": "A structurally complex bedroom with a unique curved wall, but the busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

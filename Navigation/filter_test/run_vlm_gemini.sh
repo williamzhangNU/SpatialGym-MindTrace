@@ -9,7 +9,7 @@ cd "$FILTER_TEST_DIR"
 # ---------- Edit these ----------
 CONVERTED_ROOT="/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted"
 # Option A: scene list JSON (under scene_lists/)
-SCENE_LIST="$FILTER_TEST_DIR/scene_lists/internscenes_gen_scenes_bedroom.json"
+SCENE_LIST="$FILTER_TEST_DIR/scene_lists/internscenes/internscenes_gen_scenes_bedroom.json"
 # Option B: or set scene ids + room type (leave SCENE_LIST empty to use this)
 # SCENE_LIST=""
 # ROOM_TYPE="bedroom"
@@ -30,4 +30,4 @@ if [[ -n "$SCENE_LIST" ]]; then
 else
   ARGS+=(--room-type "$ROOM_TYPE" --scene-ids $SCENE_IDS)
 fi
-exec python3 vlm_score_internscenes_gen.py "${ARGS[@]}"
+exec python3 internscenes/vlm_score_internscenes_gen.py "${ARGS[@]}"

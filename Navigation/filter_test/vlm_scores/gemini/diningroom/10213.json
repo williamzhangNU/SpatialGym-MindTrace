@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10213",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10213/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Simple rectangular room with furniture creating moderate navigational paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and architectural elements appear consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast floor pattern and bright table color reduce visual parsing ease."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced amount of furniture and decorative items for the room size."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are arranged in logical and physically consistent positions."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space for movement around the central dining area."
+    }
+  },
+  "overall_comment": "A functionally arranged dining room with a distinctive, high-contrast floor design.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10600",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10600/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Freestanding door and panel are physically implausible and not integrated into walls.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "U-shaped layout with long arms offers good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Disconnected door and panel are architecturally inconsistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Freestanding door and panel are illogically placed within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space provided by the U-shape."
+    }
+  },
+  "overall_comment": "This dining room features an interesting U-shaped layout but is marred by a freestanding door and panel that reduce realism.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

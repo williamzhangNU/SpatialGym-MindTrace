@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10036",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10036/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Floating exterior shelf lacks support.",
-  "color_pass": false,
-  "color_reason": "Busy, high-contrast floor pattern is distracting.",
+  "plausibility_reason": "Floating shelf and horizontal bar observed outside the room's main structure.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors; pattern is not excessively high-contrast or busy.",
   "scores": {
     "structural_complexity": {
       "score": 4,
-      "reason": "Simple rectangular room with basic furniture layout."
+      "reason": "Mostly a simple rectangular room; furniture adds minimal structural complexity."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "Floating exterior shelf is unrealistic and unsupported."
+      "score": 2,
+      "reason": "Unrealistic floating shelf and bar outside the main room structure."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Busy floor pattern slightly hinders visual parsing of ground plane."
+      "score": 8,
+      "reason": "Clear lighting and distinct object boundaries make the scene easy to parse."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+      "reason": "Realistic amount of furniture, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most furniture is logically placed, but some objects are very close."
+      "score": 8,
+      "reason": "All internal objects are logically placed and semantically appropriate for a bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear path from door and around the bed with sufficient turning space."
+      "reason": "Ample open floor space and clear paths for navigation."
     }
   },
-  "overall_comment": "A moderately furnished bedroom with a discernible layout, but architectural and visual flaws detract from its realism and clarity.",
-  "avg_score_higher": 6.0,
+  "overall_comment": "A well-furnished bedroom with good navigability, but marred by implausible external architectural elements.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 4,
     "object_density": 5

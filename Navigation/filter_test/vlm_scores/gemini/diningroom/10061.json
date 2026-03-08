@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10061",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10061/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are normal and do not hinder visual perception.",
+  "color_reason": "Moderate brightness, simple materials, and neutral colors on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Angled walls and a recessed area provide good layout complexity."
+      "reason": "Irregular room geometry with angled walls and a central large object."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are consistent and structurally sound."
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast ensure clear visibility of the layout and objects."
+      "reason": "Good lighting and moderate contrast ensure clear object boundaries and layout perception."
     },
     "object_density": {
-      "score": 5,
-      "reason": "The scene has a balanced object density, neither too sparse nor cluttered."
+      "score": 6,
+      "reason": "Sufficient objects furnish the space without being overly sparse or cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are physically placed well, but the chairs are office-style for a diningroom."
+      "reason": "Objects are physically consistent and reasonably positioned within the space."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area and turning space allow for easy navigation."
+      "reason": "Good open floor area around the central table allows for easy navigation."
     }
   },
-  "overall_comment": "A structurally interesting scene with good visual clarity and navigability, featuring a modern, functional layout.",
+  "overall_comment": "A structurally complex and well-lit room with moderate object density, providing good traversable space.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

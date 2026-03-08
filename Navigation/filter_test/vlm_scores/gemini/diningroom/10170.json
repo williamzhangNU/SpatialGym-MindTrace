@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10170",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10170/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an angled wall provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the irregular room shape is architecturally plausible."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast checkerboard floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture pieces and decorative items for a dining space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and space around furniture for navigation."
+    }
+  },
+  "overall_comment": "A dining room with an irregular shape and generally plausible object placement, but hindered by a high-contrast floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

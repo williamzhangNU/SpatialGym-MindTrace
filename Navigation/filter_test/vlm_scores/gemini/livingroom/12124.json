@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12124",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12124/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Interior structure and object placement are largely coherent and physically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, textured walls are visually heavy and busy; some colors are strongly saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room with several alcoves and furniture-defined paths."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Interior walls are coherent, but exterior boundaries are incomplete or arbitrarily cut."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, textured walls slightly hinder overall clarity; some saturated colors."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, with minor clipping of a side table into the sofa."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and generous turning space around furniture."
+    }
+  },
+  "overall_comment": "A living room with an interesting layout and good navigability, but marred by visually heavy walls and incomplete architectural boundaries.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

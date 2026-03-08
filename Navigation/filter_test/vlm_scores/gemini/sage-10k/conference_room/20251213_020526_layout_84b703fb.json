@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "conference_room",
+  "room_topology": "single-room",
+  "scene_id": "20251213_020526_layout_84b703fb",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_020526_layout_84b703fb/scene_composed.usda",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and architectural structure is consistent.",
+  "color_pass": false,
+  "color_reason": "Harsh colors and chaotic patterns on walls, floor, and objects severely distract from scene perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "Basic rectangular room with no architectural variations or recesses."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, no floating architectural elements, and geometry is consistent."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Highly chaotic patterns and harsh color contrasts reduce perceptual readability and object distinction."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Moderately dense with multiple seating groups and decor, but still features open areas."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally grounded and logically placed within the space, despite unconventional aesthetics."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space allows for continuous and largely unhindered movement paths."
+    }
+  },
+  "overall_comment": "This scene presents a simple room layout but is dominated by highly abstract and visually noisy objects and textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 6
+  }
+}

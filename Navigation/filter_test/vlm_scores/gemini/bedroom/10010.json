@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10010",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10010/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "All objects are properly supported and placed; architecture is consistent.",
+  "plausibility_reason": "All objects and architectural structures are physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are generally balanced, and materials do not obscure the layout.",
+  "color_reason": "Floor and walls have moderate brightness and acceptable patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Elongated room with varied furniture placement creating distinct zones."
+      "reason": "Elongated rectangular shape with distinct functional zones."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent, and architectural elements are physically consistent."
+      "reason": "Coherent and consistent architectural structure with no floating elements."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+      "reason": "Good lighting and distinct object boundaries provide clear visibility."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Balanced amount of furniture, making the space feel used but not crowded."
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Furniture is logically arranged for a bedroom and physically well-placed."
+      "reason": "Objects are logically arranged and physically consistent for a bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "A clear and adequately wide path allows good maneuverability throughout the room."
+      "reason": "Clear continuous path available, with adequate space for movement."
     }
   },
-  "overall_comment": "A well-laid-out bedroom with clear paths and appropriate object density, suitable for navigation.",
+  "overall_comment": "A narrow but well-appointed bedroom with a functional layout and good visual clarity.",
   "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

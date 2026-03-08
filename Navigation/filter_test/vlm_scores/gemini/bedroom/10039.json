@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10039",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10039/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are generally normal brightness, and materials do not interfere with perceiving the scene layout.",
+  "color_reason": "Floors and walls have moderate brightness and simple patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped room geometry, internal partition wall, and small alcove provide meaningful complexity beyond a simple box."
+      "reason": "L-shaped room with a large internal partition creates significant layout complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent and complete, and architectural elements like the L-shape and partition are physically consistent."
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, though the internal partition is unconventional."
     },
     "visual_clarity": {
-      "score": 9,
-      "reason": "Lighting is even, colors are well-contrasted, and object boundaries are clearly distinguishable, making the layout easy to parse."
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene easy to visually parse."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene is well-furnished with beds, shelves, and small items, presenting a realistic and balanced density without being overly cluttered."
+      "reason": "The scene has a realistic and balanced amount of furniture without being cluttered or sparse."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically positioned and physically consistent, though the two beds are placed very close together."
+      "score": 7,
+      "reason": "Objects are logically positioned and generally consistent, making the arrangement plausible."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is a continuous and ample walkable floor area in the main sections, with sufficient space for navigation around furniture."
+      "reason": "The layout provides continuous walkable paths and adequate turning space for an agent."
     }
   },
-  "overall_comment": "This bedroom scene features an L-shaped layout and an internal partition, offering good structural complexity and visual clarity. It is well-furnished with realistic object placement, providing good traversable space for navigation.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "This bedroom scene offers good navigational complexity with a plausible arrangement of objects and clear visual characteristics.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

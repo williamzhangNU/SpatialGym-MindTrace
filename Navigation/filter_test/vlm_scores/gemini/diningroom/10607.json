@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10607",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10607/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural structures appear physically consistent and realistic.",
+  "color_pass": true,
+  "color_reason": "Moderate floor pattern and wall textures with balanced colors, not too dark or saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with varied furniture arrangements and two doorways offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully enclosed and architectural elements are coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make object boundaries and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, providing a realistic but not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically consistent, but the furniture types are more suited for an office than a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous clear floor area and sufficient turning space around furniture allow for good navigability."
+    }
+  },
+  "overall_comment": "A well-lit and navigable room with good structural integrity, though furnished more like an office than a typical dining room.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10436",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10436/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with basic furniture layout, minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls, floor, ceiling, window, and door are all coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and clear object boundaries, but the floor pattern adds visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "A plausibly laid-out bedroom with good traversable space, but marred by a visually busy floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

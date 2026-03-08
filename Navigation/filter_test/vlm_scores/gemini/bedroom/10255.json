@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10255",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10255/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible; no floating objects or impossible geometry.",
+  "color_pass": false,
+  "color_reason": "High-contrast black and yellow checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Simple rectangular room, but furniture arrangement creates distinct pathways and zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and architectural elements like the door are realistic."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The high-contrast checkerboard floor significantly hinders visual parsing and depth perception."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The room is quite full with two large beds and associated furniture, leading to a cluttered feel."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned, though two large beds in one room is less common but plausible."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "A clear central path exists, but space around the two large beds and other furniture is limited."
+    }
+  },
+  "overall_comment": "This bedroom features two beds and a high-contrast checkerboard floor, creating a somewhat cluttered but structurally plausible space.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 7
+  }
+}

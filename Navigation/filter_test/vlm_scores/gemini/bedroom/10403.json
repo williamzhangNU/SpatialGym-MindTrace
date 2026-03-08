@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10403",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10403/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "No functional doors or windows, making the room an enclosed and unrealistic space.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast pattern and bed linens feature abstract, distracting colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Very simple rectangular room geometry with no architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Lacks functional doors or windows, creating an unrealistic sealed room structure."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and abstract bed linens detract from overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Logical furniture arrangement but abstract bed linens and unconvincing door panels."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides sufficient space for navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene has a simple layout and adequate traversable space, but major issues with structural plausibility and distracting visual elements.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

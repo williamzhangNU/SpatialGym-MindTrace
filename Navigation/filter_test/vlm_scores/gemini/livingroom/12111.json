@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12111",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12111/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with minimal internal variations or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and door/window openings are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern and busy wall textures reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither too sparse nor too cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent, though some decor is minimalist."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture provide good navigability."
+    }
+  },
+  "overall_comment": "A simply structured living room with moderate object density, but its high-contrast floor pattern could pose challenges for visual processing during navigation.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

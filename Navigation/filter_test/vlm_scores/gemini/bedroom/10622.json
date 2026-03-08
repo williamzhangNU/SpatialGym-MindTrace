@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10622",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10622/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Beds are visibly intersecting walls.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove and attached smaller area adds meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Basic architectural structure is sound, but some furniture clips into walls."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and neutral colors make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Several furniture pieces, notably the beds, are noticeably clipping into walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around main furniture and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with an L-shaped layout, but significant object-to-wall clipping issues.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10051",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10051/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically coherent.",
-  "color_pass": true,
-  "color_reason": "Colors are vibrant but do not prevent perceiving the layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects, including a chair and beds, clearly intersect with walls.",
+  "color_pass": false,
+  "color_reason": "Floor has busy, high-contrast texture creating visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Non-rectangular shape with partitioned sleeping zones."
+      "reason": "The L-shaped layout with multiple distinct areas provides good navigational complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Coherent architecture despite unusual, segmented room layout."
+      "reason": "The architectural structure is coherent and free of obvious inconsistencies, though the layout is unusual."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Busy floor texture and patterned bedding reduce overall readability."
+      "reason": "The busy floor texture and bright bed colors slightly hinder overall visual parsing."
     },
     "object_density": {
       "score": 5,
-      "reason": "Appropriate amount of bedroom furniture, neither sparse nor crowded."
+      "reason": "The scene contains a realistic and balanced number of objects for a double bedroom layout."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Furniture and small objects are logically and realistically placed."
+      "score": 6,
+      "reason": "Object placement suffers from several intersections with walls and some unusual furniture choices."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear pathways provided, with sufficient room to navigate around beds."
+      "reason": "The layout provides ample continuous walkable floor area and sufficient turning space for navigation."
     }
   },
-  "overall_comment": "This bedroom features a segmented layout with two sleeping areas, good object placement, and generally clear pathways despite vibrant textures.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "This bedroom scene offers moderate navigational complexity and traversable space, but fails on plausibility and color checks due to object intersections and busy floor texture.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

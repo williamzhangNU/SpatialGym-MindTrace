@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10216",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10216/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Blanket on bed is clipping into the mattress and bed frame.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are vibrant but do not hinder layout perception.",
+  "color_reason": "Floors and walls have moderate brightness and simple materials, allowing clear perception.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Angled walls and multiple small recesses provide moderate geometric complexity."
+      "reason": "L-shaped room with an angled wall adds more complexity than a simple rectangle."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Overall architecture is consistent and well-formed, with no impossible structures."
+      "score": 9,
+      "reason": "Walls are coherent, and the room geometry is physically consistent without flaws."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object boundaries make the layout easy to understand."
+      "reason": "Good lighting and clear object boundaries, despite some strong object colors."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Realistic balance of essential furniture and decorative items for a bedroom."
+      "score": 5,
+      "reason": "Realistic amount of furniture without being overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 5,
-      "reason": "Some objects, like the blanket, show noticeable clipping with other furniture."
+      "score": 7,
+      "reason": "Objects are logically placed, though minor clipping exists on the bed cover."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample clear floor space around furniture allows for good agent navigation paths."
+      "reason": "Ample open floor space allows for continuous and clear navigation paths."
     }
   },
-  "overall_comment": "A bedroom scene with an interesting room shape and good navigability, but notable object clipping.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A well-structured L-shaped bedroom with plausible furnishings and good navigability.",
+  "avg_score_higher": 8.0,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

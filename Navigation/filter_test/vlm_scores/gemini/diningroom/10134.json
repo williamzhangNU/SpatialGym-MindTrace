@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10134",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10134/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Two toilets are present in a scene identified as a diningroom.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, explicitly listed as a failure condition.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with only minor architectural features like doors and a shelf unit."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements like walls, doors, and shelves are structurally sound and consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern creates visual noise, potentially obscuring objects on it."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor overly dense for the room size."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The presence of two toilets is semantically unrealistic for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the central dining area and along the walls for navigation."
+    }
+  },
+  "overall_comment": "The scene has a largely clear layout and adequate traversable space but is visually compromised by a high-contrast floor pattern and semantically inappropriate objects for a dining room.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

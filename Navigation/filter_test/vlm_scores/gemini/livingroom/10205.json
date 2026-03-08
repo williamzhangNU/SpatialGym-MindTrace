@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10205",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10205/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and materials are suitable; dark floor is perceivable.",
+  "plausibility_reason": "All structural elements and objects appear physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and has a busy, visually heavy pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Elongated room with multiple doorways and slight wall variations."
+      "reason": "L-shaped room with recesses and multiple distinct zones."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent and architectural elements are consistent."
+      "score": 8,
+      "reason": "Architecture is robust and realistic with proper wall closures."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting, but dark patterned floor slightly reduces detail clarity."
+      "score": 6,
+      "reason": "Dark, busy floor texture reduces overall readability and contrast."
     },
     "object_density": {
       "score": 5,
-      "reason": "Objects are spread out, creating a balanced and realistic density."
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically positioned and semantically appropriate."
+      "reason": "Furniture and decorations are logically and realistically placed."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Elongated room provides clear paths and sufficient turning space."
+      "reason": "Ample continuous floor area and wide pathways for navigation."
     }
   },
-  "overall_comment": "A long, well-furnished living room with good structural integrity and clear navigation paths.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A moderately complex living room layout with realistic object placement, but a very dark and busy floor texture.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "kitchen",
+  "room_topology": "single-room",
+  "scene_id": "20251213_051404_layout_234eec7a",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_051404_layout_234eec7a/scene_composed.usda",
+  "plausibility_pass": false,
+  "plausibility_reason": "A bathtub is incongruously placed within a kitchen scene.",
+  "color_pass": true,
+  "color_reason": "Colors are balanced and textures do not obscure the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room without architectural variations or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls and overall room structure are coherent and physically sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear object and layout perception."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains multiple large furniture pieces and numerous small objects, creating moderate density."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bathtub in a kitchen severely impacts semantic plausibility, though other objects are well-placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths are provided for navigation."
+    }
+  },
+  "overall_comment": "A visually distinct kitchen with good navigability, but semantically flawed by an unusual object placement.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

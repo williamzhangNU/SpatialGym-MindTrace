@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12166",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12166/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall shelf and panels, abstract window structure.",
+  "color_pass": true,
+  "color_reason": "Floor is dark but not black, wall colors are moderate, patterns not disruptive.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with multiple openings and varied furniture layout."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating shelf and wall panels, abstract window design."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast, but some dark objects on a dark floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Several objects floating or abstract, though general arrangement is logical."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A moderately complex living room with good navigability, but containing several physically implausible scene elements.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

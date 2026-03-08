@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10210",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10210/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating gray panel/wall cutout is physically impossible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Floating panel on the wall is an architectural inconsistency."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy and high-contrast floor pattern hinders visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating panel and some chairs are placed inconsistently or overlapping slightly."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample space around the main table for agent navigation."
+    }
+  },
+  "overall_comment": "This dining room has a functional layout, but is visually hindered by a busy floor and a clear architectural flaw.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

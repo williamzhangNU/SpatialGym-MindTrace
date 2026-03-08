@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10416",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10416/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally physically sound.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Windows are depicted as open holes in the wall, lacking frames or glass.",
   "color_pass": true,
-  "color_reason": "Floors and walls have normal brightness; rug pattern is very vibrant but not obscuring.",
+  "color_reason": "Floors and walls have moderate brightness and subtle, low-contrast patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room geometry and furniture create moderate spatial complexity."
+      "reason": "L-shaped layout with distinct zones and multiple openings adds complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls and openings are consistently structured and physically coherent."
+      "score": 5,
+      "reason": "Windows appearing as simple, unframed openings is architecturally inconsistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and distinct object boundaries make the layout clear."
+      "reason": "Good lighting and clear separation between objects enhance visual readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced amount of furniture and objects, neither too sparse nor cluttered."
+      "score": 6,
+      "reason": "A balanced amount of furniture and decor, not too sparse or cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are logically placed, but one shelf partially blocks a doorway."
+      "reason": "Objects are physically sound, but the 'bed' in a living room setting is slightly unconventional."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Generally open paths and adequate turning space, though one door is partially blocked."
+      "reason": "Ample open floor area and clear pathways allow for good navigation."
     }
   },
-  "overall_comment": "A moderately complex studio-style livingroom with generally plausible object placement and good visual clarity.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A moderately complex living space with good traversable areas, but marred by unrealistic window depictions.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

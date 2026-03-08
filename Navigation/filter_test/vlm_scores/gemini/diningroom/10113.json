@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10113",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10113/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and visually heavy, potentially obscuring details and boundaries.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with some variations from a door, window recess, and furniture layout."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are solid, coherent, and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor significantly reduces clarity for objects placed on it and boundary perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with appropriate furniture for a dining room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space and turning room around the central table and along walls."
+    }
+  },
+  "overall_comment": "A well-furnished dining room with good spatial layout, but the very dark floor reduces visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

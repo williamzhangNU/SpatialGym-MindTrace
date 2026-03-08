@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10414",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10414/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent, and objects are realistically placed without floating or major intersections.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room with a single door, offering minimal structural variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are well-formed and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinct object boundaries, but the floor pattern slightly detracts."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are appropriate for a dining room and placed in logical positions."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation, even with furniture."
+    }
+  },
+  "overall_comment": "A well-structured dining room with appropriate furniture placement, but the floor pattern is visually distracting.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

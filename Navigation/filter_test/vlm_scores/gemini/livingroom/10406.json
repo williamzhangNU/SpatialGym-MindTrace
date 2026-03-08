@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10406",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10406/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and materials are suitable; dark patterned wall does not obscure layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural inconsistencies, including disconnected walls and objects clipping into walls.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast wallpaper on one wall creates significant visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Mostly rectangular room with multiple door openings and furniture creating moderate occlusions."
+      "reason": "L-shaped layout with multiple openings and a small alcove provides good complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Architectural elements are coherent and physically consistent with appropriate openings."
+      "score": 3,
+      "reason": "Walls are disconnected and misaligned, especially around door frames."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast ensure objects and layout are easily distinguishable."
+      "score": 6,
+      "reason": "Busy, high-contrast wallpaper on one wall reduces overall visual clarity."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Balanced object density, filling the space without being overly cluttered or sparse."
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly dense for the space."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Furniture is logically placed and arranged for a realistic and functional living room."
+      "score": 4,
+      "reason": "Unrealistic placement of a washing machine in a living room and minor object clipping."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Sufficient open floor area and clear pathways allow for good navigation."
+      "reason": "Ample clear floor space around furniture allows for easy navigation."
     }
   },
-  "overall_comment": "A functionally arranged living room with clear paths and realistic object placement, suitable for navigation.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "A moderately complex living room with decent object density, but architectural flaws and busy textures reduce its overall suitability.",
+  "avg_score_higher": 5.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10401",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10401/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors are normal brightness, and patterns do not distract from layout.",
+  "plausibility_reason": "All objects are grounded, no significant intersections, and architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy hexagonal repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Angled walls and L-shaped entrance provide moderate layout complexity."
+      "reason": "Room has an irregular shape with an alcove and slight angles, beyond a simple box."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural structures are consistent."
+      "reason": "Architectural elements are consistent; walls are coherent and geometry is possible."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and color contrast allow clear distinction of objects and layout."
+      "score": 7,
+      "reason": "Lighting is good, but the busy floor pattern can be visually noisy for perception."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither too sparse nor overly cluttered."
+      "reason": "A good balance of furniture and decor for the room size, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically placed and physically consistent for a living room."
+      "score": 9,
+      "reason": "Objects are logically placed and physically consistent within the living room context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Sufficient open floor space and clear paths around the central obstacle."
+      "reason": "Large clear areas for movement, ample turning space, minimal blockages."
     }
   },
-  "overall_comment": "A well-defined living room with moderate architectural complexity and clear traversable paths.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "An irregularly shaped living room with plausible object placement but a visually noisy floor pattern.",
+  "avg_score_higher": 8.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

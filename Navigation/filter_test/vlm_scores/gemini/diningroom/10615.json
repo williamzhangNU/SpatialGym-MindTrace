@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10615",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10615/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are physically consistent and placed plausibly within the space.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark with a high-contrast, busy pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The room is a simple rectangular box with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of objects for the room size."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent without significant issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open space around the central furniture for easy navigation."
+    }
+  },
+  "overall_comment": "This scene, arranged as an office/study rather than a dining room, offers good navigation space but features a problematic dark and busy floor.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

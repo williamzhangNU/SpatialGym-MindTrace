@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10836",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10836/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically coherent.",
+  "color_pass": true,
+  "color_reason": "Moderate floor and wall colors with suitable textures for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with a prominent curved wall and a distinct bed platform."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent room geometry and architectural elements appear realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast ensure objects and layout are easily perceivable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed within the bedroom context, with minor ambiguities."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor area, especially in the curved section, for easy navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene offers an interesting, non-rectangular layout with good navigability and realistic object placement.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

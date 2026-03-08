@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10014",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10014/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are generally balanced and do not distract from scene perception.",
+  "color_reason": "Floors and walls have moderate brightness and simple textures, not visually noisy.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Rectangular room but furniture creates clear paths and significant internal occlusions."
+      "score": 6,
+      "reason": "Rectangular room with central table and wall furniture creating modest navigational paths."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls and architecture are consistent and physically coherent."
+      "score": 8,
+      "reason": "Walls are coherent, includes a door, and no apparent architectural inconsistencies."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Bright lighting and good contrast make objects and layout easily distinguishable."
+      "score": 9,
+      "reason": "Clear, balanced lighting and good contrast make objects and layout easy to discern."
     },
     "object_density": {
-      "score": 6,
-      "reason": "The room is well-furnished without feeling overly cluttered."
+      "score": 5,
+      "reason": "Balanced number of objects, furnishing the space without being overly sparse or cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically placed and physically consistent for a dining/meeting room."
+      "reason": "Objects are logically positioned and physically consistent within the room layout."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear paths are available around the central table and along the walls for navigation."
+      "reason": "Ample space around the central table and along walls for an agent to navigate freely."
     }
   },
-  "overall_comment": "A well-furnished dining or meeting room with good structural and visual clarity, offering realistic navigation challenges.",
+  "overall_comment": "A well-lit and realistically furnished dining room offering clear navigational paths.",
   "avg_score_higher": 8.25,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 6
+    "structural_complexity": 6,
+    "object_density": 5
   }
 }

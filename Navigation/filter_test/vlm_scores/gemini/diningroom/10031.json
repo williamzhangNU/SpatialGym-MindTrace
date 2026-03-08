@@ -5,37 +5,37 @@
   "scene_id": "diningroom/10031",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10031/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically coherent and plausible, despite an unusual angled wall.",
-  "color_pass": true,
-  "color_reason": "Colors are generally neutral, and while the floor has a pattern, it does not excessively distract from the layout.",
+  "plausibility_reason": "All objects are supported and placed realistically; architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast repeating checkerboard pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room features an angled wall and a recessed section, offering good complexity beyond a simple rectangular shape."
+      "reason": "Angled wall, multiple openings, and furniture create moderate spatial complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The architectural elements are consistently constructed, with no floating parts or impossible geometry."
+      "reason": "Overall architecture is physically consistent and coherent, despite an angled wall."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Lighting is even and object boundaries are clear, making the scene layout easy to visually parse."
+      "score": 7,
+      "reason": "Good lighting and object definition, but the floor pattern slightly hinders overall clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene has a balanced amount of furniture for a dining or meeting room, avoiding both sparse and cluttered extremes."
+      "reason": "Realistic and balanced density for a dining room setup."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically placed on surfaces or the floor, and their arrangement is semantically consistent for the room type."
+      "reason": "All objects are realistically placed and consistent with a dining room environment."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is ample continuous walkable floor space around the central table and to the exit, allowing for good navigability."
+      "reason": "Ample walkable floor area and sufficient space for an agent to maneuver around furniture."
     }
   },
-  "overall_comment": "This dining room scene offers good structural complexity with its non-rectangular shape and provides a clear, navigable space for an agent. Object placement is logical and visually consistent.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A well-lit dining room with moderate structural and object complexity, but the floor pattern may be distracting.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

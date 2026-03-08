@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10030",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10030/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Several objects (lamp, mattress, rug) appear to be floating or intersecting, and the two-bed layout is highly unusual for a single bedroom.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are generally supported, no major structural impossibilities observed.",
   "color_pass": false,
-  "color_reason": "The highly contrasting and dense checkerboard floor pattern is visually distracting and makes the layout hard to parse.",
+  "color_reason": "High-contrast checkerboard pattern on the main floor area.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Rectangular room with some recesses and a non-trivial arrangement of furniture."
+      "score": 6,
+      "reason": "Simple rectangular room, but furniture arrangement defines distinct areas."
     },
     "structural_plausibility": {
-      "score": 4,
-      "reason": "Minor floating objects and the semantically unusual layout of two beds reduce realism."
+      "score": 7,
+      "reason": "Overall structure is coherent, but one bed's headboard appears unrealistically transparent."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "The busy floor pattern and high-contrast elements reduce the overall visual readability."
+      "score": 6,
+      "reason": "Busy floor and bedding patterns create visual noise and can hinder easy scene parsing."
     },
     "object_density": {
-      "score": 6,
-      "reason": "A significant number of objects, especially two large beds, make the scene somewhat dense."
+      "score": 5,
+      "reason": "Good balance of furniture and decorative items, providing realistic density without clutter."
     },
     "object_plausibility": {
-      "score": 4,
-      "reason": "The presence and arrangement of two beds in a single bedroom is semantically implausible, and some objects float."
+      "score": 6,
+      "reason": "Generally logical object placement, but some textures and the transparent headboard are less realistic."
     },
     "traversable_space": {
-      "score": 5,
-      "reason": "The two beds, especially the central one, significantly obstruct the continuous walkable floor area and turning space."
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigation."
     }
   },
-  "overall_comment": "This bedroom scene features an unconventional two-bed layout with some floating objects and a visually distracting floor pattern.",
-  "avg_score_higher": 4.5,
+  "overall_comment": "This bedroom scene offers good traversable space and a decent layout, but the high-contrast floor pattern and some material choices detract from realism and visual clarity.",
+  "avg_score_higher": 6.75,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 6
+    "structural_complexity": 6,
+    "object_density": 5
   }
 }

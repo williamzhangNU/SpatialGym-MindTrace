@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10616",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10616/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent and plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, explicitly disallowed.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and door cutout provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and overall architectural structure is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong, directional shadows create high contrast, and the checkerboard floor adds visual noise."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Moderate number of objects, creating a balanced but slightly dense feel without clutter."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Object types are generic and do not strongly suggest a typical dining room environment."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the central table and objects allows for free movement and navigation."
+    }
+  },
+  "overall_comment": "The scene has an interesting architectural layout and good navigability, but the high-contrast floor pattern and strong shadows detract from visual clarity, and the objects do not strongly define a typical dining room.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12011",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12011/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects observed outside the main room boundaries in the scene.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal pattern on the floor creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long rectangular room with multiple doorways and linear object arrangement creating a path."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Internal room architecture is coherent with realistic walls and doorways."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Floor's busy pattern reduces overall visual clarity and makes parsing the layout harder."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Objects are somewhat sparse for a living room, leaning towards the lower end of realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Main furniture is logically placed and semantically consistent for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways are available, with adequate space for navigation despite the room's narrowness."
+    }
+  },
+  "overall_comment": "A long and narrow living room with a busy floor pattern and sparse but plausibly arranged objects, suitable for navigation within its defined space, but external artifacts and floor pattern are problematic.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

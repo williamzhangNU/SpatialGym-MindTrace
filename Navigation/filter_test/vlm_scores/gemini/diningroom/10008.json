@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10008",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10008/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "scene structure and object placements are physically plausible",
+  "plausibility_reason": "Scene structure and object placements appear physically consistent.",
   "color_pass": false,
-  "color_reason": "floor is very dark with a dense, chaotic pattern that obscures ground perception",
+  "color_reason": "Floor is very dark and has a high-contrast, visually noisy pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room offers good structural variation and distinct areas."
+      "reason": "L-shaped room with a defined turn and an alcove creates moderate complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent, no floating elements or impossible architectural features."
+      "score": 8,
+      "reason": "Walls are coherent, and architecture appears physically consistent."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "Dark, busy floor pattern hinders clear perception of ground and object bases."
+      "score": 6,
+      "reason": "Dark, high-contrast floor texture reduces overall readability and object distinction."
     },
     "object_density": {
-      "score": 6,
-      "reason": "A realistic and balanced number of objects for a dining room setup."
+      "score": 5,
+      "reason": "Realistic number of furniture and decorative items without being sparse or cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically placed and semantically consistent for a dining/living space."
+      "reason": "Objects are placed logically and consistently with room function."
     },
     "traversable_space": {
-      "score": 7,
-      "reason": "Generally good walkable areas, though space around the dining table is somewhat tight."
+      "score": 8,
+      "reason": "Ample open floor space and clear paths allow for good navigability."
     }
   },
-  "overall_comment": "This L-shaped dining room features plausible object placement and good structural complexity, but the dark, patterned floor detracts from visual clarity.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A moderately complex L-shaped diningroom with realistic object placement, but the dark, busy floor texture reduces visual clarity for navigation.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

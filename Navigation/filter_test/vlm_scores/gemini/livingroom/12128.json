@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12128",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12128/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with alcove and multiple doorways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and plausible, consistent architecture."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor and busy rug reduce overall object contrast."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density, some areas sparse, not cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects logically placed, no intersections or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor allows for easy navigation."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped living room with a dark floor and busy rug, offering good navigability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

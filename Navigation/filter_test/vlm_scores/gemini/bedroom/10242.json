@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10242",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10242/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and patterns are bold but do not obscure the scene layout.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular L-shape with an angled wall and a prominent partial divider."
+      "reason": "The L-shaped and angled room geometry with a partial wall creates distinct zones and occlusions."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Well-formed walls and structure, though the partial divider is an unusual design."
+      "score": 9,
+      "reason": "All architectural elements are consistent and form a physically plausible room structure."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Lighting is good, object boundaries are clear, and the overall layout is easy to parse."
+      "score": 6,
+      "reason": "The busy, high-contrast floor pattern somewhat detracts from overall scene clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "A moderate number of essential furniture items provides a realistic density."
+      "reason": "Contains a realistic number of typical bedroom furnishings without being sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Furniture is positioned logically and consistently, with no obvious physical errors."
+      "score": 9,
+      "reason": "All objects are placed logically and consistently within the scene, reflecting a typical bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths around furniture allow for good navigability."
+      "reason": "Sufficient open floor area and clear paths allow an agent to move and turn freely."
     }
   },
-  "overall_comment": "This scene presents an irregularly shaped bedroom with moderate object density, suitable for navigation.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This bedroom scene features an engaging architectural layout and plausible object arrangement, though the floor pattern may present visual challenges.",
+  "avg_score_higher": 8.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

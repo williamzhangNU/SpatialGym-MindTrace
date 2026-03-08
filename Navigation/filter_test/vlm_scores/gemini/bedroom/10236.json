@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10236",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10236/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "plausibility_pass": false,
+  "plausibility_reason": "two beds are intersecting and unrealistically close together",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable, with normal brightness and no strong distractions.",
+  "color_reason": "moderate wall and floor colors with appropriate contrast",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The irregular room geometry with an angled wall and furniture layout provides good complexity."
+      "reason": "irregular room shape and varied furniture create good complexity"
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent, complete, and physically consistent."
+      "reason": "room architecture is coherent, no floating elements"
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object boundaries make the scene layout easy to parse."
+      "reason": "clear lighting and distinct object boundaries make layout easy to parse"
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene has a balanced and realistic object density, neither sparse nor overly cluttered."
+      "reason": "realistic number of objects, not too sparse or overly cluttered"
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned and physically consistent, although two beds are slightly unusual."
+      "score": 3,
+      "reason": "beds are intersecting and positioned unrealistically for a bedroom"
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous walkable area and adequate turning space are available throughout the room."
+      "reason": "good continuous walkable paths despite tight bed placement"
     }
   },
-  "overall_comment": "A well-structured bedroom with realistic furnishings, offering good visual clarity and navigability.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This bedroom features an irregular layout and good visual clarity, but suffers from unrealistic intersecting bed placement.",
+  "avg_score_higher": 6.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

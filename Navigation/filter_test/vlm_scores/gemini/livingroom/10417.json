@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10417",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10417/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Doors on the left wall and the golden door open into unrendered voids.",
+  "plausibility_reason": "Floating door frames, unsupported central beam, and curtain without a window create severe architectural inconsistencies.",
   "color_pass": true,
-  "color_reason": "Normal brightness and contrast; no overly saturated or distracting colors.",
+  "color_reason": "Moderate colors and simple materials on floors and walls are easy to perceive.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped main room with varied wall features and distinct zones."
+      "reason": "L-shaped room with internal partitions and a spanning beam offers meaningful complexity."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "Architectural inconsistencies due to doors opening into blank voids."
+      "score": 2,
+      "reason": "Multiple floating and unsupported architectural elements severely lack structural coherence."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Main layout is clear, but some dark wall panels and doors are visually ambiguous."
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries allow for clear visual parsing."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced amount of furniture for a living room."
+      "reason": "A reasonable number of furnishings provides a balanced, realistic density."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically positioned and physically consistent within the space."
+      "score": 4,
+      "reason": "While main furniture is plausible, the large floating architectural structures are unrealistic."
     },
     "traversable_space": {
-      "score": 8,
-      "reason": "Continuous walkable floor area with good turning space around furniture."
+      "score": 5,
+      "reason": "The large central beam significantly restricts direct traversability across the room, funneling paths."
     }
   },
-  "overall_comment": "This living room offers good navigability and object density but is marred by significant architectural implausibilities.",
-  "avg_score_higher": 6.25,
+  "overall_comment": "This living room features a typical furniture layout but is significantly impacted by several unrealistic and floating architectural structures.",
+  "avg_score_higher": 4.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

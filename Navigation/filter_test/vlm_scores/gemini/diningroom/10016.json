@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10016",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10016/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placement are physically and semantically plausible with no obvious floating or intersecting objects.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Small object is floating, cabinet clips into wall, and the view through the doorway is unrealistic.",
   "color_pass": true,
-  "color_reason": "Colors and materials are normal, providing good contrast without being overly dark or saturated.",
+  "color_reason": "Floors and walls have moderate brightness and simple, non-distracting textures.",
   "scores": {
     "structural_complexity": {
-      "score": 4,
-      "reason": "The room is essentially a simple rectangular box with two doors, lacking significant turns or alcoves."
+      "score": 5,
+      "reason": "Rectangular room with a central table and perimeter furniture, offering moderate complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent, and architectural elements like doors are placed realistically."
+      "score": 6,
+      "reason": "Overall architecture is coherent, but minor object clipping and an unrealistic adjacent room view detract."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Lighting is bright and balanced, object boundaries are clear, and the overall layout is easy to visually parse."
+      "reason": "Good lighting, clear object boundaries, and balanced color contrast make the scene easy to parse."
     },
     "object_density": {
       "score": 6,
-      "reason": "The scene has a balanced amount of furniture for a dining room, neither too sparse nor overly cluttered."
+      "reason": "A realistic and balanced amount of furniture for a dining room, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned within the room, though one cabinet is a bit close to a doorway."
+      "score": 6,
+      "reason": "Most objects are logically placed, but a floating item and minor clipping affect realism."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is a continuous and ample walkable floor area around the central table and between furniture, allowing for easy navigation."
+      "reason": "Ample continuous walkable floor area and turning space around the central table."
     }
   },
-  "overall_comment": "This scene presents a plausible and well-lit dining/multi-purpose room that is suitable for navigation benchmarks. Its simple layout offers clear traversable paths.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A visually clear dining room with moderate complexity, but minor issues with object plausibility and the adjacent scene reduce overall realism.",
+  "avg_score_higher": 7.0,
   "difficulty": {
-    "structural_complexity": 4,
+    "structural_complexity": 5,
     "object_density": 6
   }
 }

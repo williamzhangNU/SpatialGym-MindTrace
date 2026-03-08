@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10833",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10833/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects (beds, cabinets, tables) appear to intersect or be embedded into walls.",
+  "color_pass": false,
+  "color_reason": "Dark, highly textured floor with busy patterns, and very saturated, high-contrast rug colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "More than a simple box, with defined zones by furniture layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures appear sound."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, patterned floor and busy rugs reduce overall readability and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Frequent object-wall intersections and some object overlaps reduce realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and wide passages allow for good navigability."
+    }
+  },
+  "overall_comment": "A structurally sound bedroom with good navigability, but marred by object intersections and distracting textures.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

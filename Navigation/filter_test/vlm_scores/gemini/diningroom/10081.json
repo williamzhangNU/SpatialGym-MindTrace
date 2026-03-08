@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10081",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10081/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Room layout and object placements are generally physically consistent.",
-  "color_pass": true,
-  "color_reason": "Muted colors and patterns do not significantly obscure the layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects, including a tall cabinet and the main table, clip into walls.",
+  "color_pass": false,
+  "color_reason": "Floor features a busy, high-contrast hexagonal pattern creating visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 3,
-      "reason": "Long, narrow rectangular room with minimal architectural features."
+      "score": 2,
+      "reason": "Very simple rectangular box room with minimal architectural variation."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Room is structurally coherent, though a door panel is missing."
+      "reason": "The basic room structure is coherent and architecturally sound."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+      "score": 5,
+      "reason": "Busy floor pattern reduces overall clarity; lighting is somewhat flat."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic amount of furniture for a dining room, not too sparse or cluttered."
+      "reason": "Moderate object density, neither too sparse nor excessively cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and semantically appropriate for a dining room."
+      "score": 4,
+      "reason": "Objects visibly clip into walls and are tightly, somewhat unrealistically, placed."
     },
     "traversable_space": {
-      "score": 8,
-      "reason": "Ample walkable space and clear pathways around furniture."
+      "score": 6,
+      "reason": "Main central path is clear, but space around the table is very tight for navigation."
     }
   },
-  "overall_comment": "A long, narrow dining room with realistic furnishing, good traversable space, but simple structural complexity.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A long, narrow diningroom scene with object clipping issues and a visually busy floor pattern.",
+  "avg_score_higher": 5.75,
   "difficulty": {
-    "structural_complexity": 3,
+    "structural_complexity": 2,
     "object_density": 5
   }
 }

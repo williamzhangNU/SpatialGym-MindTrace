@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10189",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10189/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported and architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate, and patterns are not excessively high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a partial partition wall creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are well-formed and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the scene easily parsable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good number of functional objects without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some minor arrangements seem a bit off."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for agent traversal."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped dining area with functional furniture and clear traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

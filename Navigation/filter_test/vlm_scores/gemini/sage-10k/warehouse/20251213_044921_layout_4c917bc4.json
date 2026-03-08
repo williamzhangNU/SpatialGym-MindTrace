@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "warehouse",
+  "room_topology": "single-room",
+  "scene_id": "20251213_044921_layout_4c917bc4",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_044921_layout_4c917bc4/scene_composed.usda",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and textures are normal, balanced, and do not hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Open rectangular room, but object arrangement creates distinct zones and navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and the overall architectural structure is physically sound."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Moderate amount of objects provides a realistic, balanced density."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and consistent with a functional warehouse."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear main pathways and sufficient open areas provide good navigability."
+    }
+  },
+  "overall_comment": "A well-structured warehouse scene with clear navigation paths and realistic object placement.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 6
+  }
+}

@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10219",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10219/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Normal brightness and color scheme, no distracting patterns.",
+  "color_reason": "Moderate colors and simple textures on floors and walls are suitable.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Features a curved wall and non-rectangular geometry, adding moderate complexity."
+      "reason": "Non-rectangular room with a prominent curved wall adds good complexity and an alcove."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and the curved structure is architecturally plausible."
+      "reason": "Walls are coherent and architectural structures are physically consistent, though the curved wall is unique."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object boundaries make the layout easy to parse."
+      "reason": "Good lighting and balanced contrast ensure clear object boundaries and an easily parsed layout."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, not too sparse or cluttered for a bedroom."
+      "reason": "A realistic and balanced number of objects for a bedroom without feeling cluttered or too sparse."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are placed logically, though some minor arrangements are slightly unconventional."
+      "reason": "Most objects are logically placed and physically consistent, with only minor awkward placements."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths around furniture allow for good navigability."
+      "reason": "Ample open floor space, especially around the bed and in the curved area, provides good navigability."
     }
   },
-  "overall_comment": "A bedroom scene with an interesting curved architectural feature and a good balance of objects, offering clear navigation paths.",
+  "overall_comment": "A well-lit bedroom scene with an interesting curved wall layout and a realistic distribution of furniture suitable for navigation.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

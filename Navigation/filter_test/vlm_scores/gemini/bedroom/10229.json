@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10229",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10229/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors are somewhat saturated and patterns are busy, but layout remains discernible.",
+  "plausibility_reason": "All objects are supported and the architecture is coherent, though unconventional.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark and busy high-contrast speckled pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a curved wall and internal partition creates good structural variety."
+      "reason": "L-shaped room with a curved outer wall and an internal partition."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are fully coherent, and architectural elements are physically consistent."
+      "score": 8,
+      "reason": "Unusual but coherent L-shaped architecture with a curved wall."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Dark, busy floor pattern and highly colorful bedspread introduce visual noise."
+      "reason": "Dark, busy floor pattern slightly hinders parsing of floor and low objects."
     },
     "object_density": {
       "score": 5,
-      "reason": "Moderate number of objects creates a realistic and balanced density for a bedroom."
+      "reason": "Contains essential bedroom furniture without being overly crowded."
     },
     "object_plausibility": {
-      "score": 9,
-      "reason": "All objects are logically positioned and physically consistent within the bedroom context."
+      "score": 7,
+      "reason": "Objects are logically placed, though desk/TV setup is in an unusual spot."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous floor area and sufficient space for an agent to move and turn freely."
+      "reason": "Generous open floor space and clear paths around furniture."
     }
   },
-  "overall_comment": "A structurally complex bedroom scene with good object density and placement, offering good navigability.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A bedroom scene with an unusual L-shaped layout, offering good navigational complexity despite a visually busy floor.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

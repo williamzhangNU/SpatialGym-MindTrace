@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10419",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10419/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and subtle patterns, not visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied room geometry with a curved wall and a bed alcove adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural structures are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the scene easy to interpret visually."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced and realistic number of objects for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and appear physically stable without unrealistic intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous and unhindered navigation."
+    }
+  },
+  "overall_comment": "This is a well-designed bedroom scene with plausible layout, appropriate objects, and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

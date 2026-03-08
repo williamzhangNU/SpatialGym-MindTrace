@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10832",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10832/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated rectangular room with a distinct alcove for the desk area."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed, and the room geometry is consistent and physically plausible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor pattern creates visual noise and detracts from clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically appropriate for a bedroom scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area allows for free movement and turning around objects."
+    }
+  },
+  "overall_comment": "A long bedroom with an alcove, furnished with typical items, but featuring a highly distracting checkerboard floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

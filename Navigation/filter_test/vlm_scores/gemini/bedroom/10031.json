@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10031",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10031/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "All elements are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable for navigation; no distracting elements.",
+  "color_reason": "Moderate colors and textures on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room geometry with recesses offers moderate navigational complexity."
+      "reason": "L-shaped layout with an alcove adds moderate complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent and architectural structures are physically consistent."
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent."
     },
     "visual_clarity": {
-      "score": 9,
-      "reason": "Excellent lighting, clear object boundaries, and good contrast for parsing the layout."
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries enhance readability."
     },
     "object_density": {
       "score": 6,
-      "reason": "Realistic density for a bedroom, neither sparse nor overly cluttered."
+      "reason": "Balanced object density for a typical bedroom scene."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent within the bedroom context."
+      "score": 9,
+      "reason": "Objects are logically placed and physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths provide good navigability."
+      "reason": "Sufficient open floor area and clear paths for navigation."
     }
   },
-  "overall_comment": "A well-designed bedroom with a moderately complex layout and realistic object placement, offering good navigability.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "A well-furnished L-shaped bedroom with good visual clarity and realistic object placement, offering good navigability.",
+  "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 6

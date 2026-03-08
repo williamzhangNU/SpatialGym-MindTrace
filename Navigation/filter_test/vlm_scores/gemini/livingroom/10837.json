@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10837",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10837/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular, multi-segmented layout with turns and alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls, doors, and windows; no floating architecture."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object definition, but busy floor pattern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Mostly logical furniture arrangement, minor sofa-wall intersection."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide open floor areas and clear paths around furniture."
+    }
+  },
+  "overall_comment": "An angular living room with standard furnishings, offering good traversable space despite a visually active floor.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

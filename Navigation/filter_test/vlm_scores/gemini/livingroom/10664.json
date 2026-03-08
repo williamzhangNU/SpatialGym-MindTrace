@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10664",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10664/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, unobtrusive colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with minimal architectural features beyond doorways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are coherent, complete, and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear contrast make the scene and objects easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorative items, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed along walls, and items on surfaces are realistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear pathways allow for easy agent navigation."
+    }
+  },
+  "overall_comment": "A straightforward living room with plausible furnishings and good visual clarity, providing ample traversable space.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

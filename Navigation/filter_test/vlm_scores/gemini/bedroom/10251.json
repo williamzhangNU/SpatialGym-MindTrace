@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10251",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10251/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bedding and some objects show significant clipping/intersection.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room; complexity added only by furniture arrangement."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls, door, and overall room structure are coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern reduces overall perceptual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Room is well-furnished with multiple pieces, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bedding clips significantly into frames; two beds are placed unusually close."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Central area offers good movement, but paths around closely placed beds are narrow."
+    }
+  },
+  "overall_comment": "A densely furnished bedroom scene with good structural integrity, but hindered by a busy floor pattern and object clipping issues.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

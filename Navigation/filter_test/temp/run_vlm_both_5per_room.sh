@@ -25,7 +25,7 @@ for room in "${ROOM_TYPES[@]}"; do
   echo "[run] room_type=$room scenes=${SCENE_IDS[*]}"
 
   echo "  -> OpenAI (vlm_scores/openai)"
-  python3 vlm_score_internscenes_gen.py \
+  python3 internscenes/vlm_score_internscenes_gen.py \
     --converted-root "$CONVERTED_ROOT" \
     --room-type "$room" \
     --scene-ids "${SCENE_IDS[@]}" \
@@ -34,7 +34,7 @@ for room in "${ROOM_TYPES[@]}"; do
     --model "$OPENAI_MODEL"
 
   echo "  -> Gemini (vlm_scores/gemini)"
-  python3 vlm_score_internscenes_gen.py \
+  python3 internscenes/vlm_score_internscenes_gen.py \
     --converted-root "$CONVERTED_ROOT" \
     --room-type "$room" \
     --scene-ids "${SCENE_IDS[@]}" \

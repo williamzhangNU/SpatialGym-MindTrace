@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10623",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10623/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Prominent large circular object floats above the floor.",
+  "plausibility_pass": true,
+  "plausibility_reason": "All elements are structurally coherent and realistically placed.",
   "color_pass": true,
-  "color_reason": "Normal brightness; floor pattern is busy but not distracting.",
+  "color_reason": "Moderate brightness and contrast, floor pattern is not overly distracting.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Curved wall and multiple openings create moderate complexity."
+      "reason": "Varied room geometry with an alcove and a curved wall."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Room architecture appears generally coherent and grounded."
+      "score": 9,
+      "reason": "Highly consistent and realistic architectural structures."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear distinction between objects and surfaces."
+      "reason": "Clear lighting and good distinction of objects and layout."
     },
     "object_density": {
       "score": 6,
-      "reason": "A reasonable amount of furniture for a living room, not too sparse."
+      "reason": "Realistic and balanced object count, neither sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 3,
-      "reason": "A large circular object is floating; tall cabinet clips wall."
+      "score": 9,
+      "reason": "All objects are logically positioned and physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open space and clear paths for navigation."
+      "reason": "Generous open floor areas and clear paths for navigation."
     }
   },
-  "overall_comment": "A moderately complex scene with good traversable space, but marred by a floating central object.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A structurally complex and plausible living room with realistic objects, offering good navigability.",
+  "avg_score_higher": 8.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 6

@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10012",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10012/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "scene structure and object placements are physically plausible",
-  "color_pass": true,
-  "color_reason": "colors are normal brightness, and patterns do not obscure layout",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large black object appears embedded in the wall.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with distinct areas and door openings adds good complexity"
+      "reason": "L-shaped layout with an additional small recessed area."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "coherent walls, no floating elements, and consistent architectural structures"
+      "score": 7,
+      "reason": "Room geometry is coherent, but the window view is simplistic white."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "good lighting and distinguishable objects, but floor pattern is visually busy"
+      "score": 5,
+      "reason": "Distracting, high-contrast floor pattern reduces readability."
     },
     "object_density": {
-      "score": 6,
-      "reason": "well-balanced furniture density, not too sparse or overly cluttered"
+      "score": 5,
+      "reason": "Moderate number of objects, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "furniture and objects are logically arranged and physically consistent"
+      "score": 4,
+      "reason": "Large black object is unrealistically embedded in the wall."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "ample space around the dining table and clear paths in the L-shaped layout"
+      "reason": "Ample open floor space and clear paths for navigation."
     }
   },
-  "overall_comment": "A plausible L-shaped dining room with a distinct floor pattern and adequate navigability.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "An L-shaped dining room with moderate object density, but its visually noisy floor and embedded objects detract from realism.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

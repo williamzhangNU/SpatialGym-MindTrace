@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10131",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10131/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically consistent.",
+  "color_pass": false,
+  "color_reason": "The floor has a high-contrast, dark checkerboard pattern which creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with alcoves and multiple openings provides complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast checkerboard floor reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture for navigation."
+    }
+  },
+  "overall_comment": "A geometrically interesting scene with plausible object placement, but the dark, high-contrast floor pattern hinders visual clarity and suitability for navigation benchmarks.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

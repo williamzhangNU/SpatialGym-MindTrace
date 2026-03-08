@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10209",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10209/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet is incongruously placed in the open bedroom space; several objects intersect walls.",
   "color_pass": true,
-  "color_reason": "Colors have normal brightness, and patterns do not significantly interfere with layout perception.",
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, suitable for navigation.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Features an alcove and varied furniture placement beyond a simple box shape."
+      "reason": "Elongated room with distinct alcoves and curved walls, offering moderate complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent, and architectural structures are physically consistent."
+      "score": 4,
+      "reason": "Toilet in the bedroom is highly implausible; several architectural features are flat and ambiguous."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear contrast make the scene and objects easily distinguishable."
+      "reason": "Good lighting and clear separation of objects and distinct floor/wall areas."
     },
     "object_density": {
       "score": 5,
-      "reason": "A balanced number of objects, neither sparse nor overly cluttered."
+      "reason": "Appropriate number of objects for a bedroom, neither too sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically positioned and mostly physically consistent within the room's context."
+      "score": 3,
+      "reason": "Toilet is in an entirely inappropriate location; bed and table intersect walls."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Large central area and clear pathways allow for good traversability."
+      "reason": "Large central area is very open, and paths around furniture are generally clear."
     }
   },
-  "overall_comment": "This bedroom scene offers a plausible and visually clear environment with moderate complexity and good traversable space.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "A long bedroom with moderate complexity and clear visuals, but severely hampered by an out-of-place toilet and object intersections.",
+  "avg_score_higher": 5.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

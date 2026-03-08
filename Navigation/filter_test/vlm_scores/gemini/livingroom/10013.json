@@ -5,36 +5,36 @@
   "scene_id": "livingroom/10013",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10013/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements appear physically and semantically plausible with no impossible geometry or floating objects.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and textures are generally moderate, distinct, and do not significantly interfere with perceiving the scene layout.",
+  "color_reason": "Floors and walls have moderate brightness and simple materials, suitable for perception.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped layout with an alcove and multiple doorways offers moderate spatial complexity, moving beyond a simple box room."
+      "reason": "L-shaped layout with an alcove and openings provides meaningful complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The architectural structure is coherent with closed walls, doorways, and a window frame, appearing realistic and consistent."
+      "reason": "Coherent walls, door, and window opening create a realistic architectural structure."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good overall lighting and clear color distinctions make object boundaries and the room layout easy to perceive and interpret."
+      "reason": "Good lighting and moderate colors ensure clear object boundaries and layout."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene is well-furnished with a balanced number of objects, avoiding both extreme sparseness and excessive clutter."
+      "reason": "Balanced amount of furniture, not too sparse or overly cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Furniture and decor are placed logically and consistently within a living room context, with no apparent physical impossibilities."
+      "reason": "Objects are mostly logically placed without floating or intersecting issues."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The room provides continuous, open walkable areas and adequate space around furniture for an agent to navigate and turn."
+      "reason": "Ample open floor area and clear paths support good navigability."
     }
   },
-  "overall_comment": "This is a plausible and visually clear L-shaped living room with moderate structural complexity. The scene is well-furnished and offers good traversable space for navigation benchmarks.",
+  "overall_comment": "A well-structured L-shaped living room with a realistic object density and good visual clarity, suitable for navigation.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

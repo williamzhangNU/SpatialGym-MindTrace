@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10830",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10830/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies observed.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an internal partial wall creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent architecture with closed walls and a plausible doorway."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy checkerboard floor pattern detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Laundry appliances in a dedicated living room are semantically unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous movement and turning."
+    }
+  },
+  "overall_comment": "An L-shaped living room with reasonable object density but a distracting high-contrast floor pattern.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

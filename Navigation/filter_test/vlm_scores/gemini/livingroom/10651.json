@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10651",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10651/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "plausibility_reason": "Scene structure and object placements are physically realistic.",
   "color_pass": true,
-  "color_reason": "Colors are generally muted and do not distract from the scene layout.",
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with multiple turns and an alcove provides good complexity."
+      "reason": "L-shaped layout with distinct areas and a few occluding walls."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent, and architectural elements like doorways are consistent."
+      "score": 9,
+      "reason": "Walls are coherent, doors are placed appropriately, and geometry is sound."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast make object boundaries and layout clear to perceive."
+      "reason": "Clear lighting and well-defined object boundaries enhance readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "A realistic and balanced number of objects for a living room scene."
+      "reason": "A reasonable number of furnishings for a living room, not too dense."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned and arranged in semantically appropriate ways."
+      "score": 8,
+      "reason": "Furniture is arranged logically for a living room, with no impossible placements."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths allow for easy agent navigation."
+      "reason": "Wide-open pathways and sufficient space around furniture allow easy movement."
     }
   },
-  "overall_comment": "A well-structured L-shaped living room scene with good visual clarity and traversable space.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A well-structured L-shaped living room with clear visual properties and logical object placement.",
+  "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

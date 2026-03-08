@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10004",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10004/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "An object strongly resembling a toilet is placed in an open bedroom alcove, which is highly implausible.",
-  "color_pass": true,
-  "color_reason": "Colors are generally normal brightness; patterns are not overly distracting.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are generally well-placed and physically consistent; minor clipping is not clearly unrealistic.",
+  "color_pass": false,
+  "color_reason": "Walls are dark with a busy, high-contrast patterned texture, hindering visual clarity.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape with an alcove and internal occlusions from furniture."
+      "reason": "Non-box geometry with a distinct alcove and significant furniture defining pathways."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural elements are physically consistent."
+      "reason": "Architectural elements are coherent, closed, and physically consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting, clear object boundaries, and high contrast make the layout easy to parse."
+      "score": 6,
+      "reason": "Dark, busy wall texture and high-contrast patterns reduce overall scene readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Moderate number of objects, furnishing the room without being overly cluttered."
+      "reason": "Realistic balance of objects, providing definition without excessive clutter."
     },
     "object_plausibility": {
-      "score": 3,
-      "reason": "The toilet-like object is illogically placed in an open bedroom alcove."
+      "score": 7,
+      "reason": "Most objects are logically placed, but the toilet and two large beds are atypical for a single bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space in the center, with generally clear pathways around furniture."
+      "reason": "Ample continuous floor area and clear paths around furniture provide good navigability."
     }
   },
-  "overall_comment": "A furnished bedroom with an interesting layout, but its overall plausibility is compromised by an implausibly placed toilet-like fixture.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A moderately complex bedroom with sufficient navigation space, but visually hindered by busy and dark wall textures.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

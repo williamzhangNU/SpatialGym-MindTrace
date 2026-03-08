@@ -56,3 +56,5 @@ htmlcov/
 
 .env.example
 # vlm_scores/
+
+__pycache__/

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10812",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10812/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several wall-mounted decorative elements appear to be floating.",
+  "color_pass": false,
+  "color_reason": "One wall features a very busy and detailed texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular L-shape with distinct areas and open wall sections."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Room perimeter not fully enclosed and wall decor appears to float."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall texture and a dark patterned rug reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density; neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several wall-mounted decorative objects are floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and turning room available."
+    }
+  },
+  "overall_comment": "This scene features an L-shaped open-plan layout with both living and sleeping areas, but has issues with floating decor and busy wall textures.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

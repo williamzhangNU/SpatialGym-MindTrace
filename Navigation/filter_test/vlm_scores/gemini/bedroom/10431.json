@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10431",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10431/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Walls are moderate, and though the floor is dark, a large white rug helps perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating internal occlusions and varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure is coherent with closed walls and a clear door opening."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries, despite the dark floor texture."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned within the room and adhere to physical constraints."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous walkable area with clear paths around furniture and a central rug."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with good navigability and generally plausible object placement.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

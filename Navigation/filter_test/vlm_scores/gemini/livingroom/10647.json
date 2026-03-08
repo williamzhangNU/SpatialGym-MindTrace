@@ -6,38 +6,38 @@
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10647/composed_scene.usd",
   "plausibility_pass": true,
   "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Floor and wall colors have normal brightness; patterns do not obstruct layout perception.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor and busy patterned wall create visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with an internal dividing wall creates meaningful turns and occlusions."
+      "reason": "L-shaped layout with multiple doorways creates moderate navigational complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are closed and coherent, with no architectural inconsistencies."
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are structurally consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and clear object boundaries, despite busy floor and wall patterns."
+      "score": 4,
+      "reason": "Busy checkerboard floor and patterned wall significantly reduce overall visual readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Moderate amount of furniture, neither too sparse nor overly cluttered."
+      "score": 4,
+      "reason": "Limited furniture and objects make the L-shaped space feel somewhat sparse."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Furniture is realistically placed and arranged in a functional manner."
+      "score": 9,
+      "reason": "Objects are logically positioned and physically consistent within the room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths around furniture for navigation."
+      "reason": "L-shaped layout with sparse furniture offers ample continuous pathways and turning space."
     }
   },
-  "overall_comment": "A multi-segment living room with realistic furniture placement and good navigability.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "An L-shaped living room with sparse, plausibly placed furniture, but challenging visual clarity due to busy patterns.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 4
   }
 }

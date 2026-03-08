@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10636",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10636/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable; no harsh or distracting elements.",
+  "color_reason": "Moderate brightness and simple materials on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Non-rectangular shape with alcoves and multiple openings adds good complexity."
+      "reason": "Curved wall and multiple recessed areas provide good complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent and architectural structures are physically consistent."
+      "score": 9,
+      "reason": "Architecture is sound and walls form a coherent space."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast make the scene visually clear and easy to parse."
+      "reason": "Good lighting and contrast make the scene easy to interpret."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced amount of furniture, neither too sparse nor overly cluttered."
+      "reason": "Realistic and balanced number of objects for a living room."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically positioned and physically consistent, forming a functional layout."
+      "reason": "Generally realistic object placement, though the TV is mounted high."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space, especially around the large rug, provides good traversability."
+      "reason": "Ample and clear floor space allows for easy navigation."
     }
   },
-  "overall_comment": "A well-lit living room with a moderately complex layout and realistically placed furniture, suitable for navigation.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A well-lit living room with a unique curved wall, offering good navigation space and plausible object arrangement.",
+  "avg_score_higher": 8.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

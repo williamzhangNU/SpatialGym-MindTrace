@@ -6,38 +6,38 @@
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10618/composed_scene.usd",
   "plausibility_pass": true,
   "plausibility_reason": "No floating objects, intersecting elements, or architectural inconsistencies observed.",
-  "color_pass": true,
-  "color_reason": "Normal brightness and colors, accent wall pattern is noticeable but not distracting.",
+  "color_pass": false,
+  "color_reason": "One prominent wall has a very dark, high-contrast, busy repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with multiple alcoves, distinct functional areas, and level changes."
+      "reason": "L-shaped layout with extension and alcove provides good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Coherent wall structure and solid architectural elements, no visible impossibilities."
+      "reason": "Walls are coherent, no floating elements, architecture consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Bright, even lighting with clear object boundaries and good contrast for layout parsing."
+      "score": 5,
+      "reason": "Dark, busy pixelated pattern on a prominent wall reduces clarity."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced amount of furniture and decorative items, neither too sparse nor overly cluttered."
+      "score": 4,
+      "reason": "Overall object count is low, leading to a somewhat sparse feel."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are mostly logically placed and physically consistent, with minor semantic oddities."
+      "reason": "Objects are logically and physically placed; no major semantic issues for individual objects."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area and clear pathways, allowing good agent movement and turning."
+      "reason": "Ample open floor area and wide passages allow for easy navigation."
     }
   },
-  "overall_comment": "A well-lit, structurally complex living room with generally plausible object placement and good navigability.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A moderately complex living room with ample traversable space, but one wall's busy pattern detracts from visual clarity.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 4
   }
 }

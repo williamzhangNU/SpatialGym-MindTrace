@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10067",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10067/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Toilet is semantically out of place in a dining room.",
-  "color_pass": true,
-  "color_reason": "Colors are balanced and do not hinder layout perception.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically coherent and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "The lower walls feature a very dark, high-contrast, busy texture creating strong visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 6,
-      "reason": "Rectangular room with some wall variations but simple overall geometry."
+      "score": 3,
+      "reason": "Simple rectangular geometry with minimal architectural features or occlusions."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent."
+      "reason": "Walls are coherent and objects are grounded, with only minor abstract architectural elements."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, making objects and layout clear."
+      "score": 6,
+      "reason": "Lower wall's dark, high-contrast texture significantly reduces visual readability."
     },
     "object_density": {
       "score": 6,
-      "reason": "Reasonable number of objects, neither too sparse nor excessively cluttered."
+      "reason": "Object count provides a realistic and balanced density for a dining room."
     },
     "object_plausibility": {
-      "score": 3,
-      "reason": "A toilet is semantically misplaced within a dining room scene."
+      "score": 9,
+      "reason": "All furniture and objects are logically placed and maintain physical consistency."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area around the central table for navigation."
+      "reason": "Ample open floor space allows for easy navigation around central furniture."
     }
   },
-  "overall_comment": "The scene features good visual clarity and traversable space but contains a major semantic anomaly with the misplaced toilet.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A generally plausible dining room with good traversable space, but dark, busy wall textures reduce visual clarity.",
+  "avg_score_higher": 7.75,
   "difficulty": {
-    "structural_complexity": 6,
+    "structural_complexity": 3,
     "object_density": 6
   }
 }

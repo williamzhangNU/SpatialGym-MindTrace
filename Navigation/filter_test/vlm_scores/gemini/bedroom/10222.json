@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10222",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10222/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible; no floating or intersecting objects.",
-  "color_pass": true,
-  "color_reason": "Colors and brightness are generally normal, not overly dark or harsh.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic window structure and a floating panel disguised as a curtain.",
+  "color_pass": false,
+  "color_reason": "Busy, pixelated wall texture creates significant visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Angled wall and varied wall segments create a non-trivial layout."
+      "reason": "Irregular room shape with an angled wall and varied object placement."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Overall architecture is coherent and walls are properly closed."
+      "score": 3,
+      "reason": "Unrealistic window structure and floating wall panels undermine architectural consistency."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, though one patterned wall is busy."
+      "score": 5,
+      "reason": "Busy, pixelated wall texture and strong shadows reduce overall perceptual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
+      "reason": "A realistic amount of furniture and decor for a bedroom."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are mostly well-placed and semantically appropriate for a bedroom."
+      "score": 6,
+      "reason": "Most objects are logically placed, but some minor intersections and unrealistic wall decorations exist."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space allows for easy navigation and turning."
+      "reason": "Ample clear floor space in the center, allowing for easy navigation and turning."
     }
   },
-  "overall_comment": "A well-structured bedroom scene with good navigability and moderate visual complexity.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "The scene presents a moderately complex bedroom layout with reasonable object density, but suffers from significant architectural implausibility and visual noise.",
+  "avg_score_higher": 5.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

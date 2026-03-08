@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12109",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12109/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and most object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistently placed."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern hinders visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good number of objects, furnishing the space without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned, though some arrangements are aesthetically quirky."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigation."
+    }
+  },
+  "overall_comment": "A living room with an L-shaped layout and realistic object density, but its visually distracting floor pattern negatively impacts clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

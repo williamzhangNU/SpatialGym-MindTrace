@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10635",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10635/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Floor and upper walls are bright, lower wall pattern is dark but doesn't obscure overall layout.",
+  "plausibility_reason": "Scene geometry and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, busy texture on lower walls creates significant visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape with curved and straight walls offers good structural complexity."
+      "reason": "Irregular room shape with a curved wall and several recesses provides good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent, despite an unusual curved wall."
+      "reason": "Architectural structure is coherent and consistent, despite an abstract design."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting and contrast, but the dark, busy wall pattern is somewhat distracting."
+      "score": 6,
+      "reason": "Dark, highly textured lower walls reduce perceptual readability and object distinction."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic object density providing furnishings without overly cluttering the space."
+      "reason": "Moderate object density, providing a balanced and realistic living room setup."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are generally logically positioned, with only minor clipping of the TV stand into the wall."
+      "reason": "Furniture is logically positioned and arranged in semantically plausible ways."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "A large, continuous open floor area provides excellent traversable space."
+      "reason": "Ample continuous walkable floor area and turning space, especially in the central zone."
     }
   },
-  "overall_comment": "A contemporary living room with an interesting irregular layout and good traversable space.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "This living room features an interesting irregular layout with good traversable space, but dark textured walls reduce overall visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

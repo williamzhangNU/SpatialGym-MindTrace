@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10042",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10042/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Thin wall shelf is floating without visible support.",
+  "plausibility_reason": "Some objects are embedded into furniture or walls.",
   "color_pass": true,
-  "color_reason": "Colors are balanced and do not impede perception of layout.",
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Rectangular room with an alcove and offset entrance adds moderate complexity."
+      "reason": "Irregular room shape with an alcove and a functional cutout adds good complexity."
     },
     "structural_plausibility": {
-      "score": 5,
-      "reason": "Presence of a floating shelf and unrealistic door framing detract from architectural realism."
+      "score": 8,
+      "reason": "Walls are coherent, and the room structure is physically consistent and realistic."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting, clear object boundaries, and easy-to-parse layout."
+      "reason": "Good lighting, moderate colors, and clear object boundaries aid visual parsing."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Realistic number of objects, providing a balanced sense of furnishing without clutter."
+      "score": 6,
+      "reason": "A realistic amount of furniture and objects without feeling overly cluttered."
     },
     "object_plausibility": {
       "score": 5,
-      "reason": "Floating shelf and very tight placement of some furniture compromise physical consistency."
+      "reason": "Some objects are unrealistically embedded or intersected with other structures."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths for navigation, though some areas are tighter."
+      "reason": "Clear pathways and sufficient open floor area allow for good navigation."
     }
   },
-  "overall_comment": "A well-lit bedroom scene with moderate structural complexity and good navigability, but marred by minor architectural and object placement inconsistencies, particularly a floating shelf.",
-  "avg_score_higher": 6.5,
+  "overall_comment": "A well-lit and structurally interesting bedroom scene with good navigability, despite some minor object embedding issues.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

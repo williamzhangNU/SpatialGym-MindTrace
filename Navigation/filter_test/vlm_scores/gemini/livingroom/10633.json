@@ -5,39 +5,39 @@
   "scene_id": "livingroom/10633",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10633/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement appear physically consistent.",
+  "plausibility_reason": "Scene structure and object placements are physically realistic.",
   "color_pass": false,
-  "color_reason": "One wall features a very dark and chaotic pattern that distracts from perceiving the layout.",
+  "color_reason": "Dark, busy patterns on floor and accent wall create visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Furniture arrangement creates distinct areas and moderate occlusions for navigation."
+      "score": 6,
+      "reason": "Rectangular room with two doors and furniture defining paths."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Architectural elements are sound, but one patterned wall is unconventional for a living room."
+      "score": 9,
+      "reason": "All architectural elements are consistent and well-formed."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "The dark, busy patterned wall and checkered floor reduce overall visual readability."
+      "score": 4,
+      "reason": "Dark, busy patterns on floor and accent wall reduce visual parsing."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic number of objects, neither too sparse nor overly cluttered."
+      "reason": "Moderate number of objects creates a realistic, balanced feel."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are logically placed, though a tall black object is somewhat oddly positioned."
+      "reason": "Objects are logically placed, but the sofa slightly clips the wall."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample walkable area is present, with clear paths around furniture and a central rug."
+      "reason": "Ample open floor space and clear paths around furniture."
     }
   },
-  "overall_comment": "A functional living room with decent navigation paths, though a distracting patterned wall impacts visual clarity.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A living room with plausible structure and object arrangement, but dark, busy patterns hinder visual clarity.",
+  "avg_score_higher": 7.0,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 6,
     "object_density": 5
   }
 }

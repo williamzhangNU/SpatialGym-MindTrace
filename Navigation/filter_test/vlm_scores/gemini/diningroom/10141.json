@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10141",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10141/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural elements are physically consistent.",
+  "color_pass": true,
+  "color_reason": "Floor texture is somewhat busy but not overly distracting; walls are moderate in color and pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped room geometry with varied wall structures."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast, but shadows are strong on the floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriately furnished for a dining room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed for a dining room and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space with clear paths around the dining furniture."
+    }
+  },
+  "overall_comment": "A well-structured dining room with an interesting irregular layout and plausible object placement, suitable for navigation.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

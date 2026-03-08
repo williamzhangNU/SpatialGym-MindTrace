@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10817",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10817/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor and walls are extremely dark with busy, high-contrast textures, causing visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Basic rectangular room with furniture creating some navigational structure."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and no architectural inconsistencies are apparent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, highly textured walls and floor create visual noise, making the scene less clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture and decorative objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged for a bedroom, with objects placed on surfaces."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways exist around the furniture, providing good navigability."
+    }
+  },
+  "overall_comment": "A moderately furnished bedroom with a clear layout, but compromised by overly dark and busy textures on walls and floor.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

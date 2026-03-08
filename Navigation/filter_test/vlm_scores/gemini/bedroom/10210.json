@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10210",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10210/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "All major furniture and architecture appear grounded and coherent.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects clip into walls or other objects, and clothes appear unnaturally stiff.",
   "color_pass": false,
-  "color_reason": "The high-contrast, dense checkered floor pattern is visually distracting.",
+  "color_reason": "Floor features a high-contrast, visually busy checkerboard pattern.",
   "scores": {
     "structural_complexity": {
       "score": 3,
-      "reason": "Simple rectangular room with no architectural features or alcoves."
+      "reason": "The room is a simple rectangular box with no architectural complexities."
     },
     "structural_plausibility": {
-      "score": 7,
-      "reason": "Generally coherent, but a floor lamp base appears slightly floating and wall art is offset."
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent without issues."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Busy, high-contrast checkered floor pattern strongly distracts from layout perception."
+      "score": 4,
+      "reason": "The busy floor pattern significantly reduces overall visual clarity and parsing of the layout."
     },
     "object_density": {
       "score": 5,
-      "reason": "A realistic and balanced amount of furniture for a bedroom."
+      "reason": "The scene has a balanced and realistic number of objects for a bedroom."
     },
     "object_plausibility": {
-      "score": 6,
-      "reason": "Some objects, like the green item on the bed and the two bed setup, are unusual."
+      "score": 5,
+      "reason": "Many objects are clipped into walls or other furniture, and some items are unnaturally placed."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways around furniture."
+      "reason": "Ample continuous floor area and turning space are available for navigation."
     }
   },
-  "overall_comment": "A moderately furnished bedroom with good navigability but a visually distracting floor and some minor object oddities.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A simply structured bedroom with plausible objects, but hindered by a busy floor pattern and minor object placement issues.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 3,
     "object_density": 5

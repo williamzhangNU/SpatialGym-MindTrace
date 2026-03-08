@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10115",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10115/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically grounded and arranged plausibly without clear inconsistencies.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, visually busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Long rectangular room with minimal architectural variation or occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and architectural elements like the door are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor pattern creates visual noise, reducing overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of objects; neither sparse nor overly cluttered for the long room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the diningroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear central path and sufficient space around the dining table for agent movement."
+    }
+  },
+  "overall_comment": "A long, rectangular diningroom with plausible object placement but a challenging floor pattern.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

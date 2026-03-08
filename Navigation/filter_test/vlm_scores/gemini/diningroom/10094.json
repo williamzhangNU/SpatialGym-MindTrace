@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10094",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10094/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Floating external object and unrealistic doorways/windows.",
-  "color_pass": true,
-  "color_reason": "Normal brightness and color; busy floor pattern does not obscure layout.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Internal scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark with a high-contrast, busy pattern.",
   "scores": {
     "structural_complexity": {
-      "score": 5,
-      "reason": "Primarily a rectangular room with a few openings, moderate complexity."
+      "score": 7,
+      "reason": "Multiple doors and furniture arrangements create varied internal pathways."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "Unrealistic door/window structures and a floating external object."
+      "score": 8,
+      "reason": "Architecture is coherent and stable, forming a realistic room."
     },
     "visual_clarity": {
       "score": 7,
-      "reason": "Good lighting and object definition, but busy floor pattern slightly detracts."
+      "reason": "Good lighting, but dark, busy floor texture slightly reduces overall clarity."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of furniture and decorative items."
+      "score": 6,
+      "reason": "Balanced number of objects for a dining room, neither too sparse nor cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Furniture is logically placed and grounded, suitable for a dining room."
+      "reason": "Objects are logically arranged and consistently placed within the room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear paths around the central table and along the walls."
+      "reason": "Sufficient continuous floor area and turning space for unimpeded navigation."
     }
   },
-  "overall_comment": "A dining room scene with functional object placement, but suffers from poorly rendered architectural elements and a busy floor texture.",
-  "avg_score_higher": 6.5,
+  "overall_comment": "This dining room offers a well-structured layout with good object density, though the dark, busy floor might challenge visual processing.",
+  "avg_score_higher": 7.75,
   "difficulty": {
-    "structural_complexity": 5,
-    "object_density": 5
+    "structural_complexity": 7,
+    "object_density": 6
   }
 }

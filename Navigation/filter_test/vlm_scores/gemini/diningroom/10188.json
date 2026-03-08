@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10188",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10188/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, colors are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with a single doorway and a large central object."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are consistent and architectural structures are physically coherent."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Clear lighting, moderate colors, and distinct object boundaries make the scene very readable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are physically consistent and generally placed logically within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space around the central table and along the perimeter."
+    }
+  },
+  "overall_comment": "A simple and visually clear room with a central table setup, offering good traversability.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

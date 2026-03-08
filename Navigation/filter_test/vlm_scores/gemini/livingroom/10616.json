@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10616",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10616/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Small side table is embedded into the armchair's armrest.",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies observed.",
   "color_pass": false,
-  "color_reason": "High-contrast, dense hexagonal floor pattern is visually distracting.",
+  "color_reason": "High-contrast hexagonal floor pattern creates significant visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with distinct zones and a large central rug."
+      "reason": "Irregular L-shape with an angled wall and nooks provides good variation."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Architectural structures are consistently closed and coherent."
+      "score": 8,
+      "reason": "Walls are coherent; no floating or inconsistent architectural elements."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting, but the busy floor pattern can be visually distracting."
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern reduces overall readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Object density is balanced, neither too sparse nor overly cluttered."
+      "score": 6,
+      "reason": "Moderate amount of furniture, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 6,
-      "reason": "Objects are mostly logically placed, but one table intersects an armchair."
+      "score": 9,
+      "reason": "Objects are logically positioned and semantically consistent for a living room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous floor space and clear pathways for navigation."
+      "reason": "Ample open floor and wide pathways for easy navigation."
     }
   },
-  "overall_comment": "A livingroom scene with an interesting layout and good navigability, but with a distracting floor pattern and an object intersection.",
+  "overall_comment": "This living room has an interesting irregular layout with plausible object placement, but the busy floor pattern hinders visual clarity.",
   "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

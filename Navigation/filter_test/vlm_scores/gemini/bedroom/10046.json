@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10046",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10046/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and all objects are physically grounded and appear coherent.",
+  "plausibility_reason": "Scene structure and object placements are physically plausible and coherent.",
   "color_pass": true,
-  "color_reason": "Colors and patterns are moderate and do not impede visual parsing of the scene.",
+  "color_reason": "Colors are moderate, and floor/wall patterns are not overly busy or high-contrast.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room has a simple base but includes a door recess, large furniture, and a desk area adding modest complexity."
+      "reason": "Rectangular room with furniture arrangement creating moderate occlusions and navigation paths."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "All architectural elements are consistent and coherent, forming a structurally sound room."
+      "reason": "Walls are complete and coherent; door placement is realistic."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and moderate contrast allow for clear perception of the room layout and distinct object boundaries."
+      "reason": "Good, even lighting and moderate contrast allow clear perception of objects and layout."
     },
     "object_density": {
-      "score": 5,
-      "reason": "The scene has a balanced number of objects, providing a realistic density without being sparse or cluttered."
+      "score": 6,
+      "reason": "Realistic balance of essential furniture and decorative items without being cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically positioned and physically consistent, creating a semantically realistic arrangement."
+      "reason": "Furniture is logically placed for a bedroom, and objects are physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The room offers a large, clear central area and unobstructed pathways around furniture, providing good navigability."
+      "reason": "Ample clear floor space and width between furniture allow for easy navigation."
     }
   },
-  "overall_comment": "This is a well-structured bedroom scene with clear visual elements and realistic object placement, providing an appropriate environment for navigation tasks.",
+  "overall_comment": "A well-lit and realistically furnished bedroom providing clear navigation paths.",
   "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

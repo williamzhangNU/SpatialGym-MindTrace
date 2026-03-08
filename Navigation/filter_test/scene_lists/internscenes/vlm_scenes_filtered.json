@@ -1,0 +1,3836 @@
+[
+  {
+    "scene_id": "bedroom/10000",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10001",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10002",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10003",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10004",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10005",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10007",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10008",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10009",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10010",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10011",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10012",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10016",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10017",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10018",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10020",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10021",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10022",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10023",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10024",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10025",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10026",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10027",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10028",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10029",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10030",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10031",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10032",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10033",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10034",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10036",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10037",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10038",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10039",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10040",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10041",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10042",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10043",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10044",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10045",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10046",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10047",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10048",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10049",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10050",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10051",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10052",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10053",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10054",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10055",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10056",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10057",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10059",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10060",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10061",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10062",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10200",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10201",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10202",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10204",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10205",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10206",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10208",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10209",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10210",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10211",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10212",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10213",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10214",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10215",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10216",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10217",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10218",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10219",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10220",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10221",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10222",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10223",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10224",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10225",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10226",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10227",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10228",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10229",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10230",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10231",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10232",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10233",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10234",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10235",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10236",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10237",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10238",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10239",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10240",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10241",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10242",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10243",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10244",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10245",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10246",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10247",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10248",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10249",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10250",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10251",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10252",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10253",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10254",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10255",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10256",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10257",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10258",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10259",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10260",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10261",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10263",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10264",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10265",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10266",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10267",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10268",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10270",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10271",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10400",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10401",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10402",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10403",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10404",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10405",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10406",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10408",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10409",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10410",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10411",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10412",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10415",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10416",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10417",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10418",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10419",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10420",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10421",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10422",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10423",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10425",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10426",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10427",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10428",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10429",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10430",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10431",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10433",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10434",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10435",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10436",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10437",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10439",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10600",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10601",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10602",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10604",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10607",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10608",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10609",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10610",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10611",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10612",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10614",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10615",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10617",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10618",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10619",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10620",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10621",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10622",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10624",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10625",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10627",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10628",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10629",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10630",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10631",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10632",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10633",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10634",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10635",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10636",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10637",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10638",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10801",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10803",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10804",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10805",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10808",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10809",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10810",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10811",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10813",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10814",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10815",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10816",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10817",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10818",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10819",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10820",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10821",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10822",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10823",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10824",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10825",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10826",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10827",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10828",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10829",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10830",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10831",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10832",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10833",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10834",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10835",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10836",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10837",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10838",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10839",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10841",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10842",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10843",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10844",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10845",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10846",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10847",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10848",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10849",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10850",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10851",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10852",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/10855",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/12000",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/12001",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "bedroom/12002",
+    "dataset": "internscenes-gen",
+    "room_type": "bedroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10001",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10002",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10004",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10005",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10007",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10008",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10009",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10012",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10014",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10015",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10016",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10017",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10018",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10019",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10020",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10021",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10022",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10023",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10024",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10026",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10028",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10030",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10031",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10032",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10033",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10034",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10035",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10036",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10037",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10038",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10039",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10040",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10041",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10043",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10044",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10045",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10047",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10048",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10049",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10050",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10051",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10052",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10053",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10054",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10055",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10056",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10057",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10058",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10059",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10060",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10061",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10062",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10063",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10066",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10067",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10069",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10070",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10071",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10072",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10073",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10075",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10076",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10077",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10078",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10079",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10080",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10081",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10082",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10083",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10085",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10086",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10088",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10089",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10090",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10091",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10092",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10093",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10094",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10095",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10096",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10097",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10098",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10100",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10101",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10102",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10104",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10106",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10107",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10109",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10110",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10111",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10112",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10113",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10114",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10115",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10116",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10117",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10119",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10120",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10121",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10122",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10123",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10124",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10126",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10127",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10129",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10130",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10131",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10132",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10133",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10134",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10135",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10136",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10137",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10138",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10141",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10143",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10144",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10146",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10147",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10149",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10150",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10151",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10152",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10154",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10155",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10157",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10158",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10159",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10161",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10163",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10164",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10165",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10166",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10167",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10169",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10170",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10171",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10172",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10173",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10175",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10176",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10177",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10178",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10179",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10180",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10182",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10183",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10184",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10185",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10186",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10187",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10188",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10189",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10190",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10191",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10192",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10193",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10194",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10195",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10196",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10197",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10199",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10202",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10204",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10205",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10206",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10207",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10208",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10209",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10210",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10211",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10213",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10215",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10400",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10401",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10406",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10407",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10408",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10409",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10410",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10411",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10412",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10413",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10414",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10600",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10601",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10602",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10603",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10604",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10606",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10607",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10608",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10610",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10611",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10614",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10615",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10616",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10617",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10618",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10619",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10620",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10621",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10622",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10623",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10624",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10625",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10626",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10627",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "diningroom/10628",
+    "dataset": "internscenes-gen",
+    "room_type": "diningroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10013",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10205",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10206",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10401",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10404",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10405",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10406",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10408",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10409",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10410",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10413",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10415",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10416",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10417",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10418",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10420",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10421",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10422",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10423",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10425",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10426",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10427",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10431",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10433",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10434",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10436",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10438",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10439",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10600",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10601",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10604",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10605",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10611",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10616",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10617",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10618",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10619",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10620",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10622",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10623",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10624",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10625",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10628",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10629",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10633",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10634",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10635",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10636",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10638",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10641",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10643",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10644",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10645",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10647",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10648",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10650",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10651",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10652",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10656",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10657",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10658",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10659",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10660",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10661",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10662",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10664",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10665",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10666",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10667",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10800",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10803",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10804",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10807",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10809",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10810",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10812",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10813",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10815",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10819",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10820",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10823",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10824",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10825",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10827",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10828",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10829",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10830",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10831",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10832",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10833",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10834",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10835",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10837",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10838",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10840",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10841",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10842",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10843",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10844",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10845",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10847",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10849",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10852",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/10854",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12000",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12006",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12007",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12008",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12009",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12010",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12011",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12012",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12013",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12015",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12016",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12017",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12019",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12020",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12021",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12080",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12081",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12082",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12084",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12086",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12089",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12090",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12091",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12092",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12093",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12094",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12096",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12097",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12098",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12099",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12103",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12104",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12105",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12106",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12107",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12108",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12109",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12110",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12111",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12112",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12113",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12114",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12116",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12117",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12118",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12119",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12120",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12121",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12123",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12124",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12126",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12127",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12128",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12129",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12131",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12132",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12133",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12134",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12135",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12136",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12137",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12138",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12139",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12140",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12141",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12142",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12143",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12144",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12145",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12146",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12148",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12149",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12151",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12153",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12154",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12155",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12156",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12157",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12159",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12161",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12164",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12166",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12167",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  },
+  {
+    "scene_id": "livingroom/12242",
+    "dataset": "internscenes-gen",
+    "room_type": "livingroom",
+    "room_topology": "single-room"
+  }
+]

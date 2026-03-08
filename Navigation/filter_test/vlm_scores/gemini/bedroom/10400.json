@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10400",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10400/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally realistic and physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkered pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with furniture creating distinct areas and some occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete, structures are coherent, and architecture is consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Strong shadows and a busy, high-contrast floor pattern reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed; some blocks are a bit ambiguous but not impossible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and ample space around furniture for an agent to traverse."
+    }
+  },
+  "overall_comment": "This bedroom is moderately furnished with a clear layout, but its navigability is slightly challenged by the visually noisy floor and strong shadows.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 6
+  }
+}

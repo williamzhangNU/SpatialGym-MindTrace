@@ -27,7 +27,7 @@ SCENES=(
   "bedroom/10010"
 )
 
-exec python3 vlm_score_internscenes_gen.py \
+exec python3 internscenes/vlm_score_internscenes_gen.py \
   --converted-root "$CONVERTED_ROOT" \
   --output-dir "$OUTPUT_DIR" \
   --stage full \

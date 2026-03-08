@@ -7,34 +7,34 @@
   "plausibility_pass": true,
   "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable; not too dark, saturated, or distracting.",
+  "color_reason": "Colors and materials are moderate, not overly dark or busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with distinct functional zones providing moderate complexity."
+      "reason": "L-shaped room with distinct zones and an alcove provides good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Coherent L-shaped room with closed walls and no floating architectural elements."
+      "reason": "Walls are complete, and overall room structure is coherent and realistic."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting, clear object boundaries, and perceivable layout."
+      "reason": "Good lighting and moderate contrast allow for clear perception of objects and layout."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced density with essential furniture and adequate open space."
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are logically placed; minor draping artifact on one bed."
+      "reason": "Objects are logically placed and do not intersect unrealistically."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Generous open floor area and clear paths around furniture."
+      "reason": "Large open central area and sufficient space around furniture allow for good navigability."
     }
   },
-  "overall_comment": "A well-structured L-shaped bedroom with plausible furnishings and good navigability.",
+  "overall_comment": "A well-laid-out L-shaped bedroom with plausible objects and good traversable space.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

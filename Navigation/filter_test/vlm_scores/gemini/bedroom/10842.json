@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10842",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10842/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Green object embedded in partition; lamp intersects bed frame.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture arrangement and partition creating distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Green object awkwardly placed above partition wall; otherwise coherent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct colors ensure clear object boundaries and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Several objects intersect or are placed unrealistically, especially the green panel and lamp."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A twin bedroom with moderate complexity but suffers from several unrealistic object placements and intersections.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

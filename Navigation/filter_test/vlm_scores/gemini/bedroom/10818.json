@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10818",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10818/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and relatively simple patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and L-shaped layout provide good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent; angled wall is plausible for an attic room."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinguishable object boundaries, though floor pattern adds slight visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, furnishing the room without being sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, but the toilet paper holder's context is slightly odd for a pure bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space, with objects generally placed along walls."
+    }
+  },
+  "overall_comment": "This bedroom scene features an interesting architectural layout with a good balance of objects, providing clear traversable space for navigation.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

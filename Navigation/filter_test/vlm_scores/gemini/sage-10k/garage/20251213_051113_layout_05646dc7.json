@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "garage",
+  "room_topology": "single-room",
+  "scene_id": "20251213_051113_layout_05646dc7",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_051113_layout_05646dc7/scene_composed.usda",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and structures are physically coherent and realistically placed.",
+  "color_pass": true,
+  "color_reason": "Colors are well-balanced and do not impede visibility or layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room, but large objects and shelves create significant internal occlusions and varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structures are complete, coherent, and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good overall lighting and contrast, but the highly reflective car surface adds minor visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced and realistic density of objects for a functional garage setting."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically appropriate for a garage environment."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear and continuous paths exist around the central car and along the walls."
+    }
+  },
+  "overall_comment": "A well-stocked garage scene featuring a central car, offering diverse navigation challenges around objects.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

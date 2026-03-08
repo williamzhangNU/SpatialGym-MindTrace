@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10150",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10150/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Doors and windows lead to unrealistic voids or strange textures.",
+  "color_pass": false,
+  "color_reason": "Floor features a dark, high-contrast, and busy pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room offers good complexity and turns."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Architectural openings like doors and windows lead to impossible voids."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and dark areas slightly reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are realistically placed and not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is mostly logical, though mixed chair types are slightly odd."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths allow for easy navigation."
+    }
+  },
+  "overall_comment": "This L-shaped dining room offers good traversability but suffers from significant architectural implausibility and a visually distracting floor.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

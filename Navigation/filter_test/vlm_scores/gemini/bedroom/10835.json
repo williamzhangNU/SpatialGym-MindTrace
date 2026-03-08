@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10835",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10835/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows are visibly floating above the bed surface.",
+  "color_pass": true,
+  "color_reason": "Main floors and structural walls have moderate brightness and acceptable textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with an alcove and a door provides good structural variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and walls are properly connected, forming a plausible space."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Highly saturated and patterned partition wall creates significant visual noise and obscures parts of the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of typical bedroom furnishings without being sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Pillows are floating above the bed, and the large patterned partition is unusually placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation, even with irregular room geometry."
+    }
+  },
+  "overall_comment": "A bedroom scene with an interesting layout but significantly impacted by floating objects and a highly distracting visual element.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

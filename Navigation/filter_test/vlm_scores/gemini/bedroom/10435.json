@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10435",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10435/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple materials, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long rectangular room with an alcove and two beds creating distinct navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully enclosed, and architectural structures are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting overall with distinguishable object boundaries, though strong shadows exist."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains a good number of furniture items appropriate for a bedroom without being too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are placed in logical and physically consistent positions appropriate for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable space and clear pathways around the furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom scene with two beds, offering clear navigation paths and plausible object placement, despite some strong lighting shadows.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

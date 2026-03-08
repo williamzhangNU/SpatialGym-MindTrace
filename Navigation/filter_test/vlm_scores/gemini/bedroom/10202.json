@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10202",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10202/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally plausible.",
-  "color_pass": true,
-  "color_reason": "Colors are vibrant, and brightness is adequate, but patterns are busy.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bedding has severely glitched geometry; black panels float unrealistically on walls.",
+  "color_pass": false,
+  "color_reason": "High-contrast hexagonal floor pattern and busy patterned wallpaper.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room and distinct functional zones create moderate complexity."
+      "reason": "L-shaped room and furniture create moderate occlusions."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent, and architectural structures are consistent."
+      "score": 5,
+      "reason": "Floating black panels on walls are architecturally inconsistent."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting and contrast, but busy patterns reduce overall cleanliness."
+      "score": 6,
+      "reason": "Busy patterns and glitched bed textures reduce overall clarity."
     },
     "object_density": {
       "score": 6,
-      "reason": "Well-furnished with balanced density, not too sparse or cluttered."
+      "reason": "Balanced object placement, not too sparse or overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Object placement is mostly logical, with only minor clipping issues."
+      "score": 2,
+      "reason": "Bedding geometry is highly glitched, and black panels float unrealistically."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear and sufficient pathways for navigation throughout the room."
+      "reason": "Clear pathways and adequate turning space for navigation."
     }
   },
-  "overall_comment": "A moderately complex bedroom scene with good navigability and realistic furnishing.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "The scene offers a moderately complex layout and good traversable space, but suffers from severe object geometry issues on the bed and distracting wall panels.",
+  "avg_score_higher": 5.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 6

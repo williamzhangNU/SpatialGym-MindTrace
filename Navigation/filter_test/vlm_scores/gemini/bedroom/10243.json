@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10243",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10243/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No major physical or semantic inconsistencies.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark, hindering visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and varied furniture arrangement create good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically plausible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Extremely dark floor reduces overall clarity and contrast for navigation."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and semantically consistent for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and space for turning, despite the dark floor."
+    }
+  },
+  "overall_comment": "A bedroom scene with unique architecture and good navigability, but visual clarity is hampered by the dark floor.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -5,36 +5,36 @@
   "scene_id": "livingroom/10634",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10634/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically coherent and plausible.",
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
   "color_pass": false,
-  "color_reason": "Very dark, high-contrast, dense checkered floor pattern strongly distracts from perceiving layout.",
+  "color_reason": "Floor has extremely dark, high-contrast repeating checkerboard pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with multiple doorways and occluding furniture provides good complexity."
+      "reason": "L-shaped room with an alcove and a large central element offers good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are consistent and form a coherent, realistic space."
+      "reason": "Walls are coherent and closed; architectural features are consistent."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Dark, busy floor pattern hinders clear perception of depth and boundaries."
+      "reason": "Dark, high-contrast floor pattern creates visual noise, reducing readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced amount of furniture, neither too sparse nor overly cluttered."
+      "reason": "Balanced object density, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed and physically consistent within the room context."
+      "reason": "Mostly logical object placement, though the chair by the doorway is somewhat unconventional."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area and clear paths allow for easy navigation."
+      "reason": "Large, open L-shaped layout offers continuous and ample walkable space."
     }
   },
-  "overall_comment": "This L-shaped living room offers good structural complexity and traversability, but the dark, patterned floor significantly reduces visual clarity.",
+  "overall_comment": "This scene offers good structural complexity and traversable space, but the floor's dark, high-contrast pattern significantly detracts from visual clarity.",
   "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,

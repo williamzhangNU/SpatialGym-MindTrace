@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10044",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10044/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible with no floating or intersecting objects.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple floating objects and an unrealistic black void on the curved wall.",
   "color_pass": true,
-  "color_reason": "Colors and materials are neutral and clear, providing good contrast without being overly dark or saturated.",
+  "color_reason": "Moderate colors and simple textures on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The curved wall and multiple alcoves create a moderately complex layout, offering navigation challenges beyond a simple box."
+      "reason": "Non-rectangular room with a curved wall and multiple alcoves."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "All architectural elements appear physically sound and realistically integrated, including the curved wall and partial partitions."
+      "score": 3,
+      "reason": "Presence of floating elements and an untextured, black void on a wall."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and color contrast ensure objects and layout are clearly distinguishable, despite some strong shadows."
+      "reason": "Good lighting, clear object boundaries, and perceivable layout."
     },
     "object_density": {
-      "score": 6,
-      "reason": "The scene has a realistic number of objects for a dining room, feeling neither sparse nor excessively cluttered."
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and decorative items."
     },
     "object_plausibility": {
-      "score": 9,
-      "reason": "All objects are logically positioned and semantically appropriate for a dining/meeting room, with no observable physical inconsistencies."
+      "score": 6,
+      "reason": "Most objects are well-placed, but the toilet/sink alcove is semantically odd for a dining room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The scene provides ample open floor space around the central table and along the perimeter for comfortable navigation."
+      "reason": "Ample continuous walkable area with good turning space around furniture."
     }
   },
-  "overall_comment": "This dining room scene is highly suitable for navigation benchmarks, featuring a plausible layout with moderate structural complexity and clear, traversable pathways. Object placement and visual clarity are excellent.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "A spatially interesting scene with good visual clarity, but it is marred by significant architectural implausibilities and floating elements.",
+  "avg_score_higher": 6.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

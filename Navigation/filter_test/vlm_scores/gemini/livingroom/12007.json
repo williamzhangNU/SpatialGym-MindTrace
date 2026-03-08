@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12007",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12007/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are properly supported and placed plausibly.",
+  "color_pass": false,
+  "color_reason": "One wall features a highly saturated and visually noisy pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with distinct alcove area."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecturally sound room with coherent wall and door placements."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Highly saturated and patterned wall creates significant visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is arranged logically and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor and clear pathways provide good navigability."
+    }
+  },
+  "overall_comment": "This living room features a dynamic L-shaped layout, though one wall's intense pattern significantly impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

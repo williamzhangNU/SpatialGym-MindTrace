@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10420",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10420/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment is placed on a blank wall with no actual window.",
+  "color_pass": false,
+  "color_reason": "Large circular rug is extremely dark, covering a significant portion of the floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room geometry includes an angled wall and recesses, providing moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Architectural inconsistency with a window treatment on a blank wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Large dark rug creates strong contrast and absorbs light, potentially obscuring details."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The window treatment is on a blank wall, which is highly implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy movement around furniture."
+    }
+  },
+  "overall_comment": "The bedroom has a moderately complex layout but suffers from significant realism issues due to a non-existent window and a very dark floor element.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

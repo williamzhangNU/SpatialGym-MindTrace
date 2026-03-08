@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10205",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10205/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Floating decorative wall panels behind beds.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
   "color_pass": false,
-  "color_reason": "Extremely dark floor patch and busy patterned wall reduce clarity.",
+  "color_reason": "Floor is very dark and one wall has a high-contrast, busy repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Two distinct bed zones and central walkway create moderate complexity."
+      "reason": "Rectangular room with two distinct bed zones defining specific navigation paths."
     },
     "structural_plausibility": {
-      "score": 4,
-      "reason": "Decorative wall panels behind beds are floating without visible support."
+      "score": 9,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "Very dark floor area and busy patterned wall hinder clear visual parsing."
+      "score": 4,
+      "reason": "Dark floor and busy patterned wall reduce overall visual readability and object distinction."
     },
     "object_density": {
       "score": 6,
-      "reason": "Two full beds and associated furniture provide good density without being overly cluttered."
+      "reason": "Two beds and several furniture pieces create a balanced, not overly cluttered, density."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most furniture is logically placed, but floating wall decor affects realism."
+      "score": 8,
+      "reason": "All objects are positioned logically and adhere to physical constraints within a bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample space around and between beds allows for reasonable navigation paths."
+      "reason": "Clear and continuous paths are available around and between the two beds for navigation."
     }
   },
-  "overall_comment": "A moderately furnished bedroom with two beds, but hampered by visual clarity issues and floating decorative elements.",
-  "avg_score_higher": 6.0,
+  "overall_comment": "A plausible bedroom with two beds, but compromised by a very dark floor and a visually noisy wall texture.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 6

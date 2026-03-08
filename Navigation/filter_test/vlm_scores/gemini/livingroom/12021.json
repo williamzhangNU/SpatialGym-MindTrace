@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12021",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12021/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has extremely dark, high-contrast, noisy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room with furniture arrangement creating some distinct zones and doorways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully enclosed, doors are present, and geometry is consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, noisy floor texture and busy accent walls reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of essential furniture and decorative items without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and objects are logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways provide good navigability."
+    }
+  },
+  "overall_comment": "A living room with a simple rectangular layout and good object density, but visually noisy floor and accent walls.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

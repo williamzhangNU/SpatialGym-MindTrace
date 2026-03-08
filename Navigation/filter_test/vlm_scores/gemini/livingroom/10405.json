@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10405",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10405/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors are generally normal and contrast is good; dark floor is balanced by light rug.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Scene floats in a void; wall decorations and frame are floating; central 'lamp' is floor-standing.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and busy; highly saturated purple table provides strong visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Rectangular room with multiple objects and doorways creating varied navigation paths."
+      "score": 3,
+      "reason": "Simple rectangular room with basic open doorways and no internal architectural features."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Architecture is simple, coherent, and physically consistent with no obvious flaws."
+      "score": 3,
+      "reason": "Room exists in a void, not a plausible indoor setting; doorways are simple cutouts."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast make the layout and object boundaries easy to perceive."
+      "score": 6,
+      "reason": "Generally clear, but dark floor and busy texture reduce overall readability and object distinction."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene has a realistic and balanced density of furniture and decorative items."
+      "reason": "Reasonable number of objects provides balanced density without being cluttered or sparse."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are physically consistent and generally placed in logical positions, though some are abstract."
+      "score": 4,
+      "reason": "Several objects are floating or intersecting; central 'lamp' is an unusual floor placement."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways around furniture ensure good navigability."
+      "reason": "Large, unobstructed central area and clear paths around perimeter provide ample navigation space."
     }
   },
-  "overall_comment": "A well-lit and structurally sound living room with a balanced arrangement of objects, offering clear navigational possibilities.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This living room scene offers decent traversable space but is marred by significant architectural and object implausibilities, along with visually challenging colors.",
+  "avg_score_higher": 5.25,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 3,
     "object_density": 5
   }
 }

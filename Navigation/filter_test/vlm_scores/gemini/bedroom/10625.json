@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10625",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10625/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast, busy, and saturated repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove for the bed and a partial divider creating turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Overall architecture is coherent, with only a minor oddity in door texture."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern significantly reduces overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor overly cluttered for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed and semantically appropriate for a bedroom setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate open floor area and turning space, with clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom layout with plausible object placement, but a visually noisy floor texture.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

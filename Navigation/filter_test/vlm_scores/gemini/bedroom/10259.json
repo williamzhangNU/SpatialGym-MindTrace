@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10259",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10259/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls have a busy, mottled texture and the rug features a high-contrast, complex pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Not a simple box, featuring two beds that create distinct zones and a clear doorway turn."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and complete, forming a plausible room with a clear doorway opening."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinct object boundaries, but busy wall texture and patterned rug reduce simplicity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A realistic and balanced number of objects for a bedroom with two beds, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are logically placed and physically consistent within a typical bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room provides ample and clear pathways around furniture for effective agent navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with clear pathways, though busy wall textures and a highly patterned rug add visual complexity.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

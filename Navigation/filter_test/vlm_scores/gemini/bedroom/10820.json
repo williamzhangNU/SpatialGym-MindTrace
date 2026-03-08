@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10820",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10820/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic interior window structures with curtains lack clear exterior context.",
+  "color_pass": true,
+  "color_reason": "Floor and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with furniture defining distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unusual window-like wall structures and embedded lamp base."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the scene easily parsable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but some items are unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths provide good navigability."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom with good navigability, though featuring some architecturally unusual wall elements.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

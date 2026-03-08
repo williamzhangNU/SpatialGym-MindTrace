@@ -1,0 +1,32 @@
+{
+  "description": "SAGE-3D stratified sample: room count 1--10, 10 scenes each",
+  "total_scenes": 100,
+  "room_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "per_room_target": 10,
+  "per_room_actual": {
+    "1": 10,
+    "2": 10,
+    "3": 10,
+    "4": 10,
+    "5": 10,
+    "6": 10,
+    "7": 10,
+    "8": 10,
+    "9": 10,
+    "10": 10
+  },
+  "seed": 42,
+  "scene_list_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/scene_lists/sage-3d/sampled_100_scenes.json",
+  "sage3d_root": "/home/user/jingwen/Data/scene_assets/SAGE-3D"
+}

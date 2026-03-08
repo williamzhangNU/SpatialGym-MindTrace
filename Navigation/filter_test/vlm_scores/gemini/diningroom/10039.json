@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10039",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10039/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "scene structure and object placements are physically realistic",
-  "color_pass": true,
-  "color_reason": "colors are generally normal, though floor has very dark squares",
+  "plausibility_reason": "Scene structure and object placements appear physically coherent and realistic.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern, making it visually busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "rectangular room with multiple entry points and a central furniture cluster creates moderate complexity"
+      "reason": "Contains multiple entryways and a slightly recessed area, creating moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "walls are coherent, no floating elements, and architectural features are consistent"
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "lighting is good, but the high-contrast dark floor pattern can occasionally obscure ground plane detail"
+      "score": 6,
+      "reason": "High-contrast floor pattern creates visual noise and reduces overall clarity."
     },
     "object_density": {
-      "score": 5,
-      "reason": "a balanced number of objects, neither too sparse nor too cluttered for a dining room"
+      "score": 6,
+      "reason": "Realistic amount of furniture and objects, balanced density for a dining area."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "most objects are logically placed, though the sink unit is slightly unusual for a pure dining room"
+      "reason": "Objects are logically placed and consistently arranged within the room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "ample continuous floor area and turning space around the central table and along walls"
+      "reason": "Ample space around the central table and along walls for clear navigation."
     }
   },
-  "overall_comment": "This is a well-structured dining room scene with good navigability, despite the distinct floor pattern.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A well-furnished dining room with good spatial complexity, but the floor's high-contrast pattern negatively impacts visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

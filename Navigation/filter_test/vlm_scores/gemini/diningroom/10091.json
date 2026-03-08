@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10091",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10091/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and materials are suitable for navigation evaluation.",
+  "plausibility_reason": "All objects and architecture are physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast checkerboard pattern.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Long, narrow layout with internal partition walls creating recesses and turns."
+      "score": 6,
+      "reason": "Simple rectangular room, but furniture layout creates a defined pathway."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent, and architectural structures appear physically consistent."
+      "score": 9,
+      "reason": "Walls are closed, coherent, and architecturally sound."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting, clear object boundaries, and distinct, moderate colors."
+      "score": 7,
+      "reason": "Good lighting and colors, but the busy floor pattern adds visual noise."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic amount of furniture and decor, not overly sparse or cluttered."
+      "reason": "Balanced number of objects, neither sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned and semantically consistent for a dining space."
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the scene."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Good central open area around the table, with clear paths along the sides."
+      "reason": "Clear and continuous path through the long room with adequate space."
     }
   },
-  "overall_comment": "A well-furnished, long dining room with good traversability and a realistic layout.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A long, narrow dining room with plausible object placement and a good traversable path, despite a busy floor pattern.",
+  "avg_score_higher": 8.0,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 6,
     "object_density": 5
   }
 }

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10418",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10418/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials have moderate brightness and simple patterns, suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with significant furniture leading to varied pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and architectural elements are consistent, with a plausible door placement."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object colors provide clear boundaries and easy parsing."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two large beds and several pieces of furniture create a full but not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned and physically consistent, though some minor items feel less typical."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample floor area and sufficient space between furniture allow for clear and continuous navigation paths."
+    }
+  },
+  "overall_comment": "This scene depicts a well-furnished bedroom with a clear layout and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

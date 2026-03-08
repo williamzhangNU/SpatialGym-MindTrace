@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10415",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10415/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Floating geometric elements are visible outside the main room boundaries.",
-  "color_pass": true,
-  "color_reason": "Colors are generally normal, though the floor pattern is quite busy.",
+  "plausibility_reason": "Floating decorative panels and unrealistic wall elements observed.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard pattern on the floor is distracting.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Rectangular room with multiple doorways and furniture layout provides moderate complexity."
+      "reason": "Offers multiple navigation paths and distinct furniture groupings."
     },
     "structural_plausibility": {
       "score": 5,
-      "reason": "The interior architecture is consistent, but floating external elements are implausible."
+      "reason": "Floating decorative panels and simple doorways reduce realism."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and clear object boundaries, despite the busy floor texture."
+      "score": 6,
+      "reason": "Busy floor pattern creates visual noise, reducing overall clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "The number of objects is realistic and balanced for a living room."
+      "reason": "Adequate number of objects for a living room without feeling cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically placed and semantically fit the living room context."
+      "reason": "Furniture is realistically placed and arranged in a logical manner."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample walkable space is available around furniture and near doorways."
+      "reason": "Ample open floor area and clear pathways allow for easy navigation."
     }
   },
-  "overall_comment": "A well-furnished living room with clear internal layout, but external floating elements diminish its overall realism.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "This living room scene features good navigability and object arrangement, but suffers from visually distracting floor patterns and unrealistic floating architectural elements.",
+  "avg_score_higher": 6.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10819",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10819/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Decorative objects are clearly floating mid-air next to the bed.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and visually heavy, while the central rug is overly busy and saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Generally rectangular room with some minor alcoves and furniture creating moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "The architectural shell is plausible, but floating decorative objects reduce overall realism."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark, textured walls and a busy, high-contrast rug significantly hinder scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of furniture pieces and decorations, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Two decorative objects are floating, and the bed appears slightly embedded into the wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open central floor area and clear paths around furniture provide good navigability."
+    }
+  },
+  "overall_comment": "This bedroom scene features moderate structural complexity and good traversable space, but suffers from significant visual clarity issues due to very dark walls and a busy rug, along with floating decorative objects.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

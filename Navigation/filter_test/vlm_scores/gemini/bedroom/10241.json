@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10241",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10241/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Unrealistic object arrangement and potential intersections.",
+  "plausibility_reason": "Multiple objects (shelf, green board, white cabinet, curtain) are floating.",
   "color_pass": false,
-  "color_reason": "Busy, high-contrast floor patterns and dark walls.",
+  "color_reason": "High-contrast, busy checkerboard patterns on walls and floor are visually noisy.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "L-shaped room with objects creating turns and occlusions."
+      "score": 6,
+      "reason": "L-shaped room geometry offers moderate complexity beyond a simple box."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Room geometry is consistent, though some elements are ambiguous."
+      "score": 2,
+      "reason": "Numerous floating objects and unrealistic architectural elements reduce plausibility."
     },
     "visual_clarity": {
-      "score": 4,
-      "reason": "Distracting floor pattern and dark walls hinder perception."
+      "score": 2,
+      "reason": "Extremely dark, high-contrast, and busy patterns on walls and floor hinder perception."
     },
     "object_density": {
-      "score": 7,
-      "reason": "Room is quite packed with two beds and several furniture pieces."
+      "score": 6,
+      "reason": "Two large beds and various furniture create a somewhat dense and full space."
     },
     "object_plausibility": {
       "score": 3,
-      "reason": "Unconventional bed arrangement and dubious object placements."
+      "reason": "Many objects float without support, and the arrangement of beds is awkward."
     },
     "traversable_space": {
-      "score": 4,
-      "reason": "Narrow pathways and significant floor area blocked by objects."
+      "score": 6,
+      "reason": "Walkable paths exist, but areas between objects, especially beds, are quite narrow."
     }
   },
-  "overall_comment": "An unusual bedroom scene with dense, poorly placed objects and visually distracting floor patterns.",
-  "avg_score_higher": 4.75,
+  "overall_comment": "This bedroom scene suffers from significant visual noise and numerous floating, implausible object placements, hindering its suitability for navigation.",
+  "avg_score_higher": 3.25,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 7
+    "structural_complexity": 6,
+    "object_density": 6
   }
 }

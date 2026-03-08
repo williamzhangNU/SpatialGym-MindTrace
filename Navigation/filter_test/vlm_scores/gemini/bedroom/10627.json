@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10627",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10627/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed and desk intersect walls; bed's appearance is unrealistic.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, high-contrast, busy mosaic pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and L-shaped section provide moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and overall room structure is mostly plausible."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very dark, high-contrast floor and dark bed reduce visibility and depth perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects for a bedroom, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects intersect walls; bed's appearance is unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, open central area provides ample walkable and turning space."
+    }
+  },
+  "overall_comment": "The scene features a bedroom with a unique curved wall, but suffers from significant visual clarity issues due to the dark, high-contrast floor and unrealistic, intersecting objects.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

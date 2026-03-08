@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10834",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10834/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating curtain-like panel, bed intersecting wall, and simplified architectural elements.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no architectural complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Very simplistic architecture, floating panel, and lack of realistic structural detail."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Flat lighting and high-contrast floor pattern reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of objects without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects intersect walls, and some items like the floating panel and bed texture are implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene features a simple rectangular layout with a moderate number of objects, but suffers from several architectural and object placement plausibility issues, and a distracting floor pattern.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

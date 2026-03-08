@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10060",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10060/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "All objects and architectural elements are physically plausible and coherent.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large cabinet is embedded into a partition wall.",
   "color_pass": false,
-  "color_reason": "Floor and large rug feature extremely saturated and harsh colors/patterns that dominate the scene.",
+  "color_reason": "Floor and rug feature very busy, high-contrast, and saturated patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with distinct zones and various corners, not a simple box."
+      "reason": "L-shaped room with an alcove and a partition wall provides meaningful turns."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are complete and coherent; architectural elements are consistent."
+      "score": 4,
+      "reason": "A large cabinet is unrealistically embedded into a partition wall."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Strong floor color and patterned rug detract from overall visual readability."
+      "score": 5,
+      "reason": "Busy, high-contrast floor and rug patterns reduce overall scene readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of objects, neither sparse nor overly cluttered for a bedroom."
+      "score": 6,
+      "reason": "Contains a good variety of furniture items without feeling overly crowded or sparse."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically stable within the bedroom context."
+      "score": 4,
+      "reason": "A large cabinet is visibly embedded into a wall partition."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area with sufficient space for movement and turns."
+      "reason": "Ample open floor space and clear pathways around furniture for movement."
     }
   },
-  "overall_comment": "A structurally sound bedroom scene with good object placement, but the intense color scheme presents a significant visual challenge.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A modern bedroom with decent structural complexity but marred by an object intersection and visually noisy floor patterns.",
+  "avg_score_higher": 5.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

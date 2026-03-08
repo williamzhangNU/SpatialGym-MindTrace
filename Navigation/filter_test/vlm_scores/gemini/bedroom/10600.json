@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10600",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10600/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an alcove for the bed offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and structures are physically consistent, despite irregular shape."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Uneven lighting and high-contrast floor pattern reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of bedroom objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are typical for a bedroom and placed logically and physically correctly."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Adequate clear floor space allows for reasonable movement and turning."
+    }
+  },
+  "overall_comment": "An irregularly shaped bedroom with plausible object placement but a visually distracting floor pattern.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10627",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10627/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor has a very dark, high-contrast, and busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete and coherent; architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, high-contrast, busy floor pattern hinders overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture and decor, creating a balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but some minor intersections or tight placements exist."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "A simply structured dining room with plausible object placement, though the floor texture significantly impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

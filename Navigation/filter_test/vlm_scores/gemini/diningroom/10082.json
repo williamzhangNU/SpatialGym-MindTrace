@@ -5,36 +5,36 @@
   "scene_id": "diningroom/10082",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10082/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "scene structure and object placements are physically and semantically plausible",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "walls and floor have good brightness; colors do not obscure layout",
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped partition and wall features add meaningful complexity beyond a simple box"
+      "reason": "Rectangular room with wall-mounted elements and furniture creating moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "architecture is coherent and free of obvious inconsistencies"
+      "reason": "Architectural elements are coherent and consistent, with no floating structures."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "good lighting and contrast make the scene and objects clearly distinguishable"
+      "reason": "Good lighting and contrast make object boundaries and layout clearly distinguishable."
     },
     "object_density": {
       "score": 5,
-      "reason": "density is balanced, providing interest without excessive clutter"
+      "reason": "Realistic and balanced amount of objects for a dining room, neither sparse nor cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "objects are well-placed and semantically appropriate for a dining room"
+      "reason": "Most objects are logically positioned, though some decorative elements are abstract."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "ample open floor space around the table and along walls for easy navigation"
+      "reason": "Ample continuous walkable floor area and turning space around furniture."
     }
   },
-  "overall_comment": "A well-lit and structurally clear dining room with a distinct layout feature, offering good traversable space.",
+  "overall_comment": "This is a well-lit and clearly defined dining room scene with a plausible layout suitable for navigation.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

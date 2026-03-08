@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10825",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10825/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall decor, toilet in living room, and a door opening into a wall.",
+  "color_pass": false,
+  "color_reason": "Walls have a high-contrast, busy, repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room geometry with several doorways, no complex features."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Presence of floating wall objects and a toilet in a living room."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Highly detailed and high-contrast wall texture creates significant visual noise."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furnishings, neither sparse nor overly crowded."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Toilet incongruously placed in a living room, and minor object intersection."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large central floor area provides ample free space for movement."
+    }
+  },
+  "overall_comment": "This living room scene features unrealistic elements like a toilet and busy wall textures, but offers good traversable space.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 6
+  }
+}

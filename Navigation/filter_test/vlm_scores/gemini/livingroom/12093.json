@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12093",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12093/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet in a living room context is semantically implausible, and several objects clip into walls.",
+  "color_pass": false,
+  "color_reason": "Floor has a dark, high-contrast, and visually noisy texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Predominantly a single, very long, narrow corridor with minimal structural variation."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Extremely narrow corridor layout with a toilet is highly unrealistic for a living room."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, high-contrast, and visually noisy floor texture makes the layout harder to parse."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "Very few objects scattered across an exceptionally long space, leaving vast empty areas."
+    },
+    "object_plausibility": {
+      "score": 1,
+      "reason": "The presence of a toilet makes the scene completely implausible as a living room, and several objects clip."
+    },
+    "traversable_space": {
+      "score": 5,
+      "reason": "Continuous but very narrow path, limiting turning space and making it feel like a corridor."
+    }
+  },
+  "overall_comment": "An extremely long and narrow scene, highly implausible as a living room due to a toilet and corridor-like structure, with a visually noisy floor.",
+  "avg_score_higher": 3.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 3
+  }
+}

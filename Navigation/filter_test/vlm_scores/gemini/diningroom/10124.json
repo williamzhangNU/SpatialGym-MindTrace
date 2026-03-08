@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10124",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10124/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and reflective; dining table is an unusually saturated magenta.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an L-shaped alcove and multiple openings, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent with a real room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor and bright, highly saturated table somewhat hinder visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A good number of furniture pieces and decorative items provide realistic density."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are appropriately placed on surfaces and in logical positions for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor space around the central table and along walls allows good navigation."
+    }
+  },
+  "overall_comment": "A moderately complex dining room with realistic object placement, though the dark floor and highly saturated table may impact visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

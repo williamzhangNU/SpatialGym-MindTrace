@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10163",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10163/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long corridor with alcoves, a counter area, and a curved entrance provides varied geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, despite an unusual layout."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern reduces overall visual readability of the scene."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Dining and counter areas have objects, but the long corridor section is quite sparse."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed within their functional zones (dining area, counter)."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Main corridor offers ample walkable space, and the dining area is navigable."
+    }
+  },
+  "overall_comment": "This scene depicts a long, narrow space with a dining alcove and counter, featuring an unusual but structurally sound layout.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

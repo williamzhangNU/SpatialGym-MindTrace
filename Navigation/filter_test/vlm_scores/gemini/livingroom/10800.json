@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10800",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10800/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects float unsupported outside the main room walls, and a door opens to a void.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast dark checkerboard pattern, making it visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Architectural inconsistencies include a door leading to a void and floating elements."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, high-contrast checkerboard floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene is somewhat sparse, with a moderate number of objects."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "While objects inside are plausible, several outside the room float without support."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways facilitate easy navigation."
+    }
+  },
+  "overall_comment": "The scene offers moderate structural complexity but is hindered by visual noise, architectural implausibilities, and floating objects.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

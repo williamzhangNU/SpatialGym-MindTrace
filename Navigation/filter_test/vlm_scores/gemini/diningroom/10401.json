@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10401",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10401/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are generally moderate, and textures do not create excessive visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Mostly rectangular, but with several wall recesses and varied furniture layout adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and geometry is consistent; no floating architectural elements observed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow for clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects creates a functional but not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, suitable for a dining/meeting room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area around the central table and along walls for clear navigation."
+    }
+  },
+  "overall_comment": "A well-lit and structurally sound dining/meeting room with a plausible layout and sufficient traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

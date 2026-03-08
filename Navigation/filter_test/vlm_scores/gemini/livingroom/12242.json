@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12242",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12242/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast black and white checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Stepped L-shape provides good spatial complexity with distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast checkerboard floor creates visual noise, reducing readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are well-placed, but the 'sink' object and large teal area are semantically ambiguous for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides good continuous traversable space."
+    }
+  },
+  "overall_comment": "A spatially engaging living room, though the floor pattern is visually overwhelming and some objects are semantically unusual.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

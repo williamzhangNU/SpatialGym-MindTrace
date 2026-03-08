@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10018",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10018/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "All objects are physically supported, and the architectural structure is coherent and realistic.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects intersect or are partially embedded (e.g., books, rug, sphere).",
   "color_pass": true,
-  "color_reason": "Colors are generally bright and contrasting, with no overly dark or distracting patterns that impede layout perception.",
+  "color_reason": "Moderate brightness, simple materials, and unobtrusive patterns on walls and floor.",
   "scores": {
     "structural_complexity": {
-      "score": 6,
-      "reason": "The room has a mostly open layout with one rounded corner, offering moderate complexity beyond a simple box."
+      "score": 5,
+      "reason": "Mostly rectangular room with minimal architectural variation."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "The architectural elements are consistent, with closed walls and physically plausible geometry."
+      "reason": "Walls are coherent, and architecture appears physically consistent."
     },
     "visual_clarity": {
-      "score": 9,
-      "reason": "Excellent lighting and clear differentiation between objects and surfaces make the scene highly readable."
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to parse."
     },
     "object_density": {
-      "score": 5,
-      "reason": "The scene features a realistic and balanced number of objects for a bedroom, avoiding both sparseness and clutter."
+      "score": 6,
+      "reason": "Contains essential bedroom furniture without being overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent, with no noticeable intersections or floating elements."
+      "score": 6,
+      "reason": "Minor object intersections and unnatural forms (e.g., flat books, stiff duvet) reduce realism."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is ample open floor space and clear pathways around furniture, providing good navigability."
+      "reason": "Ample open floor space and clear paths around furniture."
     }
   },
-  "overall_comment": "This bedroom scene is well-structured and visually clear, presenting a plausible environment with good spatial complexity and ample traversable space. It is highly suitable for navigation benchmarks.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "A well-lit bedroom scene offering good navigability, despite minor object clipping issues.",
+  "avg_score_higher": 7.75,
   "difficulty": {
-    "structural_complexity": 6,
-    "object_density": 5
+    "structural_complexity": 5,
+    "object_density": 6
   }
 }

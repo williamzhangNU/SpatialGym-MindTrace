@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10625",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10625/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Objects on shelf and table appear to intersect or are poorly modeled.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, non-distracting colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped wall and central elements provide moderate layout complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is generally coherent, though one wall feature is ambiguous."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear room structure, but some object textures are distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic and balanced amount of dining room furniture."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Logical placement, but several objects show clear intersection/clipping issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and sufficient space to navigate around furniture."
+    }
+  },
+  "overall_comment": "This dining room scene offers a clear layout and adequate navigation space, but model quality issues with specific objects reduce overall realism.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

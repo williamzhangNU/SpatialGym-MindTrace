@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10625",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10625/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Unsupported decorative strip extends from a wall.",
+  "plausibility_reason": "Several abstract panels are floating unrealistically outside the room's main walls.",
   "color_pass": true,
-  "color_reason": "Normal brightness and suitable color scheme.",
+  "color_reason": "Colors and textures are moderate and visually parseable.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with an internal partial wall creates turns and occlusions."
+      "reason": "L-shaped room with distinct alcoves offers good navigational complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent and architectural structures are mostly realistic."
+      "reason": "Walls, doorways, and overall room shape are architecturally sound."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Clear lighting and good color contrast make the layout easy to read."
+      "reason": "Good lighting and moderate colors make the scene easy to perceive."
     },
     "object_density": {
       "score": 5,
       "reason": "Balanced number of objects, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most furniture is logically placed, but a decorative strip is unsupported."
+      "score": 4,
+      "reason": "Several abstract panel objects are floating or unrealistically placed outside the room's main walls."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous walkable area and sufficient turning space."
+      "reason": "L-shaped layout with ample space around the central sofa provides good navigability."
     }
   },
-  "overall_comment": "A generally navigable L-shaped living room with some minor object placement oddities.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A well-lit, moderately complex L-shaped living room with generally plausible furniture arrangement, though some decorative panels are unrealistically placed.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

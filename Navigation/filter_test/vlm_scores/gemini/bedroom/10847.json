@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10847",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10847/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported, and the architecture is coherent.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with simple textures, and objects have distinct colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an L-shaped corner and distinct furniture arrangements creating varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and form a consistent, realistic room structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene layout easily discernible."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The room has a balanced amount of furniture, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed and consistent with a bedroom layout, without intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the central rug and between furniture allows for good navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom scene with a clear layout and good traversable space for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

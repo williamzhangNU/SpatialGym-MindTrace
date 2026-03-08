@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10088",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10088/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Presence of a toilet and sink makes the scene semantically unrealistic for a diningroom.",
   "color_pass": false,
-  "color_reason": "Floor has a very dense and chaotic pattern, and the table's magenta border is harsh.",
+  "color_reason": "Floor has a very dark, high-contrast, busy repeating pattern that creates visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Mostly rectangular but with door, archway, and furniture creating turns."
+      "score": 6,
+      "reason": "Simple rectangular room with furniture creating moderate pathways."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, no floating elements or impossible geometry."
+      "reason": "Walls, door, and window are architecturally consistent."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "Dark, busy floor pattern and highly saturated table border reduce clarity."
+      "score": 4,
+      "reason": "Dark, high-contrast, busy floor pattern significantly reduces clarity."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of furniture pieces and decorative items; not too sparse or cluttered."
+      "score": 7,
+      "reason": "Multiple large furniture pieces create a dense arrangement."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically placed and physically consistent, suitable for a multi-functional room."
+      "score": 2,
+      "reason": "Presence of a toilet and sink in a dining room is semantically implausible."
     },
     "traversable_space": {
-      "score": 8,
-      "reason": "Good open space around the central table and clear pathways between furniture."
+      "score": 7,
+      "reason": "Continuous pathways exist, though some areas are somewhat constrained."
     }
   },
-  "overall_comment": "A multi-functional room with a dining table and office area, featuring a dark, busy floor and strong color accents.",
-  "avg_score_higher": 7.0,
+  "overall_comment": "The scene is visually cluttered by its floor pattern and semantically inappropriate for a dining room due to the objects present.",
+  "avg_score_higher": 5.25,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 5
+    "structural_complexity": 6,
+    "object_density": 7
   }
 }

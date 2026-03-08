@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12118",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12118/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with a subtle texture, not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room includes an alcove and an open entrance, adding complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent, walls are complete, and structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of objects and spatial layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic density of furniture without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically arranged for a living room, with no obvious physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is a generous amount of open floor space allowing for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A clearly laid out living room with plausible furniture placement and good navigability.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

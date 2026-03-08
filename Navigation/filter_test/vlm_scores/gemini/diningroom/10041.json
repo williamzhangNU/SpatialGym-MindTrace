@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10041",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10041/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible, with no floating items or impossible geometry.",
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
   "color_pass": false,
-  "color_reason": "The floor is extremely dark, making it difficult to discern subtle details or obstacles on the ground, and the pink table is very saturated.",
+  "color_reason": "Floor is extremely dark, reducing visual clarity; table color is highly saturated.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped room geometry and varied wall elements create moderate spatial complexity beyond a simple box."
+      "reason": "L-shaped room with distinct functional zones and varying widths."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent, and architectural features like the door are physically consistent."
+      "reason": "Walls are coherent, room structure is consistent, and no floating elements are present."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Lighting is balanced, but the very dark floor and highly saturated table reduce overall clarity and contrast for some objects."
+      "score": 6,
+      "reason": "Extremely dark floor reduces visibility and discerning details; highly saturated table color."
     },
     "object_density": {
-      "score": 5,
-      "reason": "The scene has a balanced object density, with enough furnishings to define the space without being cluttered or sparse."
+      "score": 6,
+      "reason": "Realistic number and arrangement of objects for a dining room space."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Objects are logically positioned and physically consistent within the dining room context, with no unrealistic intersections."
+      "reason": "Objects are logically positioned and physically supported; arrangement is semantically plausible."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is ample continuous walkable floor area and sufficient turning space around the dining table and throughout the room."
+      "reason": "Clear, continuous floor area with adequate space for movement and turning."
     }
   },
-  "overall_comment": "This dining room scene offers a moderately complex L-shaped layout with generally plausible object arrangements. While the dark floor and saturated table color impact visual clarity, the room provides good traversable space for navigation.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A plausible L-shaped dining room with a clear layout, but visual clarity is somewhat hindered by a dark floor and unusual table color.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

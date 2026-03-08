@@ -5,36 +5,36 @@
   "scene_id": "livingroom/10206",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10206/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically plausible and realistic.",
+  "plausibility_reason": "Scene structure and object placement are generally coherent and physically sound.",
   "color_pass": true,
-  "color_reason": "Floor and wall colors are generally normal and do not hinder layout perception.",
+  "color_reason": "Floors and walls have moderate brightness and simple patterns; rug is visually busy but is an object.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Angled wall and multiple openings add moderate complexity beyond a simple box."
+      "reason": "L-shaped room geometry with architectural cutouts and furniture creates moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural elements like doors and windows are consistently placed."
+      "reason": "Walls are coherent, and the room shape is architecturally plausible."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting and clear object boundaries, but the large rug has busy patterns."
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to visually parse."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced amount of furniture for a living room, neither sparse nor overly cluttered."
+      "reason": "Realistic amount of furniture for a living room, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Furniture is logically and consistently placed in a typical living room arrangement."
+      "score": 7,
+      "reason": "Objects are logically arranged, though the armchair appears slightly embedded into the wall/sofa."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Good open pathways around furniture allow for reasonable agent navigation."
+      "reason": "Ample open floor space and clear pathways allow for good traversability."
     }
   },
-  "overall_comment": "A plausible living room scene with moderate structural complexity and good navigability, despite a visually busy rug.",
+  "overall_comment": "A well-lit and largely plausible living room with good navigability, featuring a distinct L-shaped layout.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

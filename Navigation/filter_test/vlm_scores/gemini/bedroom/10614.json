@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10614",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10614/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and walls have moderate brightness and acceptable textures for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with a partial wall and recessed areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and balanced color palette."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a moderate number of objects, creating a balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically positioned and physically consistent, minor clutter on beds."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways for agent movement."
+    }
+  },
+  "overall_comment": "A spacious and well-lit bedroom scene with an irregular layout, offering good navigational complexity and object density.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

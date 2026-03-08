@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10183",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10183/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bathroom fixtures (toilet/sink) are incongruously placed in a dining room setting.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark, almost black, hindering perception of room boundaries and depth.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room with some minor wall protrusions from furniture arrangements."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Extremely dark walls appear void-like, and a toilet/sink combo is present in a dining room."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very dark walls and dim lighting make it difficult to discern scene depth and boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of objects for the space, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Objects like a toilet/sink are semantically misplaced for a dining room, despite realistic placement."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Good traversable space around the central dining table, with clear paths along the perimeter."
+    }
+  },
+  "overall_comment": "This scene presents a dark, uninviting dining room with significant semantic and visual inconsistencies, hindering its suitability for navigation.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

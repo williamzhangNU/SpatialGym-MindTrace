@@ -5,37 +5,37 @@
   "scene_id": "diningroom/10089",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10089/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "plausibility_reason": "Objects are generally supported, and the architectural structure is coherent.",
   "color_pass": false,
-  "color_reason": "Dark, highly patterned walls strongly distract from perceiving layout.",
+  "color_reason": "Walls are very dark with a high-contrast, busy repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 4,
-      "reason": "Predominantly a long, narrow room with minimal spatial variation."
+      "reason": "Very long, narrow rectangular room with limited structural variation."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Simple architectural structures are physically consistent and coherent."
+      "reason": "Walls are closed and coherent, with no floating elements or impossible geometry."
     },
     "visual_clarity": {
       "score": 4,
-      "reason": "Dark, highly patterned walls reduce overall visual readability."
+      "reason": "Dark, busy wall textures and somewhat dim lighting hinder visual parsing and object distinction."
     },
     "object_density": {
       "score": 6,
-      "reason": "Room feels full, with central area approaching crowded density."
+      "reason": "Adequate number of objects for the space, providing some visual interest without being overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned and semantically plausible for the room type."
+      "score": 6,
+      "reason": "Object placement is mostly logical, but the overall furniture composition does not strongly suggest a dining room."
     },
     "traversable_space": {
-      "score": 7,
-      "reason": "Main path is clear, but narrowness and central furniture limit turning space."
+      "score": 6,
+      "reason": "A clear continuous path exists, but the extreme narrowness of the room limits turning space."
     }
   },
-  "overall_comment": "A long, narrow multi-functional room with plausible object placement, but hindered by dark, busy wall textures.",
-  "avg_score_higher": 6.5,
+  "overall_comment": "This scene features a very long, narrow room with challenging dark, busy wall textures, and its 'diningroom' classification is questionable.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 4,
     "object_density": 6

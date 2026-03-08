@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10166",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10166/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark, and the floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with two openings and furniture creating varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and openings are typical for a room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark walls and high-contrast floor pattern reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around furniture allows for good navigability."
+    }
+  },
+  "overall_comment": "A well-structured dining room with logical object placement, though hampered by dark walls and a high-contrast floor.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

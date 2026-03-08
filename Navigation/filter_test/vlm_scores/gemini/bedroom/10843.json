@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10843",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10843/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, intersections, or impossible geometry observed.",
+  "color_pass": false,
+  "color_reason": "One wall features a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with furniture creating moderate spatial differentiation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent, with consistent architectural structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinct object boundaries, despite one busy wall texture."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are realistically placed on surfaces and arranged plausibly within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear pathways and turning space are available around the furniture."
+    }
+  },
+  "overall_comment": "A modern bedroom scene with good structural integrity and clear traversable paths, but one wall features a visually noisy pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

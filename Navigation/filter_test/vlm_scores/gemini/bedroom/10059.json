@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10059",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10059/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "Architectural elements and object placement are generally physically plausible.",
   "color_pass": true,
-  "color_reason": "Floors and walls have normal brightness; intense bed color does not obscure layout.",
+  "color_reason": "Floors and walls have moderate brightness and acceptable patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Unique curved wall and varied room geometry provide good complexity."
+      "reason": "Curved wall and varied furniture layout provide moderate complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Architectural elements are coherent and physically consistent."
+      "score": 8,
+      "reason": "Architecture is consistent and structurally sound, despite a unique curved wall."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and clear object boundaries make the layout easy to parse."
+      "score": 7,
+      "reason": "Lighting is good, but some dark shadows and a high-contrast bed pattern exist."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic object density, neither too sparse nor overly cluttered."
+      "reason": "Balanced amount of furniture, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Most objects are logically placed and physically consistent within the space."
+      "score": 7,
+      "reason": "Most objects are logically placed, though the rug might appear slightly raised."
     },
     "traversable_space": {
-      "score": 9,
-      "reason": "Ample open floor area ensures easy and unobstructed navigation."
+      "score": 8,
+      "reason": "Large central open area and clear paths around furniture ensure good navigability."
     }
   },
-  "overall_comment": "This bedroom offers an interesting layout with good navigability and generally plausible object arrangements.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "A geometrically interesting bedroom with a functional layout, suitable for navigation.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

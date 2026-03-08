@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10408",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10408/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No clearly impossible physical configurations, only modern or abstract designs.",
+  "color_pass": false,
+  "color_reason": "The floor rug has a very busy, high-contrast pattern creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has a simple rectangular shape, but varied furniture placement creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is coherent and physically consistent, with no obvious impossible structures."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast floor rug significantly reduces overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced amount of furniture, feeling neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is mostly logical and physically consistent, though some items are abstractly styled."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor area and sufficient space for an agent to maneuver."
+    }
+  },
+  "overall_comment": "This bedroom scene features a well-defined layout with plausible object placement, though the floor rug's busy pattern slightly detracts from visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

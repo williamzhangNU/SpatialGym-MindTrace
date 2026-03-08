@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10235",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10235/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "No major physical impossibilities, only minor rendering issues.",
-  "color_pass": true,
-  "color_reason": "Colors are not overly dark or saturated; patterns are busy but not distracting.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Monitor clips into desk, bed frame clips with mattress, and a lamp base clips into the wall.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark and visually heavy, potentially hindering navigation.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout and two beds create moderate spatial complexity."
+      "reason": "The room features an alcove and a varied furniture arrangement, exceeding a simple box layout."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Architectural structure is coherent and realistic without flaws."
+      "score": 8,
+      "reason": "The architectural structure and walls are coherent and physically consistent."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Dark floor and busy patterns slightly hinder visual parsing of the layout."
+      "reason": "The very dark floor reduces contrast for dark objects, and some visual noise is present."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Adequate number of objects creates a furnished but not cluttered space."
+      "score": 6,
+      "reason": "The room contains a good number of objects, providing a realistic and balanced density."
     },
     "object_plausibility": {
-      "score": 6,
-      "reason": "Minor floating objects and distorted textures on beds reduce realism."
+      "score": 4,
+      "reason": "Multiple objects exhibit clipping, and some soft furnishings have an unrealistic appearance."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear paths and sufficient turning space are present around objects."
+      "reason": "The layout provides ample and clear traversable paths around furniture, with sufficient turning space."
     }
   },
-  "overall_comment": "A functionally laid-out bedroom with good traversable space but some minor visual and textural issues.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A moderately complex bedroom scene with good traversable space, but marked by a very dark floor and significant object clipping issues.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

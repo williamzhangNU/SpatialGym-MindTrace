@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10254",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10254/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object support are physically coherent.",
+  "color_pass": true,
+  "color_reason": "Floors and walls are light and neutral, aiding visual parsing.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room and furniture layout create distinct zones and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, with no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit with distinct object boundaries, despite busy object textures."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically grounded, but some textures are abstract and toilet placement is unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor and clear paths provide good navigability."
+    }
+  },
+  "overall_comment": "A well-lit L-shaped bedroom with abstractly textured beds and moderately placed objects, offering good traversability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

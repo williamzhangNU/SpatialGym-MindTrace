@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10624",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10624/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are clipping into walls, furniture, or each other.",
+  "color_pass": true,
+  "color_reason": "Floor is dark but maintains sufficient contrast with objects and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an entrance alcove, adding moderate spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is coherent, walls are solid and connected."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced number of objects for a bedroom without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Many objects are clipping into walls, furniture, or each other."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good amount of clear floor space, allowing for easy navigation."
+    }
+  },
+  "overall_comment": "A well-laid-out bedroom with good traversable space but several object placement inconsistencies.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

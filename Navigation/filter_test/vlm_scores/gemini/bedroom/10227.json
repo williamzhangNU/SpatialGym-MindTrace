@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10227",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10227/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": false,
-  "color_reason": "Dominant, high-contrast yellow and black checkerboard floor pattern is highly distracting.",
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern that creates strong visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Curved wall and recessed bed area provide varied geometry."
+      "reason": "Curved wall and varied wall features provide moderate complexity beyond a simple rectangular room."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent."
+      "reason": "Architecture is consistent and plausible, with well-formed walls and structures."
     },
     "visual_clarity": {
-      "score": 3,
-      "reason": "Overwhelming floor pattern severely impairs visual readability and parsing."
+      "score": 5,
+      "reason": "High-contrast, busy checkerboard floor pattern significantly detracts from overall visual clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "Moderate number of essential furniture pieces without feeling cluttered."
+      "reason": "A moderate amount of furniture and decor, not too sparse or cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed and consistent with a bedroom setting."
+      "reason": "Objects are realistically placed and consistent, suitable for a bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Large open central area provides ample space for navigation."
+      "reason": "Ample open floor space and clear pathways allow for easy navigation."
     }
   },
-  "overall_comment": "A bedroom scene with unique architectural features and sufficient traversable space, but marred by a highly distracting floor pattern.",
-  "avg_score_higher": 6.5,
+  "overall_comment": "A stylized bedroom with a distinct curved wall and a visually busy floor pattern, offering good traversable space.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

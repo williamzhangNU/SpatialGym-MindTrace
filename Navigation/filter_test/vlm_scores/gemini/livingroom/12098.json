@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12098",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12098/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating architectural frames/panels are present on the curved wall.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and visually heavy, hindering scene perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "D-shaped room with curved wall and multiple openings offers varied navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Floating frames and inconsistent, poorly defined openings on the curved wall are unrealistic."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Very dark wall texture and strong shadows obscure details and overall readability."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "Scene is quite sparse with only a few furniture pieces in a large space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Main furniture items are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, open floor area with minimal obstacles ensures good navigability."
+    }
+  },
+  "overall_comment": "This D-shaped living room features dark, visually heavy walls and several implausible floating architectural elements, despite offering good traversable space.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

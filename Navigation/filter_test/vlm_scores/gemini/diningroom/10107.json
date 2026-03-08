@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10107",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10107/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Disconnected walls and floating architectural elements make the scene physically implausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on floors and walls are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with internal alcoves and divisions adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Significant architectural inconsistencies with floating and incomplete wall structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and distinct object boundaries contribute to good visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed on surfaces, but the supporting architectural elements are unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide clear paths and ample space for an agent to navigate in the main area."
+    }
+  },
+  "overall_comment": "This dining room scene offers good navigability and visual clarity, but its overall structural plausibility is severely compromised.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10104",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10104/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically grounded and arranged plausibly.",
+  "color_pass": true,
+  "color_reason": "Walls are light, and while the floor is dark and patterned, it is not excessively noisy or dark.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an open partition creates meaningful complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structure is coherent and realistic for a modern dining space."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is well-furnished without feeling overly sparse or cluttered, typical for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically appropriate for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the dining table and in the L-shaped layout for easy navigation."
+    }
+  },
+  "overall_comment": "A well-structured and furnished L-shaped dining room offering good spatial and navigational characteristics.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

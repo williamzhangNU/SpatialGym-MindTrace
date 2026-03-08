@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10604",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10604/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bedding textures are glitchy/intersecting, and dark wall objects are floating and intersecting unrealistically.",
+  "color_pass": false,
+  "color_reason": "One wall features a busy, high-contrast, strongly saturated repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features a curved wall, adding moderate complexity beyond a simple box shape."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure of the room, including its unique curved wall, is consistent and coherent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Glitchy objects and the busy, patterned accent wall significantly hinder visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced distribution of objects, avoiding both extreme sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Severe rendering glitches on the bedding and floating, intersecting objects on the wall reduce realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers a large, unobstructed floor area, allowing for ample movement and turning space."
+    }
+  },
+  "overall_comment": "This bedroom scene features a moderately complex layout but is severely hampered by visual glitches on objects and a distracting patterned wall.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -7,34 +7,34 @@
   "plausibility_pass": true,
   "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are vibrant but do not distract from perceiving the room layout.",
+  "color_reason": "Colors and materials are suitable; floors and walls are moderate in brightness and texture.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a distinct alcove provides good complexity."
+      "reason": "L-shaped alcove and two distinct sleeping/desk zones add good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural elements are physically consistent."
+      "reason": "Architectural elements are consistent and form a plausible room layout."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast make the layout easy to parse."
+      "reason": "Good lighting and contrast allow clear parsing of objects and layout, despite strong shadows."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, furnishing the room without feeling crowded."
+      "reason": "Contains a realistic number of objects without being sparse or overly cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are generally placed logically and physically consistent."
+      "reason": "Furniture placement is mostly logical and semantically appropriate for a bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear and wide pathways are available around the beds and into the alcove."
+      "reason": "Good open floor space around the beds and rug, allowing easy traversal."
     }
   },
-  "overall_comment": "A well-structured L-shaped bedroom with good visual clarity and traversable space, featuring plausibly placed furniture.",
+  "overall_comment": "A well-furnished bedroom with an interesting L-shaped alcove, offering good navigational complexity and clear visual cues.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

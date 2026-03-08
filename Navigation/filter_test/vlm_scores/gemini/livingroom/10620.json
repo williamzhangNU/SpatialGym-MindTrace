@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10620",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10620/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally physically coherent.",
-  "color_pass": true,
-  "color_reason": "Colors and brightness are acceptable; floor pattern is busy but not obscuring.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Doorways are poorly framed and integrated into walls.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a partial internal wall offers good complexity."
+      "reason": "L-shaped room with alcoves and open doorways creates moderate complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are complete and architectural elements are consistent."
+      "score": 3,
+      "reason": "Doors appear as poorly integrated slabs, lacking proper frames within walls."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting and contrast, but busy floor pattern slightly detracts."
+      "score": 6,
+      "reason": "High-contrast checkerboard floor pattern creates visual noise, reducing clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "Furnishings provide a balanced density, neither sparse nor cluttered."
+      "reason": "Moderate amount of furniture and decor, not overly sparse or cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are mostly well-placed, some minor quirks like overlapping rugs."
+      "reason": "Objects are mostly logically placed and arranged for a living room setup."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths support navigation."
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigation."
     }
   },
-  "overall_comment": "A structurally plausible L-shaped living room with balanced object density and good navigability, despite a busy floor pattern.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A living room with an L-shaped layout and moderate object density, but hindered by visually noisy flooring and poor architectural detailing of doorways.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

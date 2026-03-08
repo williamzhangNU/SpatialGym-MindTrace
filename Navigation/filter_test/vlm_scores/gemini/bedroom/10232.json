@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10232",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10232/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and brightness are generally normal, patterns are busy but do not obscure layout.",
+  "plausibility_reason": "All objects and architecture appear physically sound and properly supported.",
+  "color_pass": false,
+  "color_reason": "The floor has a high-contrast, busy checkerboard pattern.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Rectangular room with a distinct low wall creating an alcove, adding moderate complexity."
+      "score": 3,
+      "reason": "Basic rectangular room geometry with minimal architectural features."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent, and the architectural structures are physically consistent."
+      "reason": "Walls are closed and consistent, with no architectural oddities."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "The high-contrast, busy floor pattern reduces overall visual clarity and parsing ease."
+      "score": 5,
+      "reason": "High-contrast checkerboard floor pattern reduces overall visual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced amount of furniture and objects, neither too sparse nor cluttered."
+      "reason": "Moderate amount of furniture and decor for a typical bedroom."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are logically placed, though some items like the fridge are unusual for a bedroom."
+      "reason": "Most objects are well-placed and semantically appropriate for a bedroom."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous floor area and turning space around furniture for navigation."
+      "reason": "Ample open floor space allows for good navigability around furniture."
     }
   },
-  "overall_comment": "A well-furnished bedroom with moderate structural complexity and good traversable space, but a visually busy floor pattern.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A well-structured bedroom with plausible object placement, but the high-contrast floor pattern significantly detracts from visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 3,
     "object_density": 5
   }
 }

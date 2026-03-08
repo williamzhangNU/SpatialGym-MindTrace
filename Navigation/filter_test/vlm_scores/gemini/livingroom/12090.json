@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12090",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12090/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported and semantically plausible in placement.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and visually heavy, approaching black.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room with an angled wall, multiple alcoves, and central obstacles."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are consistent and coherent with no floating structures or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The extremely dark floor reduces visibility of floor-level details and object boundaries against it."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, furnishing the space well without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and items are logically positioned and physically stable within the scene context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable area and clear pathways around the central furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-structured livingroom scene with a moderately complex layout, but featuring an extremely dark floor that impacts visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

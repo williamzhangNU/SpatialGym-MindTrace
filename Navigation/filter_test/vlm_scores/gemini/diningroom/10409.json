@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10409",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10409/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are mostly physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow room with angled walls and an elevated section adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Clear lighting and object definition, but the high-contrast floor pattern can be distracting."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density of dining room furniture."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, suitable for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear and continuous walkable path with adequate space around furniture for navigation."
+    }
+  },
+  "overall_comment": "A long and narrow dining room with a distinctive high-contrast floor, providing a moderately complex but traversable environment.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

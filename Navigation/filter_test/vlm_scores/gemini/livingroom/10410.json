@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10410",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10410/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are generally coherent.",
-  "color_pass": true,
-  "color_reason": "Normal brightness and colors; patterns not distracting.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Transparent floor in main area and incomplete wall structure.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard pattern on floor creates visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Non-rectangular shape with multiple alcoves and doorways."
+      "reason": "Irregular room shape with multiple distinct alcoves."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Coherent walls and doorways; physically consistent architecture."
+      "score": 3,
+      "reason": "Transparent floor and open room boundaries are not plausible."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting, clear object boundaries, easy to parse layout."
+      "score": 6,
+      "reason": "Busy, high-contrast floor texture reduces overall readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of furniture and decorative items."
+      "score": 4,
+      "reason": "Slightly sparse object placement for a living room."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Mostly logical object placement; minor clipping present."
+      "reason": "Objects are logically positioned and physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Large clear central area and unobstructed pathways."
+      "reason": "Wide open areas and clear paths provide good navigability."
     }
   },
-  "overall_comment": "This is a moderately complex living room offering good visual clarity and ample traversable space.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "An irregularly shaped living room with functional furniture, but hindered by an unrealistic transparent floor and open room structure.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 4
   }
 }

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10804",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10804/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment placed on a solid wall with no window; inconsistent door frame construction.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard floor pattern creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular, stepped layout with multiple distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Window dressing on a solid wall and inconsistent door frame design."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern hinders clear perception of the space."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of furniture pieces, creating a balanced, realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture items are logically arranged to create plausible activity zones."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area allows for continuous movement and turning."
+    }
+  },
+  "overall_comment": "A living room with an interesting stepped layout but compromised by architectural inconsistencies and a visually distracting floor pattern.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

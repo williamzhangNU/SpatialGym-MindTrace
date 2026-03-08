@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10423",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10423/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and patterns on walls and floor; not overly dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has an irregular, angled wall, offering more complexity than a basic box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent, walls are closed, and there are no floating structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good overall lighting and distinguishable object boundaries, despite a strong floor shadow."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A balanced number of objects for a bedroom, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Object placement is logical, realistic, and consistent with a typical bedroom setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A spacious and well-arranged bedroom with an interesting irregular layout and good visual clarity.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

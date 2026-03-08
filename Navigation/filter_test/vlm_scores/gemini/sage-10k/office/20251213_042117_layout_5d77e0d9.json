@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "office",
+  "room_topology": "single-room",
+  "scene_id": "20251213_042117_layout_5d77e0d9",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_042117_layout_5d77e0d9/scene_composed.usda",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are neutral and do not interfere with perceiving the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room with no architectural features or complex geometry."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Standard, well-defined rectangular room structure with no architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make objects and layout clear and distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects for an office setting, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are realistically placed, though the desk surface is somewhat disorganized."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for clear paths and easy navigation around furniture."
+    }
+  },
+  "overall_comment": "A plausible and visually clear office scene with good traversable space, despite its simple structural complexity.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

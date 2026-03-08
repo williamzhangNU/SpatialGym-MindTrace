@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10809",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10809/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Structure and objects are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and has high-contrast repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and partition add good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Very dark, high-contrast floor texture reduces clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Adequately furnished for a two-bed room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned, no major inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy navigation."
+    }
+  },
+  "overall_comment": "A uniquely shaped bedroom with two beds and clear traversable paths, though the very dark and patterned floor negatively impacts visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

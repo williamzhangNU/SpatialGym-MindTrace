@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10644",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10644/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "All objects are grounded, and architectural structures are coherent.",
   "color_pass": true,
-  "color_reason": "Colors and materials have normal brightness and do not distract from the layout.",
+  "color_reason": "Walls and floors have moderate brightness and simple patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Multiple openings and distinct furniture provide moderate spatial complexity."
+      "reason": "Multiple doorways and floor pattern create meaningful spatial variation."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "All architectural elements are consistent and well-formed."
+      "score": 7,
+      "reason": "Walls are consistent, but the arrangement of multiple doors is unconventional."
     },
     "visual_clarity": {
-      "score": 9,
-      "reason": "Good lighting and clear color contrast make the layout easy to parse."
+      "score": 8,
+      "reason": "Clear lighting and distinct object colors make the scene easily parsable."
     },
     "object_density": {
       "score": 5,
-      "reason": "Objects are well-spaced, creating a balanced and realistic density."
+      "reason": "A balanced number of objects, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "All objects are appropriately placed and grounded, contributing to a realistic setup."
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the room."
     },
     "traversable_space": {
-      "score": 9,
-      "reason": "Wide open floor area provides ample space for movement and turning."
+      "score": 8,
+      "reason": "Ample open floor space provides clear pathways and turning room."
     }
   },
-  "overall_comment": "A well-lit and structurally sound living room with moderate complexity and good traversability.",
-  "avg_score_higher": 8.75,
+  "overall_comment": "A functionally arranged living room with good navigability, featuring some unique architectural choices.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

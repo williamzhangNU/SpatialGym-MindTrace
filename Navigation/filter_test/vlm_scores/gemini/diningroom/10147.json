@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10147",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10147/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or major architectural inconsistencies observed.",
+  "color_pass": true,
+  "color_reason": "Floor pattern is somewhat busy but not excessively high-contrast or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room, complexity mostly from furniture placement and single doorway."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls, floor, and doorway are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the layout clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a dining room, with minor awkward placements near walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable area and sufficient space for an agent to maneuver around furniture."
+    }
+  },
+  "overall_comment": "A well-lit dining room with a plausible layout and moderate object density, offering good traversability for navigation tasks.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

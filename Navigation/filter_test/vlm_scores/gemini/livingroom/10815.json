@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10815",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10815/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several small objects and a tall pillar are floating above the floor.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, subtle wall texture, and acceptable floor pattern contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple wall angles and a central rug defining space."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and openings are typical for a room structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Bright, uniform lighting and good contrast make objects and layout clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of furnishings, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several small objects and a pillar appear to be floating or unsupported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area with ample space around furniture for navigation."
+    }
+  },
+  "overall_comment": "A living room with an interesting architectural shape and clear visuals, but marred by several floating objects.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

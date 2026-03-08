@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10233",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10233/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible and coherent.",
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are normal brightness; no distracting patterns or harsh schemes.",
+  "color_reason": "Colors are moderate, and textures are not overly busy or high-contrast.",
   "scores": {
     "structural_complexity": {
-      "score": 6,
-      "reason": "Rectangular room with two large beds creating moderate navigational complexity."
+      "score": 7,
+      "reason": "Rectangular room with multiple large furniture items creating distinct zones."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent, no floating elements, and architecture is consistent."
+      "reason": "Walls are coherent, and no floating architectural elements are observed."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear contrast make objects and layout easily distinguishable."
+      "reason": "Good lighting, clear object boundaries, and moderate colors aid visibility."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Realistic density for a two-bed bedroom, neither sparse nor overly cluttered."
+      "score": 6,
+      "reason": "Multiple large furniture pieces are present, but adequate open space remains."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent within the bedroom."
+      "score": 7,
+      "reason": "Beds are very close, and some rugs slightly overlap/clip, but overall placement is logical."
     },
     "traversable_space": {
-      "score": 9,
-      "reason": "Ample open floor space and clear pathways for easy agent navigation."
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture allow for good navigation."
     }
   },
-  "overall_comment": "A well-furnished and plausible bedroom scene with good navigability and visual clarity.",
-  "avg_score_higher": 8.5,
+  "overall_comment": "A spacious bedroom scene with two beds and a mix of traditional and abstract decor, offering good navigability.",
+  "avg_score_higher": 8.0,
   "difficulty": {
-    "structural_complexity": 6,
-    "object_density": 5
+    "structural_complexity": 7,
+    "object_density": 6
   }
 }

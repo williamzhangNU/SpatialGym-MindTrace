@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10412",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10412/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural elements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast hexagonal floor pattern and strong shadow patterns create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove and a jogged wall for the door."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong directional light, harsh shadows, and busy floor pattern reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced furniture density for a typical bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically consistent for the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "A reasonably furnished bedroom with good traversability, but the floor's high-contrast pattern and harsh shadows impact visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10061",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10061/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Large central block is floating, and the bed clips into a shelf.",
-  "color_pass": true,
-  "color_reason": "Colors and brightness are acceptable; floor pattern is busy but clear.",
+  "plausibility_reason": "Floating pillows and blanket on the bed, and an out-of-place toilet fixture.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Angled wall and large central block create non-trivial paths and occlusions."
+      "reason": "Irregular room shape with an angled wall and a prominent central platform/rug."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "The prominent central white block is a large floating architectural element."
+      "score": 8,
+      "reason": "Architectural structures are coherent and physically consistent, despite the unusual shape."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast allow for clear perception of objects and layout."
+      "score": 6,
+      "reason": "High-contrast, busy floor pattern reduces overall visual clarity and parsing."
     },
     "object_density": {
       "score": 5,
-      "reason": "A moderate number of objects are arranged around the room's perimeter."
+      "reason": "Reasonable amount of furniture provides a balanced and realistic density."
     },
     "object_plausibility": {
       "score": 3,
-      "reason": "The central floating block is implausible, and the bed clips into a shelf."
+      "reason": "Floating objects on the bed and an unrealistic toilet fixture in a bedroom."
     },
     "traversable_space": {
-      "score": 5,
-      "reason": "The large central block significantly obstructs the main traversable floor area."
+      "score": 7,
+      "reason": "Large clear central area, but perimeter has some tight spots around furniture."
     }
   },
-  "overall_comment": "A bedroom scene with moderate complexity, but severely impacted by an implausible large floating central object.",
-  "avg_score_higher": 4.75,
+  "overall_comment": "This bedroom scene features an irregular layout and reasonable object density, but suffers from floating objects, an unrealistic toilet fixture, and a visually noisy floor pattern.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

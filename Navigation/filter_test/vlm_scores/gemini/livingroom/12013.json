@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12013",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12013/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Structure and object placement are plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shape and multiple doors provide good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent and consistent for a living room."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but busy floor pattern slightly reduces clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "A bit sparse with large empty floor areas."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Wide open paths and ample turning room."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped living room with good traversable space but a visually noisy floor.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

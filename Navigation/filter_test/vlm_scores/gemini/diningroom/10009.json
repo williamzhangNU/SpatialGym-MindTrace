@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10009",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10009/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure is coherent, and objects are placed on surfaces without floating or unrealistic intersections.",
-  "color_pass": true,
-  "color_reason": "Colors are generally well-balanced with good contrast, and textures do not interfere with perceiving the layout.",
+  "plausibility_reason": "All objects and structures are physically coherent and stable.",
+  "color_pass": false,
+  "color_reason": "Lower walls are very dark, visually heavy, and have busy repeating patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The room has a non-rectangular, stepped layout with varying widths, providing moderate complexity."
+      "reason": "Non-rectangular, elongated layout with multiple recesses and turns."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are fully enclosed and consistent, forming a structurally plausible, albeit irregularly shaped, interior."
+      "reason": "Walls and architecture are coherent with no floating elements."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good, even lighting and clear distinctions between surfaces make the scene highly readable."
+      "score": 6,
+      "reason": "Dark, textured lower walls reduce overall readability and hide some objects."
     },
     "object_density": {
-      "score": 5,
-      "reason": "The scene has a balanced object density, with a central furniture arrangement and sufficient open space."
+      "score": 7,
+      "reason": "Numerous chairs, a long table, and various items create a somewhat cluttered feel."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Most objects are logically placed, though the use of office chairs in a 'diningroom' context is a minor semantic inconsistency."
+      "reason": "Objects are logically placed but the overall setup is more like a conference room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The layout provides ample continuous floor space and room for movement around the furniture, ensuring good navigability."
+      "reason": "Clear, continuous pathways exist around the central table and along room perimeter."
     }
   },
-  "overall_comment": "This scene presents an irregularly shaped room with a long table suitable for dining or conferencing. It offers good structural complexity and traversable space, making it a viable environment for navigation benchmarks.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This scene features a long, complex layout with dense object placement, but suffers from visually heavy wall textures.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 7
   }
 }

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12136",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12136/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, low-contrast floor tiles, and simple wall colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple openings and furniture creating distinct paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural openings are realistically placed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and moderate color scheme."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture without feeling sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed, but one desk item is semantically unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with good space around furniture for movement."
+    }
+  },
+  "overall_comment": "A well-lit and structurally plausible living room scene with realistic object density and good traversable space.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

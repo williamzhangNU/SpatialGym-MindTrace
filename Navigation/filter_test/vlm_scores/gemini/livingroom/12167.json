@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12167",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12167/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several decorative plants are floating or clipping into walls and furniture.",
+  "color_pass": false,
+  "color_reason": "Floor features high-contrast repeating patterns and very busy, abstract textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a prominent central counter, creating good navigational paths and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the overall architectural structure appears plausible."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Very busy and high-contrast floor pattern, combined with unusual rug shapes, reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good, realistic density with various furniture and decorative items without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most furniture is well-placed, but several plants are floating or clipping into walls/other objects."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture, providing good navigability."
+    }
+  },
+  "overall_comment": "A living room with an interesting L-shaped layout and moderate object density, but suffers from visually distracting floor patterns and several floating/clipping objects.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

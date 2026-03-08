@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10830",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10830/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible with no obvious floating or impossible geometry.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern that creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with a slight recess and several pieces of furniture adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent, walls are closed, and no floating structures are present."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The busy, high-contrast floor pattern severely detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A realistic and balanced number of objects for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally logically placed, though the bed's mattress texture is somewhat unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and sufficient space for an agent to navigate around obstacles."
+    }
+  },
+  "overall_comment": "A reasonably laid out bedroom with good traversable space, but a visually noisy floor pattern compromises clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 6
+  }
+}

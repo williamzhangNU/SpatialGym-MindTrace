@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10221",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10221/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and materials are suitable for navigation, not too dark or distracting.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Object embedded in nightstand; bed blanket and pillows have unrealistic forms.",
+  "color_pass": false,
+  "color_reason": "High-contrast, repeating hexagonal floor pattern and busy rug pattern create visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Room features an alcove and slight irregularities, offering moderate complexity."
+      "reason": "Room features an alcove and L-shaped sections, providing moderate complexity beyond a simple box."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent and closed; architectural structures are physically consistent."
+      "reason": "Walls and architectural elements are coherent and physically consistent throughout the scene."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and clear contrast make the layout and objects easy to distinguish."
+      "score": 4,
+      "reason": "Extremely busy and high-contrast floor and rug patterns significantly reduce scene readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, providing a realistic density without clutter."
+      "reason": "The scene has a balanced number of objects, neither too sparse nor overly cluttered for a bedroom."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically placed; some minor placements are unconventional but not impossible."
+      "score": 6,
+      "reason": "Most objects are logically placed, but the distorted bed linen and an embedded object reduce realism."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area and clear paths allow for good navigability."
+      "reason": "Ample continuous floor area and turning space are available, allowing good navigability."
     }
   },
-  "overall_comment": "A clearly lit bedroom scene with a distinct floor pattern and functional furniture arrangement.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A structurally sound bedroom with good traversable space, but visual clutter from floor patterns and minor object implausibilities are notable.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

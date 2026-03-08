@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10422",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10422/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies.",
+  "color_pass": false,
+  "color_reason": "Accent wall features high-contrast, saturated, and busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no complex geometry."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, no floating or impossible structures."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy accent wall reduces clarity, making some objects harder to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are realistically placed and consistent with a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space for easy navigation around furniture."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with clear pathways, though the accent wall's strong pattern could be distracting.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

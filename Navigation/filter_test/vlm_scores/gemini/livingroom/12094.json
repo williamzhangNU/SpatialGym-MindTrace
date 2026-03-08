@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12094",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12094/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects (shelves, wall panels) are visibly floating or unsupported.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy hexagonal pattern that is visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Includes several architectural recesses and openings, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Contains floating wall elements and basic, undefined architectural openings."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but the high-contrast floor pattern creates visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Well-balanced with a realistic amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most furniture is logically placed, but several objects are floating without support."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths allow for easy navigation."
+    }
+  },
+  "overall_comment": "A living room with a functional layout but compromised by floating elements and a distracting floor pattern.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

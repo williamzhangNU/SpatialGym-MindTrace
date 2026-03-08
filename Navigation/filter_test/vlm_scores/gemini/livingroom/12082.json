@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12082",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12082/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually busy and heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and multiple distinct alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped architecture with integrated doors and windows."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces and decor items for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is arranged logically for a living room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy navigation."
+    }
+  },
+  "overall_comment": "A structurally interesting living room with plausible object placement, but the checkerboard floor strongly impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

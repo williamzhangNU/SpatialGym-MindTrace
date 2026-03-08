@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10000",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10000/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "All furniture is supported by the floor, and architectural elements are consistent.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Many objects are severely distorted, clipped into walls, or floating unnaturally.",
   "color_pass": true,
-  "color_reason": "Floor and wall colors are muted, and brighter objects do not obscure the room layout.",
+  "color_reason": "Floor and wall colors are moderate, and overall scene brightness is good.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "The room features two beds and a desk, creating distinct zones and pathways, making it more complex than a simple box."
+      "score": 3,
+      "reason": "Simple rectangular room geometry with minimal architectural variations."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "The architectural structure of the room is entirely coherent and realistic with no visible flaws."
+      "score": 7,
+      "reason": "Room architecture is coherent, but several objects inconsistently clip into walls."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Lighting is good, and while some colors are vibrant, object boundaries and the overall layout are easy to discern."
+      "score": 7,
+      "reason": "Good lighting and generally distinguishable object boundaries despite some busy patterns."
     },
     "object_density": {
-      "score": 6,
-      "reason": "The room has a balanced number of objects for a bedroom, neither sparse nor overly cluttered."
+      "score": 5,
+      "reason": "A balanced number of furniture pieces, not overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are placed logically within the bedroom context, with no clear physical inconsistencies."
+      "score": 2,
+      "reason": "Extremely distorted bedding, clipped objects, and floating items significantly reduce realism."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The arrangement of furniture allows for continuous and ample clear pathways for an agent to traverse the room."
+      "reason": "Ample continuous floor area and turning space are available for navigation."
     }
   },
-  "overall_comment": "This bedroom scene offers a moderately complex layout with good traversable space and generally clear visuals, making it suitable for navigation benchmarks. The use of vibrant colors for some objects adds visual interest without hindering clarity.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "A structurally simple bedroom scene marred by highly unrealistic and distorted object representations.",
+  "avg_score_higher": 6.0,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 6
+    "structural_complexity": 3,
+    "object_density": 5
   }
 }

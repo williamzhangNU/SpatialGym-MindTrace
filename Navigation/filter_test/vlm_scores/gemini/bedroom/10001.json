@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10001",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10001/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically coherent.",
-  "color_pass": true,
-  "color_reason": "Colors are normal brightness and patterns do not strongly distract.",
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast, busy hexagonal pattern creating visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape with an angled wall adds good complexity."
+      "reason": "Non-rectangular room shape with an angled wall and a small alcove."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and realistic."
+      "reason": "Walls are coherent, but generic blank 'windows' and mid-wall texture change reduce realism."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, easy to visually parse overall."
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern creates significant visual noise."
     },
     "object_density": {
       "score": 5,
-      "reason": "A realistic and balanced number of objects for a bedroom."
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are mostly logically placed, except for one unusual item."
+      "score": 6,
+      "reason": "Most objects are logical, but the 'mailbox' object is semantically out of place."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways for navigation."
+      "reason": "Ample open floor space and clear paths for navigation."
     }
   },
-  "overall_comment": "A structurally complex bedroom with a realistic object density and good traversable space.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "The bedroom features a geometrically complex layout with moderate object density, but its busy floor pattern and some unusual object choices detract from visual clarity and realism.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

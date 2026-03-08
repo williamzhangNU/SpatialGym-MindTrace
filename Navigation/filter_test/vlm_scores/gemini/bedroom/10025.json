@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10025",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10025/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "plausibility_reason": "Scene structure and object placement are generally plausible.",
   "color_pass": false,
-  "color_reason": "Very dark walls and strong colors reduce visibility in some areas.",
+  "color_reason": "Walls are extremely dark, visually heavy, and have a busy, repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Features a curved wall and an alcove, adding moderate complexity."
+      "reason": "Curved wall and slight alcoves create moderate complexity beyond a simple box."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural structure is coherent and realistic despite the unusual curved wall."
+      "reason": "Walls form a coherent space; curved geometry is unusual but physically consistent."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Dark walls absorb light and reduce visibility in corners, hindering clarity."
+      "reason": "Dark, heavily textured walls reduce overall clarity and depth perception in parts of the room."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic number of objects, neither too sparse nor too cluttered."
+      "reason": "Balanced number of objects for a functional bedroom, neither sparse nor cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed for a bedroom, with minor visual inconsistencies."
+      "reason": "Most objects are logically placed, though the bed is very flush with the curved wall."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Generous open floor area allows for easy and continuous navigation."
+      "reason": "Large clear floor area in the center provides ample space for movement and turning."
     }
   },
-  "overall_comment": "This bedroom scene features an interesting architectural layout and balanced object density, but its dark walls impact visual clarity.",
+  "overall_comment": "A bedroom with a unique curved wall and functional layout, but with visually challenging dark and textured walls.",
   "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,

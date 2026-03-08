@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10240",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10240/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "All objects are supported, and architectural elements are coherent.",
+  "plausibility_reason": "All objects are supported, and the architectural structure is consistent.",
   "color_pass": false,
-  "color_reason": "The central rug has extremely bright, chaotic, and distracting patterns.",
+  "color_reason": "The central rug features extremely busy, high-contrast, and saturated patterns creating strong visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with an alcove offers moderate spatial variation."
+      "reason": "Mostly rectangular room with an L-shaped entrance alcove, adding moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls, door, and alcove form a coherent and realistic room structure."
+      "reason": "Walls are continuous and coherent, forming a structurally sound and realistic room layout."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "The extremely bright and chaotic central rug detracts significantly from readability."
+      "reason": "The highly saturated and patterned rug significantly reduces overall visual clarity and parsing."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene contains a realistic and balanced amount of furniture."
+      "reason": "A balanced number of objects for a bedroom, neither too sparse nor cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Furniture and objects are logically arranged, no major inconsistencies."
+      "reason": "Objects are logically placed and physically consistent, adhering to bedroom conventions."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Large open floor area and clear paths ensure easy navigation."
+      "reason": "Sufficient open floor area and clear pathways ensure good navigability around furniture."
     }
   },
-  "overall_comment": "A structurally sound bedroom with good navigation potential, but compromised visual clarity due to a highly distracting floor pattern.",
+  "overall_comment": "This bedroom scene features a plausible layout and object placement, but its visual clarity is significantly hampered by an overly busy and colorful rug.",
   "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,

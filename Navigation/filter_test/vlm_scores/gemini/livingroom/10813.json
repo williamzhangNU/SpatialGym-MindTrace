@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10813",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10813/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct functional zones and multiple doorways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, architecture is consistent, no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit scene with distinguishable object boundaries and good contrast."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furniture pieces, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed, but some decorative objects appear generic or slightly intersecting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped living room with plausible furniture arrangement, but a busy floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

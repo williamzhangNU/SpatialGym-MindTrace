@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10611",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10611/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Missing floor geometry and floating wall element observed.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern and highly saturated table color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has a significant alcove and large central block creating varied paths."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Large floor void and floating panel are major architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern and bright table color reduce visual ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, neither too sparse nor cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally plausible, but a large abstract block and floating panel are unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate open floor and turning space, despite a large central obstacle."
+    }
+  },
+  "overall_comment": "A dining room scene with decent object density and layout complexity, but significant structural implausibilities and distracting visual elements.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

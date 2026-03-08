@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12089",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12089/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All structures and objects are physically coherent and realistically placed.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, high-contrast, and busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct zones offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are consistently constructed and realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, dark floor pattern detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and decor."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically arranged and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Spacious layout with clear paths for agent movement."
+    }
+  },
+  "overall_comment": "A structurally sound living room with a spacious L-shaped layout, though the busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "sage-10k",
+  "room_type": "warehouse",
+  "room_topology": "single-room",
+  "scene_id": "20251213_044801_layout_575a4fb6",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/SAGE-10k/scenes/20251213_044801_layout_575a4fb6/scene_composed.usda",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are normal brightness and contrast, not distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with perimeter objects creating defined pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast facilitate clear perception of layout and objects."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Objects are dense along walls, but the central area remains open and balanced."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logical in placement, though some items are unusual for a warehouse."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample continuous floor area and wide pathways for easy navigation."
+    }
+  },
+  "overall_comment": "A functional warehouse/workshop scene providing clear navigation paths with moderate complexity.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

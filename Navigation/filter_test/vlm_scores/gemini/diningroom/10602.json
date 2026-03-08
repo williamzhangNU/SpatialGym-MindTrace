@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10602",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10602/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Scene contains office furniture and mailboxes, highly implausible for a diningroom.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple materials on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an internal dividing wall adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent with no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced amount of furniture for the room size."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Desk, office chair, and mailboxes are semantically implausible for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open pathways and ample turning space around furniture."
+    }
+  },
+  "overall_comment": "This scene has a well-defined layout and good visual clarity but is semantically misaligned with its 'diningroom' label due to unsuitable objects.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

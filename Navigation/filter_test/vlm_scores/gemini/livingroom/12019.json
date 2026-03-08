@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12019",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12019/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible and coherent.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, neutral colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a significant deep alcove creates several turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the overall L-shaped layout with an alcove is structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clean lighting and distinct neutral colors provide good visual separation of elements."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, creating a realistic, furnished but not cluttered living space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the room's layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the L-shaped area and alcove allows for easy navigation."
+    }
+  },
+  "overall_comment": "A well-defined L-shaped living room with a deep alcove, featuring moderate object density and good visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

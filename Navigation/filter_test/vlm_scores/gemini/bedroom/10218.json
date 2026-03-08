@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10218",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10218/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "All objects are supported, and the architectural structure is coherent.",
-  "color_pass": true,
-  "color_reason": "Brightness is normal, and colors/patterns do not obscure the room layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating monitor and unrealistic wall-mounted structures are present.",
+  "color_pass": false,
+  "color_reason": "The floor has a high-contrast, visually busy checkerboard pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a raised platform and alcove, offering moderate complexity."
+      "reason": "L-shaped room with an additional cutout adds moderate complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are complete and coherent; the raised platform is a plausible architectural feature."
+      "score": 6,
+      "reason": "Unusual room shape and overly simplistic architectural elements like the wall rectangle and 'curtains'."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Lighting is good, but busy floor patterns and high saturation on objects can be distracting."
+      "score": 5,
+      "reason": "High-contrast, busy floor pattern and somewhat garish object colors reduce clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "A reasonable number of furnishings; the room is well-furnished without being cluttered."
+      "reason": "Contains essential bedroom furniture, filling the space adequately without feeling crowded."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "All objects are logically placed and physically consistent within the bedroom context."
+      "score": 4,
+      "reason": "Floating monitor, unrealistic wall-mounted structures, and unusual decorative objects."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample clear floor area, especially around the beds and in the main section of the room, allowing good navigation."
+      "reason": "Ample clear floor area around furniture allows for good movement despite the L-shaped layout."
     }
   },
-  "overall_comment": "This bedroom offers moderate structural complexity and good navigability, though some visual elements are quite busy.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A moderately complex bedroom scene with two beds, featuring an L-shaped layout but hampered by visually busy textures and several implausible object details.",
+  "avg_score_higher": 5.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

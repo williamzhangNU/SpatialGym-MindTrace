@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10828",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10828/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating or intersect other surfaces unrealistically.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove for the bed and a distinct doorway."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements like walls and openings are coherent and consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene layout clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Numerous objects are floating above surfaces or intersecting other objects/walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom with good visual clarity, but hampered by numerous unrealistic object placements.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

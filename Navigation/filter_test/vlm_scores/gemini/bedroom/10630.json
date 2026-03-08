@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10630",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10630/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall-mounted structure and stylized, flat objects on the bed are unrealistic.",
+  "color_pass": false,
+  "color_reason": "Walls are too dark and visually heavy, and the floor has a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Room geometry is a simple rectangle with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A floating, wall-mounted structure without a window severely reduces architectural realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark walls and a busy floor texture diminish overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Object density is balanced for a bedroom, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are logically placed, but the stylized, flat items on the bed lack realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers ample continuous walkable area and sufficient turning space around furniture."
+    }
+  },
+  "overall_comment": "This bedroom scene features a simple layout with adequate navigation space, but suffers from dark colors, a busy floor, and several visually implausible elements.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

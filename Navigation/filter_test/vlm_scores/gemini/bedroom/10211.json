@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10211",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10211/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "No obvious physical impossibilities or architectural flaws observed.",
-  "color_pass": true,
-  "color_reason": "Colors are varied but do not hinder perception of room layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large vertical panel between beds is unsupported and intersects other bed frame.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy patterns on floor and walls create visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape and distinct zones create moderate complexity."
+      "reason": "Room has an irregular shape with a dividing structure, offering good complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent, and the room structure is physically sound."
+      "score": 3,
+      "reason": "The tall, thin panel acting as a divider between beds is unsupported and intersects a bed."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, objects and layout are clearly distinguishable."
+      "score": 4,
+      "reason": "Busy, high-contrast floor and wall patterns make the layout difficult to parse."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced amount of furniture, not too sparse or overly cluttered."
+      "score": 6,
+      "reason": "A good number of objects provides a realistic density without being overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are mostly logically placed, though some arrangements are unconventional."
+      "score": 4,
+      "reason": "The large dividing panel significantly intersects one bed, reducing realism."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space allows for continuous and clear navigation paths."
+      "reason": "Ample open floor area and clear pathways allow for good traversability."
     }
   },
-  "overall_comment": "A well-lit bedroom with an irregular layout and distinct sleeping zones, offering clear navigation paths.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "This bedroom scene features a varied layout and object density but suffers from structural implausibility and visually distracting patterns.",
+  "avg_score_higher": 4.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

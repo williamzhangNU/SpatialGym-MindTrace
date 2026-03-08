@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10247",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10247/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No clear physical impossibilities or floating objects observed.",
+  "color_pass": false,
+  "color_reason": "Very busy and high-contrast patterned wall creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room with a curved wall adds meaningful spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural design is generally plausible despite being unusual."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast patterned wall and patterned floor reduce overall scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, providing a balanced and not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, though minor clipping and ambiguous wall elements exist."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor area and turning space are available for an agent."
+    }
+  },
+  "overall_comment": "This bedroom features an interesting curved architectural design but is visually challenged by a very busy, high-contrast patterned wall.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

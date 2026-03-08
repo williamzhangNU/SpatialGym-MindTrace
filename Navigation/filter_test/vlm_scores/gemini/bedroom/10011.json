@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10011",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10011/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
   "color_pass": false,
-  "color_reason": "The floor is extremely dark, making the room layout difficult to discern.",
+  "color_reason": "Floor is extremely dark, making visual perception difficult.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a diagonal wall provides moderate complexity and occlusions."
+      "reason": "L-shaped room with an angled wall provides good complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Architectural structures are consistent and walls are coherent, depicting a plausible room."
+      "score": 9,
+      "reason": "Walls are coherent, and the irregular room shape is architecturally plausible."
     },
     "visual_clarity": {
-      "score": 5,
-      "reason": "Extremely dark floor reduces clarity and makes parsing the full layout challenging."
+      "score": 4,
+      "reason": "Extremely dark floor significantly reduces clarity and makes object boundaries difficult to perceive."
     },
     "object_density": {
-      "score": 6,
-      "reason": "A balanced number of objects, neither too sparse nor excessively cluttered."
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and objects, neither sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and semantically appropriate for a bedroom scene."
+      "score": 9,
+      "reason": "Objects are logically placed for a bedroom and appear physically consistent."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways for easy navigation."
+      "reason": "Ample clear floor area provides good space for navigation and turns."
     }
   },
-  "overall_comment": "A plausibly designed L-shaped bedroom, but its extremely dark floor significantly impedes visual clarity and layout perception for navigation.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A structurally plausible bedroom scene with good object placement, but the dark floor heavily impacts visual clarity.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

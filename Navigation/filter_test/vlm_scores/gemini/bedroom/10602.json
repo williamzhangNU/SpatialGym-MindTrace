@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10602",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10602/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects clip into walls and other furniture unrealistically.",
+  "color_pass": true,
+  "color_reason": "Walls and floors have moderate brightness and simple, subtle patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room; furniture adds minimal navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Main architectural structure is coherent with no impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous objects clip into walls or other furniture; secondary furniture arrangement is haphazard."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area in the center provides ample turning and pathing space."
+    }
+  },
+  "overall_comment": "A moderately furnished bedroom with good traversable space, but significant object clipping and placement issues.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

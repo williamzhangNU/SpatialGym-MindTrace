@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10635",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10635/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded, and the architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Walls have a busy and detailed texture creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, somewhat irregular rectangular shape with alcoves provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent and plausible with no obvious inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object clarity, but busy wall texture slightly reduces overall visual ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable amount of furniture for a bedroom, leaving sufficient open space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center allows for clear and unhindered navigation."
+    }
+  },
+  "overall_comment": "A long, plausibly furnished bedroom with good open space, though its wall textures are quite busy.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

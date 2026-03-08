@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10073",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10073/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Floating overhead fixture and objects clipping into walls.",
-  "color_pass": true,
-  "color_reason": "Normal brightness and distinct colors.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern.",
   "scores": {
     "structural_complexity": {
-      "score": 4,
-      "reason": "Basic rectangular room with simple geometry."
+      "score": 7,
+      "reason": "Rectangular room, but varied furniture placement creates moderate complexity and occlusions."
     },
     "structural_plausibility": {
-      "score": 6,
-      "reason": "Floating fixture and some objects clipping into architectural elements."
+      "score": 8,
+      "reason": "Walls and architectural elements are coherent and physically consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Bright lighting and distinct object boundaries, clear layout."
+      "score": 6,
+      "reason": "High-contrast floor pattern somewhat reduces overall visual clarity."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Reasonably furnished, not too sparse or cluttered."
+      "score": 6,
+      "reason": "Good balance of furniture and decorative items, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 5,
-      "reason": "Multiple objects are floating or clipping into geometry."
+      "score": 6,
+      "reason": "Most primary furniture is logically placed, but some auxiliary objects are unusual for a dining room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear pathways around furniture allow good movement."
+      "reason": "Ample space for an agent to navigate around furniture and through the room."
     }
   },
-  "overall_comment": "A basic dining room with clear visual elements but several object placement and architectural inconsistencies.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A moderately complex dining room scene with generally plausible structure, but visually challenging due to its high-contrast floor pattern.",
+  "avg_score_higher": 7.0,
   "difficulty": {
-    "structural_complexity": 4,
-    "object_density": 5
+    "structural_complexity": 7,
+    "object_density": 6
   }
 }

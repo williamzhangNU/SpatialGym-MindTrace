@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10002",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10002/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Abstract, flat representations of windows are architecturally implausible.",
+  "plausibility_reason": "Contains implausible holes in the floor and ambiguous window/wall treatments.",
   "color_pass": true,
-  "color_reason": "Colors are well-balanced and do not hinder layout perception.",
+  "color_reason": "Moderate floor and wall colors and textures ensure clear perception of layout.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Non-rectangular room shape with a curved wall adds moderate complexity."
+      "reason": "Varied room geometry with a curved wall, angled sections, and floor elements."
     },
     "structural_plausibility": {
       "score": 3,
-      "reason": "Highly abstract and unrealistic window representations diminish architectural realism."
+      "reason": "Implausible holes in the floor and non-functional, ambiguous window structures."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object separation make the layout easy to parse."
+      "reason": "Bright, balanced lighting and good contrast make objects and layout distinct."
     },
     "object_density": {
-      "score": 3,
-      "reason": "The room contains very few pieces of furniture and feels sparse."
+      "score": 4,
+      "reason": "Relatively sparse furnishing with a bed, small table, and minimal decor."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Main furniture is logically placed, but abstract floor markings are unusual."
+      "score": 5,
+      "reason": "Basic furniture placement is logical, but floor holes and window representations are unrealistic."
     },
     "traversable_space": {
-      "score": 9,
-      "reason": "Large open floor area provides excellent space for navigation."
+      "score": 8,
+      "reason": "Large, continuous open floor area with wide pathways for easy agent movement."
     }
   },
-  "overall_comment": "This bedroom features an unusual room shape and minimalist furniture, but suffers from unrealistic architectural details.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "This bedroom scene features an unusual architectural layout with good visual clarity, but suffers from significant plausibility issues due to floor holes and ambiguous window elements.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 3
+    "object_density": 4
   }
 }

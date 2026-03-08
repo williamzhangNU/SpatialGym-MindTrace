@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12143",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12143/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural inconsistencies with multiple openings leading to an external void.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and a low-contrast floor pattern are easy to perceive.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Elongated, narrow room with basic layout and multiple open doorways."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Multiple openings lead to an external void; room shape is implausibly narrow."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make objects and layout clear."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Sparse object count leaves large sections of the elongated room empty."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, but the overall arrangement is linear."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Extremely narrow room limits turning and movement space for an agent."
+    }
+  },
+  "overall_comment": "A highly elongated and narrow living room featuring several architectural implausibilities and sparse object distribution.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 4
+  }
+}

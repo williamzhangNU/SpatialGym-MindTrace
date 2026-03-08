@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12000",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12000/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features a highly saturated, high-contrast, and busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and multiple openings creates good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent, though the curved wall is an unconventional design choice."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The highly patterned and saturated wall significantly reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, providing a balanced sense of furnishing without clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but some wall elements like the 'TV' are very abstract."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for easy agent movement throughout the room."
+    }
+  },
+  "overall_comment": "This living room features an interesting L-shaped and curved layout with good navigability, but its visual clarity is significantly compromised by a busy wall pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

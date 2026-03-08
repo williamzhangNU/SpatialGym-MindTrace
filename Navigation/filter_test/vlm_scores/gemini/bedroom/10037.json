@@ -5,36 +5,36 @@
   "scene_id": "bedroom/10037",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10037/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements are physically and semantically plausible with no floating or intersecting elements.",
+  "plausibility_reason": "All objects are grounded and architecture is coherent.",
   "color_pass": false,
-  "color_reason": "Significant portions of the floor near the walls are extremely dark, making the layout and details hard to perceive in those areas.",
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped layout with distinct zones and a partial wall creates meaningful navigational complexity beyond a simple box room."
+      "reason": "L-shaped layout with an alcove for the bed adds moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The architectural elements are coherent, walls are closed, and structures are physically consistent and believable."
+      "reason": "Walls are complete and coherent, and architectural elements are consistent."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Even lighting is present, but the extremely dark floor sections severely hinder detail perception and layout understanding in those areas."
+      "reason": "The high-contrast checkerboard floor pattern reduces overall visual clarity."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene features a realistic and balanced number of furniture pieces and decorative items, avoiding both sparseness and excessive clutter."
+      "reason": "Moderate number of essential bedroom objects, not overly sparse or cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "All objects are appropriate for a bedroom context and are placed in logical, physically consistent, and semantically realistic positions."
+      "reason": "All objects are appropriately placed and grounded, fitting the bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "The L-shaped design provides a continuous walkable area with ample space around furniture and sufficient room for navigation and turns."
+      "reason": "Ample open floor space allows for easy movement and turning."
     }
   },
-  "overall_comment": "This bedroom scene features a moderately complex L-shaped layout with plausible furniture arrangement. However, the use of very dark floor areas significantly reduces visual clarity in certain parts of the room.",
+  "overall_comment": "A well-laid-out L-shaped bedroom with plausible object placement, though the high-contrast floor pattern is a significant visual distraction.",
   "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,

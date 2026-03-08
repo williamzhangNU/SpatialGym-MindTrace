@@ -5,37 +5,37 @@
   "scene_id": "diningroom/10062",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10062/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and materials are suitable for navigation.",
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast repeating pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Moderate complexity with a long counter, door, and slight alcove."
+      "reason": "Room features a long counter and a central table creating distinct areas and pathways."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Coherent walls, no floating objects, and consistent architecture."
+      "reason": "Architectural elements like walls, door, and window are consistent and coherent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, making scene elements distinguishable."
+      "score": 6,
+      "reason": "High-contrast floor pattern reduces overall visual readability of the space."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced object count, neither too sparse nor overly cluttered."
+      "reason": "The scene has a balanced and realistic amount of furniture for its size."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent for a dining area."
+      "score": 7,
+      "reason": "Objects are logically placed, although chair mix and long bar are somewhat unconventional."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample walkable space and turning room around the main furniture."
+      "reason": "Ample continuous floor area and space around the furniture for clear navigation."
     }
   },
-  "overall_comment": "A well-appointed dining room offering good navigational challenge and visual clarity.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "A plausible multi-functional dining room with good navigability, but a busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

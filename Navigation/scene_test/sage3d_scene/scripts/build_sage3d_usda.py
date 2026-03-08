@@ -24,6 +24,58 @@ BUILDER_SCRIPT = REPO_DIR / "Code/benchmark/scene_data/sage3d_usda_builder.py"
 TEMPLATE = REPO_DIR / "Data/template.usda"
 
 
+def parse_scene_id(scene_dir: Path) -> str:
+    numeric_usdz = sorted([p for p in scene_dir.glob("*.usdz") if p.stem.isdigit()])
+    if len(numeric_usdz) != 1:
+        raise FileNotFoundError(
+            f"Expected exactly one numeric .usdz in {scene_dir}, found {len(numeric_usdz)}."
+        )
+    scene_id = numeric_usdz[0].stem
+    collision_path = scene_dir / f"{scene_id}_collision.usd"
+    if not collision_path.is_file():
+        raise FileNotFoundError(f"Collision USD not found: {collision_path}")
+    return scene_id
+
+
+def build_scene_usda(scene_dir: Path, repo_dir: Path = REPO_DIR, overwrite: bool = False) -> int:
+    scene_dir = scene_dir.resolve()
+    repo_dir = repo_dir.resolve()
+    builder = repo_dir / "Code/benchmark/scene_data/sage3d_usda_builder.py"
+    template = repo_dir / "Data/template.usda"
+
+    if not scene_dir.is_dir():
+        raise FileNotFoundError(f"Scene dir not found: {scene_dir}")
+    if not builder.is_file():
+        raise FileNotFoundError(f"Builder script not found: {builder}")
+    if not template.is_file():
+        raise FileNotFoundError(f"Template not found: {template}")
+
+    scene_id = parse_scene_id(scene_dir)
+
+    # scene_dir contains <scene_id>.usdz and <scene_id>_collision.usd.
+    usdz_path_tpl = str(scene_dir / "{scene_id}.usdz") + "[gauss.usda]"
+    collision_path_tpl = str(scene_dir / "{scene_id}_collision.usd")
+
+    cmd = [
+        sys.executable,
+        str(builder),
+        "--usdz-dir", str(scene_dir),
+        "--out-dir", str(scene_dir),
+        "--template", str(template),
+        "--base-id", scene_id,
+        "--expected-count", "1",
+        "--usdz-placeholder", "@usdz_root[gauss.usda]@",
+        "--usdz-path-template", usdz_path_tpl,
+        "--collision-placeholder", "@collision_root@",
+        "--collision-path-template", collision_path_tpl,
+    ]
+    if overwrite:
+        cmd.append("--overwrite")
+
+    print("Running:", " ".join(cmd))
+    return subprocess.call(cmd)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Build USDA for one SAGE-3D scene (USDZ + collision in same folder)."
@@ -48,43 +100,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    scene_dir = args.scene_dir.resolve()
-    repo_dir = args.repo_dir.resolve()
-    builder = repo_dir / "Code/benchmark/scene_data/sage3d_usda_builder.py"
-    template = repo_dir / "Data/template.usda"
-
-    if not scene_dir.is_dir():
-        print(f"ERROR: Scene dir not found: {scene_dir}", file=sys.stderr)
+    try:
+        rc = build_scene_usda(
+            scene_dir=args.scene_dir,
+            repo_dir=args.repo_dir,
+            overwrite=args.overwrite,
+        )
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
-    if not builder.is_file():
-        print(f"ERROR: Builder script not found: {builder}", file=sys.stderr)
-        sys.exit(1)
-    if not template.is_file():
-        print(f"ERROR: Template not found: {template}", file=sys.stderr)
-        sys.exit(1)
-
-    # Path templates: scene_dir contains 839920.usdz and 839920_collision.usd; builder uses scene_id = usdz stem
-    usdz_path_tpl = str(scene_dir / "{scene_id}.usdz") + "[gauss.usda]"
-    collision_path_tpl = str(scene_dir / "{scene_id}_collision.usd")
-
-    cmd = [
-        sys.executable,
-        str(builder),
-        "--usdz-dir", str(scene_dir),
-        "--out-dir", str(scene_dir),
-        "--template", str(template),
-        "--base-id", "839920",
-        "--expected-count", "1",
-        "--usdz-placeholder", "@usdz_root[gauss.usda]@",
-        "--usdz-path-template", usdz_path_tpl,
-        "--collision-placeholder", "@collision_root@",
-        "--collision-path-template", collision_path_tpl,
-    ]
-    if args.overwrite:
-        cmd.append("--overwrite")
-
-    print("Running:", " ".join(cmd))
-    rc = subprocess.call(cmd)
     sys.exit(rc)
 
 

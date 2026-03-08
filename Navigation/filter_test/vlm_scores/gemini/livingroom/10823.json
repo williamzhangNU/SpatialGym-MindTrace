@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10823",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10823/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate; floor pattern is busy but not excessively high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct zones and partial occlusions offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and openings are coherent and architecturally consistent, no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object differentiation, though floor texture is busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic balance of furniture, not too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically positioned and arranged in a semantically realistic living room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture provide good navigability."
+    }
+  },
+  "overall_comment": "A well-furnished living room with a moderately complex layout and good traversable space.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

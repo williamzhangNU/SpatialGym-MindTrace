@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10192",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10192/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating architectural elements and unsupported shelves on the left wall.",
+  "color_pass": true,
+  "color_reason": "Floor pattern is somewhat busy but walls are plain and colors are moderate.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an alcove/recess and an open doorway, adding modest complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating architectural elements and unsupported shelves on the left wall."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed, but some small items seem randomly arranged."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open space around the central table and along walls for easy movement."
+    }
+  },
+  "overall_comment": "A moderately complex dining room with some architectural flaws but good visual clarity and traversable space.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

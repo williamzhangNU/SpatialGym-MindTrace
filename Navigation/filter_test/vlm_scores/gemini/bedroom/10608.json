@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10608",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10608/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A large, inexplicable horizontal bar floats across the room at eye level.",
+  "color_pass": false,
+  "color_reason": "The large rug has highly contrasting colors and a busy pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple alcoves and object arrangements adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A large, inexplicable horizontal bar floats across the room at eye level."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but the high-contrast, busy rug pattern reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "The large horizontal bar floating mid-air and odd blanket physics are physically inconsistent."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample open floor space, but the low-hanging floating bar introduces an unusual traversal constraint."
+    }
+  },
+  "overall_comment": "This bedroom scene features a plausible layout but is significantly hindered by an unrealistic floating bar and a busy rug pattern.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

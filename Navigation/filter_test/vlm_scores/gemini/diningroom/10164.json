@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10164",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10164/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, neutral colors, and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Not a simple box, with an alcove and large central table creating navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent and consistent without any major flaws."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make objects and layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects for a dining room, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though dining chairs are office-style."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space to navigate around the central table and other furniture."
+    }
+  },
+  "overall_comment": "A functional dining room with a clear layout and sufficient space for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

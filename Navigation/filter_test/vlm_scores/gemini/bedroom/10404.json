@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10404",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10404/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported and the architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on floors and walls are suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with standard furniture arrangement offers some navigational interest."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, and architectural elements are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Most objects are placed logically, but a toilet/bidet inside a bedroom is semantically implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene offering good navigability, but the presence of a toilet within the main room reduces semantic realism.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

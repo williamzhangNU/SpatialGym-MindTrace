@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10610",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10610/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Architectural elements and object placements are generally physically consistent, despite unusual design choices.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on floors and walls are easy to perceive.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The D-shape and internal partition create a non-trivial layout with interesting turns."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "The D-shape, curved wall with ambiguous panels, and partition are unconventional for a bedroom."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and clear object definitions make the scene easy to interpret."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically consistent, but some furniture choices and arrangements are semantically unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area in the central and curved sections allows for good navigability."
+    }
+  },
+  "overall_comment": "A bedroom with an unusual D-shaped layout and unconventional architectural features, offering good traversable space.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10617",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10617/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "The tall framed object near the sofa appears broken or poorly rendered with jagged white areas.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, and walls have a busy hexagonal texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an L-shaped section and several large furniture pieces creating occlusions."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Walls are coherent, but a decorative object has broken geometry."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast checkerboard floor and busy wall textures reduce visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of furniture and small objects, creating a balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed, but one decorative object is visibly broken."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the main table and along walls for an agent to navigate."
+    }
+  },
+  "overall_comment": "This scene presents a plausible dining room layout with moderate complexity, but its visual quality is severely impacted by high-contrast patterns and a broken decorative object.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

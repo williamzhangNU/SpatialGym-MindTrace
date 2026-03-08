@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10086",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10086/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically coherent with no impossible elements.",
+  "plausibility_pass": false,
+  "plausibility_reason": "White cabinet floats off wall; pink table and black cabinet appear to intersect.",
   "color_pass": true,
-  "color_reason": "Colors are bright and distinguishable, not overly dark or distracting.",
+  "color_reason": "Moderate brightness, simple colors, and low-contrast floor pattern.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "The room includes alcoves, varying wall elements, and distinct functional zones, exceeding a simple box layout."
+      "score": 3,
+      "reason": "Simple rectangular room with no alcoves or significant architectural variations."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Architectural elements are consistent and walls are coherent without any floating structures."
+      "score": 6,
+      "reason": "Main structure is coherent, but a cabinet floats slightly from the wall."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrasting colors make objects and the overall layout easy to perceive."
+      "reason": "Good lighting, clear object boundaries, and easy to visually parse."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene has a balanced number of objects, feeling neither too sparse nor overly cluttered."
+      "reason": "Realistic and balanced amount of furniture and objects for the space."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are physically soundly placed, though the mix of dining and office furniture is slightly unconventional for a pure dining room."
+      "score": 4,
+      "reason": "Several objects float or intersect, and the overall setup is more office-like than a dining room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is ample open floor area around furniture, providing clear and continuous paths for navigation."
+      "reason": "Ample open floor space for navigation around the central table and other furniture."
     }
   },
-  "overall_comment": "This is a bright and spacious multi-functional room with a mix of dining and office furniture, offering good visual clarity and navigability.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A visually clear scene with good traversable space, but significant issues with object plausibility and placement for a dining room.",
+  "avg_score_higher": 6.5,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 3,
     "object_density": 5
   }
 }

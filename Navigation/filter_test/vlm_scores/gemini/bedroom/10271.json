@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10271",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10271/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, making it visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove; furniture placement creates some turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are consistent, no floating elements, and overall room structure is coherent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but the high-contrast checkerboard floor is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and small objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged for a bedroom; objects are mostly well-placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor space around the bed and desk, allowing clear navigation paths."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with a functional layout, but with a high-contrast floor pattern.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

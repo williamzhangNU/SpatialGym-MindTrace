@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10055",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10055/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors are generally normal and do not interfere with perceiving the layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatments are solid blocks, not functional; some wall elements appear to float.",
+  "color_pass": false,
+  "color_reason": "Floor has a very busy and textured pattern that creates visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 6,
-      "reason": "Rectangular room with furniture arrangement creating distinct pathways and zones."
+      "score": 4,
+      "reason": "Basic rectangular room with no complex turns or alcoves."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent, and architectural elements like the door and window are consistent."
+      "score": 4,
+      "reason": "Window treatments are not functional, and some wall elements appear to float unrealistically."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast ensure all objects and the room layout are clearly discernible."
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic amount of furniture for a bedroom, neither sparse nor overly cluttered."
+      "reason": "A reasonable number of objects, neither too sparse nor too cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "All objects are grounded and placed in logical positions consistent with a bedroom."
+      "score": 6,
+      "reason": "Most furniture is placed plausibly, but some wall decor is abstract or unconventionally supported."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample floor space and clear pathways around furniture allow for good traversability."
+      "reason": "Ample open floor area and clear pathways allow for good traversability."
     }
   },
-  "overall_comment": "This bedroom scene offers good navigability with a plausible furniture layout and clear visual elements.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "This scene depicts a moderately furnished bedroom with a clear layout, but suffers from abstract and implausible architectural and wall decor elements.",
+  "avg_score_higher": 6.5,
   "difficulty": {
-    "structural_complexity": 6,
+    "structural_complexity": 4,
     "object_density": 5
   }
 }

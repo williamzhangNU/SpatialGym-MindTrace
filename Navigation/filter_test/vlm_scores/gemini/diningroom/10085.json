@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "diningroom/10085",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10085/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically coherent, no floating elements or impossible geometry.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects and wall-mounted elements appear to float unrealistically.",
   "color_pass": true,
-  "color_reason": "Colors are generally bright and distinct, not excessively dark or overly distracting.",
+  "color_reason": "Floors and walls have moderate brightness and subtle textures.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Highly irregular, non-rectangular room shape with an L-shaped extension provides good complexity."
+      "reason": "Irregular L-shaped room with angled walls and built-in wall features."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent and connected, architectural structures are physically consistent despite an unusual shape."
+      "score": 4,
+      "reason": "Several wall-mounted elements and objects appear to float without visible support."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and distinct object boundaries make the complex layout visually clear and interpretable."
+      "score": 7,
+      "reason": "Good lighting and distinguishable object boundaries, though some shadows are strong."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic number of objects, neither too sparse nor overly cluttered for the given space."
+      "reason": "Realistic and balanced number of objects for a dining/work area."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are physically consistent and generally logically placed within the scene's unusual layout."
+      "score": 5,
+      "reason": "Object placement is mostly logical, but wall-mounted elements and a side table appear to float."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous walkable floor area and sufficient turning space around furniture."
+      "reason": "Ample space around the main dining area and along walls for clear traversal."
     }
   },
-  "overall_comment": "This dining room offers a moderately complex navigational environment due to its irregular shape and balanced object placement.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "An irregularly shaped dining room with a functional layout but issues with floating objects and thin architectural elements.",
+  "avg_score_higher": 6.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10601",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10601/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple materials, suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with no complex architectural features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete, no floating architectural elements, and geometry is consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting allows for clear perception of objects and overall layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent, though two beds are slightly uncommon."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture ensure good navigability."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with a plausible layout and moderate object density, offering clear traversable space.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

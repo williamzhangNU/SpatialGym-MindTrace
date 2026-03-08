@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10437",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10437/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and visually heavy, potentially hindering perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with a curved corner and furniture creating some spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, no obvious flaws."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The extremely dark floor reduces overall clarity and makes details harder to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced and realistic number of objects for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, suitable for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around objects and good turning room for navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom with plausible object placement, but hampered by an extremely dark floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

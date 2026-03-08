@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10652",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10652/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "No floating objects, architectural inconsistencies, or impossible placements.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Floors and walls have normal brightness; colors are not excessively harsh or distracting.",
+  "color_reason": "Floors and walls have moderate brightness and relatively simple materials.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with an angled wall provides moderate complexity."
+      "reason": "Irregular L-shape with angled walls and distinct areas provides good navigational complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent and connected, forming a physically realistic structure."
+      "reason": "Walls are closed and consistent, forming a physically plausible but unusual room shape."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting, clear object boundaries, and balanced colors make the layout easy to parse."
+      "reason": "Good, even lighting and clear contrast make the scene layout and objects easily distinguishable."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced amount of furniture and decor, avoiding sparseness and clutter."
+      "reason": "Balanced amount of furniture and decorative items, providing a realistic density without clutter."
     },
     "object_plausibility": {
-      "score": 6,
-      "reason": "Most objects are placed logically, but the toilet is semantically implausible for a living room."
+      "score": 8,
+      "reason": "Furniture is logically placed and grounded, forming a coherent living room arrangement."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Generous open floor space and clear pathways provide excellent navigability."
+      "reason": "Large open floor areas and clear pathways allow for easy and continuous navigation."
     }
   },
-  "overall_comment": "This L-shaped living room offers good navigability and visual clarity, despite one semantically incongruous object.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "This scene offers an irregularly shaped living room with realistic furnishing and good traversability.",
+  "avg_score_higher": 8.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

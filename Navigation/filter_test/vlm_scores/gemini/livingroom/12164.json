@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12164",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12164/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bathroom fixtures are present in the living room.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with objects defining clear functional zones."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Presence of bathroom fixtures makes the room's function implausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Bathroom fixtures are semantically out of place for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A moderately complex living room with generally good traversability, but the presence of bathroom fixtures is a significant issue.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

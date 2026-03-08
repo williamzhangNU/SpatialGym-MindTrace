@@ -5,39 +5,39 @@
   "scene_id": "livingroom/10605",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10605/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "No floating objects or architectural inconsistencies.",
-  "color_pass": true,
-  "color_reason": "Colors are generally bright, despite strong patterns.",
+  "plausibility_reason": "Rug layering is untidy but not physically impossible, and objects are well-supported.",
+  "color_pass": false,
+  "color_reason": "Very busy, high-contrast patterned wall and saturated floor color create visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Room has an alcove and internal partition creating varied pathways."
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural features or turns."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Walls are coherent, and all architectural elements are consistent."
+      "reason": "Walls are coherent, and architectural elements like doors and windows are consistently placed."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Strong, busy patterns on floor and feature wall reduce readability."
+      "reason": "Busy wall pattern, saturated floor color, and strong shadow reduce overall readability."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Realistic density, neither sparse nor overly cluttered for a living room."
+      "score": 5,
+      "reason": "Balanced amount of furniture for a living room, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent with good semantic realism."
+      "score": 7,
+      "reason": "Rugs overlap and intersect somewhat awkwardly, though other objects are logically placed."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear pathways around furniture and ample space for navigation."
+      "reason": "Ample open floor space and clear paths around furniture provide good navigability."
     }
   },
-  "overall_comment": "A living room with strong patterns, realistic object placement, and good traversable space.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A structurally plausible living room with moderate furnishing, but visual clarity is hindered by busy patterns and strong shadows.",
+  "avg_score_higher": 7.5,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 6
+    "structural_complexity": 3,
+    "object_density": 5
   }
 }

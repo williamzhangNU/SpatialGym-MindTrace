@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10076",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10076/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "plausibility_reason": "Scene structure and physical object placement are plausible.",
   "color_pass": true,
-  "color_reason": "Normal brightness, muted colors, and non-distracting textures.",
+  "color_reason": "Floors and walls have moderate brightness and simple patterns.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Varied L-shaped layout with an alcove and partial wall elements."
+      "reason": "L-shaped room with an alcove provides moderate structural complexity."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent, and architectural structures are physically consistent."
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements appear physically consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast ensure clear visibility of layout and objects."
+      "reason": "Good lighting and moderate contrast make the scene layout easy to parse."
     },
     "object_density": {
-      "score": 5,
-      "reason": "A balanced number of objects, neither sparse nor overly cluttered."
+      "score": 6,
+      "reason": "Contains a reasonable number of furniture items and decor for a single room."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically positioned and physically consistent, though semantically office-like."
+      "score": 1,
+      "reason": "Major furniture and objects are office-appropriate, not dining-appropriate."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous floor area with good space around furniture for navigation."
+      "reason": "Ample open floor space around the central table and along walls for good navigability."
     }
   },
-  "overall_comment": "A well-structured room with clear visibility and suitable traversable space, though objects suggest an office setting.",
-  "avg_score_higher": 8.0,
+  "overall_comment": "The scene depicts an office with good navigability, but its objects are entirely inappropriate for a diningroom classification.",
+  "avg_score_higher": 6.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

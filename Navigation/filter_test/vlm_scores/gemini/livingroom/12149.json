@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12149",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12149/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects and architecture are physically consistent and logically placed.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and textures, no distracting patterns on surfaces.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Elongated room with distinct functional zones created by furniture layout."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent walls, doors, and windows with no architectural flaws."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and balanced contrast."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Well-furnished without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are realistically placed and functionally coherent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear main path with adequate space around furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-laid-out, traversable living room with a functional design.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

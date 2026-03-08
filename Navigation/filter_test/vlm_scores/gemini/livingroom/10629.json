@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10629",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10629/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Several objects float outside room boundaries, and some items on shelves lack clear support.",
+  "plausibility_reason": "Floating objects and detached wall elements are present.",
   "color_pass": true,
-  "color_reason": "Normal brightness and colors, with floor and wall textures that do not hinder perception.",
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout features a prominent curved wall with multiple window openings and alcoves."
+      "reason": "Curved wall and semi-open layout provide moderate complexity."
     },
     "structural_plausibility": {
-      "score": 5,
-      "reason": "Floating decorative objects outside the room and ambiguous window/door details reduce realism."
+      "score": 4,
+      "reason": "Detached window-like structures and some floating objects are visible."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Bright, balanced lighting, good contrast, and clear object boundaries aid visual parsing."
+      "reason": "Good lighting and clear object separation enhance readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced amount of furniture and decor, avoiding both sparseness and excessive clutter."
+      "reason": "Balanced amount of furniture and decorative items."
     },
     "object_plausibility": {
       "score": 6,
-      "reason": "Most furniture is logically placed, but some small items on the curved shelf appear unsupported."
+      "reason": "General layout is good but some small objects are floating."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Wide open floor areas and clear paths around furniture provide excellent navigability."
+      "reason": "Ample open floor area and clear paths for movement."
     }
   },
-  "overall_comment": "A well-lit living room with an interesting architectural layout, but it suffers from several floating objects.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "A living room with a unique curved wall and adequate open space, though marred by minor floating objects and architectural inconsistencies.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

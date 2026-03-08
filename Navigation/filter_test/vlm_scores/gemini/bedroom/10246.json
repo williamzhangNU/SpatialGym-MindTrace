@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10246",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10246/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically coherent.",
+  "color_pass": false,
+  "color_reason": "One wall features a highly saturated, high-contrast, and busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room includes a rounded corner and varied furniture arrangements creating sub-areas."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room geometry is structurally coherent with well-defined walls and no architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy accent wall and relatively dark floor rug somewhat reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic object density for a bedroom, providing a balanced layout without feeling too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and semantically appropriate for a bedroom setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center and clear paths around furniture ensure good navigability."
+    }
+  },
+  "overall_comment": "A structurally plausible bedroom with well-placed objects, but a highly patterned wall detracts from visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

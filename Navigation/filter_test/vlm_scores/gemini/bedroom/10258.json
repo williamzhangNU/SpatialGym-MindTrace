@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10258",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10258/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate, ensuring good visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a partial internal wall provides moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors ensure clear perception of the scene and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a reasonable number of objects, not too sparse or cluttered for the large space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are plausibly placed, though some decorative items are slightly unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The open layout and clear paths around objects provide excellent space for navigation."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom offers good navigational complexity with plausible object placement and clear visual characteristics.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

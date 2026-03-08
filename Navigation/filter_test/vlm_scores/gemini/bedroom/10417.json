@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10417",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10417/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies are observed.",
+  "color_pass": true,
+  "color_reason": "Moderate floor and wall colors with simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an angled wall provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and walls are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make layout and objects clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Toilet and sink are oddly placed for a typical bedroom scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides easy navigation and turning space."
+    }
+  },
+  "overall_comment": "A uniquely shaped bedroom with adequate open space, though some objects are semantically incongruous.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

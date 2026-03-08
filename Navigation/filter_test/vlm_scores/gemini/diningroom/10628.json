@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10628",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10628/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Structural elements and object placements are plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has highly saturated, unusual yellow color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room geometry includes an L-shape and alcove."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and floor are consistent; no architectural impossibilities."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast, but floor color is very strong."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically sound."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space available."
+    }
+  },
+  "overall_comment": "A well-structured dining room with plausible object placement, though featuring a very saturated floor color.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

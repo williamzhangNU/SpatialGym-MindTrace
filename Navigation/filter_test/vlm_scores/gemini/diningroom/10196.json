@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10196",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10196/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "scene structure and object placements are physically plausible",
+  "color_pass": false,
+  "color_reason": "floor features a busy and high-contrast herringbone pattern",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "room has a half-wall and door, providing moderate geometric complexity"
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "walls are closed and coherent, architectural elements are consistent"
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "strong directional shadows and busy floor texture reduce overall readability"
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "realistic and balanced density of furniture and decorative items"
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "objects are logically positioned with no obvious intersections or floating elements"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "ample walkable floor area around the dining table and along walls"
+    }
+  },
+  "overall_comment": "A moderately complex dining room with a busy floor pattern and sufficient traversable space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

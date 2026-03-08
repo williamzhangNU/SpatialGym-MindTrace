@@ -5,39 +5,39 @@
   "scene_id": "bedroom/10215",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10215/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placements are physically and semantically coherent.",
   "color_pass": false,
-  "color_reason": "Extremely dark floor makes layout and dark objects hard to distinguish.",
+  "color_reason": "The floor is extremely dark, approaching black, which hinders visual perception.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape with distinct zones and partitions."
+      "reason": "Irregular room shape with an L-shaped extension and a large circular floor pattern."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Coherent room structure with plausible partitioning and walls."
+      "reason": "Architecture is consistent and physically possible, though unconventional in shape."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Dark floor texture reduces overall contrast and object distinguishability."
+      "reason": "The extremely dark floor significantly reduces overall clarity and object discernibility."
     },
     "object_density": {
-      "score": 6,
-      "reason": "Realistic and balanced number of objects for a multi-zone bedroom."
+      "score": 5,
+      "reason": "The scene contains a balanced number of objects, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically placed and physically consistent within the scene."
+      "score": 9,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous walkable area with sufficient turning space."
+      "reason": "Ample open floor area and clear paths are available for agent navigation."
     }
   },
-  "overall_comment": "A structurally complex bedroom with good object placement but hampered by an overly dark floor affecting visual clarity.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A contemporary bedroom scene with an irregular layout and a very dark floor, affecting visual clarity.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

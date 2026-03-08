@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10009",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10009/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally realistic.",
-  "color_pass": true,
-  "color_reason": "Colors are vibrant but do not prevent perceiving the room layout.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtain treatment on a wall with no visible window.",
+  "color_pass": false,
+  "color_reason": "Floor has strongly saturated yellow color and a busy, high-contrast texture.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Rectangular room with an alcove, a door, and distinct furniture arrangements."
+      "reason": "Rectangular room with an alcove and moderate object density creating some occlusions."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are coherent and architectural structures are physically consistent."
+      "score": 6,
+      "reason": "Architectural inconsistency with a curtain rail on a wall without a window."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast make object boundaries and layout clear."
+      "score": 6,
+      "reason": "Strong colors and busy textures on floor and rug create visual noise, and lighting is harsh."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Realistic number of furniture and decorative items for a bedroom."
+      "score": 7,
+      "reason": "Two large beds and multiple furniture pieces make the room quite full, leaning towards cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Furniture is logically placed and objects are physically consistent."
+      "reason": "Most objects are logically placed, though two beds make the room feel a bit cramped."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear paths for navigation."
+      "reason": "Ample space around furniture allows for clear movement paths and turning."
     }
   },
-  "overall_comment": "A well-furnished bedroom with clear visual elements and good navigability, despite some bold color choices.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A brightly colored bedroom with two beds and moderate furniture density, but marred by an architectural inconsistency.",
+  "avg_score_higher": 6.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 7
   }
 }

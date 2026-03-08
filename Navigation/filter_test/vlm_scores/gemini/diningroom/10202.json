@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10202",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10202/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the architectural structure is coherent.",
+  "color_pass": false,
+  "color_reason": "High-contrast hexagonal pattern on the floor is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Room geometry is a basic rectangle with minimal architectural features."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls and doorway are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern and bright table color create visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed, but the table color and green stool are unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways around the central table and to the doorway."
+    }
+  },
+  "overall_comment": "A rectangular dining room with plausible furniture arrangement but hindered by a high-contrast floor and vibrant table color.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

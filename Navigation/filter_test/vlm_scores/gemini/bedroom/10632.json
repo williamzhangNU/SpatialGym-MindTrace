@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10632",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10632/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a strongly saturated, high-contrast repeating pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with an alcove and distinct functional zones offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast floor pattern somewhat hinders overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and items, providing a balanced, not cluttered, space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A large central area and clear paths around furniture provide ample traversable space."
+    }
+  },
+  "overall_comment": "This bedroom scene offers good navigability and realistic object placement, but the floor's busy texture and color reduce visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

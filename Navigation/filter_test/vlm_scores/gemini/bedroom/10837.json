@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10837",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10837/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating pillows and blinds on a wall without a window are unrealistic.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with additional alcove areas offers moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Floating pillows and blinds on a wall without a window reduce realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Flat lighting and high-contrast floor pattern reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furnishings provides a balanced density."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating pillows are a significant physical inconsistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "The scene offers a moderately complex layout with good traversable space but is hindered by clear realism flaws.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

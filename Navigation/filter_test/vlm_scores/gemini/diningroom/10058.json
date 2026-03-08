@@ -5,37 +5,37 @@
   "scene_id": "diningroom/10058",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10058/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placements are physically plausible and coherent.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable for navigation evaluation.",
+  "color_reason": "Moderate brightness, simple textures, and colors on floors and walls.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with an alcove offers moderate navigational complexity."
+      "reason": "L-shaped layout with an additional alcove and furniture grouping adds complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent."
+      "score": 9,
+      "reason": "Walls are coherent and form a consistent, enclosed architectural space."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast make objects and layout clearly distinguishable."
+      "reason": "Even lighting and clear object boundaries enhance scene readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced number of objects for a dining room."
+      "reason": "Appropriate amount of furniture and decorations for a dining room."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically placed and physically grounded."
+      "score": 8,
+      "reason": "All furniture and items are placed logically and relevant to a dining room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample clear floor area and turning space for navigation."
+      "reason": "Sufficient open floor space and clear paths around furniture allow good navigation."
     }
   },
-  "overall_comment": "A well-laid-out dining room scene with good visual clarity and moderate structural complexity.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A moderately complex L-shaped dining room with realistic object placement and good traversable space.",
+  "avg_score_higher": 8.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10609",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10609/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are supported, and architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Long, narrow rectangular room with objects creating a linear path."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room structure is fully enclosed, coherent, and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the scene easily parsable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density for a bedroom of this size."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some decorative items are abstract."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A wide, clear central path provides ample space for navigation."
+    }
+  },
+  "overall_comment": "A well-lit, plausible bedroom with a clear linear path for navigation, suitable for benchmark evaluation.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

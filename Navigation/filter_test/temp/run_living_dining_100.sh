@@ -15,10 +15,10 @@ LAYOUT_ROOT="${LAYOUT_ROOT:-/home/user/jingwen/Data/scene_assets/InternScenes/In
 ASSET_ROOT="${ASSET_ROOT:-/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Asset_Library}"
 CONVERTED_ROOT="${CONVERTED_ROOT:-/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted}"
 GLB2USD="${GLB2USD:-/home/user/jingwen/SpatialGym/Navigation/data_converter/scene_format_convert/glb2usd.py}"
-SCENE_LIST="$FILTER_TEST_DIR/scene_lists/internscenes_gen_scenes_living_dining.json"
+SCENE_LIST="$FILTER_TEST_DIR/scene_lists/internscenes/internscenes_gen_scenes_living_dining.json"
 
 echo "========== Step 1: Scene list (livingroom 100 + diningroom 100) =========="
-python3 scene_list_internscenes_gen.py \
+python3 internscenes/scene_list_internscenes_gen.py \
   --layout-info-root "$LAYOUT_ROOT" \
   --room-types livingroom diningroom \
   --max-scenes-per-type 100 \
@@ -28,7 +28,7 @@ echo ""
 echo "========== Step 2: Batch convert (run manually with conda internscenes) =========="
 echo "  conda activate internscenes"
 echo "  cd $FILTER_TEST_DIR"
-echo "  python convert_internscenes_gen_batch.py --scene-list $SCENE_LIST \\"
+echo "  python internscenes/convert_internscenes_gen_batch.py --scene-list $SCENE_LIST \\"
 echo "    --layout-info-root $LAYOUT_ROOT \\"
 echo "    --asset-library-root $ASSET_ROOT \\"
 echo "    --glb2usd-script $GLB2USD"
@@ -40,7 +40,7 @@ echo ""
 
 echo "========== Step 4: Batch render (run after convert) =========="
 echo "  cd $FILTER_TEST_DIR"
-echo "  python batch_render_internscenes_gen.py \\"
+echo "  python internscenes/batch_render_internscenes_gen.py \\"
 echo "    --layout-info-root $LAYOUT_ROOT \\"
 echo "    --asset-library-root $ASSET_ROOT \\"
 echo "    --converted-root $CONVERTED_ROOT \\"

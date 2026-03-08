@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10638",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10638/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtain structure on wall with no visible window behind it.",
+  "color_pass": false,
+  "color_reason": "Floor has busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with furniture creating distinct pathways and zones."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Window treatment without a window is a major architectural inconsistency."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor texture and some saturated objects reduce visual simplicity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Minor object intersections, unusual dual bed arrangement, and clutter."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around furniture and sufficient space for movement."
+    }
+  },
+  "overall_comment": "A bedroom scene with decent traversable space but significant architectural inconsistencies and busy floor texture.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

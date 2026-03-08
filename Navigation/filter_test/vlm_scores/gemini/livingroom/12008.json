@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12008",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12008/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All architectural elements and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Large portion of floor is extremely dark, making visual perception challenging.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features a distinct L-shape and a curved wall with multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent and consistent, despite an unconventional curved wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Extensive dark, textured carpet reduces overall visual detail on the floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically arranged and appear physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides excellent pathfinding and turning space."
+    }
+  },
+  "overall_comment": "A unique living room with a curved wall and dark carpet, offering good navigation space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

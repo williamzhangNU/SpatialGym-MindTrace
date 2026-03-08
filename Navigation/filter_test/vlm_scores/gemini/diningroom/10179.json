@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10179",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10179/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a repeating checkerboard-like pattern that could be visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an alcove, a column, and varied furniture creating moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent and well-defined."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Harsh shadows and a distracting floor pattern reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of furniture and decor, making the space feel full but not excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed and physically consistent, though seating is varied."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the main table and along walls provides good traversability."
+    }
+  },
+  "overall_comment": "A moderately complex dining room with generally plausible elements, though the floor pattern and varied seating detract slightly.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

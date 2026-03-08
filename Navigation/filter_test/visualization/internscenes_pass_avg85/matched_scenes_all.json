@@ -1,0 +1,410 @@
+[
+  {
+    "scene_id": "bedroom/10043",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10043/composed_scene.usd",
+    "avg_score_higher": 9.0,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 9,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10043.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10043/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10043/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10043/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10043/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10825",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10825/composed_scene.usd",
+    "avg_score_higher": 8.75,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10825.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10825/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10825/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10825/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10825/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10851",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10851/composed_scene.usd",
+    "avg_score_higher": 8.75,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10851.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10851/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10851/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10851/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10851/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10007",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/composed_scene.usd",
+    "avg_score_higher": 8.75,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10007.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10007/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10171",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10171/composed_scene.usd",
+    "avg_score_higher": 8.75,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10171.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10171/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10171/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10171/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10171/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10028",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10028/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10028.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10028/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10028/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10028/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10028/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10034",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10034/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10034.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10034/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10034/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10034/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10034/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10038",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10038/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10038.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10038/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10038/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10038/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10038/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10253",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10253/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10253.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10253/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10253/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10253/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10253/renders/egocentric.png"
+  },
+  {
+    "scene_id": "bedroom/10423",
+    "room_type": "bedroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10423/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/bedroom/10423.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10423/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10423/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10423/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10423/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10020",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10020/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10020.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10020/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10020/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10020/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10020/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10121",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10121/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10121.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10121/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10121/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10121/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10121/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10130",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10130/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10130.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10130/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10130/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10130/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10130/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10149",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10149/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 8,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10149.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10149/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10149/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10149/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10149/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10184",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10184/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 8,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10184.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10184/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10184/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10184/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10184/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10193",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10193/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10193.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10193/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10193/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10193/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10193/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10619",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10619/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 9,
+      "object_plausibility": 8,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10619.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10619/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10619/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10619/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10619/renders/egocentric.png"
+  },
+  {
+    "scene_id": "diningroom/10624",
+    "room_type": "diningroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10624/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/diningroom/10624.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10624/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10624/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10624/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10624/renders/egocentric.png"
+  },
+  {
+    "scene_id": "livingroom/10623",
+    "room_type": "livingroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10623/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/livingroom/10623.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10623/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10623/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10623/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10623/renders/egocentric.png"
+  },
+  {
+    "scene_id": "livingroom/10841",
+    "room_type": "livingroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10841/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/livingroom/10841.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10841/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10841/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10841/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10841/renders/egocentric.png"
+  },
+  {
+    "scene_id": "livingroom/10845",
+    "room_type": "livingroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10845/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/livingroom/10845.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10845/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10845/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10845/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10845/renders/egocentric.png"
+  },
+  {
+    "scene_id": "livingroom/12016",
+    "room_type": "livingroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12016/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 8,
+      "visual_clarity": 9,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/livingroom/12016.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12016/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12016/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12016/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12016/renders/egocentric.png"
+  },
+  {
+    "scene_id": "livingroom/12135",
+    "room_type": "livingroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12135/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 9,
+      "traversable_space": 8
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/livingroom/12135.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12135/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12135/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12135/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12135/renders/egocentric.png"
+  },
+  {
+    "scene_id": "livingroom/12138",
+    "room_type": "livingroom",
+    "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12138/composed_scene.usd",
+    "avg_score_higher": 8.5,
+    "scores": {
+      "structural_plausibility": 9,
+      "visual_clarity": 8,
+      "object_plausibility": 8,
+      "traversable_space": 9
+    },
+    "score_json_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/vlm_scores/gemini/livingroom/12138.json",
+    "renders_dir": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12138/renders",
+    "top_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12138/renders/top.png",
+    "corner_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12138/renders/corner_ne.png",
+    "egocentric_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12138/renders/egocentric.png"
+  }
+]

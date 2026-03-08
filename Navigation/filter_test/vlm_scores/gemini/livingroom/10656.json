@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "livingroom/10656",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10656/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Room structure and object placement are generally physically plausible.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Sofa clips into wall, and large rugs are embedded into the floor.",
   "color_pass": false,
-  "color_reason": "Dense and chaotic floor pattern is distracting, and some colors are harsh.",
+  "color_reason": "Very busy, high-contrast patterned carpet creates strong visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Non-rectangular layout with clear turns and distinct sub-areas."
+      "reason": "Elongated shape with an L-shaped alcove and doorways provides good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architecture is physically consistent, though the layout is unconventional."
+      "reason": "Walls are coherent, no floating architectural elements, and overall room shape is realistic."
     },
     "visual_clarity": {
       "score": 6,
-      "reason": "Distracting, busy floor pattern interferes with layout parsing and object distinction."
+      "reason": "Busy, dark patterned carpet slightly reduces overall visual clarity and parsing."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither sparse nor overly crowded."
+      "reason": "Balanced object placement, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Object placement is mostly logical and physically consistent, with minor clipping."
+      "score": 4,
+      "reason": "Sofa clips into wall, and large rugs are embedded in the floor."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous walkable space and sufficient turning areas."
+      "reason": "Ample clear floor space and turning room, good continuity of walkable areas."
     }
   },
-  "overall_comment": "A living room with an unconventional layout and visually distracting floor patterns, but otherwise plausible and navigable.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A spatially complex living room with a busy floor pattern and object clipping issues, but good traversable space.",
+  "avg_score_higher": 6.5,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

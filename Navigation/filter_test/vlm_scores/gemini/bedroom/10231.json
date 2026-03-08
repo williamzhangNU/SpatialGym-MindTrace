@@ -7,34 +7,34 @@
   "plausibility_pass": true,
   "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable; no extreme darks or harsh saturation.",
+  "color_reason": "Floors and walls have moderate brightness and simple materials.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with a central partition creates moderate complexity and distinct zones."
+      "reason": "L-shaped room with an angled wall and distinct zones."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent and form a structurally consistent space, despite an angled wall."
+      "reason": "Room geometry is unconventional but structurally sound and coherent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Excellent lighting and clear object boundaries make the room layout easy to perceive."
+      "reason": "Good lighting and distinct object boundaries make the layout clear."
     },
     "object_density": {
       "score": 5,
-      "reason": "A balanced amount of essential furniture, neither overly sparse nor cluttered."
+      "reason": "Balanced number of objects, not too sparse or cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed and physically consistent, though two beds in one room is specific."
+      "reason": "Objects are placed logically and generally adhere to physical constraints."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor area and clear pathways allow for good navigability."
+      "reason": "Generous open floor area and clear paths around furniture."
     }
   },
-  "overall_comment": "This scene presents a moderately complex dual-bed bedroom with good visual clarity and sufficient traversable space for navigation.",
+  "overall_comment": "This is a structurally complex but visually clear bedroom scene with plausible object placement and good traversable space.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

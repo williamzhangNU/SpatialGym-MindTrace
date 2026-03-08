@@ -6,36 +6,36 @@
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10228/composed_scene.usd",
   "plausibility_pass": true,
   "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
-  "color_pass": true,
-  "color_reason": "Colors and materials are suitable for navigation.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates significant visual noise.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped recess and varied layout create moderate complexity."
+      "reason": "L-shaped room geometry and furniture create meaningful turns and occlusions."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "Architecture is consistent and physically plausible."
+      "reason": "Room geometry is coherent with closed walls and a properly placed door."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting, distinct objects; floor pattern slightly busy."
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern reduces overall visual readability of the space."
     },
     "object_density": {
       "score": 5,
-      "reason": "Realistic and balanced density for a bedroom."
+      "reason": "A realistic amount of furniture and decorations without being too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Logical placement of all furniture and decor items."
+      "score": 7,
+      "reason": "Most objects are logically placed, though the bed is flush against the wall and rugs clip slightly."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear paths around furniture with ample turning space."
+      "reason": "Ample clear floor space and turning room around furniture for navigation."
     }
   },
-  "overall_comment": "A well-furnished bedroom with good structural complexity and traversable space, suitable for navigation.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "A well-structured bedroom scene with appropriate objects, but the floor pattern significantly impacts visual clarity.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

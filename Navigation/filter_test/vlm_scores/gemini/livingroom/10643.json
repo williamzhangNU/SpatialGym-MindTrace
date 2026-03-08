@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10643",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10643/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "No floating objects, unrealistic intersections, or architectural impossibilities.",
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are balanced, not excessively dark or saturated, and textures are clear.",
+  "color_reason": "Floor and wall colors are moderate with simple textures.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Room features an L-shape, alcove, and wall segments, providing varied geometry."
+      "reason": "L-shaped room with an alcove and multiple distinct zones."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural elements like windows and doorways are well-formed."
+      "reason": "Architecture is consistent, only a small unusual wall opening."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting, distinct object boundaries, and clear contrast aid in perceiving the layout."
+      "reason": "Good lighting and clear object boundaries make the scene easy to parse."
     },
     "object_density": {
       "score": 5,
-      "reason": "The scene is adequately furnished, feeling neither sparse nor overly cluttered."
+      "reason": "Balanced number of objects, neither too sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 6,
-      "reason": "Mostly logical placement, but the large bed-like sofa is semantically questionable for a typical livingroom and minor object intersections occur."
+      "score": 7,
+      "reason": "Objects are grounded and logically placed, though a bed in a living room is unconventional."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample continuous floor area allows for easy navigation and turning around objects."
+      "reason": "Ample open floor area and clear paths for navigation."
     }
   },
-  "overall_comment": "A bright and functionally varied scene with good structural complexity and traversable space.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A well-lit and plausible living room scene with moderate structural complexity and good traversable space.",
+  "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

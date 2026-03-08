@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10264",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10264/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are supported, and the architecture is coherent and physically realistic.",
+  "color_pass": true,
+  "color_reason": "Neutral walls and floor with moderate, non-distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a central divider creates moderate complexity and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and closed, and the room shape is architecturally sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Bright, even lighting and distinct object boundaries make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains two beds and several pieces of furniture, creating a balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed; minor stylistic choices like the airplane are acceptable."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around furniture and through pathways for easy navigation."
+    }
+  },
+  "overall_comment": "A well-lit L-shaped bedroom with two beds and moderate furniture, offering clear navigation paths.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

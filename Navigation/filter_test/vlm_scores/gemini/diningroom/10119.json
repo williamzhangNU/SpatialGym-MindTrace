@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10119",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10119/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark; walls have a high-contrast, busy, pixelated texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple turns and an open doorway adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and the overall architectural structure is consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very dark floor and busy, high-contrast, pixelated wall texture reduce clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of furniture and decorative objects for a dining room setting."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped dining room, but visual clarity is significantly hampered by very dark floors and busy, pixelated wall textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

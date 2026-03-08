@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10827",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10827/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtains/blinds are inexplicably placed on solid walls with no visible windows.",
+  "color_pass": false,
+  "color_reason": "The large rug features a busy, high-contrast geometric pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a distinct recess along one wall and varied object placement."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Blinds/curtains are prominently featured on walls where no windows exist."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy rug pattern and abstract textures on bedding slightly reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects provides a realistic, moderately furnished bedroom feel."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Bed arrangement is somewhat unconventional, and the objects near the faux-windows are odd."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center and clear paths around furniture allow for good navigation."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with good traversable space, but marred by busy textures and architectural implausibilities.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

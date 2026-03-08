@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10820",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10820/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene elements are physically supported and structurally coherent.",
+  "color_pass": true,
+  "color_reason": "Main colors are moderate and materials are not overly busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple openings and distinct furniture zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make the scene easy to perceive."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of furniture without being overly cluttered or sparse."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and objects are logically arranged and correctly placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor and clear paths for agent movement."
+    }
+  },
+  "overall_comment": "A plausible and visually clear living room with balanced object density and good traversable space.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

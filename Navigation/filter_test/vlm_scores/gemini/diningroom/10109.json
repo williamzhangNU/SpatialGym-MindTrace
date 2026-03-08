@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10109",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10109/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several small decorative objects are floating; door is not properly grounded.",
+  "color_pass": false,
+  "color_reason": "Floor and walls are extremely dark with busy, high-contrast herringbone patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with minimal architectural features or turns."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Multiple small decorative objects are floating and the door is not grounded."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very dark floor and walls obscure details and make object boundaries difficult to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture and decor provides a balanced density."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Major furniture is placed plausibly, but several small decorative objects are floating."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample space around furniture allows for good navigability, despite the dark floor."
+    }
+  },
+  "overall_comment": "A generally plausible room layout with sufficient traversable space, but marred by extremely dark textures and several floating objects.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

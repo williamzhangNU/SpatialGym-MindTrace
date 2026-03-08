@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12146",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12146/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic and fragmented architectural layout not forming a coherent room.",
+  "color_pass": false,
+  "color_reason": "Floor has a dark, high-contrast, busy mosaic pattern causing visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Highly irregular geometry with many turns and partial occlusions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Unrealistic, fragmented layout, not forming a coherent, enclosed room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and fragmented layout reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count; not too sparse, not overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within their local areas."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, open floor areas allow for extensive and unhindered movement."
+    }
+  },
+  "overall_comment": "The scene features an abstract, fragmented architectural layout with a visually busy floor, making it less ideal for realistic navigation benchmarks.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

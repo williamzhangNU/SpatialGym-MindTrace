@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10066",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10066/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "plausibility_reason": "Structural elements and object placements are generally physically sound.",
   "color_pass": false,
-  "color_reason": "Extensive dark walls and floor make parts of the layout hard to discern.",
+  "color_reason": "Dark, highly reflective, and textured lower wall sections are visually heavy and noisy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with distinct zones offers moderate complexity."
+      "reason": "L-shaped layout with recessed areas and varied wall features provides good complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Coherent L-shaped architecture with no floating or impossible elements."
+      "reason": "Main architectural elements are coherent, walls are generally consistent."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Dark materials, especially walls, reduce overall brightness and visual parsing."
+      "score": 5,
+      "reason": "Dark and reflective wall textures, combined with dark floor, hinder object boundary distinction and overall readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of furniture pieces; not too sparse or cluttered."
+      "score": 6,
+      "reason": "Good balance of furniture and decor for a dining room, not too sparse or cluttered."
     },
     "object_plausibility": {
       "score": 9,
-      "reason": "All objects are logically placed and physically consistent within the scene."
+      "reason": "All objects are placed logically and consistently without intersections or floating elements."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample space around the main table and clear pathways throughout the room."
+      "reason": "Ample clear floor space around furniture for easy navigation and turning."
     }
   },
-  "overall_comment": "This L-shaped dining room offers a moderately complex layout with well-placed objects, though its dark color scheme might challenge visual perception.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A well-furnished dining room with a complex L-shaped layout, but hampered by very dark and visually noisy wall textures.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

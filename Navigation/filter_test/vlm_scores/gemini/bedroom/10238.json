@@ -5,37 +5,37 @@
   "scene_id": "bedroom/10238",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10238/composed_scene.usd",
   "plausibility_pass": false,
-  "plausibility_reason": "Wall panels strongly resemble window treatments with no visible window.",
+  "plausibility_reason": "Stylized panels resembling window treatments are placed on walls without visible windows.",
   "color_pass": false,
-  "color_reason": "Floor has a very dense and distracting pattern with high-contrast colors.",
+  "color_reason": "Floor features a high-contrast, busy checkerboard pattern with saturated colors.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular room shape with an angled wall and an alcove provides moderate complexity."
+      "reason": "The room has an irregular shape with an angled wall and several distinct recesses."
     },
     "structural_plausibility": {
-      "score": 6,
-      "reason": "Room geometry is mostly coherent, but wall panels resemble window treatments without a clear window."
+      "score": 7,
+      "reason": "Walls are coherent, but the purpose of multiple stylized wall recesses is ambiguous."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Strong floor pattern and high-contrast colors make the layout slightly harder to parse."
+      "score": 4,
+      "reason": "The busy and high-contrast floor pattern severely hinders spatial parsing and depth perception."
     },
     "object_density": {
       "score": 5,
-      "reason": "A realistic and balanced number of objects for a bedroom."
+      "reason": "A realistic and balanced number of objects furnishes the room without overcrowding."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are mostly logically placed, but some minor intersections are visible."
+      "score": 6,
+      "reason": "Objects are physically placed well, but the highly abstract bedspread design lacks semantic realism."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space allows for easy navigation and turning."
+      "reason": "The scene provides ample open floor space and turning room for an agent to navigate."
     }
   },
-  "overall_comment": "This bedroom features an irregular layout and moderate object density, but its visual elements and architectural anomalies detract from its suitability.",
-  "avg_score_higher": 6.75,
+  "overall_comment": "This bedroom offers moderate structural complexity and traversable space, but its highly patterned floor and ambiguous wall features detract from visual clarity and plausibility.",
+  "avg_score_higher": 6.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

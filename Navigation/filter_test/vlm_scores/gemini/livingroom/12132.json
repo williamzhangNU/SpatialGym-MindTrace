@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12132",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12132/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large black bookshelf and a decorative wall element are floating.",
+  "color_pass": false,
+  "color_reason": "Walls have a diagonal grid pattern, and one door/wall section has a busy, saturated texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple doorways, distinct zones, and an unusual angled wall increase complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Several floating objects and an unusual angled wall detract from realism."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but wall patterns and busy door texture reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and decor for a living room."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Logical object arrangement, but main bookshelf is floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous walkable areas and clear paths around furniture."
+    }
+  },
+  "overall_comment": "This living room offers good traversable space and moderate complexity, but suffers from floating objects and busy textures.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

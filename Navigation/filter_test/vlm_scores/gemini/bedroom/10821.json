@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10821",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10821/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Walls and floors have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with no architectural complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, coherent, and structurally sound."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Bright lighting and clear object boundaries, though rug pattern is very busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A well-lit and structurally plausible bedroom scene with moderate object density, featuring a highly patterned rug.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

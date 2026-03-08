@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12148",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12148/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features a high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with recessed areas offers good navigational variety."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture appears consistent with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The busy, high-contrast purple wall severely impacts visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are distributed well, avoiding extreme sparseness or clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is arranged logically and physically consistently."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and clear pathways for movement."
+    }
+  },
+  "overall_comment": "An L-shaped living room offering good traversability, but a visually noisy wall pattern detracts from clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

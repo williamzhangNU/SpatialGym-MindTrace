@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10621",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10621/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, impossible geometry, or severe physical inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and textures are not excessively busy or high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with minimal architectural complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements like walls and windows are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Object arrangement is unconventional for a bedroom, with some odd decorative choices and minor clipping."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture ensure easy navigation."
+    }
+  },
+  "overall_comment": "A spacious bedroom with a largely open layout and distinct furniture, though some decorative choices are unconventional.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

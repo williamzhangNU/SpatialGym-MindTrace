@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10100",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10100/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Objects are grounded, and architectural elements are coherent.",
-  "color_pass": true,
-  "color_reason": "Colors are visible, and the floor pattern is not overly dark or distracting.",
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates strong visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 6,
-      "reason": "Rectangular room with two doorways, moderate object-induced occlusions."
+      "score": 7,
+      "reason": "Rectangular room with multiple furniture arrangements creating navigable paths."
     },
     "structural_plausibility": {
       "score": 9,
-      "reason": "All architectural elements are coherent and physically realistic."
+      "reason": "Walls are closed and consistent, with appropriate openings for doors/windows."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Adequate lighting, but busy floor pattern and dark objects slightly reduce parsing clarity."
+      "score": 6,
+      "reason": "High-contrast, busy floor pattern and dark wall panels reduce overall visual clarity."
     },
     "object_density": {
-      "score": 7,
-      "reason": "Numerous chairs and furniture items make the room feel quite full."
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, not too sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are physically grounded, but varied chair styles are semantically inconsistent."
+      "score": 8,
+      "reason": "Furniture and objects are placed logically and consistently within the dining room context."
     },
     "traversable_space": {
-      "score": 6,
-      "reason": "Space around the central table and chairs is tight, but paths along walls exist."
+      "score": 7,
+      "reason": "Main pathways are clear, but areas around the table and wall furniture can be tight."
     }
   },
-  "overall_comment": "A moderately dense dining room scene with a distinct floor pattern and varied furniture, offering reasonable navigational challenges.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "A moderately furnished dining room with plausible layout, but with visually distracting floor and wall patterns.",
+  "avg_score_higher": 7.5,
   "difficulty": {
-    "structural_complexity": 6,
-    "object_density": 7
+    "structural_complexity": 7,
+    "object_density": 5
   }
 }

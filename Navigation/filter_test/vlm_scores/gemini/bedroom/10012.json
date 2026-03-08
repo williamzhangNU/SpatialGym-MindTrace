@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10012",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10012/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "The green panel functions as an unrealistic entrance/partition, and a wall section is missing.",
-  "color_pass": true,
-  "color_reason": "Colors are generally normal brightness; floor pattern is busy but not chaotic.",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture are physically coherent, with no floating or intersecting elements.",
+  "color_pass": false,
+  "color_reason": "The floor has a high-contrast repeating hexagonal pattern.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Simple rectangular room with furniture arrangement creating distinct pathways."
+      "score": 3,
+      "reason": "Very simple rectangular room geometry with no architectural variations."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "The green panel is not a realistic architectural element, and a wall is incomplete."
+      "score": 9,
+      "reason": "Walls are closed and architectural structures are physically consistent."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and contrast, allowing clear distinction of objects and layout."
+      "score": 7,
+      "reason": "Object boundaries are clear, but the busy floor pattern adds visual noise."
     },
     "object_density": {
       "score": 5,
-      "reason": "A balanced number of objects, neither sparse nor overly cluttered."
+      "reason": "A balanced number of essential bedroom furniture items, neither sparse nor cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are mostly logically placed, with no obvious intersections or floating."
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Clear continuous paths are present, with adequate turning space despite some tight spots."
+      "reason": "Ample clear floor space around furniture for easy movement and turning."
     }
   },
-  "overall_comment": "This bedroom scene features a clear layout and balanced object density but is significantly hampered by unrealistic architectural elements.",
-  "avg_score_higher": 6.5,
+  "overall_comment": "A simply structured bedroom with plausible object placement but a visually distracting floor pattern.",
+  "avg_score_higher": 8.0,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 3,
     "object_density": 5
   }
 }

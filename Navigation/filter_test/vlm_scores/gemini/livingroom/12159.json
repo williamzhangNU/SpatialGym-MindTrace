@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12159",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12159/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Counter with a sink is semantically implausible for a living room.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor and busy, saturated wall pattern create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Single rectangular room with furniture creating moderate spatial differentiation and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Walls and doors are coherent, but the counter with a sink is architecturally odd for a living room."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor and wall patterns detract from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good amount of furniture provides a realistic density, with some clutter on the coffee table."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Majority of furniture is well-placed, but the sink counter is semantically out of place for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Significant open floor area and clear routes around furniture provide good traversable space."
+    }
+  },
+  "overall_comment": "This living room scene offers moderate complexity but is hindered by semantically implausible elements and visually distracting patterns.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

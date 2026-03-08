@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10017",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10017/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Multiple minor object intersections with walls and furniture.",
-  "color_pass": true,
-  "color_reason": "Generally normal brightness; busy wall pattern does not obscure layout.",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast hexagonal floor pattern and busy patterned wallpaper create visual noise.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Room features an alcove for the bed, adding to its basic rectangular shape."
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural features."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Architectural elements are coherent and physically consistent."
+      "reason": "Room geometry is coherent and walls are consistently closed."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Good lighting but patterned wall and dark-on-dark objects reduce clarity."
+      "score": 4,
+      "reason": "Highly patterned floor and a busy wallpaper wall reduce overall visual readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Appropriate amount of furniture for a bedroom, neither sparse nor overly cluttered."
+      "reason": "Balanced amount of furniture for a bedroom, neither sparse nor overly cluttered."
     },
     "object_plausibility": {
-      "score": 6,
-      "reason": "Minor intersections between objects and walls, affecting physical consistency."
+      "score": 8,
+      "reason": "Furniture is logically placed and arranged in a semantically realistic manner."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Adequate clear floor space for navigation around furniture."
+      "reason": "Clear, continuous floor area provides good space for navigation and turning."
     }
   },
-  "overall_comment": "A furnished bedroom scene with an interesting layout, hindered by minor object intersections and a busy wall pattern.",
-  "avg_score_higher": 7.25,
+  "overall_comment": "This bedroom scene features a plausible layout and object placement but suffers from visually noisy floor and wall patterns.",
+  "avg_score_higher": 7.0,
   "difficulty": {
-    "structural_complexity": 7,
+    "structural_complexity": 3,
     "object_density": 5
   }
 }

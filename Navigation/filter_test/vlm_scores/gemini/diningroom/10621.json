@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10621",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10621/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, busy floor texture and strongly saturated purple wall are visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room includes a large counter and varied furniture creating complex internal pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements, including walls and doors, appear coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The dark, busy floor texture and strong shadows make parsing the ground plane challenging."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The room contains a relatively high number of furniture pieces and decorative objects, making it dense."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed for a dining room, though some arrangements feel a bit arbitrary."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient continuous walkable floor area and turning space are present, despite many objects."
+    }
+  },
+  "overall_comment": "A structurally sound dining room with many objects, but visual clarity is somewhat hampered by busy textures and strong colors.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

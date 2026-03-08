@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10143",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10143/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or major architectural inconsistencies.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern and busy wall textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with alcoves provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and overall geometry is realistic."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy floor pattern and dark, textured lower walls reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Furniture arrangement provides a balanced and realistic density."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Toilet inexplicably placed in the dining room, major semantic inconsistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the dining table for agent movement."
+    }
+  },
+  "overall_comment": "A structurally plausible dining room with good traversable space, but marred by visually distracting patterns and an inexplicable toilet.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

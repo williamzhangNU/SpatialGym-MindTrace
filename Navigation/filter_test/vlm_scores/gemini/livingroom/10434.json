@@ -5,39 +5,39 @@
   "scene_id": "livingroom/10434",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10434/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "The scene structure and object placements appear physically consistent and semantically plausible.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
   "color_pass": true,
-  "color_reason": "Colors and materials are suitable; neither too dark nor excessively saturated or distracting.",
+  "color_reason": "Colors and materials are moderate, floor texture is not overly busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "The L-shaped layout with an extending curved hallway and multiple doors provides good navigational complexity beyond a simple box."
+      "reason": "L-shaped room with a curved wall and a long corridor offers good navigational complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "The architectural elements are coherent and physically consistent, with no apparent impossible geometry."
+      "reason": "Walls are coherent, and architectural elements are consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast allow for clear perception of object boundaries and the overall room layout."
+      "reason": "Good lighting and contrast allow for clear perception of layout and objects."
     },
     "object_density": {
-      "score": 6,
-      "reason": "The scene has a balanced object density, providing visual interest without being overly sparse or cluttered."
+      "score": 5,
+      "reason": "Balanced object density; neither too sparse nor too cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed within the living space and adhere to physical constraints like not intersecting or floating."
+      "reason": "Objects are logically placed and physically consistent within the scene."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "There is a continuous and generally wide walkable floor area, with adequate space for an agent to navigate and turn."
+      "reason": "Ample continuous walkable floor area with clear paths and turning space."
     }
   },
-  "overall_comment": "This living room scene offers a good balance of structural complexity and visual clarity for navigation. Object placement is plausible, and there's ample traversable space despite the non-trivial layout.",
+  "overall_comment": "A structurally plausible living room scene with good visual clarity and traversable space, featuring a moderately complex layout.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 6
+    "object_density": 5
   }
 }

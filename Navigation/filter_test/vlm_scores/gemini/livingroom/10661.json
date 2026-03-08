@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10661",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10661/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "plausibility_reason": "Scene structure is physically coherent and objects are grounded.",
   "color_pass": true,
-  "color_reason": "Colors and materials are neutral and do not interfere with layout perception.",
+  "color_reason": "Moderate brightness, low-contrast patterns, and simple textures.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped layout with a long, narrow extension offers moderate turns and spatial variation."
+      "reason": "Highly irregular geometry with multiple turns and narrow passages."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Architectural structures are complete, connected, and physically consistent with no floating elements."
+      "score": 6,
+      "reason": "Architecture is coherent but segmented layout is highly unusual for a living room."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Clear lighting and good contrast make object boundaries and layout easily distinguishable."
+      "reason": "Good lighting and moderate contrast allow clear perception of objects and layout."
     },
     "object_density": {
       "score": 5,
-      "reason": "A moderate number of objects, with some areas feeling slightly sparse for a living space."
+      "reason": "A moderate number of objects are distributed throughout the extended space."
     },
     "object_plausibility": {
-      "score": 8,
-      "reason": "Objects are logically positioned and physically consistent, with appropriate wall-mounted items."
+      "score": 7,
+      "reason": "Objects are grounded, do not intersect, and positioned logically along walls."
     },
     "traversable_space": {
-      "score": 8,
-      "reason": "Ample open floor area and wide passages allow for clear navigation paths."
+      "score": 7,
+      "reason": "Clear but narrow and winding path, requiring careful navigation around turns."
     }
   },
-  "overall_comment": "A moderately complex open-plan scene with plausible architecture and objects, offering good traversable space.",
-  "avg_score_higher": 8.25,
+  "overall_comment": "This scene features a highly complex and fragmented layout, visually clear with a traversable but narrow path.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

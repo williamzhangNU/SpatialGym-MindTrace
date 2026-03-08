@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12138",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12138/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, unrealistic intersections, or architectural impossibilities observed.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness, and materials are not overly busy or highly saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout provides moderate complexity with distinct areas and a turn."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, room geometry is plausible, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow easy parsing of layout and object boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are present but not overly dense, providing a balanced and realistic furnishing level."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are realistically placed without intersections or floating, and arrangement is semantically sound."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample open floor space and clear paths provide excellent navigability for an agent."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped living room scene with realistic furnishing and good traversable space.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

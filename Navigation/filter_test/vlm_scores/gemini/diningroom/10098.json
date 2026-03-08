@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10098",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10098/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are generally normal, though the magenta table is very vibrant.",
+  "color_reason": "Floors and walls have moderate brightness and simple patterns; main object color is saturated.",
   "scores": {
     "structural_complexity": {
-      "score": 7,
-      "reason": "Rectangular room with large wall-mounted units and furniture creating defined pathways and some occlusion."
+      "score": 4,
+      "reason": "Simple rectangular room with basic furniture layout providing minimal complexity."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are closed, doors are present, and all architectural elements are coherent."
+      "score": 9,
+      "reason": "Walls are coherent and architectural structures appear physically consistent."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting, clear object boundaries, and distinct colors make the layout easy to parse."
+      "reason": "Good lighting and contrast, object boundaries are clear despite the bright table."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced number of objects, furnishing the space realistically without overcrowding."
+      "score": 6,
+      "reason": "Realistic and balanced amount of furniture for a dining room, not too sparse or cluttered."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are placed logically against walls and centrally, with plausible arrangements for a dining space."
+      "reason": "Mostly logical object placement, but some minor floating items and an unusually colored table."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample clear floor space around the central table and along walls, allowing good traversability."
+      "reason": "Ample continuous walkable floor area and turning space around the dining set."
     }
   },
-  "overall_comment": "A well-furnished dining room with good navigability, featuring a distinct central table.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A clear and mostly plausible dining room scene with good traversable space, featuring a bright magenta table.",
+  "avg_score_higher": 8.0,
   "difficulty": {
-    "structural_complexity": 7,
-    "object_density": 5
+    "structural_complexity": 4,
+    "object_density": 6
   }
 }

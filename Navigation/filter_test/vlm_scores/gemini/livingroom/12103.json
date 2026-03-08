@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12103",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12103/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded, and architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove and multiple doorways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are correctly placed."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced furniture and decor for the room's size and shape."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged and objects are consistently placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear central pathway with sufficient space around furniture."
+    }
+  },
+  "overall_comment": "This irregularly shaped livingroom offers good navigational potential despite a visually busy floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

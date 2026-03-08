@@ -5,36 +5,36 @@
   "scene_id": "diningroom/10077",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10077/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "All objects are physically grounded; no floating items or impossible geometry.",
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
   "color_pass": true,
-  "color_reason": "Colors are generally muted and do not distract from the scene layout.",
+  "color_reason": "Moderate wall and floor colors with subtle textures are suitable.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Unique curved wall and varying angles provide moderate complexity beyond a simple box."
+      "reason": "Curved wall and varied wall placements provide moderate geometric complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architecture is consistent, though the curved wall is unusual."
+      "reason": "Room geometry is coherent and walls are properly formed, despite unusual decorative panels."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and contrast ensure objects and layout are easily distinguishable."
+      "reason": "Clear lighting and good contrast make objects and layout easily distinguishable."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects for a dining room, neither too sparse nor cluttered."
+      "reason": "Adequate number of objects, creating a realistic, uncluttered dining space."
     },
     "object_plausibility": {
       "score": 7,
-      "reason": "Objects are logically placed and consistently grounded within the scene."
+      "reason": "Objects are generally well-placed and appropriate for a dining room."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample clear floor space around the central table for easy agent navigation."
+      "reason": "Wide clear paths exist around the central table and along the curved wall."
     }
   },
-  "overall_comment": "This dining room scene features a unique curved wall and realistic furnishing, providing good complexity and navigability.",
+  "overall_comment": "A well-lit dining room with an interesting curved wall, offering good navigability and realistic object density.",
   "avg_score_higher": 7.75,
   "difficulty": {
     "structural_complexity": 7,

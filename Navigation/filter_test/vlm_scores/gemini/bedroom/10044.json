@@ -4,38 +4,38 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10044",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10044/composed_scene.usd",
-  "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtains are present on a wall without a visible window.",
   "color_pass": true,
-  "color_reason": "Colors and lighting are suitable; no extremely dark or distracting elements.",
+  "color_reason": "Floor and wall colors are moderate with subtle patterns, not visually noisy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Rectangular room with an alcove and multiple large furniture pieces creating flow."
+      "reason": "L-shaped room with distinct areas, offering more complexity than a simple box."
     },
     "structural_plausibility": {
-      "score": 8,
-      "reason": "Walls are complete, and architectural features like door and window are consistent."
+      "score": 6,
+      "reason": "Curtains are on a wall that clearly lacks a window opening."
     },
     "visual_clarity": {
       "score": 8,
-      "reason": "Good lighting and clear object boundaries make the layout easy to parse."
+      "reason": "Good lighting and clear object boundaries make the room layout easy to perceive."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither sparse nor overly cluttered for a bedroom."
+      "reason": "A balanced number of furniture pieces and decorative items for a realistic bedroom."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Objects are logically placed and physically consistent, though two beds is slightly unusual for one room."
+      "score": 6,
+      "reason": "Objects are generally well-placed, but curtains on a wall without a window are semantically implausible."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample floor space for navigation, with clear paths around furniture."
+      "reason": "Ample open floor space and clear pathways around furniture ensure good navigability."
     }
   },
-  "overall_comment": "A well-lit and structurally plausible bedroom with moderate complexity and good traversable space.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "The scene provides a moderately complex bedroom layout with good visual clarity, but suffers from an unrealistic curtain placement.",
+  "avg_score_higher": 7.0,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

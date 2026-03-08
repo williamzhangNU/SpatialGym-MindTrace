@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/10824",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10824/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast herringbone floor pattern creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and distinct functional areas add good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is unusual but coherent, with properly connected walls and a door."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor pattern and busy bedding textures reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains essential bedroom furniture without feeling too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically grounded, though bedding is highly stylized."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene features an irregular layout with a moderate amount of furniture, but the busy floor texture impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

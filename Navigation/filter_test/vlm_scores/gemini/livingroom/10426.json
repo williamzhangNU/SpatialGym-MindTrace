@@ -5,37 +5,37 @@
   "scene_id": "livingroom/10426",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10426/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "No floating or intersecting objects, and architectural structure is coherent.",
-  "color_pass": true,
-  "color_reason": "Colors are strong but do not completely obscure the scene layout.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy patterns on the floor and a main wall reduce visual clarity.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Irregular L-shape with multiple features and some occlusions."
+      "reason": "Irregular room shape with a curved wall and multiple openings creates moderate complexity."
     },
     "structural_plausibility": {
       "score": 8,
-      "reason": "Walls are coherent, and architectural structures are physically consistent."
+      "reason": "Walls are coherent, and architectural structures are physically consistent with no floating elements."
     },
     "visual_clarity": {
-      "score": 6,
-      "reason": "Strong floor and wall patterns reduce overall visual parsing ease."
+      "score": 5,
+      "reason": "Busy, high-contrast patterns on the floor and one wall significantly detract from readability."
     },
     "object_density": {
       "score": 5,
-      "reason": "Balanced number of objects, neither too sparse nor too cluttered for a living room."
+      "reason": "Moderate and balanced object density, neither too sparse nor overly cluttered."
     },
     "object_plausibility": {
       "score": 8,
-      "reason": "Furniture is logically arranged and physically consistent."
+      "reason": "Objects are logically placed and semantically consistent for a living room setup."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways for navigation."
+      "reason": "Ample continuous walkable space with sufficient turning room around the central furniture."
     }
   },
-  "overall_comment": "A living room scene with an irregular layout and strong patterns, offering good navigability.",
-  "avg_score_higher": 7.5,
+  "overall_comment": "A living room with an irregular layout and plausible object placement, but challenged by very busy, high-contrast patterns on surfaces.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
     "object_density": 5

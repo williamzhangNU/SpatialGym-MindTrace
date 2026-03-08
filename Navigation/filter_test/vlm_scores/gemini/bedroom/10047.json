@@ -4,40 +4,40 @@
   "room_topology": "single-room",
   "scene_id": "bedroom/10047",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/10047/composed_scene.usd",
-  "plausibility_pass": false,
-  "plausibility_reason": "Toilet and sink are implausibly located directly inside a bedroom.",
-  "color_pass": true,
-  "color_reason": "Colors are generally normal brightness; patterns are busy but not distracting.",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, intersections, or architectural impossibilities.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually busy.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "L-shaped room with an alcove adds moderate complexity beyond a simple rectangle."
+      "reason": "Rectangular room with a distinct alcove and furniture defining paths."
     },
     "structural_plausibility": {
-      "score": 3,
-      "reason": "Architectural features like a toilet and sink are unrealistically placed within a bedroom."
+      "score": 8,
+      "reason": "Walls are coherent, no impossible geometry or floating elements."
     },
     "visual_clarity": {
-      "score": 8,
-      "reason": "Good lighting and distinct objects; floor pattern is busy but does not hinder parsing."
+      "score": 6,
+      "reason": "High-contrast floor pattern creates visual noise and reduces readability."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Balanced density with multiple furniture items without feeling overly cluttered."
+      "score": 6,
+      "reason": "Realistic number of furniture items without being overly sparse or cluttered."
     },
     "object_plausibility": {
-      "score": 4,
-      "reason": "Bathroom fixtures are semantically misplaced in a bedroom; beds are tightly packed."
+      "score": 7,
+      "reason": "Objects are logically placed, though two beds are very close together."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Ample open floor space and clear pathways, with only minor tight spots."
+      "reason": "Ample clear floor area and turning space around furniture."
     }
   },
-  "overall_comment": "A bedroom with two beds, a toilet, and a sink, presenting a unique but semantically questionable layout for its designated room type.",
-  "avg_score_higher": 5.75,
+  "overall_comment": "A furnished bedroom with good navigability but a visually distracting floor pattern.",
+  "avg_score_higher": 7.25,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

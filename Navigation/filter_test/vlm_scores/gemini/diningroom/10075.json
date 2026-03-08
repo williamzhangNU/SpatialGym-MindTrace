@@ -5,39 +5,39 @@
   "scene_id": "diningroom/10075",
   "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10075/composed_scene.usd",
   "plausibility_pass": true,
-  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
-  "color_pass": true,
-  "color_reason": "Floor pattern is strong but does not obscure the room layout; colors are generally normal.",
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very high-contrast and visually busy hexagonal pattern.",
   "scores": {
     "structural_complexity": {
       "score": 7,
-      "reason": "Mostly rectangular with minor wall offsets and recesses adding some complexity."
+      "reason": "Room has an L-shaped layout with multiple furniture pieces creating varied paths."
     },
     "structural_plausibility": {
-      "score": 9,
-      "reason": "Walls are coherent, and architectural elements are consistent and realistic."
+      "score": 8,
+      "reason": "Walls, doors, and windows are consistently placed and coherent."
     },
     "visual_clarity": {
-      "score": 7,
-      "reason": "Strong hexagonal floor pattern is busy, but overall lighting is good and objects are distinguishable."
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern interferes with clear perception of the ground plane."
     },
     "object_density": {
-      "score": 5,
-      "reason": "Appropriate number of furniture pieces and decorative items for a dining room, not too sparse or cluttered."
+      "score": 6,
+      "reason": "Good number of objects furnishes the space well without being overly cluttered."
     },
     "object_plausibility": {
-      "score": 7,
-      "reason": "Most objects are logically placed, but a few small items appear to be slightly floating."
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent for a diningroom setting."
     },
     "traversable_space": {
       "score": 8,
-      "reason": "Sufficient continuous walkable area around the dining table and along the perimeter."
+      "reason": "Ample open floor area and clear paths around furniture allow for good navigability."
     }
   },
-  "overall_comment": "A well-furnished dining room with a distinctive floor pattern, providing good navigation space despite minor visual quirks.",
-  "avg_score_higher": 7.75,
+  "overall_comment": "A well-furnished dining room with good navigability, although the floor pattern is visually distracting.",
+  "avg_score_higher": 7.5,
   "difficulty": {
     "structural_complexity": 7,
-    "object_density": 5
+    "object_density": 6
   }
 }

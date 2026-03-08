@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10614",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10614/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "scene structure and object placements are physically plausible, though unconventional",
+  "color_pass": true,
+  "color_reason": "floors and walls have moderate brightness and simple textures",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "curved partition wall adds significant non-rectangular complexity to the layout"
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "architecture is coherent with closed walls and physically consistent structures"
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "good lighting and contrast make object boundaries and layout easily distinguishable"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "objects are realistically distributed, neither too sparse nor overly cluttered"
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "furniture and decor are logically arranged for a modern dining or meeting space"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "ample open floor space around the table allows for easy navigation and turning"
+    }
+  },
+  "overall_comment": "A modern dining room with an interesting curved wall design, offering good navigability and visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

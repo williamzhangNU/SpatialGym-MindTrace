@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/10835",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/10835/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural elements appear physically plausible and coherent.",
+  "color_pass": true,
+  "color_reason": "Floor is dark grey but not black, walls are light, textures are subtle.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with multiple openings and wall-aligned furniture creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are fully enclosed, doors and windows are integrated consistently."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, object boundaries are clear and layout is easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects for a living room, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, suitable for a narrow room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A clear, long path allows for good traversability with sufficient turning space."
+    }
+  },
+  "overall_comment": "A long and narrow living room with plausible furnishing, offering a clear but channeled navigation path.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}
