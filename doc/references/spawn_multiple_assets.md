@@ -1,13 +1,23 @@
 # Multi-Asset Spawning — API Patterns
+
 Source: https://isaac-sim.github.io/IsaacLab/main/source/how-to/multi_asset_spawning.html
-## Imports
+
+---
+
+## Relevant Imports
+
 ```python
 import isaaclab.sim as sim_utils
-from isaaclab.assets import ArticulationCfg, RigidObjectCfg, RigidObjectCollectionCfg
+from isaaclab.assets import RigidObjectCfg, RigidObjectCollectionCfg
 from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 ```
-## Configuration
-**MultiAssetSpawnerCfg** — randomly pick one primitive shape per env
+
+---
+
+## MultiAssetSpawnerCfg
+
+Randomly pick one primitive shape per env at reset.
+
 ```python
 spawn=sim_utils.MultiAssetSpawnerCfg(
     assets_cfg=[
@@ -21,7 +31,13 @@ spawn=sim_utils.MultiAssetSpawnerCfg(
     collision_props=sim_utils.CollisionPropertiesCfg(),
 )
 ```
-**MultiUsdFileCfg** — randomly pick one USD per env; all USDs must share identical link/joint structure
+
+---
+
+## MultiUsdFileCfg
+
+Randomly pick one USD per env; all USDs must share identical link/joint structure.
+
 ```python
 spawn=sim_utils.MultiUsdFileCfg(
     usd_path=[
@@ -33,7 +49,13 @@ spawn=sim_utils.MultiUsdFileCfg(
     articulation_props=sim_utils.ArticulationRootPropertiesCfg(),
 )
 ```
-**RigidObjectCollectionCfg** — multiple rigid objects per env via single physics view
+
+---
+
+## RigidObjectCollectionCfg
+
+Multiple rigid objects per env via a single physics view.
+
 ```python
 object_collection: RigidObjectCollectionCfg = RigidObjectCollectionCfg(
     rigid_objects={
@@ -42,16 +64,33 @@ object_collection: RigidObjectCollectionCfg = RigidObjectCollectionCfg(
     }
 )
 ```
-## Write State
-**Reset collection** — `object_state`: `(num_envs, num_objects, 13)`
+
+**Reset collection state** — `object_state` shape: `(num_envs, num_objects, 13)`
+
 ```python
 object_state = collection.data.default_object_state.clone()
 object_state[..., :3] += scene.env_origins.unsqueeze(1)
 collection.write_object_link_pose_to_sim(object_state[..., :7])
 collection.write_object_com_velocity_to_sim(object_state[..., 7:])
 ```
+
+---
+
 ## Scene Setup
+
 ```python
-# Required when envs differ — disables physics replication assumption
+# replicate_physics=False is REQUIRED when envs use different assets (MultiAssetSpawnerCfg / MultiUsdFileCfg)
 scene_cfg = MySceneCfg(num_envs=2048, env_spacing=2.0, replicate_physics=False)
 ```
+
+> **IMPORTANT:** `replicate_physics=False` is **mandatory** with `MultiAssetSpawnerCfg` and `MultiUsdFileCfg`. The default `replicate_physics=True` assumes all envs are identical — leaving it on with heterogeneous assets causes silent physics errors or crashes.
+
+---
+
+## Guidelines
+
+- **Always set `replicate_physics=False`** when using `MultiAssetSpawnerCfg` or `MultiUsdFileCfg`.
+- **`MultiUsdFileCfg` requires identical link/joint structure** across all USD files — only visuals/inertia may differ.
+- **Use `RigidObjectCollectionCfg`** when you need multiple distinct rigid objects per env accessible through a single physics view.
+- **State tensor shape for collections is `(num_envs, num_objects, 13)`** — unsqueeze `env_origins` when offsetting positions.
+- **Set `random_choice=False` for reproducibility**
