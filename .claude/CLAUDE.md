@@ -55,6 +55,10 @@ exts/spatial_gym.environmental/spatial_gym/environmental/
   {task}/__init__.py, cfg.py, env.py    # per task
 ```
 
+## Isaac Lab Reference Docs
+
+See `doc/references/INDEX.md` for summaries and links to all Isaac Lab API reference files (scene setup, asset spawning, rigid object state, gym registration, wrappers, static colliders). Read the index first, then open only the file you need.
+
 ## Don'ts
 
 - Don't create separate CSS/JS files — not a web project
