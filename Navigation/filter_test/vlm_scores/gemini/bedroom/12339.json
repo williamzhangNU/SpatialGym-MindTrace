@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12339",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12339/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark with a high-contrast, visually noisy texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Main room is a simple rectangle with a slight alcove near the door."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structures appear coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, busy wall texture significantly reduces overall visual clarity and object boundary perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed, though some are very close to walls or each other."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large central open area provides excellent traversable space and turning room."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a good layout and object density, but its extremely dark and visually noisy wall textures significantly reduce visual clarity for navigation.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

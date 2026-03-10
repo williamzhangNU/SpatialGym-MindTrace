@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10662",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10662/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Most objects are well-grounded, and the overall layout is realistic.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness with simple textures on walls and floors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room with no architectural features or turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and the room geometry is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and clear object boundaries make the layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of essential furniture items for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed, but some small object placements appear slightly off."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the central dining table for easy navigation."
+    }
+  },
+  "overall_comment": "A well-lit and structurally sound dining room with a typical furniture layout and good traversable space.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

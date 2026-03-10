@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10708",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10708/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects are floating, and some placements are physically implausible.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark (near black), hindering visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Very simple rectangular layout with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Main room structure is coherent, but several elements are questionable or floating."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Extremely dark floor significantly reduces clarity and makes object boundaries less distinct."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Leans sparse with significant empty floor space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous floating objects and highly implausible placements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large central area provides ample open space for navigation."
+    }
+  },
+  "overall_comment": "A sparsely furnished dining room with a central table, but features several floating and implausibly placed objects and an extremely dark floor.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 4
+  }
+}

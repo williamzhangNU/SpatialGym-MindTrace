@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/8007",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/8007/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast patterned wall creates strong visual noise and distraction.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular 'J' shape with a curved wall and distinct sub-areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the geometry, though unusual, is architecturally plausible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy patterned wall and textured floor detract from overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density, neither sparse nor overly cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and good turning space throughout the room."
+    }
+  },
+  "overall_comment": "A living room with an interesting 'J'-shaped layout and good object density, though visually noisy due to the patterned wall and floor.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

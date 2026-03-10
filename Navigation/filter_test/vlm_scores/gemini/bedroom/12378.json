@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12378",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12378/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported and placed realistically; architecture is coherent.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast, busy patterns on floor and a main wall make layout perception difficult.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a significant alcove provides meaningful turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the room layout with an alcove is structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy patterns on the floor and one wall reduce overall readability and object distinction."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good number of essential furniture and decorative items for a small bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically positioned and physically supported, creating a functional layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around furniture and through the L-shaped layout."
+    }
+  },
+  "overall_comment": "A small L-shaped bedroom with a utility alcove, featuring a good object density and structural complexity, though visual clarity is reduced by busy patterns.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

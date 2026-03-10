@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5214",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5214/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Objects embedded in walls, clipping issues, and an unrealistic door structure.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple wall/floor materials suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied wall features and furniture arrangements create distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unrealistic door structure lacks frame, and several objects are unnaturally flush or embedded in walls."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Numerous objects exhibit clipping or are embedded into walls/furniture in unrealistic ways."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The large open central floor area provides ample space for navigation."
+    }
+  },
+  "overall_comment": "A living room with moderate complexity and good visual clarity, but significantly hindered by unrealistic object placements and architectural details.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12091",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12091/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, busy patterns on walls and floor make the scene visually heavy and noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular polygonal shape and distinct zones provide moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent architecture and closed walls, despite an unusual room shape."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, patterned walls and floor reduce overall clarity and object boundary distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Mostly logical object placement, but beds are very close and one table slightly intersects a wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient walkable floor area and good turning space, especially around main furniture."
+    }
+  },
+  "overall_comment": "This irregularly shaped bedroom offers good navigation complexity, but its dark and patterned surfaces diminish visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

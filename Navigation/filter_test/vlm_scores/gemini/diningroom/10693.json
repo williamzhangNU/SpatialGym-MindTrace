@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10693",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10693/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room geometry with moderate complexity added by furniture arrangement."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, no floating architectural elements, and a clear doorway."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make objects and layout easy to discern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced amount of furniture for a dining room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed for a dining room with no major physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space around the table and along the walls for navigation."
+    }
+  },
+  "overall_comment": "A well-lit and plausible dining room with a moderate amount of furniture and clear navigation paths.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

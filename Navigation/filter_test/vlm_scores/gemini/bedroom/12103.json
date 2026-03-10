@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12103",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12103/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor texture is too busy and high-contrast, creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with large furniture creating distinct navigable zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the overall room structure is consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is flat and the floor's busy texture significantly reduces overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains multiple large furniture pieces but maintains a balanced amount of open space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Mostly logical placement, but some objects are very tightly placed or slightly intersecting walls/ceiling."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigability."
+    }
+  },
+  "overall_comment": "A large bedroom featuring two beds and a distinct central area, offering good navigability despite a visually noisy floor texture.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

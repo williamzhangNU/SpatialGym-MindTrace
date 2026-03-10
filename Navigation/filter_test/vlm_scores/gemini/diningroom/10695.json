@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10695",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10695/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically coherent.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness, and patterns are not excessively high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has open doorways and furniture arrangements that create varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls, doorways, and overall room structure are physically consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and low saturation aid scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, creating a balanced and not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "The objects present are not appropriate for a dining room and lack essential dining furniture."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Open central area and clear paths around furniture provide ample traversable space."
+    }
+  },
+  "overall_comment": "The scene features a well-lit, architecturally plausible room with moderate object density, but it is visually configured as an entryway rather than a dining room.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5828",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5828/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor and one wall have busy, high-contrast, repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with a significant curved wall and multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor and wall patterns create visual noise, reducing clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a reasonable amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All furniture and objects are logically positioned and physically supported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths allow for easy navigation and turning."
+    }
+  },
+  "overall_comment": "This living room scene features an interesting architectural layout and good object placement but is visually challenging due to busy, high-contrast floor and wall patterns.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

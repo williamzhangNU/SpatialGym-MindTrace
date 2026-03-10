@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12109",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12109/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Green cabinet is floating, and central object is implausible for a dining room.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, visually noisy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room geometry with limited spatial variation or turns."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Architectural elements are consistent, but a furniture piece is floating."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern makes visual parsing more challenging."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Many objects are placed along the perimeter, making the space feel quite dense."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Furniture is semantically inconsistent with a dining room, one object floats, and some intersect."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Central corridor allows movement, but the narrow room and dense objects limit ample turning space."
+    }
+  },
+  "overall_comment": "This scene is a narrow, rectangular room with a busy floor and a collection of abstract, semantically inconsistent objects for a dining room, including a floating cabinet.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 7
+  }
+}

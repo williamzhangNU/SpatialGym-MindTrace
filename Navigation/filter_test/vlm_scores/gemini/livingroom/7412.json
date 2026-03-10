@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7412",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7412/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically coherent, no impossible geometry or floating elements.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark with high-contrast, busy speckled patterns creating strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a long narrow section and a wider area provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is consistent, walls are coherent, and doors are placed realistically."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, busy wall textures and overall dimness reduce perceptual readability and object distinction."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene feels sparse for a living room, with minimal furniture and objects."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically placed correctly, but the arrangement leans more towards a corridor than a typical living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A clear, continuous path is available, with adequate turning space despite the narrowness of some sections."
+    }
+  },
+  "overall_comment": "A structurally plausible but visually dark and noisy L-shaped scene with sparse objects, suitable for navigation but lacking visual clarity.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

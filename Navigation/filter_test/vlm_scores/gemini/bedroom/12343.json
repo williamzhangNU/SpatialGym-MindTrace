@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12343",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12343/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows float inside an open shelf, and some objects appear to intersect walls or float slightly.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls provide good visual clarity.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with partial walls and recesses adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Walls appear very thin in places, and some architectural elements lack robustness."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Clear, even lighting and good contrast make objects and layout highly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Well-furnished with essential items, yet leaves sufficient open space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Pillows float inside a shelf, and some objects intersect walls or float slightly above surfaces."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor area and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with good structural complexity and traversable space, but marred by unrealistic floating objects and thin architectural elements.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

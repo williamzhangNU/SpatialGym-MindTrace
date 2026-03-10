@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12163",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12163/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Highly unconventional bed and central sofa arrangement, with some object intersections.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard pattern on the floor is visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with no alcoves or turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Basic room architecture is consistent and walls are coherent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern and detailed textures reduce overall clarity."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Several large furniture items, including a prominent central sofa, make the room feel quite packed."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Unconventional arrangement of two beds and a large central sofa is highly implausible for a bedroom."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Large objects like the central sofa and two beds significantly restrict open floor area and turning space."
+    }
+  },
+  "overall_comment": "A bedroom scene with a basic architectural structure but highly implausible object placement and a visually noisy floor texture.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 7
+  }
+}

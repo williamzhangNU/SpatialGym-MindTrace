@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12085",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12085/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating headboard and non-functional textured door.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Moderate room geometry with furniture creating distinct pathways."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Non-functional door texture and poorly integrated headboard."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and clear object boundaries, but busy floor pattern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects logically placed, but headboard is poorly integrated."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open space and clear paths for navigation around furniture."
+    }
+  },
+  "overall_comment": "A moderately furnished bedroom with clear navigation paths, but visual realism is hampered by the floor pattern and some object inconsistencies.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5000",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5000/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features very dark and busy patterned wallpaper that creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with multiple doorways provides moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy wallpaper and textured floor reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced amount of furniture and decor."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and objects are logically positioned and physically grounded."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space are available for navigation."
+    }
+  },
+  "overall_comment": "A moderately complex living room with plausible layout and objects, but busy wall textures reduce visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

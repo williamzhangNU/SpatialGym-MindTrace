@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5815",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5815/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features a very busy, high-contrast pattern causing visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple alcoves and openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Overall architectural structure is coherent and realistic despite an irregular shape."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and general contrast, but one busy patterned wall reduces clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density leaves ample open space for movement."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged and physically consistent."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Large open floor area allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A living room with an irregular layout and good traversable space, but one wall features a visually busy pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12035",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12035/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible with no floating elements.",
+  "color_pass": false,
+  "color_reason": "Floor and walls are very dark with high-contrast, busy patterns, reducing visual parsing.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove, an angled wall, and a door offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure is coherent with defined walls and openings, no obvious floating architecture."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy wall and floor patterns reduce overall visual clarity and make some objects blend."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor excessively cluttered for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically appropriate for a dining room scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and sufficient space around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "This dining room features a plausible layout and object placement but suffers from dark, busy floor and wall textures.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12123",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12123/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Layout and objects are semantically implausible for a dining room.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy patterns on floor and walls create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shape and distinct zones provide good complexity."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Architecturally coherent but layout is atypical for a dining room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy textures on floor and walls reduce overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Moderately dense, with some clutter in the main area."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is physically logical despite semantic mismatch for dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open paths and adequate turning space for navigation."
+    }
+  },
+  "overall_comment": "The scene features an L-shaped layout with office-like furnishings and visually noisy textures.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

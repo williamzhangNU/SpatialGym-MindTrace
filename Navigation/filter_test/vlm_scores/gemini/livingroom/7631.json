@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7631",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7631/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects, including shelves and lamps, appear to float without support.",
+  "color_pass": false,
+  "color_reason": "Floor rug features very busy, high-contrast, and colorful repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a curved wall and a central divider creates good complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Overall coherent, but some floating elements detract from realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy rug patterns and saturated green wall reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are logically placed, but some float or intersect walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides excellent paths for navigation."
+    }
+  },
+  "overall_comment": "This modern, abstract living room offers good traversable space but is marred by floating objects and visually noisy patterns.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

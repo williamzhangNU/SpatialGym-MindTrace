@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12114",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12114/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "White chairs lack visible legs and appear as solid blocks.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast, busy patterns that create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with alcoves provides moderate spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Room geometry is mostly coherent, but the door leads to an empty void."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor pattern creates visual noise, reducing parsing ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of objects for a dining room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "White chairs are unrealistically modeled as legless blocks."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area around the table and in the room's extension."
+    }
+  },
+  "overall_comment": "An L-shaped dining room with moderate complexity, but flawed by unrealistic chair models and a visually noisy floor pattern.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

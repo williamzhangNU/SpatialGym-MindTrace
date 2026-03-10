@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12092",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12092/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic open void in wall, floating panels, and ceiling hole.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with no excessive patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with a curved wall and strategic furniture placement provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "The 'window' is an unrealistic void, wall panels float, and there's a hole in the ceiling."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear separation between objects make the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most large furniture is placed logically, but small items like the floor lamp and wall panels have minor inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A generous central area and clear paths around furniture provide ample traversable space."
+    }
+  },
+  "overall_comment": "This bedroom scene features good object density and traversability, but suffers from significant architectural implausibilities.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

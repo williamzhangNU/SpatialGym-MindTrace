@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12387",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12387/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet and vanity are directly placed within the bedroom without any separation.",
+  "color_pass": false,
+  "color_reason": "Floor is dark with a busy herringbone pattern, and walls are an unusual textured lilac.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an L-shaped layout with an alcove, door, and window."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural components like walls, door, and window are structurally sound."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, textured floor and walls reduce overall visual readability and object definition."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Two beds and various furniture pieces make the scene feel quite crowded."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Highly implausible placement of toilet and vanity directly within the bedroom."
+    },
+    "traversable_space": {
+      "score": 5,
+      "reason": "Dense object placement, especially two beds, limits continuous walkable and turning space."
+    }
+  },
+  "overall_comment": "This bedroom scene contains semantically implausible object placements and has visually challenging floor and wall textures.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

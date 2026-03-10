@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12374",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12374/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with standard furniture, offering limited spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls and architectural features are consistent and well-formed."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast checkerboard floor creates significant visual noise, reducing overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "This bedroom scene features a plausible layout and object placement, but the distracting floor pattern significantly impacts visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

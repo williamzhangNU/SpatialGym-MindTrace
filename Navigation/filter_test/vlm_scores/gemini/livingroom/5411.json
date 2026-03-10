@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5411",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5411/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple materials, and no strong patterns on floors or walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular shape with curved walls and an open-plan layout offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Open-plan layout and varied architecture are plausible and coherent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and simple color scheme make the layout easily readable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, leaving ample open space without feeling sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the open-plan design."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and wide pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A contemporary, open-plan living room with good spatial complexity and clear visual presentation, offering excellent navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

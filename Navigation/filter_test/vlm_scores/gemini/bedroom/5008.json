@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5008",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5008/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported, and architectural elements are coherent.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and visually heavy with a brick-like texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features a main open area and a distinct alcove for the second bed."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Very dark walls reduce overall brightness and make some details less distinct."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The room contains a balanced amount of furniture, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are physically consistent, though two large beds in one room is slightly uncommon."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor space and adequate turning room."
+    }
+  },
+  "overall_comment": "A structurally sound bedroom scene with good traversability, but the extremely dark walls hinder visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7207",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7207/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple furniture items are clipping into the walls.",
+  "color_pass": false,
+  "color_reason": "The large floor rug has a very busy, high-contrast, and saturated abstract pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple distinct areas and some occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and the overall room geometry is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object boundaries, but the rug adds visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a living room, with minor wall intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A spatially interesting livingroom with a functional layout, but with visual noise from the rug and minor object clipping.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10759",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10759/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and textures on floors and walls, no extreme darkness or patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Main room is rectangular with a distinct alcove feature adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and realistic, with no floating structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to perceive."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced object density; neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space is available for an agent to navigate around furniture."
+    }
+  },
+  "overall_comment": "This is a plausible and visually clear dining/study room with good navigability and a balanced layout.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

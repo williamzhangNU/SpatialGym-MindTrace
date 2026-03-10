@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12132",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12132/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard pattern on the floor creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Basic rectangular room with a doorway, offering moderate spatial interest from objects."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong floor pattern and harsh shadows reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are appropriately placed, though the sink is slightly unusual for a pure dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space for an agent to move around the central dining set and perimeter."
+    }
+  },
+  "overall_comment": "A mostly plausible dining room with good navigability, but the floor pattern significantly reduces visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 6
+  }
+}

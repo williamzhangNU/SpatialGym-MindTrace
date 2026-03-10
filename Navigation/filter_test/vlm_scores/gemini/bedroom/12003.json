@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12003",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12003/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible with minor clipping.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy black and white checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has a simple overall shape but includes a small alcove adding variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor and busy rug reduce overall visual clarity for navigation."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic number of furniture pieces and items for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is generally logical, though some minor clipping occurs."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous and clear navigation paths."
+    }
+  },
+  "overall_comment": "A bedroom scene with a plausible layout and objects, but the busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

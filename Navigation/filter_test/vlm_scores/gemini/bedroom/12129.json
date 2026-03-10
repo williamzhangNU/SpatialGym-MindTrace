@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12129",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12129/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects (bed, shelf, rug, cabinet, lamp) are intersecting with walls or other objects.",
+  "color_pass": false,
+  "color_reason": "Floor and one wall have high-contrast, busy patterns; bed linen is highly saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout and recessed door area provide good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room walls and overall architecture are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy patterns on floor and one wall, plus saturated colors, reduce perceptual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene is well-furnished without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous objects are clipping into walls, the floor, or other furniture unrealistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good continuous walkable areas and adequate turning space around objects."
+    }
+  },
+  "overall_comment": "This bedroom offers moderate structural complexity but suffers from significant object clipping and visually distracting patterns.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

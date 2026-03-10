@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10689",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10689/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A light fixture or similar object is floating outside the room boundary.",
+  "color_pass": true,
+  "color_reason": "Walls are moderate brightness with subtle textures, floor is dark but not excessively so.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room is more complex than a simple box with varied wall treatments and a door opening."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Internal architecture is sound, but an external floating fixture impacts overall scene realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast provide clear perception of objects and the room layout."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A realistic and balanced amount of furniture and decor for a dining room."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are well-placed, but the tall wall decor is unusual for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the central table and along walls for an agent to navigate."
+    }
+  },
+  "overall_comment": "A generally plausible dining room with a clear layout and adequate navigation space, though with some unusual object design and a floating external element.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

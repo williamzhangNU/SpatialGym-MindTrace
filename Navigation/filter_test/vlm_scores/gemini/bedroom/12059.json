@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12059",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12059/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Lamp clips into wall/headboard, and books on shelf are unrealistic planes.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with low-contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and door recess provide moderate spatial variation beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is coherent with no floating elements or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow for easy parsing of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Lamp clips into wall/headboard, and books on shelf are highly artificial and flat."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area with ample turning and navigation space."
+    }
+  },
+  "overall_comment": "This bedroom scene offers good navigability and moderate structural complexity, but suffers from some unrealistic object placements and representations.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

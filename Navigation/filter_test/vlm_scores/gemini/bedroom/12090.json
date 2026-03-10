@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12090",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12090/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wooden block, object intersections, and unrealistic bed frame design.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast, busy patterned wall and floor; highly saturated object colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an alcove and curved wall, adding more complexity than a simple box."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating wooden block and awkwardly placed cabinet reduce architectural realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy wall and floor textures, combined with strong saturation, reduce overall clarity."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The room contains many large furniture pieces, making it feel quite dense and somewhat cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous intersections (table/bed, cabinet/wall), a floating block, and unrealistic bed frame designs."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Paths are somewhat clear, but high object density slightly restricts movement, especially near beds."
+    }
+  },
+  "overall_comment": "This bedroom scene features two beds and various furniture but suffers from significant object plausibility issues, busy textures, and strong colors.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

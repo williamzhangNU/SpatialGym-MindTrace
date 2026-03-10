@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5409",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5409/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Very dark floor and busy, high-contrast patterned wall create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Simple rectangular room with two doors and some furniture creating moderate occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room structure and architectural elements are entirely consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark floor and highly patterned, high-contrast wall reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects for a living room, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically arranged and physically consistent within the living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear pathways for an agent to navigate around furniture."
+    }
+  },
+  "overall_comment": "A living room with plausible architecture and object placement, but hindered by a very dark floor and a visually distracting patterned wall.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

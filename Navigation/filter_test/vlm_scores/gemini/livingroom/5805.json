@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5805",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5805/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Many disconnected and floating architectural elements around the room's exterior.",
+  "color_pass": false,
+  "color_reason": "One primary wall is an unusually strong, saturated green.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped geometry creates a clear turn and two distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Many external walls and elements are disconnected or floating, and internal walls appear thin."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong green wall impacts visual balance, but main objects are mostly discernible."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects providing a realistic living room density."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Living room furniture is placed logically, but a kitchen sink/counter is oddly present."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide, open L-shaped floor provides ample space and clear paths."
+    }
+  },
+  "overall_comment": "The scene presents an L-shaped layout with living room furniture, but suffers from significant architectural implausibilities and a jarring wall color.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

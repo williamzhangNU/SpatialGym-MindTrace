@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12348",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12348/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and a distinct bed alcove."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent; architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor pattern reduces overall clarity and makes the ground plane harder to read."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and decor, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are placed logically and consistently, appropriate for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area with clear paths and good turning space."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom has good structural complexity and traversable space, but its busy floor pattern negatively impacts visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

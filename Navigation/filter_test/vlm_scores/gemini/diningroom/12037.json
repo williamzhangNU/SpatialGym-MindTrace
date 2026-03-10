@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12037",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12037/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor color is somewhat dark and the texture is busy, potentially impacting visual clarity.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with multiple doorways and a distinct narrow arm, providing turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architecture is robust, walls are complete, and doors are properly integrated."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good overall lighting and contrast, but the floor texture is busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered for a dining room."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically placed and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area with clear paths around furniture, including the L-shaped turn."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped dining room with realistic object placement, though the floor texture is visually busy.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

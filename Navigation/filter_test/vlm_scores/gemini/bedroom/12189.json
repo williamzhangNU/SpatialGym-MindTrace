@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12189",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12189/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Green board clips into bed headboard; some objects show clipping or unrealistic geometry.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and slight alcove provide non-trivial geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the curved architectural feature is plausible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor creates visual noise, potentially hindering parsing."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two large beds and accompanying furniture create a moderately dense environment."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Beds are arranged unusually, and some objects clip or have unrealistic forms."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Main area is open, but space between beds and near the black bed is narrow."
+    }
+  },
+  "overall_comment": "This bedroom scene features a curved wall and two beds, but is compromised by clipping objects and a high-contrast floor pattern.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

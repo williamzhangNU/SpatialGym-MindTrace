@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12117",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12117/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "One brown box object is floating unnaturally off the patterned wall.",
+  "color_pass": false,
+  "color_reason": "The patterned wall is extremely busy, high-contrast, and strongly saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with a partial wall creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements and room structure are coherent and consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The extremely busy and high-contrast patterned wall impairs scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The number of furniture and decorative items is appropriate for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "One prominent artwork-like object is floating unrealisticallly off the wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear paths around furniture provide ample navigability."
+    }
+  },
+  "overall_comment": "This bedroom scene offers an interesting layout and good traversable space but is hindered by an unrealistic floating object and a visually distracting wall pattern.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

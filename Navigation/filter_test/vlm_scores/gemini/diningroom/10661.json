@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10661",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10661/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast repeating floor pattern and highly saturated magenta table are visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with minimal structural variation."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Walls are coherent, but some architectural wall features are abstract and less realistic."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy floor pattern, rough wall textures, and saturated table reduce visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density for a dining room, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically consistent, but the magenta table color and fridge-like object reduce semantic realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and turning room around the central table for navigation."
+    }
+  },
+  "overall_comment": "A simple dining room with decent navigability, but visually challenged by high-contrast patterns and saturated colors.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

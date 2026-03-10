@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10637",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10637/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, high-contrast, and busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Rectangular room with two doors and furniture placement adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent with two plausible doorways."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture reduces overall visual clarity and makes parsing difficult."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic object density for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, typical for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space around the central table and between furniture."
+    }
+  },
+  "overall_comment": "A well-furnished dining room with good traversable space, but hampered by a visually distracting and dark floor texture.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12198",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12198/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Blankets and mattresses on beds exhibit unrealistic clipping and intersection.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and wall patterns do not hinder visual parsing.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with two distinct areas provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is coherent with closed walls and a door, despite an unusual room shape."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast ensure clear visibility of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furnishings and decorative items for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Beds exhibit significant clipping/intersection of blankets and mattresses, reducing physical realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for easy navigation and turning."
+    }
+  },
+  "overall_comment": "This bedroom scene features an L-shaped layout with multiple beds and furnishings, offering good spatial complexity but suffers from unrealistic object intersections on the beds.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5024",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5024/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Very busy and granular wall texture creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room provides good spatial turns and recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent with no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall texture reduces overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear continuous path and ample turning space throughout the L-shape."
+    }
+  },
+  "overall_comment": "This L-shaped room offers moderate complexity and good navigability, though the noisy wall texture affects visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

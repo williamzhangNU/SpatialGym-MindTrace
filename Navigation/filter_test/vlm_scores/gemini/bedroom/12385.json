@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12385",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12385/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically sound.",
+  "color_pass": false,
+  "color_reason": "The floor has a dark, busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with furniture creating distinct pathways and zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor texture and uneven lighting somewhat reduce scene readability."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The presence of two beds and multiple furniture pieces makes the room quite full."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Jumbled bedding and the busy floor under a rug slightly detract from realism."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear pathways exist, and there is adequate space to navigate around objects."
+    }
+  },
+  "overall_comment": "A well-structured bedroom with two beds, featuring a busy floor texture that impacts visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 7
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12399",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12399/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment is present on a wall segment that has no actual window.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast and busy black and white hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove creates meaningful turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Generally coherent, but a window treatment lacks an actual window behind it."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good, but floor and lower wall patterns add visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is placed logically and consistently within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient continuous walkable floor area and turning space throughout the L-shaped layout."
+    }
+  },
+  "overall_comment": "A bedroom with an L-shaped layout and moderate object density, but the lack of a window and the busy floor pattern are notable issues.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5234",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5234/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Ceiling light fixture is clipped into the ceiling geometry.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room with furniture defining some pathways."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Minor architectural inconsistencies with a clipped light fixture and an unusually angled table leg."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and moderate contrast, allowing easy perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furnishings for a living room, not too sparse or crowded."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is mostly logical and physically consistent for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A generally well-lit living room, but with minor modeling issues and some unusual design choices.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

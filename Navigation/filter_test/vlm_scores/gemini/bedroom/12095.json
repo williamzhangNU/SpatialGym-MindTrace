@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12095",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12095/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "White cabinet and wall decor are floating; door opens to a void.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate; no distracting patterns or extreme darkness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with distinct zones and recessed areas."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Door opens to an unexplained void, reducing architectural realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors allow clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects like the white cabinet and wall decor appear to be floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture for navigation."
+    }
+  },
+  "overall_comment": "A bedroom scene with an interesting layout but issues with floating objects and an undefined doorway context.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

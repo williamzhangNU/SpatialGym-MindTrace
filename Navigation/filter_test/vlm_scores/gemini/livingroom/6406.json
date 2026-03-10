@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6406",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6406/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple openings offers good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structures are consistent and represent a plausible open-plan space."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and rug reduce the overall readability of the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced and realistic amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area with sufficient turning space."
+    }
+  },
+  "overall_comment": "A moderately complex open-plan scene with realistic object placement, but a visually distracting floor pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

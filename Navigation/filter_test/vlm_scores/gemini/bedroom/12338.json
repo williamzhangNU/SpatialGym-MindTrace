@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12338",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12338/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible, with no floating elements or impossible geometry.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark, making it visually heavy and obscuring floor details.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct zones and occlusions from furniture, providing good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the L-shaped layout is structurally consistent and believable."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor reduces clarity, making some object boundaries and floor details harder to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture and decorative items without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but some furniture is very tightly positioned against walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and sufficient turning space for an agent to navigate."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom features a good level of structural complexity and object density but is hindered by an overly dark floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

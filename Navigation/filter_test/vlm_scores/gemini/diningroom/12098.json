@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12098",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12098/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported; geometry and object placement are generally coherent.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is explicitly unsuitable for navigation evaluation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied L-shaped room geometry with an angled wall and a recessed area."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Unusual room angles and unfinished, raw material textures for walls reduce realism."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy checkerboard floor pattern and textured walls create visual noise and hinder readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of objects, providing a realistic density without being sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most furniture is logically placed, but the long wall bar and small cabinet are less conventional."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample space around the main table, but some paths are narrowed by architectural features."
+    }
+  },
+  "overall_comment": "This dining room offers moderate navigational complexity with an unusual layout but is visually hindered by busy, high-contrast textures.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

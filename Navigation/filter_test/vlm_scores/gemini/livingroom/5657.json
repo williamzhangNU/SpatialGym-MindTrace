@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5657",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5657/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor patterns and rug are high-contrast and busy; walls have a visually noisy texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct main area and a connecting narrow section."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped room structure with plausible wall and door placements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor patterns, vibrant rug, and speckled wall textures introduce visual noise."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic density in the main living area, with a functional but tight corridor."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and do not float or intersect unrealistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor in the main room, and the narrow corridor is traversable."
+    }
+  },
+  "overall_comment": "A multi-part livingroom scene with plausible structure and objects, though its busy textures slightly detract from visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

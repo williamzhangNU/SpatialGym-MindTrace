@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6220",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6220/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, busy floor texture impedes visual clarity and creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple distinct furniture zones creating varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure is coherent and realistic with plausible openings."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture reduces overall visual clarity, though lighting is good."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture and decorative items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large central open area and clear paths around furniture ensure good navigability."
+    }
+  },
+  "overall_comment": "A well-furnished living room scene with good navigability, though the dark, busy floor texture somewhat impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10757",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10757/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically consistent.",
+  "color_pass": false,
+  "color_reason": "Walls are too dark with visually noisy, high-contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with distinct zones and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistently constructed despite an unusual layout."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy wall textures and strong shadows reduce overall readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density of furniture and decor for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "This dining room offers a complex layout and good traversability, though the busy wall textures detract from visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

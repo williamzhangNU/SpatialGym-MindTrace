@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12034",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12034/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Large areas of the floor are extremely dark and visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room, but furniture creates internal pathways and zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully enclosed and architecture is consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Mostly clear, but the very dark floor areas reduce visual clarity and object distinctness."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture for a bedroom, not sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and sufficient turning space around furniture despite the room's shape."
+    }
+  },
+  "overall_comment": "A plausible bedroom scene with logical object placement, though the very dark floor could impact visual parsing.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

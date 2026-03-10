@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5236",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5236/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Blind placed on a wall that has no window opening, and a door opens into a void.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and visually heavy; one wall is strongly saturated green.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout provides meaningful turns and distinct spatial zones."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Architectural inconsistencies like a blind without a window and a door to nowhere."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Very dark floor and patterned green wall reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, creating a balanced, non-cluttered space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Blind on a windowless wall, scattered papers, and minor object clipping are unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways facilitate navigation."
+    }
+  },
+  "overall_comment": "An L-shaped room with good navigability but significant structural and object placement inconsistencies, compounded by a very dark floor and saturated wall color.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7834",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7834/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Anomalous black floating/intersecting structure is visible",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and muted colors on walls and floor",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout provides turns and distinct functional zones"
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Unidentifiable black floating object and wall-intersecting TV/lamp"
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast for object distinction"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced furniture arrangement, not too sparse or cluttered"
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Mostly logical placement, but some objects clip or float slightly"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open areas and clear pathways for agent movement"
+    }
+  },
+  "overall_comment": "An L-shaped living room with reasonable furnishing, but compromised by a significant visual anomaly and minor object clipping.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

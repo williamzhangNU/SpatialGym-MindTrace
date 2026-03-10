@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5230",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5230/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically grounded and plausible.",
+  "color_pass": false,
+  "color_reason": "Floor color is strongly saturated and features a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove provides good spatial turns and recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistently placed."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Saturated, patterned floor and busy lower wall texture reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically arranged for a living room, with minor semantic ambiguity for the large mat."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space, with clear pathways between furniture."
+    }
+  },
+  "overall_comment": "A moderately complex living room with generally plausible layout and objects, but the floor's strong pattern impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7801",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7801/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Busy and somewhat high-contrast green patterned wall and detailed floor texture create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped geometry with a partial wall creates turns and distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the L-shape structure is architecturally consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy patterns on the green wall and floor reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Furniture density is balanced, providing a realistic and functional feel."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, though a bench slightly clips into the corner wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space for an agent to navigate effectively."
+    }
+  },
+  "overall_comment": "An L-shaped living room with good structural complexity and traversable space, though busy patterns reduce visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

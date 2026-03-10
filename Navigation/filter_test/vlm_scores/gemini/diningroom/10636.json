@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10636",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10636/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor is dark with a busy repeating pattern, hindering clear perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room and furniture arrangement provide moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent, and objects are well-supported."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good, but the dark, patterned floor slightly reduces object boundary clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced and realistic number of objects, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically arranged and consistently placed within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor area and sufficient turning space."
+    }
+  },
+  "overall_comment": "This L-shaped diningroom scene offers good structural and object plausibility, but the dark patterned floor may challenge visual perception.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12071",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12071/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast repeating pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has an L-shaped layout with an alcove and defined pathways around furniture."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural structures are physically consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object distinction, but the floor pattern slightly hinders clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A balanced number of objects for a dining room, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent without intersections or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable floor area with ample space for navigation and turns around the furniture."
+    }
+  },
+  "overall_comment": "A structurally sound dining room with plausible object placement, though the high-contrast floor pattern is visually distracting.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

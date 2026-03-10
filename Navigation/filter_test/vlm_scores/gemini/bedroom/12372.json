@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12372",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12372/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Lamps and other objects are embedded in walls or furniture.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied layout with distinct zones and an alcove."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Door model is unrealistic and lamps are embedded in architectural structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good object distinction, but lighting is somewhat flat and floor texture is busy."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic object density, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Multiple objects are intersecting or embedded in walls and furniture."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area for navigation with clear paths."
+    }
+  },
+  "overall_comment": "A bedroom scene with good navigability and varied layout, but marred by multiple object intersection issues.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

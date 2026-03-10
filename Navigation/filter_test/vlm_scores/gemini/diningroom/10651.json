@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10651",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10651/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with some furniture creating paths, but overall simple geometry."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent with a clearly defined doorway."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinct objects, but the high-contrast floor impacts overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and decorative objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are realistically placed and arranged in semantically appropriate ways."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space around the table and along the walls."
+    }
+  },
+  "overall_comment": "A well-furnished dining room with a plausible layout, despite a high-contrast floor pattern.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

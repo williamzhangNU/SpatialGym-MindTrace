@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7807",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7807/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate, allowing for easy perception of layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Not a simple box, with multiple doorways and furniture zones adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make object boundaries and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is well-furnished but not overly cluttered, providing balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within a living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space for an agent."
+    }
+  },
+  "overall_comment": "A well-arranged living room offering good visual clarity and traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

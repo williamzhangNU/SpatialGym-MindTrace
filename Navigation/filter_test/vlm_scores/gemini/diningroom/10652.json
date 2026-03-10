@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10652",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10652/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural structures are consistent.",
+  "color_pass": true,
+  "color_reason": "Walls and floor are moderate brightness with simple, low-contrast textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an additional jog creates multiple turns and distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully formed and coherent, no architectural inconsistencies or floating structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and moderate contrast allow clear distinction of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Dining area is balanced, while other sections are quite sparse, leading to an overall moderate density."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically placed, supported, and without significant intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture allow for good navigability."
+    }
+  },
+  "overall_comment": "A contemporary L-shaped dining room offering good navigability and realistic object placement.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

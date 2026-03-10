@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7220",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7220/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, unobtrusive textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with an angled wall and distinct functional zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and connected, and the geometry is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast ensure clear object and layout perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Well-furnished with a good balance of objects and open floor space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and appear physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways support good agent navigability."
+    }
+  },
+  "overall_comment": "A living room with an interesting irregular layout and a good balance of furnishings and open space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

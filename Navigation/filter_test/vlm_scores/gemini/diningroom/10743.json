@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10743",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10743/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported and placed plausibly within the room.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and non-distracting textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an open doorway and varied furniture creating distinct paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete and coherent, forming a realistic architectural space."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good overall lighting and contrast make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced amount of furniture and decor, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is logical and physically consistent within the room setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear and continuous walkable paths exist around the central furniture and along walls."
+    }
+  },
+  "overall_comment": "This scene offers a well-defined rectangular space with a moderate amount of furniture, providing good navigational challenge.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

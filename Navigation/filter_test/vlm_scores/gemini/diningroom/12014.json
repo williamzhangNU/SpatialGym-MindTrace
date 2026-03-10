@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12014",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12014/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Scene contains bathroom fixtures and office furniture, semantically implausible for a dining room.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate and textures are not excessively busy or high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Complex L-shaped layout with multiple turns and distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, floors, and doorways are architecturally consistent and coherent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, moderate contrast, and clear object boundaries aid visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are physically consistent and logically placed within their respective functional zones."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample and clear floor space allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "The scene features a complex L-shaped layout with distinct functional zones, but is semantically inconsistent as a single dining room.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

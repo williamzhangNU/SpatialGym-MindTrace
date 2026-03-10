@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10715",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10715/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, visually busy hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an angled wall and built-in alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, no major flaws."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast, busy floor pattern reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable floor area with adequate turning space around furniture."
+    }
+  },
+  "overall_comment": "This dining room features a complex layout and good object placement, though the busy floor pattern could affect visual tasks.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

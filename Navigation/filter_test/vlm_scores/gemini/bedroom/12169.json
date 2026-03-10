@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12169",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12169/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects and architecture are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has very high-contrast hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular with minor wall indentations."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are sound and coherent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast floor pattern hinders visual parsing."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic amount of furniture, well-balanced."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed within the bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good continuous floor area and turning space."
+    }
+  },
+  "overall_comment": "A plausible bedroom scene with good object density, but its high-contrast floor pattern severely impacts visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 6
+  }
+}

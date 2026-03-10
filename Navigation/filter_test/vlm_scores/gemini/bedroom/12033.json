@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12033",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12033/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment appears on a solid wall panel, not an actual window opening.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on parts of the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Room has a simple rectangular geometry with no alcoves or complex turns."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Basic room structure is sound, but the 'window' is unrealistic and impacts plausibility."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The high-contrast checkerboard floor pattern reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Furnishings provide a realistic and balanced density for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths are available for agent navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good navigation space, but issues with floor patterns and window realism.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

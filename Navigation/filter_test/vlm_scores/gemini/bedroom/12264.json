@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12264",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12264/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Large rug has high-contrast, saturated, and busy patterns creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped geometry provides distinct areas and turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "L-shaped room with coherent walls and consistent architecture."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast rug pattern reduces readability of floor space."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture and open floor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Bedroom objects are logically placed and semantically appropriate."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space despite furniture."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom offers good structural complexity and traversable space, but the visually busy rug impacts clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

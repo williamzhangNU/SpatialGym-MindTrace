@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12078",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12078/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Small floating platform on the floor is physically unrealistic.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Main structure is coherent, but a floating platform is implausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear distinction between objects and surfaces."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with a suitable amount of furniture for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically placed, but some small objects show minor intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area around the central table for easy navigation."
+    }
+  },
+  "overall_comment": "A simple dining room with good traversable space and balanced object density, despite a minor floating architectural element.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

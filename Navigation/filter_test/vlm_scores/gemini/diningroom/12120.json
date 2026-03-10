@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12120",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12120/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually noisy and distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with only one doorway, lacks spatial features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, structures are physically consistent, no major architectural flaws."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Floor pattern is visually noisy, but object boundaries are generally clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Adequate number of objects, creating a realistic, non-sparse, non-cluttered space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are positioned logically, no floating or intersecting items, setup is semantically realistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient clear floor space and turning room around furniture for navigation."
+    }
+  },
+  "overall_comment": "A simply structured dining room with a plausible object layout, though the floor pattern significantly impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

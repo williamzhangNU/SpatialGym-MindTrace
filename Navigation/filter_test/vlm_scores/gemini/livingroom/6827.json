@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6827",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6827/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls and floor have extremely busy, high-contrast, and visually heavy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and multiple doorways create good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements appear consistent despite unusual shape."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Overly busy and high-contrast wall and floor patterns reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation around furniture."
+    }
+  },
+  "overall_comment": "A living room with an irregular layout, but its overly busy and dark wall and floor textures hinder visual clarity, despite otherwise plausible object placement and good navigability.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

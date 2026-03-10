@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12026",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12026/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate and do not create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room with two door openings and simple object arrangements."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Objects and layout are clearly distinguishable under direct lighting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Furniture types and arrangement are not semantically typical for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around the central furniture."
+    }
+  },
+  "overall_comment": "The scene is structurally sound and visually clear with good traversable space, but the furniture objects are more suited for an office than a dining room.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

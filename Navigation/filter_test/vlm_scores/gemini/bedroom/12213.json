@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12213",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12213/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating navigational pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural structure is coherent and realistic with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and balanced contrast for easy parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a bedroom, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space around furniture."
+    }
+  },
+  "overall_comment": "This is a plausible and visually clear bedroom scene with good navigability.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10650",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10650/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements appear physically consistent.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern and very dark, busy wall textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with distinct areas provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and walls are properly connected with a visible door."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark, busy walls and a high-contrast checkerboard floor reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and objects are generally placed in sensible and physically consistent ways."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture, including turns in the L-shape."
+    }
+  },
+  "overall_comment": "This L-shaped diningroom offers good structural complexity and traversability, but its visual clarity is significantly hampered by the very dark, busy wall textures and high-contrast floor.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

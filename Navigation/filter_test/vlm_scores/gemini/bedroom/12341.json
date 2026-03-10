@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12341",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12341/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Main architectural structure is sound; no floating or severely intersecting objects.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy checkerboard pattern, creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating varied pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, only minor awkwardness in a decorative panel's placement."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting but the busy, high-contrast floor pattern reduces overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Well-furnished for a bedroom without feeling too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Mostly logical object placement, but some decorative items appear awkwardly positioned."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good continuous walkable floor area and adequate space for an agent to maneuver."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good traversable space, though visual clarity is impacted by a busy floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

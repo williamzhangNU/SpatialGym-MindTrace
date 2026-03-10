@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5614",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5614/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and visually heavy; walls have busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular, multi-zone layout with several turns and alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, patterned floor and busy wall textures reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally logically positioned with minor potential overlaps."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide main paths and sufficient space around objects for navigation."
+    }
+  },
+  "overall_comment": "This scene features a complex, multi-zone layout with adequate traversable space but suffers from low visual clarity due to dark, busy textures.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

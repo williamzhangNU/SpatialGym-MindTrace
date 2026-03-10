@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12039",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12039/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Broken window geometry and floating elements visible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and central furniture arrangement create moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Unrealistic and broken geometry around the window area."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern and harsh shadows reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonably furnished with adequate open space, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are well-placed and semantically logical for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and turning space around the furniture."
+    }
+  },
+  "overall_comment": "This dining room scene features moderate complexity but is significantly hindered by unrealistic architectural elements and a distracting floor pattern.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

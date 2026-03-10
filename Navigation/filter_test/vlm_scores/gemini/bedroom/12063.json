@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12063",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12063/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with an L-shape and two beds creates meaningful turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear boundaries make the scene layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects for a bedroom with two beds, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed; no obvious floating or intersecting elements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear and continuous walkable paths are present throughout the room."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a good balance of structural complexity and navigability.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

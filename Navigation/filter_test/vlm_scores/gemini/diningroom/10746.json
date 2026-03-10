@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10746",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10746/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Walls are too low and open at the top, not forming a complete, enclosed room.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multi-room, L-shaped layout provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Partial-height walls and open top are architecturally unrealistic for a room."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate object colors make the layout easy to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Dining area is balanced, but overall scene including connected spaces is sparse."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All furniture and objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample open floor area and wide pathways ensure easy navigation."
+    }
+  },
+  "overall_comment": "This scene features a moderately complex layout with well-placed objects, but its partial walls and checkerboard floor limit its realism and visual suitability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

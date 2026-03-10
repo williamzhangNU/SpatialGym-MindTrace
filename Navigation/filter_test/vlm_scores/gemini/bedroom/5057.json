@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5057",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5057/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Deformed object on bed, unrealistic dark rectangular panels on wall, and unusual goblet shape.",
+  "color_pass": false,
+  "color_reason": "Busy, high-frequency pattern on walls creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct furniture zones and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unrealistic dark rectangular panels on wall reduce architectural consistency."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall texture and some unusual object shapes reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Highly deformed object on bed and an unrealistic goblet shape."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear, wide pathways for movement."
+    }
+  },
+  "overall_comment": "A large bedroom with good traversable space, but hampered by some unrealistic architectural elements and highly implausible object details.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

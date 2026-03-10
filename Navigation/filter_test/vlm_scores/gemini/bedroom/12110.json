@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12110",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12110/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls have a busy, highly detailed repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an internal wall partition creating turns and an alcove."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room has a coherent L-shaped structure with plausible architectural elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall texture and strong shadows reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A balanced number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed for a bedroom, with good physical consistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space and sufficient turning room in the L-shaped layout."
+    }
+  },
+  "overall_comment": "A reasonably complex L-shaped bedroom with plausible objects, though the wall texture might pose visual clarity challenges.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

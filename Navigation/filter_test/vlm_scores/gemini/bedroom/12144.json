@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12144",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12144/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and relatively simple, non-distracting textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Distinctive curved wall and a clear corner create varied spatial geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good contrast and balanced lighting make object boundaries and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of objects, furnishing the space without feeling cluttered or sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned and physically consistent, with only minor wall intersection."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths provide good traversability and turning room."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene featuring a unique curved wall, moderate object density, and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

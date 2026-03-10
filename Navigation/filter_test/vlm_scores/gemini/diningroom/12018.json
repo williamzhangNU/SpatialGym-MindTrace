@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12018",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12018/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room with standard furniture arrangement."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but the high-contrast floor pattern causes visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor and clear pathways for easy navigation."
+    }
+  },
+  "overall_comment": "A well-furnished dining room offering good navigation, but featuring a visually distracting floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12191",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12191/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture appear physically and semantically consistent.",
+  "color_pass": false,
+  "color_reason": "One wall features a dark, high-contrast, busy pattern creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow layout with distinct zones and a partial wall, adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but a busy patterned wall reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "This long, multi-zoned bedroom offers plausible object placement, but a busy patterned wall reduces visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

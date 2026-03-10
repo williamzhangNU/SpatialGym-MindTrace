@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12272",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12272/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural layout with segmented walls and a central circular platform is highly unrealistic for a bedroom.",
+  "color_pass": true,
+  "color_reason": "Surfaces have moderate brightness and simple patterns without visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Features an L-shaped layout with segmented wall structures and a large circular platform."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Open segmented walls and a central platform are highly unrealistic for a bedroom."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and distinct object boundaries contribute to good overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a reasonable amount of furniture for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is placed logically, though some minor clipping and abstract wall art are present."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor areas allow for easy movement and turning, despite the central platform."
+    }
+  },
+  "overall_comment": "This bedroom scene features an abstract architectural design with varied spatial features, suitable for navigation despite its lack of realism.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

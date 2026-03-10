@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12203",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12203/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features a very busy, high-contrast, and strongly saturated repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with significant internal structure created by furniture creating defined paths and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast patterned wall reduces overall visual clarity and parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects for a bedroom without being too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed, physically consistent, and arranged in a semantically realistic manner."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space with no excessive blockages."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a good layout for navigation but has a visually distracting patterned wall.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

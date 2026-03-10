@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12067",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12067/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects and architecture appear physically coherent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove and partial wall structure."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture appears structurally sound."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Even lighting, but the floor pattern adds visual noise."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "Very sparse for a diningroom, primarily featuring office-like furniture."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Objects are physically grounded but do not semantically align with a typical diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear paths and turning space."
+    }
+  },
+  "overall_comment": "A long, L-shaped scene offering good traversability, though the floor pattern and furniture choices are problematic.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

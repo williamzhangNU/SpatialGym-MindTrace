@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5645",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5645/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast black and light checkerboard pattern, creating strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Features an L-shaped layout with distinct alcoves, a door, and a window, not a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent; architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The high-contrast checkerboard floor significantly degrades visual clarity and parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a balanced amount of furniture and decor, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are realistically placed and grounded, with a logical arrangement for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space surrounds the furniture, providing good pathways and turning room."
+    }
+  },
+  "overall_comment": "A living room with a good layout and plausible object arrangement, but the high-contrast floor texture reduces visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

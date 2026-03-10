@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12074",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12074/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent, and objects are mostly grounded.",
+  "color_pass": true,
+  "color_reason": "Floor pattern has low contrast, walls are neutral, and colors are generally moderate.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove and recesses provides good layout variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and coherent, with no obvious architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and clear object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains essential bedroom furniture without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, though the bed's design is somewhat stylized."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths provide good traversability."
+    }
+  },
+  "overall_comment": "A well-structured bedroom with a moderate amount of furniture, offering good visual clarity and traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

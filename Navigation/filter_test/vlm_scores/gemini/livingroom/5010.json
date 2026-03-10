@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5010",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5010/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural elements are physically grounded and consistent.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and floor patterns are not overly distracting or high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an additional alcove provides multiple turns and distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistently structured with no obvious physical impossibilities."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is clear and even; object boundaries are well-defined despite floor textures."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Furniture and decorations create a realistic, balanced density without feeling crowded."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically arranged and correctly placed, with no physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear paths around furniture ensure good navigability."
+    }
+  },
+  "overall_comment": "This livingroom scene offers a moderately complex and visually clear environment suitable for navigation tasks.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

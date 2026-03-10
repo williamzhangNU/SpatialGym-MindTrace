@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12246",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12246/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Object placement and architectural structure are physically consistent.",
+  "color_pass": false,
+  "color_reason": "Walls and floor are dark with busy, high-contrast repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped main area with alcoves and a connecting corridor provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural layout is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy textures on walls and floor reduce overall readability and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects in the main living area."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, continuous walkable floor area with good space for navigation and turning."
+    }
+  },
+  "overall_comment": "A spatially complex living room with a logical object arrangement, but its dark and busy textures compromise visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

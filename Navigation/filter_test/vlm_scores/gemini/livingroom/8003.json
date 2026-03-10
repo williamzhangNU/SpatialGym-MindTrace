@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/8003",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/8003/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Disconnected and unrealistic wall structures, appearing as floating planes.",
+  "color_pass": false,
+  "color_reason": "Extremely dark, high-contrast repeating patterns on walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an internal partition creates navigational interest."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Walls are disconnected floating planes, not a coherent room."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Dark, high-contrast patterned walls reduce visibility and overall clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Relatively sparse furniture leaves large empty floor areas."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically grounded, but the overall arrangement is somewhat uninspired."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample open floor space allows for very easy and unhindered navigation."
+    }
+  },
+  "overall_comment": "This living room offers good traversability but suffers from highly unrealistic and visually distracting wall architecture.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

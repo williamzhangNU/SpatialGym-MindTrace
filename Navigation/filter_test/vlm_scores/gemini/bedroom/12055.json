@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12055",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12055/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed covering has an extremely unrealistic, broken mesh appearance.",
+  "color_pass": false,
+  "color_reason": "Busy, high-frequency textures on walls and floor create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room with furniture defining simple pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room walls and overall structure are architecturally sound."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy textures on walls and floor reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces and decorative items for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bed covering has a highly unrealistic, broken mesh appearance."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor area and turning space around furniture."
+    }
+  },
+  "overall_comment": "A moderately furnished bedroom with a simple layout, but marred by unrealistic object rendering and busy textures.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

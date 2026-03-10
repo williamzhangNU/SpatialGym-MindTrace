@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12177",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12177/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported and placed plausibly, with no impossible geometry.",
+  "color_pass": false,
+  "color_reason": "Large areas of the floor are extremely dark, hindering clear perception of the layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Simple rectangular room but furnished with multiple zones and objects creating moderate occlusion."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are consistent, closed, and physically plausible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Significant dark areas on the floor create poor visibility and make some boundaries hard to distinguish."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Several large furniture pieces and multiple smaller objects fill the space, leaning towards cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are mostly logically placed, physically consistent, and semantically appropriate for a bedroom."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "A clear main pathway exists, but the arrangement of two beds and other furniture limits maneuverability in some areas."
+    }
+  },
+  "overall_comment": "A long, rectangular bedroom with two beds and various furnishings, presenting a moderately complex navigation challenge despite dark floor areas.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 7
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12328",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12328/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Fan object clips into corner wall, and door is an unrealistic mirror-like structure.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple colors on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Includes an alcove and a partial dividing wall, adding spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "The door is a bizarre mirror-like structure; a fan object clips into the wall."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and clear distinction between objects and surfaces."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two large beds and other furniture create a moderately dense, almost cluttered, space."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Fan clips into the wall, and the mirror-door is an illogical fixture."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Two large beds and close furniture significantly limit open floor area and create narrow pathways."
+    }
+  },
+  "overall_comment": "A twin bedroom scene with tight navigation paths and some notable structural and object placement inconsistencies.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

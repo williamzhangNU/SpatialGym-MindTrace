@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6602",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6602/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark; large rug has high-contrast, busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with multiple doorways and a partial partition wall."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and consistent, with realistic architectural features."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark floor and very busy, high-contrast rug significantly reduce visual parseability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count, not too sparse or overly dense for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are placed logically and semantically within the room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for navigation without excessive blockage."
+    }
+  },
+  "overall_comment": "A living room with a structurally plausible irregular layout, but problematic floor and rug textures severely impact visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

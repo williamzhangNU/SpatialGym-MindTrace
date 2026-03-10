@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12125",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12125/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A toilet-like object is present, which is semantically implausible for a bedroom.",
+  "color_pass": false,
+  "color_reason": "Floors and walls are extremely dark, and walls have visually heavy, busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with basic furniture arrangement and no complex geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, with no obvious architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Poor lighting and dark materials make object boundaries and layout difficult to discern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture and objects, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The 'toilet-like' object is semantically inappropriate and illogical for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate continuous walkable floor area and turning space are present."
+    }
+  },
+  "overall_comment": "A dark bedroom scene with a generally navigable layout, but lighting, object choices, and wall/floor colors are problematic.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

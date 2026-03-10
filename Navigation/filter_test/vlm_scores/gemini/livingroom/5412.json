@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5412",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5412/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, architectural inconsistencies, or impossible placements observed.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast repeating geometric pattern creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped geometry with multiple wall sections creates good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural layout is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and strong shadows slightly reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The long space feels somewhat sparse, with objects mainly against walls."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A clear, continuous path is available through the L-shaped layout with adequate turning space."
+    }
+  },
+  "overall_comment": "A long, L-shaped livingroom with a busy floor pattern but otherwise plausible structure and object placement, offering good traversable space.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

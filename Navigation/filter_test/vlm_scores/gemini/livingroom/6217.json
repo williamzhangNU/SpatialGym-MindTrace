@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6217",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6217/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All elements appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "D-shaped layout with curved wall and large central object."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent walls and consistent architectural elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor creates visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced furniture density, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Logical object positioning and physical consistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A spatially interesting living room with good object density, but hindered by a visually noisy floor pattern.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

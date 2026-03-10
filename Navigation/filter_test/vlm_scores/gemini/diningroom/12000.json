@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12000",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12000/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple shelves are floating, not touching the floor or wall properly.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and the main table is a highly saturated magenta.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove and multiple openings provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating shelves and ambiguous door openings reduce architectural realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Harsh shadows and very dark floor hinder object distinction and scene parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of objects provides balanced density without clutter."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous floating objects and semantic mismatch for a 'diningroom' (office-like furniture)."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open pathways and sufficient space around furniture for navigation."
+    }
+  },
+  "overall_comment": "The scene has good traversable space and structural complexity, but suffers from floating objects, very dark flooring, and semantic inconsistencies for a dining room.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

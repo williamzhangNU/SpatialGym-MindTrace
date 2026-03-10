@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10749",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10749/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall cabinet and unrealistic light fixture on pedestal.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and alcove provide good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Walls are coherent, but a wall-mounted cabinet is floating."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern introduces visual noise, reducing readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Well-balanced number of furniture items for a dining room."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Several objects are floating or have physically unrealistic configurations."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Generally open floor, though navigation around dining chairs is somewhat constrained."
+    }
+  },
+  "overall_comment": "A dining room with an interesting layout but compromised by floating objects and a visually noisy floor texture.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

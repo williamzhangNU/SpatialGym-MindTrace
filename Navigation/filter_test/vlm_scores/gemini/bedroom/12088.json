@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12088",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12088/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Many objects are severely distorted and appear to be melting or intersecting unrealistically.",
+  "color_pass": false,
+  "color_reason": "Floor has extremely high-contrast, busy, and dark patterns, creating strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with a single doorway and no complex architectural features."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Room walls and basic structure are coherent, but overall scene rendering causes visual ambiguity."
+    },
+    "visual_clarity": {
+      "score": 2,
+      "reason": "Extremely busy and distorted textures on floor and objects make the scene very difficult to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of furniture items for a bedroom, neither sparse nor overly dense."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Objects like beds and bedding are severely distorted and lack physical realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear paths allow for reasonable agent navigation."
+    }
+  },
+  "overall_comment": "A bedroom with a reasonable layout but severe visual distortions and busy, high-contrast textures.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

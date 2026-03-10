@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12365",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12365/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and a partial alcove area adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and room geometry, while unusual, is architecturally consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and textured walls slightly hinder clear perception of space and boundaries."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of furniture and decorative items, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed with no obvious physical inconsistencies, despite some minor rendering artifacts on the bed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the bed and main furniture for an agent to navigate."
+    }
+  },
+  "overall_comment": "This bedroom scene features an irregular layout and moderate furnishings, but the busy floor pattern reduces its visual clarity for navigation.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5015",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5015/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A wall segment with a door appears to float in mid-air, disconnected from the floor and ceiling.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness with simple wall and floor textures, no high contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an extended section, providing multiple turns and varied geometry."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "A prominent wall segment with a door appears to float, lacking connection to floor and ceiling."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, balanced lighting and clear object definitions, making the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a balanced amount of furniture and decor, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are realistically placed, but some shelves and frames float without visible support."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The L-shaped layout offers ample open floor area and clear, continuous pathways."
+    }
+  },
+  "overall_comment": "A living room with good navigational complexity and clear visuals, but significantly compromised by unrealistic architectural elements and some floating objects.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

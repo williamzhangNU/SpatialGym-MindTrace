@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5021",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5021/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, intersections, or architectural inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long rectangular room with multiple openings and furniture creating internal navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed, openings are realistic, and no architectural inconsistencies are visible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, distinct object boundaries, and clear overall room layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Sufficient furniture for a living room without feeling excessively sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed logically and semantically, with no significant physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center provides clear paths and turning areas."
+    }
+  },
+  "overall_comment": "A plausible, well-furnished living room with good visual clarity and ample traversable space.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

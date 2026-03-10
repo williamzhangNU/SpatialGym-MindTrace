@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10666",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10666/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating and the doorway structure is broken and unrealistic.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate, not overly dark or saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a wall recess and varied object placement adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "The doorway structure is inconsistent and visually broken with floating panels."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make objects and layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects are floating, including decorative items and parts of the doorway."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths allow for good navigability."
+    }
+  },
+  "overall_comment": "A moderately complex dining room with good visual clarity, but significant issues with object plausibility and structural realism due to floating elements and a broken doorway.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

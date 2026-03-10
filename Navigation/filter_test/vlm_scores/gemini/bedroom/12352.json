@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12352",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12352/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All architectural elements and object placements are physically realistic.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark, hindering visual clarity and depth perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall, a long window, and a small bathroom alcove."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent, despite an unconventional room shape and tight alcove."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Extremely dark floor reduces visibility and makes object boundaries harder to discern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced placement of essential furniture and a few personal items."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and semantically consistent for a bedroom."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear paths around the bed, but the bathroom alcove is notably narrow."
+    }
+  },
+  "overall_comment": "A bedroom with an irregular layout and a small en-suite, featuring moderate object density but a problematic dark floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

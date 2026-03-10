@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12086",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12086/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate; floor pattern is textured but not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Elongated rectangular room with a single opening and simple furniture layout."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete and coherent; no architectural inconsistencies or floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, objects and layout are generally easy to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of objects for a dining room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some items are a bit awkwardly positioned or ambiguous."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear central path, but turning space can be limited by furniture in the narrow room."
+    }
+  },
+  "overall_comment": "A long and narrow dining room with a plausible layout and moderate object density, offering a clear but somewhat constrained navigation path.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

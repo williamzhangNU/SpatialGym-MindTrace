@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10725",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10725/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate floor and wall colors with a simple pattern, easy to perceive.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The J-shaped layout provides turns and occlusions beyond a simple box room."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The J-shaped architecture is unusual but structurally coherent and free of obvious flaws."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, balanced lighting and moderate colors ensure clear object and layout perception."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene is somewhat sparse; much of the long corridor section is empty."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and consistent, fitting the diningroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space and clear paths, allowing for easy navigation around furniture."
+    }
+  },
+  "overall_comment": "A J-shaped dining room with moderate structural complexity and generally plausible object placement, offering good traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

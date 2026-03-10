@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6826",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6826/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, subtle textures, and suitable color palette for floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular octagonal shape with angled walls and multiple doorways provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and overall architecture is consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit scene with clear object separation and easily parsed layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Adequate number of furnishings, neither sparse nor overly crowded."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is arranged logically and objects are not intersecting or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow easy navigation."
+    }
+  },
+  "overall_comment": "This living room offers an interesting layout with good object placement and clear navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

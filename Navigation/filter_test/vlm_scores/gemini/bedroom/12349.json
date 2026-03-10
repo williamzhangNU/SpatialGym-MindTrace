@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12349",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12349/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, visually noisy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room lacking architectural features like alcoves or turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent; architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast, busy floor pattern creates visual clutter and noise."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of furniture and decor, leaning slightly dense but balanced."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous movement and turning."
+    }
+  },
+  "overall_comment": "A functionally arranged bedroom with adequate traversable space, but with a visually distracting floor pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 6
+  }
+}

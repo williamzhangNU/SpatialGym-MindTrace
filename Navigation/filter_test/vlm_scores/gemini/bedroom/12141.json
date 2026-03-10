@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12141",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12141/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark, and the walls feature a busy, visually noisy texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with distinct functional zones offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, despite the unconventional room function blend."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark floor and busy wall texture significantly hinder visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects furnishes the space without being too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent, but the integrated bathroom is unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene provides a large continuous walkable area and adequate turning space around objects."
+    }
+  },
+  "overall_comment": "This scene presents a structurally complex bedroom with an integrated bathroom, offering good traversable space despite its visually challenging dark floor and busy wall textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

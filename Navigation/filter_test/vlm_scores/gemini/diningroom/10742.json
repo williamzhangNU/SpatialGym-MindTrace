@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10742",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10742/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple materials on floors and walls make layout easy to perceive.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with various wall segments provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, forming a plausible L-shaped room with open entry and doorway."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries aid visual perception of the layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with a central dining set and perimeter decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, though office-style chairs are an unusual choice for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area allows for easy movement and turning around the central dining set."
+    }
+  },
+  "overall_comment": "A well-lit L-shaped dining room with moderate object density and good traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

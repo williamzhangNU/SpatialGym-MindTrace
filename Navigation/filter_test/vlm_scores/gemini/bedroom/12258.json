@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12258",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12258/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No obvious physical or semantic inconsistencies are visible.",
+  "color_pass": false,
+  "color_reason": "The scene is overwhelmingly dark, making visual perception and layout parsing extremely difficult.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "Only visible evidence suggests a simple box-like room geometry; overview images are blank."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Visible walls and ceiling appear coherent, but overall structure cannot be fully assessed due to darkness and blank views."
+    },
+    "visual_clarity": {
+      "score": 1,
+      "reason": "The scene is extremely dark, rendering objects and layout almost entirely indiscernible."
+    },
+    "object_density": {
+      "score": 2,
+      "reason": "Very few objects are clearly visible due to extreme darkness."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Visible objects (bed, pillow) are placed realistically and coherently."
+    },
+    "traversable_space": {
+      "score": 1,
+      "reason": "Extreme darkness and lack of functional overview images prevent assessment of walkable floor area."
+    }
+  },
+  "overall_comment": "This bedroom scene is rendered in extreme darkness with unusable overview images, making it unsuitable for visual navigation benchmarks.",
+  "avg_score_higher": 3.75,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 2
+  }
+}

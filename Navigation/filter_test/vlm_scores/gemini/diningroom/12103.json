@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12103",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12103/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Dining table is unrealistically embedded into a wall unit and protrudes from the wall.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast hexagonal pattern on walls and floor creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "L-shaped room with a very narrow, elongated section and a wider entrance area."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unusual room proportions, table embedded in wall, and a door leading to a void."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Dark, high-contrast, busy textures on walls and floor severely hinder clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of objects, not overly sparse or cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Dining table is unrealistically embedded into a wall unit and protrudes from the wall."
+    },
+    "traversable_space": {
+      "score": 4,
+      "reason": "The long, extremely narrow section of the room significantly restricts movement and turning."
+    }
+  },
+  "overall_comment": "This scene features an implausible, extremely narrow L-shaped dining room with a visually noisy texture and an illogically placed table.",
+  "avg_score_higher": 3.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

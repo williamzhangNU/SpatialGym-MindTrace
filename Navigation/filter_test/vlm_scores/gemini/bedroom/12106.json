@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12106",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12106/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects are floating/embedded, and the monitor is facing the wall.",
+  "color_pass": false,
+  "color_reason": "Dark, heavily patterned floor and unusual, visually noisy wall colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is consistent and walls are coherent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture and unusual wall colors hinder clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of objects, avoiding extreme sparsity or clutter."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous objects are floating, embedded, or unrealistically placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open central area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A bedroom scene with a solid structural layout but significant issues in object realism and distracting textures.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

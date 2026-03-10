@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5227",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5227/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating goblet on cabinet and primitive, unframed window/door cutouts.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and relatively simple wall/floor materials.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no architectural features or turns."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unframed window, primitive door, and a floating goblet."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating goblet and some semantically unusual object placements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A simple living room with good traversable space but issues with object and architectural realism.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12070",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12070/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible despite an unconventional layout.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating hexagonal pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a partial wall and separate utility corner adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent; architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and dark colors reduce overall visual clarity and ease of parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or overly cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed and physically consistent, no floating or intersecting items."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space and turning areas for an agent to navigate throughout."
+    }
+  },
+  "overall_comment": "This scene presents an unconventional but plausible bedroom layout with moderate complexity, although its busy floor texture impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

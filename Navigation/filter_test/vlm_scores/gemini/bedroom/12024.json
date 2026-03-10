@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12024",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12024/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with a curved wall provides moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structure is coherent and walls are closed, despite the unique geometry."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast floor pattern hinders clear visual parsing of the ground plane."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally logically positioned, though the large rug slightly intersects the bed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space and turning room are available around the furniture."
+    }
+  },
+  "overall_comment": "A spatially interesting bedroom with a non-standard layout and good object density, but a visually noisy floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

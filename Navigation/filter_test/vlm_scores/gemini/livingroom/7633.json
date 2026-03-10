@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7633",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7633/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall and a large rug feature very busy, high-contrast patterns with saturated colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple sections and doorways provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent with realistic walls, doors, and implied window."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Bright lighting but busy patterns on one wall and a rug reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of furniture pieces and decorative items, leaving reasonable open space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged for a living room, and objects are properly supported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and clear pathways allow for good navigation throughout the space."
+    }
+  },
+  "overall_comment": "A living room with an L-shaped layout, offering good traversable space but with some visually noisy elements.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

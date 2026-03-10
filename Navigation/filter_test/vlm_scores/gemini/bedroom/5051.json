@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5051",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5051/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed frames are transparent/invisible, causing mattresses and blankets to appear floating.",
+  "color_pass": true,
+  "color_reason": "Floor is dark but not extremely so, and walls have moderate brightness with simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Very simple, long rectangular room with minimal geometric complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural structure is simple, solid, and consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good contrast between elements, clear object boundaries, and adequate lighting."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains two large beds and rugs, providing moderate coverage without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Bed frames are transparent, making mattresses and blankets appear to float or clip."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "A clear central path exists, but the narrowness of the room limits turning space."
+    }
+  },
+  "overall_comment": "This scene features a long, narrow bedroom with two beds, offering a straightforward central navigation path despite issues with floating bed elements.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

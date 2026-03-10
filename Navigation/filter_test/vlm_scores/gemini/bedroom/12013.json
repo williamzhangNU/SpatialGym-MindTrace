@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12013",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12013/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Black panels visibly clip into wall surfaces.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern and rug is highly saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with an angled wall and a partial partition."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unusual large black panels clip into walls, reducing architectural realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy floor texture and highly saturated rug distract and reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture pieces, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Object placement is generally logical, but some large items clip into walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor space allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "This bedroom scene features an irregular layout and moderate object density, but its realism and visual clarity are significantly impacted by busy textures and clipping geometry.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12042",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12042/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Ceiling light fixture is floating detached from the room structure.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle wall textures are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room with some furniture creating paths and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Major structural issue with a floating light fixture."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, avoiding both sparsity and clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some chairs are very tight to the table."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "A functionally arranged dining room scene, but marred by a floating ceiling fixture.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

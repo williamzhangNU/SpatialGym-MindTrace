@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5221",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5221/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large, dark, unsupported triangle floating in the room center.",
+  "color_pass": false,
+  "color_reason": "Highly saturated and busy patterned green wall with visually noisy floor texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Unique curved wall and a partial partition add moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Large, unsupported dark triangle in the room center is structurally implausible."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast wall and floor patterns reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of furniture pieces and decor items for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent, minor floating elements are acceptable."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide open central area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "This scene presents a moderately complex layout but is significantly impacted by an implausible central object and visually noisy textures.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

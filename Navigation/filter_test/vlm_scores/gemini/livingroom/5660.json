@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5660",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5660/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Decorative golden bar is floating above the floor.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and patterns on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct functional zones."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "A decorative vertical bar is floating above the floor."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear distinction between objects and surfaces."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic balance of furniture, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed and semantically appropriate for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space for navigation."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped living room with good navigability, despite a minor floating architectural detail.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

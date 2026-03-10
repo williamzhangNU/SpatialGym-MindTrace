@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6829",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6829/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural structures appear physically supported and coherent.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate, and patterns are not excessively high-contrast or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple doorways and a small corner alcove add moderate complexity to the layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, doorways are standard, and no architectural inconsistencies are visible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene layout easy to interpret."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of furniture without feeling sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within a living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around the central furniture allows for good navigability."
+    }
+  },
+  "overall_comment": "A well-furnished and visually clear living room with good structural integrity and clear navigation paths.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6047",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6047/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple decorative panels are floating unsupported along the curved wall.",
+  "color_pass": false,
+  "color_reason": "One wall features a highly busy, high-contrast, and saturated repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and varied object placement create good complexity."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Numerous decorative panels are floating and floor elements are fragmented."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Highly patterned and saturated feature wall reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object count provides a balanced and realistic density."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Decorative wall panels are floating, which is physically implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, unobstructed central area offers ample navigation space."
+    }
+  },
+  "overall_comment": "A living room with an interesting layout marred by significant structural implausibility and a visually distracting wall texture.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

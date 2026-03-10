@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5066",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5066/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Extremely distorted blanket on one bed, stone floor texture, and unusual object intersections.",
+  "color_pass": false,
+  "color_reason": "Highly saturated, glitchy colors on a prominent blanket and very dark, reflective furniture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Rectangular room with a central divider and two large beds, offering moderate occlusion."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Basic room geometry is sound, but the central divider is an unusual architectural feature."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Glitchy, highly saturated blanket and harsh lighting with strong shadows reduce clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two large beds and several furniture pieces make the room feel full but not excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Washer in a bedroom, two beds with a divider, stone 'rug,' and a severely glitchy blanket are implausible."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Walkable paths exist around furniture, but the central divider and beds limit open floor area."
+    }
+  },
+  "overall_comment": "This bedroom scene features unusual architectural elements and object placements, severely marred by visual glitches and unrealistic material representations.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 6
+  }
+}

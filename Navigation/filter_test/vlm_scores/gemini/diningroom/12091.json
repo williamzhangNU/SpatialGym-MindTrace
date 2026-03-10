@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12091",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12091/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Semantic inconsistency: dining room contains a toilet, tall cabinet, and fan; curved wall 'windows' are abstract.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness; floor pattern is repeating but low contrast, not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Overall geometry is sound, but 'windows' on the curved wall are ambiguous and unusual."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to perceive."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of objects, providing a realistic level of furnishing without being overly sparse or cramped."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Placement of bathroom fixtures (toilet, tall cabinet, fan) in a 'diningroom' is highly implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around objects for easy navigation."
+    }
+  },
+  "overall_comment": "This scene has an interesting architectural layout but significant semantic inconsistencies due to mixing room types and abstract wall features.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

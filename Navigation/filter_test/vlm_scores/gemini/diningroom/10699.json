@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10699",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10699/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent, and object placement is mostly physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very high-contrast, busy, and visually heavy repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room geometry with a single doorway, lacking significant turns or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and coherent, with consistent architectural structures."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The busy, high-contrast floor pattern makes object boundaries and overall layout difficult to parse."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The narrow room is densely packed with multiple furniture pieces, leading to a somewhat cluttered feel."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Some objects lack clear purpose (white sphere) and minor floating or clipping issues are present."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "The narrow room and central dining set create constrained paths and limited turning space."
+    }
+  },
+  "overall_comment": "This narrow dining room scene features a visually distracting floor pattern and a somewhat cluttered layout that limits navigability.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 7
+  }
+}

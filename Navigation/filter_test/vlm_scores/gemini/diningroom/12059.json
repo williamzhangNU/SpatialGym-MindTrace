@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12059",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12059/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural inconsistencies with incomplete walls and ceiling geometry in one corner.",
+  "color_pass": false,
+  "color_reason": "One wall segment is extremely dark, appearing near black and untextured.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with central furniture and wall-aligned units creating varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Incomplete ceiling/wall geometry and a featureless, dark void-like wall section."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Generally good lighting and object distinction, but one wall is excessively dark and untextured."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, avoiding extremes of sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 1,
+      "reason": "Objects are office furniture, not suitable for a diningroom scene."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear paths exist around the central desk and other furniture for navigation."
+    }
+  },
+  "overall_comment": "This scene presents an office setup despite being labeled a diningroom, featuring architectural inconsistencies and an overly dark wall.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12084",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12084/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow room with a doorway and varied wall furniture."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent architecture with realistic walls and a functional doorway."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and moderate color scheme."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced object density; neither sparse nor overly cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, but the central table is small for a primary dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear central path with sufficient space for movement despite the room's narrowness."
+    }
+  },
+  "overall_comment": "A well-lit, long room with functional furniture offering good navigability for an agent.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12257",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12257/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible; no clear intersections or floating objects.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy repeating wood pattern on prominent walls creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The room is a simple rectangular box with no architectural features or variations."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural structure is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast wall textures detract from the scene's overall readability and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects fill the space in a balanced way, neither too sparse nor overly cluttered for the room size."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a bedroom, though some stylistic choices are unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A clear and continuous path is available, allowing for reasonable agent navigation through the narrow room."
+    }
+  },
+  "overall_comment": "A narrow bedroom scene with a functional layout but visually noisy wall textures affecting clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

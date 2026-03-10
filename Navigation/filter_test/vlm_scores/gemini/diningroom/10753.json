@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10753",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10753/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A dark rectangular panel appears to be floating on the wall without support.",
+  "color_pass": true,
+  "color_reason": "Floor pattern is busy but colors are moderate, not overly high-contrast or dark.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow rectangular layout with furniture creating distinct pathways and two end openings."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A dark rectangular panel is floating on the wall without visible support."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and moderate color palette aid in parsing the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of furniture items are distributed along the long room, creating a balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is generally logically positioned and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The long room offers clear pathways, though navigation around the central table and chairs requires careful maneuvering."
+    }
+  },
+  "overall_comment": "A long, narrow dining room with moderate object density, but marred by a floating architectural element.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5045",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5045/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Wardrobe contains floating elements and a bed slightly intersects the wall.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy yellow and black checkerboard floor pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "The room has an alcove and furniture creates moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A wardrobe unit has clearly detached and floating elements."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The high-contrast checkerboard floor creates significant visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced density of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "The wardrobe has floating parts, and one bed slightly clips into the wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides ample continuous walkable floor area and turning space."
+    }
+  },
+  "overall_comment": "This bedroom features a decent layout but suffers from significant issues with object plausibility and an overly distracting floor texture.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

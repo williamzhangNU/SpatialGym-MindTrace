@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10718",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10718/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast, busy repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and multiple recesses provide good structural variety."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is generally sound and coherent, with minor wall art."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor pattern reduces overall clarity and perception of the ground."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Most objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable area and reasonable space around furniture."
+    }
+  },
+  "overall_comment": "A dining room with interesting architectural complexity but a visually distracting floor pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

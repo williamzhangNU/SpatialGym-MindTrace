@@ -1,0 +1,58 @@
+[
+  {
+    "sheet": 1,
+    "row": 1,
+    "col": 5,
+    "token": "15",
+    "scene_id": "bedroom/10253",
+    "room_type": "bedroom"
+  },
+  {
+    "sheet": 1,
+    "row": 9,
+    "col": 7,
+    "token": "97",
+    "scene_id": "livingroom/10845",
+    "room_type": "livingroom"
+  },
+  {
+    "sheet": 1,
+    "row": 6,
+    "col": 6,
+    "token": "66",
+    "scene_id": "diningroom/10672",
+    "room_type": "diningroom"
+  },
+  {
+    "sheet": 1,
+    "row": 2,
+    "col": 2,
+    "token": "22",
+    "scene_id": "bedroom/12030",
+    "room_type": "bedroom"
+  },
+  {
+    "sheet": 2,
+    "row": 2,
+    "col": 8,
+    "token": "28",
+    "scene_id": "livingroom/7603",
+    "room_type": "livingroom"
+  },
+  {
+    "sheet": 2,
+    "row": 3,
+    "col": 7,
+    "token": "37",
+    "scene_id": "livingroom/7827",
+    "room_type": "livingroom"
+  },
+  {
+    "sheet": 2,
+    "row": 2,
+    "col": 1,
+    "token": "21",
+    "scene_id": "livingroom/6429",
+    "room_type": "livingroom"
+  }
+]

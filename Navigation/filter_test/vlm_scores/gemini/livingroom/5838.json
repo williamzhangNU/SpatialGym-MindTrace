@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5838",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5838/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, subtle textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular, multi-branched layout with distinct zones and turns, offering good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent, walls are closed, and no floating structures are present."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, balanced colors, and clear object boundaries enhance readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density of furniture, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and arranged in semantically appropriate groupings for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Abundant continuous walkable floor area and sufficient turning space throughout the various sections."
+    }
+  },
+  "overall_comment": "A well-designed living room scene with a complex yet plausible layout, offering good visual clarity and navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

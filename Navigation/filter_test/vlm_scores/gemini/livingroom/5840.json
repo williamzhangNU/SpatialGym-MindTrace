@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5840",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5840/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall objects and fragmented architectural details visible.",
+  "color_pass": false,
+  "color_reason": "Extremely busy and high-contrast patterned rug with saturated colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with distinct functional zones and multiple entry points."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating 'PK' sign, strange wall art, and fragmented floor elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy rug pattern and some unusual floating objects detract from overall scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Main furniture is well-placed, but some smaller objects seem oddly flat or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A living room scene with an irregular layout, featuring a mix of plausibly placed furniture and some visually distracting and fragmented decor elements.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

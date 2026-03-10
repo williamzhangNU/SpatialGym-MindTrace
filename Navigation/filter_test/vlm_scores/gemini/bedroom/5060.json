@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5060",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5060/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and have a very busy, high-contrast texture creating strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with alcoves and varied sections offers good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, noisy wall textures significantly reduce visual clarity and make layout parsing difficult."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density provides a realistic and balanced furnishing level."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed logically and consistently, enhancing scene realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and generous turning space ensure good navigability."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom has good structural complexity and traversable space, but the very dark and noisy wall textures severely reduce visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

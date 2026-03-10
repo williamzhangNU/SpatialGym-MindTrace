@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12334",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12334/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy repeating patterns on wall and floor create strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with straightforward layout; furniture adds some complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and the architectural structure is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Busy, high-contrast patterns on walls and floor severely hinder visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and adequate turning space are available."
+    }
+  },
+  "overall_comment": "This bedroom features a plausible layout and object placement but suffers from overwhelming, high-contrast patterns that impede visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

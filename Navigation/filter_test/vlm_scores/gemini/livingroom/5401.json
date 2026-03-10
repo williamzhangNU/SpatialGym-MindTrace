@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5401",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5401/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple materials, and suitable wall colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with an angled wall and two doorways provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the irregular room geometry is structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, balanced contrast, and distinguishable object boundaries aid readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic object density, neither too sparse nor overly cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent, forming a sensible living space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and clear paths allow for good navigability."
+    }
+  },
+  "overall_comment": "A well-lit living room with an interesting irregular layout and plausible object arrangement, providing good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

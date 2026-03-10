@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12384",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12384/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects intersect, especially the bed with the bench and messy bedding.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Dual bed setup and dispersed furniture add meaningful occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and room geometry are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting but messy intersecting bedding reduces overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furnishings for a bedroom, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Significant object intersections and floating elements detract from realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large clear central area and unobstructed paths around main furniture."
+    }
+  },
+  "overall_comment": "The scene offers good navigability and structural clarity but suffers from significant object intersection issues.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

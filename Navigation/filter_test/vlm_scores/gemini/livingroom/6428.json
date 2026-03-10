@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6428",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6428/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "One prominent wall features an extremely high-contrast, busy, and saturated pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with distinct zones, a partial wall, and multiple entry points."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, doors, and overall architectural elements appear coherent and consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The extremely busy and high-contrast patterned wall significantly reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of essential furniture pieces without being too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a living room, with minor visual oddities for small items."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths allow for easy and continuous navigation."
+    }
+  },
+  "overall_comment": "This scene presents a moderately complex layout with realistic object density, though its visual clarity is compromised by a highly patterned wall.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

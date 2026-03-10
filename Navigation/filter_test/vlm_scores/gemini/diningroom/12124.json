@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12124",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12124/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, high-contrast, busy pattern creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple recesses and openings adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural features are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor texture and strong wall texture reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects for a dining room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear paths around furniture allow good navigability."
+    }
+  },
+  "overall_comment": "A dining room with a long, rectangular layout and realistically placed furniture, but visually challenged by busy textures.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12064",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12064/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the room geometry is consistent.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple, non-distracting colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room with an alcove adds moderate complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully enclosed and coherent; no architectural inconsistencies are visible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of essential furniture items without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are placed logically and physically realistically for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample open floor space and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "This is a well-lit and plausibly furnished bedroom with good navigation potential due to its layout and object placement.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

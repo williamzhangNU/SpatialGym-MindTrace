@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12116",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12116/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment (blinds) appears on a solid wall without a visible window opening.",
+  "color_pass": true,
+  "color_reason": "Floor pattern is detailed but not excessively high-contrast; colors are moderate.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove for the door and varied furniture creating moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, door, and basic room structure are realistic and coherent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and clear object boundaries make the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly placed logically and consistently within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around a central rug, providing clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with clear pathways, despite an architectural ambiguity regarding a window-like wall feature.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

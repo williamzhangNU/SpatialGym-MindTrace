@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6431",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6431/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating cabinet, abstract floor pattern, and unrealistic doors/windows.",
+  "color_pass": false,
+  "color_reason": "Busy hexagonal floor pattern and noisy wall texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with recesses and openings provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating cabinet, abstract floor patterns, and unrealistic door/window implementations."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy hexagonal floor pattern and textured walls slightly hinder visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with a few key furniture pieces, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating cabinet, central bed in a living room, and abstract floor patterns reduce realism."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient open floor space around the central furniture for navigation despite its size."
+    }
+  },
+  "overall_comment": "An unconventional living room with decent object density but issues in architectural realism and floor patterning.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

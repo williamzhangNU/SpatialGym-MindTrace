@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10750",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10750/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Chair and rug clip into walls.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark and visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple, long rectangular room with minimal architectural features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structure appears sound."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object definition, but very dark floor reduces detail visibility."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects for the room size, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects clip into walls, and arrangement is semantically questionable for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear path around the central table provides good navigability."
+    }
+  },
+  "overall_comment": "A long, narrow room with moderate object density, but suffers from very dark flooring and minor object clipping issues.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

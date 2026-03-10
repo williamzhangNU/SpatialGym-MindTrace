@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12121",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12121/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, visually busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an L-shaped corridor leading into a dining area, providing turns and distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural structures appear physically consistent with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good and objects are distinguishable, but the floor pattern is visually distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, with chairs properly arranged around the dining table."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is a continuous and ample walkable floor area with sufficient space for navigation and turns."
+    }
+  },
+  "overall_comment": "This scene presents a structurally complex dining room with plausible object placement, though the floor's high-contrast pattern detracts from visual clarity.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

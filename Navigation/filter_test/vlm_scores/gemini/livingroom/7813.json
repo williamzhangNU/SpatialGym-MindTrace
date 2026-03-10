@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7813",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7813/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically coherent and plausible.",
+  "color_pass": false,
+  "color_reason": "One wall and the door feature high-contrast, busy, and saturated patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room provides good spatial variation and turns for navigation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is consistent with closed walls and logical layout, minimal oddities."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Highly patterned and saturated wall and door create visual noise, hindering parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good continuous walkable floor area and adequate space for movement and turning."
+    }
+  },
+  "overall_comment": "This living room offers good structural complexity and traversability, but its visual clarity is significantly hampered by highly patterned and saturated surfaces.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

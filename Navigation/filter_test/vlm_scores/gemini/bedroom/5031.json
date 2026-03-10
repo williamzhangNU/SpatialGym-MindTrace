@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5031",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5031/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects on bed and wall panels are abstract but not physically impossible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent, with no obvious floating structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderately furnished, balancing open space and objects."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Furniture placement is logical, but decor items on bed and walls are highly abstract."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear paths around furniture."
+    }
+  },
+  "overall_comment": "The scene features a moderately complex bedroom with abstract decor, offering good navigability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5003",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5003/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Accent wall features busy, high-contrast, and highly saturated patterns creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Contains an alcove, a partition wall, and multiple furniture arrangements, adding turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, all architectural elements appear structurally sound and consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast accent wall and floor texture reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Multiple furniture pieces and items fill the space, leaning towards the denser side."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, creating a realistic bedroom setup."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Furniture arrangement, especially two beds and a partition, creates narrow paths and limits free movement."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene featuring an en-suite bathroom, but with challenging visual textures and somewhat restricted traversable space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

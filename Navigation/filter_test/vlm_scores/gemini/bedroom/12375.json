@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12375",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12375/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "The nightstand and lamp are clipping into the wall and appear abstract/broken in the egocentric view.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and subtle textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with varied wall heights creates interesting geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Overall room architecture is coherent and physically consistent, with an angled ceiling."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Adequately furnished for a bedroom, leaving sufficient open space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Nightstand and lamp are clipping into the wall and appear visually broken."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central floor area and clear paths around main furniture items."
+    }
+  },
+  "overall_comment": "A bedroom scene with an interesting L-shaped layout, but marred by unrealistic object clipping and abstract appearance.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

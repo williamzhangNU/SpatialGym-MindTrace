@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12138",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12138/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, no visible intersections or impossible geometry.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast, and busy repeating pattern on the ceiling and one wall.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with no architectural turns or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, and all architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast patterns on the ceiling and one wall reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "A geometrically simple bedroom with plausible object placement, but visual clarity is hindered by busy wall and ceiling patterns.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

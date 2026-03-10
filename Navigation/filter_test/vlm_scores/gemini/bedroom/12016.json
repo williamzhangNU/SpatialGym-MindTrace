@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12016",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12016/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Stiff, floating fabrics on beds and an architecturally implausible green beam structure.",
+  "color_pass": false,
+  "color_reason": "Floor features extremely dark, high-contrast, and busy patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with no architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unrealistic green beam structure along wall and a featureless black door."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, high-contrast, noisy floor texture hinders perception of space and objects."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Central area feels somewhat sparse with large empty floor space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Fabrics on beds appear stiff and floating, and some objects look unstable."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear, unobstructed paths and ample turning space for navigation."
+    }
+  },
+  "overall_comment": "The scene features major physical and visual plausibility issues, particularly with objects and textures, despite offering good traversable space.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 4
+  }
+}

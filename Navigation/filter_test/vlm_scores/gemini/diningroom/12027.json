@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12027",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12027/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded, and the architectural structure is coherent and realistic.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The layout features multiple alcoves and an L-shaped main area, providing moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and openings appear to be plausible doorways or archways."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make objects and layout highly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects for a dining room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed, but some decorative items feel slightly arbitrary for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-structured dining room with moderate complexity and good navigability, although some object placements are a bit unusual.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

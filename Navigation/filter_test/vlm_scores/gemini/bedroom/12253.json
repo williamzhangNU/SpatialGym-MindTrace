@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12253",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12253/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Red base under glass is floating above the nightstand.",
+  "color_pass": false,
+  "color_reason": "Floor and large rug are very dark, almost black.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape and varied furniture placement create moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is coherent with closed walls and consistent structure."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High contrast and abstract patterns on objects somewhat obscure overall visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of furniture and decor items."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "A floating object and blocky bedding intersecting the frame reduce realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area provides ample space for movement and turning."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a moderately complex layout but is hindered by a floating object, very dark floor, and abstract object rendering.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

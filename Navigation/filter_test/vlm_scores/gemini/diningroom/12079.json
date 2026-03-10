@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12079",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12079/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Decorative letters are unrealistically embedded in the wall.",
+  "color_pass": false,
+  "color_reason": "Walls have dark, busy, and high-contrast textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an internal partition creates turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Core architecture is sound, but embedded wall letters and unusual textures reduce realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy wall textures hinder overall visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density with appropriate furniture for a dining space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically placed and objects are physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the central table and within the L-shaped layout for navigation."
+    }
+  },
+  "overall_comment": "A dining room with an L-shaped layout and an internal partition, marred by distracting wall textures and embedded decor.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

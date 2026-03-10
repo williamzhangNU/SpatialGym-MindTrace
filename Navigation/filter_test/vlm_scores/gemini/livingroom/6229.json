@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6229",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6229/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and major object placements are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, neutral colors, and subtle patterns on floors/walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long rectangular layout with distinct functional zones and some alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent wall structure and physically consistent architectural elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting with distinct shadows; object boundaries are generally clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object distribution with adequate open space, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Generally logical object placement, but some items are oversized or slightly intersect."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space, especially in the central area, allowing for clear paths and turns."
+    }
+  },
+  "overall_comment": "A well-lit and structurally plausible livingroom with distinct functional areas, offering good navigation possibilities despite some minor object placement issues.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

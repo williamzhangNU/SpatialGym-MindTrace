@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10720",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10720/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, impossible geometry, or unrealistic placements observed.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark (near black), hindering visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped geometry with a diagonal wall provides meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Extremely dark floor reduces object boundary distinction and overall readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced furnishing for a dining room and extended space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space with sufficient turning room provided."
+    }
+  },
+  "overall_comment": "This L-shaped dining room has plausible objects and good traversability, but the extremely dark floor significantly impacts visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/8002",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/8002/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible; no floating or intersecting objects.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness with simple, muted patterns, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped main area with a long corridor and alcoves provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and coherent; no floating elements or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow clear distinction of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically positioned and physically consistent, but some items are unusual for a dedicated living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "This scene provides a moderately complex, plausible studio-style living space with good visual clarity and traversable paths.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

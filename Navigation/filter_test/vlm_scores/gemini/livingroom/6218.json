@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6218",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6218/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple openings and varied wall structures offer moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements like walls, doors, and counter are coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects for a living room, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, arrangement is sensible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area provides good space for navigation and turning."
+    }
+  },
+  "overall_comment": "This is a well-structured living room with good navigability, though the floor pattern is visually distracting.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

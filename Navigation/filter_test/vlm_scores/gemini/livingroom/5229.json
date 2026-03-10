@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5229",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5229/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtain-like structure on a wall without a window.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and low-contrast floor pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct alcoves and multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Abstract curtain-like structure on a wall without a window."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries, making the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects logically placed and grounded, but minor intersections observed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A stylized livingroom scene with good visual clarity and traversable space, but with an architectural plausibility issue.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12332",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12332/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "The bed's headboard and frame severely clip into the wall.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate, not overly dark or patterned.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow room with an L-shaped alcove and a curved end wall, offering varied geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the unusual long, narrow shape with a curved end is structurally plausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object colors allow for clear perception of layout and objects."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene is somewhat sparse for a bedroom, with large stretches of empty floor."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Objects are mostly logically placed, but the bed's headboard and frame severely clip into the wall."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "The long, narrow layout with the bed creating a bottleneck limits turning space and creates a constricted path."
+    }
+  },
+  "overall_comment": "A long, narrow bedroom with an L-shaped alcove, featuring basic furniture, but has issues with object clipping.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

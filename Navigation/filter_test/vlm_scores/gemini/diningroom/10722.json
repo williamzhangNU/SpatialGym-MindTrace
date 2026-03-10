@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10722",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10722/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A large wooden panel floats unsupported in space, and a small cabinet is slightly elevated.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and textures are not overly busy or dark.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an irregular, non-rectangular geometry with varied angles."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A decorative panel floats freely in space and a cabinet is not fully on the floor."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects for a dining room of this size."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating wooden panel and elevated cabinet are physically inconsistent."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Adequate space around the dining table and chairs for navigation, despite the room's irregular shape."
+    }
+  },
+  "overall_comment": "This dining room offers an irregularly shaped layout and good visual clarity, but its structural and object plausibility are significantly hampered by floating elements.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

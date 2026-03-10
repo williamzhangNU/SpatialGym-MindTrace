@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6438",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6438/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded, and the architectural structure is coherent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, and walls have a busy repeating texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with alcoves and an angled corner offers good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural elements appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy and high-contrast patterns on floor and walls reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furniture items and decorations, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed; no major physical inconsistencies or floating items."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation, with objects mainly along walls."
+    }
+  },
+  "overall_comment": "An L-shaped living room with moderate furnishing, but busy floor and wall textures detract from visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

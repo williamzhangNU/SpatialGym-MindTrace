@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12335",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12335/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate, low contrast, and not overly busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry provides more complexity than a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and form a physically consistent L-shaped room."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit with clear object boundaries and moderate contrast."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and personal items for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and turning room around furniture."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped bedroom with plausible object placement and good traversable space.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

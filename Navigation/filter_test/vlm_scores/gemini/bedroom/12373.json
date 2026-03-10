@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12373",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12373/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floors are very dark and visually heavy, potentially impacting navigability.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct functional zones, not a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor reduces clarity, though overall lighting and wall contrast are decent."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density, providing enough navigational interest without clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area and turning space despite an L-shaped layout."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped bedroom with plausible object placement, though the very dark floor might impact visual perception.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

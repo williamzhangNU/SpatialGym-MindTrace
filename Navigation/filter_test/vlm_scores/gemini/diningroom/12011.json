@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12011",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12011/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically consistent.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark with a busy, high-contrast hexagonal texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an additional curved alcove adds good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture is physically consistent, no floating elements."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark, busy wall textures reduce overall scene readability and create visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent, although some items suggest an office use."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "A spatially interesting room with good traversable space, but very dark and busy wall textures significantly impact visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

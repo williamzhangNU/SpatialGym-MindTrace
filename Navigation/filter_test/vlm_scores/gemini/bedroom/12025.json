@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12025",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12025/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are suitable; no extreme darkness or high-contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with a curved wall and distinct areas adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, despite the unusual room shape."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the scene layout easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Plenty of continuous walkable floor area and turning space, especially in the central zone."
+    }
+  },
+  "overall_comment": "This bedroom features an interesting, non-rectangular layout with appropriate object density, offering good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5636",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5636/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern, which is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple doors and furniture creating defined activity zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls, doors, and general architecture are physically consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object definition, but the high-contrast floor pattern is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly cluttered for a living room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for easy navigation around furniture."
+    }
+  },
+  "overall_comment": "A moderately complex living room with realistic furniture placement, but a visually busy floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

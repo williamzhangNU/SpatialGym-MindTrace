@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10709",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10709/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pink lamp clips into chair base; L-shaped counter embedded in wall; rendering artifact visible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, low-contrast textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an L-shaped cutout and a pillar adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Walls are coherent, but the L-shaped corner and isolated pillar are architecturally unusual."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and moderate contrast make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a dining room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally logical placement, but minor clipping issues detract from realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space around the central dining set."
+    }
+  },
+  "overall_comment": "A brightly lit dining room with a functional layout, though marred by minor object clipping and rendering issues.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

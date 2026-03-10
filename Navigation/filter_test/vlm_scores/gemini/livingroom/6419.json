@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6419",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6419/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating rugs, ambiguous support for magenta table, and floating wall art.",
+  "color_pass": false,
+  "color_reason": "High-contrast patterned wall and strongly saturated magenta object.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with recesses and two open doorways adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Rugs are clearly floating, and other objects have ambiguous or floating placements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy patterned wall and highly saturated objects reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The room has a moderate amount of large objects but large empty floor areas."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Rugs are floating and intersecting, and the magenta table's support is ambiguous."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space for navigation despite some object oddities."
+    }
+  },
+  "overall_comment": "A living room with an interesting layout but significant issues with floating objects and visually distracting textures.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

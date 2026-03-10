@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12082",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12082/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several cushions/pillows are visibly floating above the beds.",
+  "color_pass": false,
+  "color_reason": "The floor features a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped wall and distinct alcove add meaningful complexity to the room's layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are largely consistent; the partial wall is plausible."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The high-contrast checkerboard floor creates visual noise and reduces readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The room contains a balanced number of furniture pieces and decorative items."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Floating cushions and an open toilet enclosure within the bedroom are unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "This bedroom scene features some interesting architectural elements but is flawed by floating objects and a visually distracting floor pattern.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

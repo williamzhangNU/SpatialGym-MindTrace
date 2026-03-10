@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6034",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6034/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects (rugs, picture frames) and architectural inconsistencies (non-functional windows, wall bar).",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with some recesses and furniture occlusions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Several floating objects and unrealistic window treatments and wall fixtures."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Even lighting but busy, high-contrast floor pattern reduces overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A good, balanced amount of furniture and decorative items without clutter."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Multiple floating objects and object-wall intersections; some objects have questionable placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area with clear paths around furniture, ample turning space."
+    }
+  },
+  "overall_comment": "This living room features an L-shaped layout, but suffers from significant visual noise and lacks realism due to floating objects and architectural inconsistencies.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

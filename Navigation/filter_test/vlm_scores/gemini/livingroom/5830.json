@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5830",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5830/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically coherent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 8,
+      "reason": "Highly irregular, multi-branched layout with several distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, includes plausible window and doorways."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern reduces visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is well-placed, some decorative objects are abstractly arranged."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Multiple clear pathways and adequate turning room in open areas."
+    }
+  },
+  "overall_comment": "A structurally complex livingroom with good navigability, though a busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 8,
+    "object_density": 5
+  }
+}

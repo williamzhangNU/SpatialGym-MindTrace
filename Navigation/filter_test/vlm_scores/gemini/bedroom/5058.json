@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5058",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5058/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Room structure and object placement are generally physically sound.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, neutral colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an angled wall and some architectural recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of essential bedroom furniture without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically placed and objects are physically consistent with minor clipping."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A well-structured bedroom scene with two beds, offering moderate architectural complexity and good traversable space.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

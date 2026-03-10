@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12013",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12013/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtain or blind-like element present on a wall without a visible window.",
+  "color_pass": true,
+  "color_reason": "Floor and walls have moderate brightness and simple, non-distracting textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features multiple recesses and varied wall structures, not a simple box."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Large dark panels on walls are ambiguous, with one appearing as a blind without a window."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of furniture pieces, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is generally logical, but the mix of office and dining furniture is unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around the central table and along walls for navigation."
+    }
+  },
+  "overall_comment": "A well-lit, moderately complex room with good traversable space, but architectural and object inconsistencies reduce realism.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

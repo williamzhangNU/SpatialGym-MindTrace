@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6024",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6024/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors have moderate brightness and simple patterns, aiding perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Distinct 'J' shape with curved walls and varying width offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Bright, even lighting and clear contrast make objects and layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are spaced along walls, providing realistic density without clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed on surfaces without floating or intersecting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous, wide enough curved path with minimal floor-level obstacles for navigation."
+    }
+  },
+  "overall_comment": "A uniquely shaped 'J' living room offering good visual clarity and traversable space, though its structural design is unconventional.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5603",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5603/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture are physically consistent and logically placed.",
+  "color_pass": false,
+  "color_reason": "The green patterned wall is visually noisy and high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room geometry combined with furniture creates moderate spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent, with no floating elements or impossible structures."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy patterned wall reduces overall visual readability of the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open pathways and sufficient space for agent movement."
+    }
+  },
+  "overall_comment": "A furnished living room offering good navigation potential, but with one very busy wall texture.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

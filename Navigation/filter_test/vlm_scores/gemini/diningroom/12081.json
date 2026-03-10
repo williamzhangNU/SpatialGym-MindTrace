@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12081",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12081/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with two door openings."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architecturally consistent walls and doorways."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and good contrast make scene layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects; space is neither empty nor overly crowded."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Table and chairs are well-placed, but other furniture types are less typical for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space for easy movement around furniture."
+    }
+  },
+  "overall_comment": "The scene depicts a plausible, well-lit room with good navigability, though the furniture selection leans more towards an office than a typical dining room.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

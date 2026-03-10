@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10694",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10694/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple materials suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with an angled wall and a clear alcove adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, moderate colors, and clear object boundaries aid readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good number of objects providing a realistic, balanced density without clutter."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All furniture and objects are logically placed and physically grounded within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open areas around the dining table provide good continuous walkable paths."
+    }
+  },
+  "overall_comment": "This dining room scene offers a plausible and visually clear environment suitable for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10701",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10701/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No obvious physical impossibilities or floating objects",
+  "color_pass": false,
+  "color_reason": "Floor is dark and busy, lower wall has saturated purple color",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Long rectangular layout with some wall recesses and a prominent doorway"
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture appears physically consistent"
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture and flat lighting slightly reduce clarity"
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorative items for the room's size"
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent"
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear central path with sufficient space around dining table"
+    }
+  },
+  "overall_comment": "A long, narrow dining room with a clear central path, featuring distinct color choices and appropriate object density.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6445",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6445/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible and coherent.",
+  "color_pass": true,
+  "color_reason": "Floor pattern is noticeable but not overly high-contrast or visually noisy; walls are simple.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has a curved wall with multiple recesses, offering varied navigational paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, despite an unconventional curved wall."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, moderate colors, and clear object boundaries make the scene easily parsable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of objects provides realistic density without feeling cluttered or sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically positioned and physically consistent within a living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and sufficient turning space around furniture."
+    }
+  },
+  "overall_comment": "A spatially interesting living room with a curved wall, good object density, and clear navigation paths.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

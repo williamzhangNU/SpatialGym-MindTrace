@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12363",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12363/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Side table clips into bed; clock embedded in wall unit.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with significant furniture elements creating distinct navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Generally coherent, but the dark, featureless wall rectangle is architecturally ambiguous and odd."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Generally clear, but the dark floor and somewhat noisy wall textures slightly reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate and realistic amount of furniture and objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Many objects are placed logically, but notable clipping and embedded items reduce plausibility."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around furniture and ample space for navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with clear navigation paths, though minor object placement issues and a dark floor detract from its overall quality.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10645",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10645/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene geometry and object placement are physically consistent.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard floor pattern is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 8,
+      "reason": "F-shaped layout provides multiple turns and distinct functional zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Unusual F-shape is geometrically coherent with well-defined walls."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern somewhat detracts from visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are appropriately sparse yet provide functional furniture for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and objects are logically positioned and physically supported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear pathways and turning space are available throughout the F-shaped room."
+    }
+  },
+  "overall_comment": "A structurally complex F-shaped scene with functional zones, but a visually busy floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 8,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12139",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12139/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows are floating above the bed, defying gravity.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal pattern on the floor creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a distinct L-shaped alcove and a large window feature."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern makes overall layout perception slightly difficult."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains a good variety of furniture and decorative items without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Floating pillows and unrealistic duvet shape severely impact object plausibility."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient open floor area around the main bed and clear paths for navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene features a relatively complex layout and good object density, but suffers from significant issues with object plausibility and a busy floor pattern.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

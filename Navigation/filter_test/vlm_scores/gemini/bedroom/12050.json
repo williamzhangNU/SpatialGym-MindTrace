@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12050",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12050/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and low-contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped room with a bunk bed and distinct areas offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, forming a believable room."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is somewhat harsh with strong shadows, and textures are a bit stylized."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space is available for easy navigation and turning."
+    }
+  },
+  "overall_comment": "This is a plausible bedroom scene with a bunk bed, offering good navigation space despite somewhat harsh lighting.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

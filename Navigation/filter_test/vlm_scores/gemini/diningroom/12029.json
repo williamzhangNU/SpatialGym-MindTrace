@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12029",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12029/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an L-shape with multiple connected zones and doorways, offering varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent with consistent walls, floors, and openings."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit scene with clear object boundaries, easy to visually parse despite floor pattern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic density of furniture and decor, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous walkable floor area with adequate space for navigation and turning."
+    }
+  },
+  "overall_comment": "A dining room scene with a plausible layout and object arrangement, but a highly patterned floor.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

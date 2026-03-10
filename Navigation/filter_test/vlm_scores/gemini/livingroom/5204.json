@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5204",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5204/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, neutral walls, and light green floor are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with partial walls and distinct zones offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Unconventional but structurally coherent with consistent architectural elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and moderate colors make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are realistically placed and semantically appropriate for a living space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area and turning space in the main zones."
+    }
+  },
+  "overall_comment": "A modern, open-plan living room with good structural complexity and clear visual presentation, offering reasonable navigation opportunities.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12047",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12047/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural features appear physically consistent and plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, high-contrast, and busy repeating brick pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied room geometry including a curved wall and some recesses, not a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, connected, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, dark floor texture and some harsh shadows reduce overall scene readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and objects are generally placed in logical and realistic positions."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space and sufficient turning room for an agent."
+    }
+  },
+  "overall_comment": "A functional bedroom with plausible object placement, though the floor texture impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

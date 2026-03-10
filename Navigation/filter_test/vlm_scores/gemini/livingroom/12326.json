@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12326",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12326/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple object intersections and an unrealistic floating wall structure.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple doorways and furniture create a moderately complex but navigable space."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unusual floating green/purple structure on the wall lacks architectural realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and some saturated object colors reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor overly crowded for the space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous object intersections and illogical furniture arrangement for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation, despite furniture issues."
+    }
+  },
+  "overall_comment": "This scene presents a moderately complex layout but suffers from significant object plausibility and visual clarity issues.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

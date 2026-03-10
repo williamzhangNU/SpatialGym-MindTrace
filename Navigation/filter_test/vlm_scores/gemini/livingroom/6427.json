@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6427",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6427/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Furniture is well-supported and room structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, subtle textures, and no overly saturated colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove and multiple doorways, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, but some openings lack realistic framing or apparent purpose."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting, clear object boundaries, and good contrast make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good number of objects for a living room, neither sparse nor overly crowded."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically appropriate for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around furniture and a clear central area for navigation."
+    }
+  },
+  "overall_comment": "A well-appointed living room with good structural and object plausibility, offering moderate complexity and clear navigation paths.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10641",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10641/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Tall cabinet is floating and speakers are partially embedded in the wall.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast and visually busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with a slanted wall and distinct corner areas."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Tall cabinet floats above the floor, and speakers are embedded in the wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkered floor pattern and strong shadows reduce overall readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furniture pieces and decorative items for the space."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Tall cabinet floats, speakers are embedded, and a wall-mounted basin seems out of place."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear paths around the central furniture."
+    }
+  },
+  "overall_comment": "The scene features an interesting irregular layout but is significantly hampered by implausible object placements and a visually distracting floor pattern.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

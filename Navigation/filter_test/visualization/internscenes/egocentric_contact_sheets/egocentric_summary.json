@@ -1,0 +1,11 @@
+{
+  "total_scenes": 1072,
+  "num_sheets": 11,
+  "grid": "10x10",
+  "room_types": [
+    "diningroom",
+    "bedroom",
+    "livingroom"
+  ],
+  "coordinate_note": "User coordinates are 1-based: sheet 1, row 1-10, col 1-10. Use --lookup SHEET ROW COL to find scene."
+}

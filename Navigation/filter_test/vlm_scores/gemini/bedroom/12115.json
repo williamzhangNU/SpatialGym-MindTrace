@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12115",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12115/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic textures on bed frames and untextured wall elements.",
+  "color_pass": false,
+  "color_reason": "Dark, busy wall textures and highly saturated object colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct functional zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent room geometry and closed walls."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, rough walls and high color contrast reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of typical bedroom furnishings."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Unrealistic bed frame textures and flat wall 'art'."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor and clear paths for movement."
+    }
+  },
+  "overall_comment": "The bedroom provides good navigation space but suffers from highly unrealistic object textures and a visually heavy color palette.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

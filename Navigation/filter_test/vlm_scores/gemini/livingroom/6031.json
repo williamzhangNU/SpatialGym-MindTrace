@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6031",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6031/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Layout and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast wallpaper and saturated rug create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and multiple doors create non-trivial geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and geometry is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wallpaper and saturated rug reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear paths around perimeter furniture."
+    }
+  },
+  "overall_comment": "A moderately complex living room with a visually busy wall, offering good traversable space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

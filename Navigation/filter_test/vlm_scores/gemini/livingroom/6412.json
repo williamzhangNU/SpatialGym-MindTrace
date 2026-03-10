@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6412",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6412/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall has extremely busy, high-contrast repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features a curved wall and distinct areas, providing good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, despite an unconventional curved wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast green wall significantly reduces visual clarity in that area."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space is available, especially around the central rug, allowing good navigation."
+    }
+  },
+  "overall_comment": "A modern living room with good spatial complexity and traversability, but one wall's busy pattern compromises visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

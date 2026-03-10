@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7208",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7208/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural elements are physically coherent.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple patterns on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow layout with distinct zones and multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture is generally plausible, despite a somewhat unusual room shape."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting, distinguishable objects, and balanced colors make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good amount of furniture for a living room, filling the narrow space appropriately."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and arranged consistently for a living room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A clear, continuous path runs through the long room, allowing for good traversability."
+    }
+  },
+  "overall_comment": "A long and narrow living room with a clear layout and realistic furnishings, providing a good navigation challenge.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

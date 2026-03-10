@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12327",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12327/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported; architectural structures are coherent.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate; textures are not overly busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The curved wall and wall-mounted elements offer good complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is unique but coherent; no major structural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and perceivable layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, fitting a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and turning room; minimal blockage."
+    }
+  },
+  "overall_comment": "A bedroom scene with a unique curved wall and moderate object density, offering good navigability and visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

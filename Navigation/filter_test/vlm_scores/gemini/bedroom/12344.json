@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12344",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12344/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and furniture create varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and coherent, no floating structures."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast, busy floor and rug patterns reduce overall readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furniture and decorative items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically supported within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around furniture provide ample continuous walkable area."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with a good density of objects, but hindered by a visually noisy floor and rug pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12090",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12090/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported and placed realistically within the scene.",
+  "color_pass": false,
+  "color_reason": "The floor has an extremely busy, high-contrast pattern that creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Moderate complexity due to the rounded corner, doorway, and general room shape."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements like the doorway and rounded corner are plausible."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The busy, high-contrast floor pattern significantly reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density with appropriate furniture for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, typical for a dining room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture for an agent to navigate."
+    }
+  },
+  "overall_comment": "A dining room with a moderately complex layout and good traversable space, though the busy floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

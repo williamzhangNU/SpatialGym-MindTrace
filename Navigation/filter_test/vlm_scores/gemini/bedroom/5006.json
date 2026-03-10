@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5006",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5006/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects intersect walls, and wall decorations are unrealistic floating rectangles.",
+  "color_pass": true,
+  "color_reason": "Moderate colors with a low-contrast floor pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with angled walls and door cutouts."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the overall room shape is realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Flat, generic textures and unconvincing wall 'art' reduce realism."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous objects intersect walls, and wall decorations are implausible floating rectangles."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A basic bedroom scene with sufficient traversable space, but marred by numerous object placement issues and generic, unrealistic wall decorations.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5020",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5020/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating unrealistically, and room geometry is very narrow.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and patterns, not overly dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated layout with turns, alcoves, and a distinct corridor section."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Extremely long and narrow room, with floating wall elements and a large floating black box."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object definitions, despite the patterned floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable distribution of objects, not too sparse or cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Several objects are floating unrealistically, reducing overall plausibility."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Continuous walkable area, but the extreme narrowness limits complex navigation."
+    }
+  },
+  "overall_comment": "A linear living room scene with an unusually narrow layout and issues with floating objects.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12243",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12243/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy patterned wallpaper creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular layout with recesses offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and physically sound."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy patterned wall significantly reduces perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects for a double bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically fit the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A bedroom with a decent structural layout and object arrangement, but visual clarity is hindered by a busy patterned wall.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

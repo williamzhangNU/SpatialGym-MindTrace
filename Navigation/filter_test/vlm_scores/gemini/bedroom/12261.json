@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12261",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12261/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark, making it difficult to perceive details and boundaries.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and distributed furniture provide moderate complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, although door frame rendering is simplistic."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The extremely dark floor significantly reduces contrast and makes parsing ground objects difficult."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of objects for a bedroom, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically consistent within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space are available for navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom with plausible object placement, but hindered by an extremely dark floor impacting visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

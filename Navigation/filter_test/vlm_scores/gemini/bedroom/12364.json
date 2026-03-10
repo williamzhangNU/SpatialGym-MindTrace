@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12364",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12364/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern which is visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with an alcove and central large furniture adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is unconventional but walls are coherent and enclose the space."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely high-contrast checkerboard floor and dark, busy wall textures reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate amount of furniture for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is positioned logically and consistently within a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways around the central bed and sufficient space for an agent to navigate."
+    }
+  },
+  "overall_comment": "A bedroom with an unusual but plausible layout, featuring a very high-contrast floor pattern that hinders visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

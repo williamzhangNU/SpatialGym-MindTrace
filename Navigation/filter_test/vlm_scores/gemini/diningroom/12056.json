@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12056",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12056/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with distinct functional zones adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are solid and coherent, architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object definition, but busy floor pattern slightly reduces clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced and realistic amount of furniture for a dining room and workstation area."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The open L-shaped layout provides generous and continuous traversable space."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped dining room with plausible objects and good traversability, but a high-contrast floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

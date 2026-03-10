@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5076",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5076/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic blue ring pillows and abstract blanket for a bedroom scene.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and alcoves create varied room geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy, high-contrast checkerboard floor reduces visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Pillows and blanket are highly unrealistic for a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area around objects for navigation."
+    }
+  },
+  "overall_comment": "A geometrically interesting scene with good traversable space, but hindered by unrealistic bedroom objects and a visually noisy floor.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

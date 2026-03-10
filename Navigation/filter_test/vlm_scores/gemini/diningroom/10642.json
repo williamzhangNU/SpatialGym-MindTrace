@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10642",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10642/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are physically grounded, and architectural structure is coherent.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and have busy, visually heavy hexagonal patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with basic openings, lacking significant geometric variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and geometry is consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy wall texture and strong shadows reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good balance of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "The mix of dining and utility objects is semantically implausible for a 'diningroom'."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths provide good navigability."
+    }
+  },
+  "overall_comment": "A spatially simple scene with good navigability, but suffers from dark, busy walls and an unusual mix of objects for a diningroom.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12208",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12208/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects, including pillows and items on shelves, are visibly floating.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with a subtle, non-distracting pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and furniture create varied pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and floor appear structurally coherent, no obvious architectural flaws."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors allow for clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture and items provides a balanced sense of density."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Multiple objects, especially pillows and items on shelves/desks, are visibly floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A bedroom scene with an irregular layout and moderate object density, but suffers from several floating objects.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

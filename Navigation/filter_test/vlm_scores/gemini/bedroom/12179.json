@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12179",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12179/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors are muted and patterns are simple, allowing for clear perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with a distinct alcove creates good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and the overall structure appears physically sound."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and moderate contrast allow for clear perception of layout and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count, not too sparse or overly cluttered for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "This scene features an unusually shaped but plausible bedroom with well-placed objects and good visual clarity, offering a moderately complex navigation environment.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5649",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5649/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are unrealistically intersecting or embedded into other objects (e.g., lamp on table, glasses on side table, rugs).",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast hexagonal pattern and the large rug has a bold geometric pattern, creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "A very basic rectangular room with no architectural complexity or features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, door, and window are architecturally sound and consistently placed."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast hexagonal floor pattern and patterned circular rug create visual noise, hindering layout parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor items, neither too sparse nor too crowded for a living room."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects are clearly intersecting or embedded into other surfaces (e.g., lamp, glasses, rugs)."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous and clear navigation paths around furniture."
+    }
+  },
+  "overall_comment": "This living room scene has a simple layout with plausible architecture, but suffers from significant object intersection issues and visually noisy floor patterns.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

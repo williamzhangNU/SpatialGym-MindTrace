@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12353",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12353/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A pillow appears to be floating above one of the beds.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate; walls and floor are not too dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has varying geometry and distinct areas with furniture placement."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are mostly coherent and consistent, with closed walls."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make objects and layout clearly distinguishable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of furniture and decorations, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "One pillow clearly appears to be floating, impacting overall realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear paths are available for navigation."
+    }
+  },
+  "overall_comment": "A multi-bed bedroom with a mostly plausible layout, but has a noticeable floating object.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

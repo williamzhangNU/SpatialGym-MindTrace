@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12058",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12058/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate, allowing scene layout to be easily perceived.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an angled wall and internal structural elements create turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and walls are closed, with no impossible structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinguishable objects, though floor pattern and wallpaper add some visual busyness."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces and small objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically consistent within a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous floor area with ample space around furniture for reasonable navigation."
+    }
+  },
+  "overall_comment": "A well-furnished L-shaped bedroom with geometric complexity and a functional layout, suitable for navigation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12176",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12176/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with low-contrast textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The irregular room shape with a cut corner provides good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the irregular room geometry is architecturally plausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and distinguishable elements make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The room contains a realistic number of objects for a bedroom without being too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though the two beds are very close together."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A large, unobstructed central area provides excellent traversable space for navigation."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with an interesting irregular layout and moderate object density, offering good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

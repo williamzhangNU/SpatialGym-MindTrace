@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12392",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12392/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects including the bed, a large rug-like item, and a small cube are visibly floating.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with subtle patterns, not visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room features an L-shaped layout with an alcove and a distinct door, adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "The 'window' with its treatment is unrealistic, appearing as a floating cutout on the wall."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is balanced, and object boundaries are distinct, making the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is neither sparse nor overly cluttered, providing a realistic bedroom furnishing density."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several key objects like the bed, a large mat, and a small cube are visibly floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space is available around furniture, allowing for good agent movement."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with good visual clarity, but marred by significant issues with floating objects and an unrealistic architectural detail.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

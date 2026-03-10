@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6026",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6026/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent and plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with subtle texture; no extreme saturation or high contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with varying widths and several turns provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, door, and window are architecturally consistent and well-formed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit with clear object boundaries and easy-to-parse layout."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "The scene is quite sparse with very few objects, leading to large empty spaces."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically sound but their limited quantity and placement feel a bit unrepresentative for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, continuous floor area with ample turning space, minimally obstructed by sparse objects."
+    }
+  },
+  "overall_comment": "A structurally complex and visually clear L-shaped room with sparse objects, offering good navigational opportunities.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

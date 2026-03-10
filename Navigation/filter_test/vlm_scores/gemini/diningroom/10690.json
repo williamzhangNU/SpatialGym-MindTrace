@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10690",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10690/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Central furniture (drafting table and office chairs) is semantically incorrect for a diningroom.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast pattern, and the main table is highly saturated magenta.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Rectangular room with furniture creating some pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and door opening, no architectural inconsistencies visible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern, strong shadows, and saturated table color reduce overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Reasonably dense with various furniture pieces, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The main table and chairs are office/drafting furniture, unsuitable for a diningroom."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear paths around the central table and along the perimeter, with adequate turning space."
+    }
+  },
+  "overall_comment": "This scene presents a physically coherent layout but uses furniture inappropriate for a diningroom and features a visually busy floor pattern.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 6
+  }
+}

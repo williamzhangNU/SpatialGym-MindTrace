@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10682",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10682/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "scene structure and object placements are physically plausible",
+  "color_pass": true,
+  "color_reason": "moderate colors and simple textures on floors and walls",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a partial wall creates moderate complexity and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and moderate colors aid readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced object density for a combined dining and work space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically arranged and physically grounded without intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the dining table and a clear path through the narrower section."
+    }
+  },
+  "overall_comment": "A long, L-shaped diningroom scene with good visual clarity and appropriate object density for navigation.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

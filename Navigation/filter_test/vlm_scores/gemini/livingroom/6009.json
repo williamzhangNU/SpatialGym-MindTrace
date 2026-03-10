@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6009",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6009/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a very dark, busy, and high-contrast texture that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular L-shaped room with an angled wall and multiple doorways provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent, walls are closed, and geometry is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, noisy floor texture significantly reduces overall perceptual readability and object distinction on the ground plane."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced amount of furniture creates a realistic, not overly cluttered or sparse, environment."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, though the large blue rug is somewhat unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space are present, with clear paths around furniture."
+    }
+  },
+  "overall_comment": "This living room offers a structurally complex layout with good traversable space, but its dark, busy floor texture reduces visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

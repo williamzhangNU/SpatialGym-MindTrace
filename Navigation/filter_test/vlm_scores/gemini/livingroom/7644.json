@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7644",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7644/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, coherent architecture, and plausible object placement.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and low-contrast textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with partial walls creates several distinct sub-areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped layout with an integrated kitchen area and partial divider walls."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors make objects and layout easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorations, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged for a living room, with appropriate items on surfaces."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and adequate space, with varied turns required by the L-shape."
+    }
+  },
+  "overall_comment": "A well-lit L-shaped living room with an integrated kitchen area, offering moderate structural and navigational complexity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

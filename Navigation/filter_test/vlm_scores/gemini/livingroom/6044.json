@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6044",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6044/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating and disconnected architectural elements on scene periphery.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with simple door and window openings."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Core room walls are coherent, but exterior architectural details are inconsistent or floating."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast checkerboard floor and busy wallpaper create significant visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is arranged logically and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Large unobstructed central floor area allows for easy agent navigation."
+    }
+  },
+  "overall_comment": "A simply structured living room with plausible object placement and good traversable space, but significantly hampered by high-contrast patterns and architectural inconsistencies.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

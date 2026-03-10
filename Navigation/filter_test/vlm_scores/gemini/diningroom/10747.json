@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10747",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10747/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Chairs clip into walls and table; teal partition is an implausible, misplaced architectural element.",
+  "color_pass": false,
+  "color_reason": "Walls have dark, busy, and visually heavy stone-like textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an additional corridor and internal partition offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Walls are coherent, but the tall teal partition is an architecturally unusual element for a dining room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is adequate, but busy wall textures slightly hinder clear perception of boundaries and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable object count around the table, but large portions of the scene feel sparse."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Chairs clip into walls and table; the teal partition is awkwardly placed and lacks diningroom context."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Most areas offer good space, but the teal partition creates a bottleneck and an unnecessary obstruction."
+    }
+  },
+  "overall_comment": "A multi-sectioned scene with potential for navigation, but significant issues with object clipping, distracting textures, and an odd architectural element.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

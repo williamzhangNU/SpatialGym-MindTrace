@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10748",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10748/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Highly saturated and patterned yellow floor creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a partial wall creates good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and overall architecture is consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong directional lighting creates harsh shadows, and the vibrant, patterned floor is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects are present, providing some visual landmarks without clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, though the setup leans more towards an office."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around furniture and throughout the layout ensures good traversability."
+    }
+  },
+  "overall_comment": "A structurally complex scene with plausible objects, but with a highly saturated and patterned floor that impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

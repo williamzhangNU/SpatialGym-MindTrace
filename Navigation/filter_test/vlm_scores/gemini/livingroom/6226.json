@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6226",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6226/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple door openings and a window, offering moderate layout variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and openings, no architectural inconsistencies observed."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast checkerboard floor creates visual noise, hindering object and layout parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A moderate number of furniture pieces provides a realistic density without overcrowding."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged; minor object intersection might occur with central tables."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient clear pathways exist around furniture, allowing for good navigation."
+    }
+  },
+  "overall_comment": "The scene offers a moderately complex living room layout with realistic object density but is visually challenged by a high-contrast checkerboard floor.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

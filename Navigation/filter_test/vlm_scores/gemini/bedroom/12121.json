@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12121",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12121/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a dark, high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped geometry creates distinct navigable areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent architectural structure with properly connected walls."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern impacts overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good number of objects, feeling dense but not overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Good open space in main area, with some narrower but traversable passages."
+    }
+  },
+  "overall_comment": "This bedroom offers an interesting layout and good object placement, though the floor's busy pattern reduces visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

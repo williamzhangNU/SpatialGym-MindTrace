@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10679",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10679/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All visible objects are supported, and architecture is physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multi-branched layout with turns and partial walls provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is physically consistent, walls are coherent, no floating elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Bright, even lighting, but high-contrast floor pattern creates visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count, providing some visual interest without cluttering."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are realistically positioned and supported, with no intersections or floating elements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide, unobstructed pathways and good turning space are available."
+    }
+  },
+  "overall_comment": "This scene features a structurally complex, open-plan layout with moderately placed objects, but the high-contrast checkerboard floor impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

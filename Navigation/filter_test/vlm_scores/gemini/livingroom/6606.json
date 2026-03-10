@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6606",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6606/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No obvious floating objects, intersections, or architectural inconsistencies.",
+  "color_pass": false,
+  "color_reason": "Busy patterns on room divider and large rug create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a prominent central divider creating distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are consistent and form a coherent, realistic structure."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy patterns on the room divider and large rug detract from readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture, balanced between sparse and cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture and divider."
+    }
+  },
+  "overall_comment": "A spatially complex living room with realistic layout and objects, but busy patterns slightly reduce visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

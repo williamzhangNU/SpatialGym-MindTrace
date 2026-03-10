@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7640",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7640/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating mid-air, including pictures and a small table.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy, yellowish-green patterned texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Varied room geometry with an L-shape and long corridor with alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Overall architectural layout is coherent and realistic despite unusual shape."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and clear walls, but floor pattern is somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object distribution, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects, including pictures and a table, are visibly floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways throughout the scene."
+    }
+  },
+  "overall_comment": "A spatially complex living room with a long corridor, but suffers from unrealistic floating objects and a busy floor pattern.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

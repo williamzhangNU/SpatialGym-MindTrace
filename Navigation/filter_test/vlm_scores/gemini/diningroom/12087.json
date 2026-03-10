@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12087",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12087/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects supported and architectural structure is coherent.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped room geometry with a corner cutout provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark walls and busy floor pattern significantly reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Reasonable number of objects for a dining room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample space around the dining table and furniture allows for reasonable navigation."
+    }
+  },
+  "overall_comment": "This dining room features an irregular layout and realistic object density, but its visual clarity is hampered by dark walls and a busy floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

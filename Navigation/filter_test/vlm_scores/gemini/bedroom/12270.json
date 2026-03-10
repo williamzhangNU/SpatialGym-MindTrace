@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12270",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12270/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floors and one wall have very busy, high-contrast, and unusually colored repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Room geometry is a simple rectangle with minimal structural variations."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures appear physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy, high-contrast patterns on floor and wall create visual noise and hinder parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent, although some wall art is a bit arbitrary."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space are available."
+    }
+  },
+  "overall_comment": "The bedroom scene offers a plausible layout and good traversable space but suffers from highly distracting and unrealistic floor and wall patterns.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

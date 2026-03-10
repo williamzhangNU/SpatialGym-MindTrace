@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12033",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12033/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects, including a mirror and some furniture, appear to be floating or improperly supported.",
+  "color_pass": false,
+  "color_reason": "The floor features a high-contrast, busy herringbone pattern with an unusual, somewhat saturated yellow-green color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple, elongated rectangular room geometry with one primary doorway."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Main architectural structure is fine, but floating decorative elements and furniture detract."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Clear general lighting but strong shadows and busy floor texture reduce overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Large dining table with six chairs and additional furniture fills most of the room."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Semantic placement of dining items is logical, but physical consistency is broken by floating objects."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Walkable paths exist, but space around the large table and chairs is somewhat narrow for movement."
+    }
+  },
+  "overall_comment": "A long dining room with appropriate furniture placement, but it fails on plausibility due to floating objects and on color due to a very busy floor pattern.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

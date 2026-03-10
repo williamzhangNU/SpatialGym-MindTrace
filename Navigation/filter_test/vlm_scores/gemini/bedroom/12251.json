@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12251",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12251/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape and recessed curved wall add good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture is consistent, if unconventional."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast floor pattern reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Objects are balanced, providing realistic density without clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed, but the gallery-style wall is unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area allows for easy and clear navigation."
+    }
+  },
+  "overall_comment": "The scene presents a spatially interesting bedroom with a moderate amount of furnishing, though its busy floor pattern might challenge visual processing.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

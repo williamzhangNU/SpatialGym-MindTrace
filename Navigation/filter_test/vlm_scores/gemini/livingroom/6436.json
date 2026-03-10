@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6436",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6436/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures overall, despite one patterned wall.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with multiple turns and alcoves."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent and physically consistent architectural structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries aid visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area with good turning space."
+    }
+  },
+  "overall_comment": "A spatially complex living room with realistic architecture and object placement, offering good navigational opportunities.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

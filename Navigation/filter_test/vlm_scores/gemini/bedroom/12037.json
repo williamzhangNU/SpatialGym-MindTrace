@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12037",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12037/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects are floating or clipping unrealistically.",
+  "color_pass": false,
+  "color_reason": "Floor has a strongly saturated and unusual olive-green color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room with one small alcove; furniture adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Uneven lighting creates harsh shadows; floor pattern is somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects are floating or clipping unrealistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient clear floor space and turning room around furniture."
+    }
+  },
+  "overall_comment": "A bedroom scene with moderate complexity, but it contains several unrealistic floating and clipping objects.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

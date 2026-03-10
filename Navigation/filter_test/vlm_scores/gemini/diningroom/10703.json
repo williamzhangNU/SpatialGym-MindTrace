@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10703",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10703/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment-like elements are on a wall without a visible window.",
+  "color_pass": true,
+  "color_reason": "Floor and walls have moderate brightness and simple patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular main space with an L-shaped alcove at one end."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Window treatment-like structures exist on a wall without a window."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, objects and layout are easy to discern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and decorative items are logically placed for a diningroom."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample open floor space and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A well-structured dining room with good navigability, despite an architectural inconsistency with non-functional window treatments.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

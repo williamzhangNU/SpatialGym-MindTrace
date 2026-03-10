@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12052",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12052/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is physically sound, and objects are supported and well-placed.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern; one wall has an extremely busy and saturated pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and a prominent internal partition adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "No floating elements or impossible geometry, though the room shape is unconventional."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "High-contrast checkerboard floor and busy, saturated wall pattern significantly reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Reasonable number of furniture pieces, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area in the center provides ample turning and navigation space."
+    }
+  },
+  "overall_comment": "This bedroom features a complex architectural layout with plausible object placement, but suffers from extremely poor visual clarity due to problematic textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

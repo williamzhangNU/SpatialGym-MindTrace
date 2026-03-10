@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12172",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12172/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent, and objects are supported.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and have a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled walls and alcove provide varied geometry and spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent, forming a coherent, though angular, room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High contrast between dark walls and bright floor, with busy wall textures and strong shadows."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good number of objects for a realistic furnishing level without clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically arranged for a bedroom scene and are physically grounded."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and perimeter furniture allow ample navigation space."
+    }
+  },
+  "overall_comment": "An angular bedroom scene with plausible object placement, but very dark and textured walls reduce visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

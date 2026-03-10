@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5061",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5061/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Beds display severe visual artifacts and appear broken or inconsistently rendered.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, visually busy black and brown checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with multiple large furniture items creating distinct pathways and blockages."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural shell is standard and coherent, without obvious structural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast checkerboard floor and broken textures on beds reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriately furnished for a bedroom with two beds, neither overly sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Beds exhibit severe visual artifacts and appear broken, greatly impacting realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways exist around furniture, allowing for sufficient movement and turning."
+    }
+  },
+  "overall_comment": "The scene features a plausible bedroom layout with sufficient traversable space, but is significantly marred by a distracting floor pattern and severe visual artifacts on key objects.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

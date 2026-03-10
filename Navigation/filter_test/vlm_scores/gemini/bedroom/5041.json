@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5041",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5041/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features a high-contrast, busy repeating pattern creating strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Very simple rectangular room with minimal spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room geometry is simple and architecturally sound."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The highly patterned green wall creates significant visual noise, hindering overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of objects for the room size, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically grounded within the bedroom context."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Provides a clear, albeit somewhat narrow, continuous path for navigation."
+    }
+  },
+  "overall_comment": "A narrow bedroom with plausible object placement, but a highly distracting patterned wall reduces visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

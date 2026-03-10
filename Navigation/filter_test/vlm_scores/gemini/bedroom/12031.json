@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12031",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12031/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy pattern on the main dividing wall creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an angled wall and a partial divider creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped architecture with a functional partition wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast pattern on the dividing wall reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of functional objects without being too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically supported within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear pathways and turning space."
+    }
+  },
+  "overall_comment": "A plausibly structured L-shaped bedroom with good traversable space, but visual clarity is hindered by a very busy wall pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12051",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12051/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and walls have moderate brightness and textures are not excessively busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an L-shape, a door, and a pillar, adding moderate complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural structures appear physically consistent without floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, balanced contrast, and clear object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced number of objects for a dining room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent, with appropriate semantic realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and sufficient space to navigate around the central dining table."
+    }
+  },
+  "overall_comment": "A well-structured dining room with plausible objects and good traversable space for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

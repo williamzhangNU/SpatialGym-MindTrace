@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5837",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5837/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate, and textures are not overly busy or high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and multiple entry/exit points provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure is coherent and physically consistent, though the layout is unconventional."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, moderate colors, and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, furnishing the space without being cluttered or too sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are realistically placed and supported, with some unconventional but plausible arrangements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear paths around furniture provide ample traversable space."
+    }
+  },
+  "overall_comment": "A contemporary living room with an unconventional layout, good navigability, and moderate object density.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

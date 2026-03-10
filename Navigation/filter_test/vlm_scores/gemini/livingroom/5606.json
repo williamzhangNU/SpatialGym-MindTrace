@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5606",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5606/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large coffee table and a ceiling light fixture are floating.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark with a busy, high-contrast, splotchy pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Not a simple box, with multiple doors, a window, and an alcove area."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, doors, and window appear structurally coherent and consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy floor texture and flat lighting reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furniture items are present without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "A large coffee table is floating significantly above the floor, and a light fixture floats high."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area, especially on the rug, and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A living room with a moderately complex layout, but notable issues with floating objects and a visually noisy, dark floor texture.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

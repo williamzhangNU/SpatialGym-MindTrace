@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6041",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6041/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate and do not impede visual parsing.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular, stepped wall layout with interior partition creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are consistent and connected, though the overall room shape is unconventional."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and color contrast allow clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor for the space, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically and physically placed, forming a realistic living room arrangement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow good navigability."
+    }
+  },
+  "overall_comment": "A living room scene with an unconventional, stepped architectural layout and realistically placed furniture, offering good navigation opportunities.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

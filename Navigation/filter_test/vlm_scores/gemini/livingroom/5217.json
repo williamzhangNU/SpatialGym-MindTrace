@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5217",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5217/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "One door opens to a solid blank wall.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkered floor pattern and highly saturated rugs.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with multiple doorways and furniture clusters."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Door opens to a solid blank wall, an architectural inconsistency."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy checkered floor and brightly colored rugs reduce visual parsing ease."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate and balanced amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged; minor semantic oddities like the large lamp."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for good navigation paths around furniture."
+    }
+  },
+  "overall_comment": "A living room with an interesting layout, but problematic architectural details and visually distracting elements.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

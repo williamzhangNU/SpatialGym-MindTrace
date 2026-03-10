@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/8012",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/8012/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Presence of bathroom fixtures (toilet, sink) in a designated livingroom scene.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with alcoves provides moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure is physically coherent with no visible architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast ensure clear visibility of layout and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Presence of bathroom fixtures makes object types semantically implausible for a livingroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation."
+    }
+  },
+  "overall_comment": "The scene features an L-shaped room with a mix of living room and bathroom objects, offering good visual clarity and traversability despite its semantic inconsistencies.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

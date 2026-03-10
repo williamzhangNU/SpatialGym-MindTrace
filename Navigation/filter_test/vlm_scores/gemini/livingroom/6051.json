@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6051",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6051/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bathroom fixtures (bathtub, toilet) are present in a living room.",
+  "color_pass": false,
+  "color_reason": "Dark, busy, high-contrast repeating pattern on walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Features distinct areas and openings beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Bathroom fixtures are inappropriate for a living room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall textures and abstract floor patterns reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Bathroom fixtures are entirely out of place in a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear navigation paths."
+    }
+  },
+  "overall_comment": "The scene offers good navigability but struggles with semantic plausibility and distracting visual elements.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

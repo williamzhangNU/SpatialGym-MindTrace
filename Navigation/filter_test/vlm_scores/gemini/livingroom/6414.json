@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6414",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6414/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Wall and floor feature very busy, high-contrast patterns with saturated colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct zones and multiple doorways offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent L-shaped architecture with plausible wall and door placements."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, high-contrast, busy wall texture and patterned floor impede visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture for a combined living/sleeping/kitchenette space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged and placed, appearing physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample floor area and clear pathways available for navigation throughout the L-shaped layout."
+    }
+  },
+  "overall_comment": "A spatially complex L-shaped scene with plausible architecture and object placement, but visual clarity is hindered by busy, dark, and high-contrast textures.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

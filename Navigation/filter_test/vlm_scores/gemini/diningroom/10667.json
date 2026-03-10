@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10667",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10667/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating object outside the room and a curtain-like structure without a visible window.",
+  "color_pass": false,
+  "color_reason": "Dark, busy herringbone floor pattern and highly saturated, unusual furniture colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has various furniture pieces and wall features beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "A floating object and a window treatment without a clear window reduce realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy dark floor texture and high-contrast furniture colors create visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number and distribution of furniture for a dining room setting."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating frame is physically impossible; large black panel placement is questionable."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the dining table and other furniture for easy navigation."
+    }
+  },
+  "overall_comment": "A moderately furnished dining room with good traversable space but hindered by several visual and physical implausibilities.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10660",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10660/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Room structure is coherent, and objects are physically grounded.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall adds moderate complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are well-formed and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast make most objects and the layout easy to distinguish."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Table has an unrealistic texture, and office chairs mixed with dining elements are semantically inconsistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space provides clear pathways and turning room around the central table."
+    }
+  },
+  "overall_comment": "This scene offers a structurally sound room with good navigability, though the dining table's texture and mixed furniture types reduce its semantic realism.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

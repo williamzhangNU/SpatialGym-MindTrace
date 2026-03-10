@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10678",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10678/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Rendering artifacts on the table surface and floor, unusual decorative pedestals.",
+  "color_pass": false,
+  "color_reason": "Highly saturated, high-contrast patterns on the table; dark and busy floor texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with basic openings and no alcoves."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Basic room structure is sound, but door and window treatments are overly simplistic."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Distracting rendering artifacts and dark floor significantly reduce visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Main furniture is plausibly placed, but decorative pedestals are unusual for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient clear paths and turning space around the central dining area."
+    }
+  },
+  "overall_comment": "A simple dining room layout marred by significant visual artifacts and unusual decorative choices.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

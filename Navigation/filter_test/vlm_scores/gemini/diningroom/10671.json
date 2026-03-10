@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10671",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10671/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Door is a thin slab in a cutout, not a proper architectural element.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove adds moderate complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "The door is depicted unrealistically as a thin slab; mirror floats slightly."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and clear contrast make objects and layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Adequate number of objects creates a realistic and balanced density."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Office chairs and a long bench are semantically inconsistent for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the table allows for easy agent movement."
+    }
+  },
+  "overall_comment": "The scene features a moderately complex layout with good visual clarity and navigability, but suffers from architectural and semantic inconsistencies.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

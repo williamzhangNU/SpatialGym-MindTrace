@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7826",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7826/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects or architectural inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Colors are moderate, and floor/wall patterns are not overly high-contrast or distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with two doorways and furniture zones creating varied paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements like doorways are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the layout easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged in typical living room configurations."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-arranged living room with a clear layout and good traversability for navigation benchmarks.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

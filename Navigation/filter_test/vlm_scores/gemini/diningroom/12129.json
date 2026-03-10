@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12129",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12129/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural structures are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room with basic wall features and central table arrangement."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Excellent lighting and clear object boundaries enhance readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density of furniture and decor for a dining room."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around the table and chairs for reasonable navigation."
+    }
+  },
+  "overall_comment": "A well-lit, functionally arranged dining room with good navigability and realistic object placement.",
+  "avg_score_higher": 8.75,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12143",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12143/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Inconsistent window-like structures and a toilet in the bedroom.",
+  "color_pass": false,
+  "color_reason": "Dark, busy herringbone floor pattern creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and varied room shape provide good complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Unrealistic and inconsistent window-like structures on the curved wall."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture and prominent shadows reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Placement of a toilet within a bedroom is highly implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space allows for easy navigation."
+    }
+  },
+  "overall_comment": "A bedroom with an interesting curved layout but significant issues in architectural realism and object plausibility.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

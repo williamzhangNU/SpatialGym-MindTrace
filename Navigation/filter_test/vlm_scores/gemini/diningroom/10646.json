@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10646",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10646/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Open toilet and kitchenette integrated into a very long, narrow 'diningroom' are semantically implausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures; object colors are distinct.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "Very long, narrow, corridor-like room with minimal turns or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Architecturally sound, but the extreme narrowness and mixed functions are unusual for a 'diningroom'."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries enhance perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The central area is reasonably dense, but the ends of the long room are sparse."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Open toilet directly in the main space and a bright magenta table significantly reduce semantic realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A long, clear path is available, with sufficient space to navigate around the dining area."
+    }
+  },
+  "overall_comment": "This scene is structurally simple and visually clear, but its layout, combining an open toilet and kitchenette with a dining area in a very long, narrow room, is semantically implausible for a 'diningroom'.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 5
+  }
+}

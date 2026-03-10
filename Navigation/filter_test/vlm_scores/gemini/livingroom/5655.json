@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5655",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5655/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating object and highly implausible bathroom/bedroom features in a living room scene.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy repeating wall pattern creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a narrow extended section and central rug adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unusual room extension and flat window texture reduce architectural realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast wall pattern creates significant visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Main living area features a balanced number of furniture pieces."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Floating object present; toilet and sink are highly implausible in a living room context."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Main area has adequate space, but the narrow extension is highly restrictive for navigation."
+    }
+  },
+  "overall_comment": "A structurally unusual scene featuring a living room with an adjacent narrow bedroom/bathroom, impacted by a floating object and busy wall patterns.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

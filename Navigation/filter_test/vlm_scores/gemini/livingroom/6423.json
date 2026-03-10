@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6423",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6423/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Non-functional window treatment, simplistic doors, and couch intersecting wall.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast checkerboard floor pattern is visually heavy and busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with angled walls and furniture creating moderate occlusion."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Non-functional window-like element and simplistic door openings reduce realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor pattern creates visual noise, but lighting is otherwise good."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture for a living room, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally logical arrangement, but one couch slightly intersects a wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with clear pathways around furniture."
+    }
+  },
+  "overall_comment": "This living room scene features an irregular layout with a high-contrast patterned floor, but offers good traversable space and a balanced object density.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

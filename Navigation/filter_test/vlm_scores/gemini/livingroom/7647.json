@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7647",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7647/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark with a busy, high-contrast repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with multiple doorways and furniture creating some turns."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "L-shaped room structure is coherent, though wall textures are dark and abstract."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark and busy wall textures significantly reduce overall scene readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Moderate number of essential living room furniture items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is arranged logically and realistically within the room space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space and clear pathways for easy navigation."
+    }
+  },
+  "overall_comment": "This living room features an L-shaped layout with functionally placed furniture, offering good traversability, but its extremely dark and busy wall textures significantly impair visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

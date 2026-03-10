@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5820",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5820/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Door geometry inconsistent across top-down and oblique views.",
+  "color_pass": true,
+  "color_reason": "Moderate floor/wall colors with simple, non-distracting textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple nooks and distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Door geometry inconsistent across views, reducing architectural realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Objects and layout are clearly distinguishable with balanced lighting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture for a living room setup."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Sink-like object next to a monitor is semantically implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "An L-shaped living room with reasonable object density but significant architectural and object semantic inconsistencies.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7832",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7832/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Wall colors are moderate; floor pattern is busy but not extremely dark or high-contrast.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with angled walls and some recesses adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent; no floating architectural elements are visible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, with clear object boundaries despite patterned floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally logically positioned for a living room, with no clear intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides good paths and turning space for navigation."
+    }
+  },
+  "overall_comment": "This living room features an interesting irregular layout with moderate object density, offering good navigability and visual clarity.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

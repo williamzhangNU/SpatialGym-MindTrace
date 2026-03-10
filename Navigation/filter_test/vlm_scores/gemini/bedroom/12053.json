@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12053",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12053/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating spherical objects; missing ceiling in egocentric view.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark; floor has high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room but furniture and partial walls create distinct areas and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Missing ceiling in egocentric view and floating spherical objects are architecturally inconsistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Uneven lighting, very dark walls, and high-contrast floor pattern hinder parsing."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of furniture for a bedroom, feels neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Presence of floating spheres and unusually messy/chaotic bedding on one bed."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear main pathway and sufficient space around most furniture for navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene features a high-contrast aesthetic with dark walls and a checkerboard floor, and includes some architectural and object-level inconsistencies.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

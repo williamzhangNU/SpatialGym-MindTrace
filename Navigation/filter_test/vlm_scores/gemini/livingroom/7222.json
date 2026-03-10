@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7222",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7222/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle floor pattern do not hinder perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall and multiple openings creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped architecture with a curved wall section and functional openings."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Well-lit scene with moderate colors and clear object boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object placement provides furnishing without overcrowding the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent within the living room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous movement and easy turning."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped living room with moderate object density and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

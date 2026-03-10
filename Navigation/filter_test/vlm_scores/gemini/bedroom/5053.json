@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5053",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5053/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several wall-mounted objects intersect walls, and one tall cabinet appears to float slightly.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and L-shape add more complexity than a simple rectangular room."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, with no major architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to parse visually."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Some objects intersect walls or float, detracting from realistic placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A large open floor area allows for good movement and turning possibilities."
+    }
+  },
+  "overall_comment": "This bedroom scene features a distinctive room shape and moderate object density, though some objects show minor placement inconsistencies.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

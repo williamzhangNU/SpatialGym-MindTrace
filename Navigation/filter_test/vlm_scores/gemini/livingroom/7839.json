@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7839",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7839/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet placed in the living room, floating mirror, and disconnected wall panels.",
+  "color_pass": false,
+  "color_reason": "High-contrast black and white checkerboard floor is visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple turns and an alcove offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Upper wall panels appear disconnected, and a toilet is present in the living room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting and clear objects, but checkerboard floor is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Main living area has moderate objects, but other sections are somewhat sparse."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "A toilet is implausibly located in the living room, and a mirror is floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with continuous paths and adequate turning space."
+    }
+  },
+  "overall_comment": "This scene has a complex layout but is severely hampered by semantic inconsistencies and a distracting floor pattern.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

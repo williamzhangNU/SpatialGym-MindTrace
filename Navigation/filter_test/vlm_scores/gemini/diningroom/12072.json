@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12072",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12072/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with bay window offers good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and main architectural features are coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Bright lighting but high-contrast floor pattern adds visual noise."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene feels somewhat sparse for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logical in placement but selection is unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with good space for navigation."
+    }
+  },
+  "overall_comment": "An L-shaped dining room with a bay window, generally plausible but with a high-contrast checkerboard floor.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

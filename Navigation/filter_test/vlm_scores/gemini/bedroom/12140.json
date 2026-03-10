@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12140",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12140/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a very dark, visually heavy rug and a busy patterned carpet.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple furniture groupings creating distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and architecture are coherent with no impossible elements."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinguishable objects, but floor patterns are somewhat busy."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Well-furnished with good variety, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, with minor close-proximity placements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and adequate turning space around furniture."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with a reasonably complex layout, but the dark, busy floor patterns detract slightly from visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10635",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10635/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating, chairs intersect the table, and blinds are on a wall without a window.",
+  "color_pass": false,
+  "color_reason": "Floor has a very high-contrast, visually busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with minimal turns or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Walls are coherent, but several wall-mounted elements appear to float or lack purpose."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast floor pattern creates visual noise and reduces readability of the scene."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced and moderate number of objects for a dining room setting."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous objects are floating, some intersect, and wall treatments lack windows."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate open floor area and turning space around furniture."
+    }
+  },
+  "overall_comment": "The dining room has a clear layout but is hindered by unrealistic object placements and a visually noisy floor.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

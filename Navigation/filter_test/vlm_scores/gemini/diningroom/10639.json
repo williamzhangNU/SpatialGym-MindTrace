@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10639",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10639/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark, approaching black, which may hinder visual perception for an agent.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct corridor and dining areas offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent; the overall long layout, while unconventional, is structurally sound."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor and strong contrast with lighter elements can obscure some details."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Adequate number of objects, neither too sparse nor overly cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed logically and consistently on surfaces, supporting scene function."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways in the corridor and sufficient space around the dining table for movement."
+    }
+  },
+  "overall_comment": "A long, L-shaped dining and study area with a very dark floor, offering moderate structural complexity and good traversability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

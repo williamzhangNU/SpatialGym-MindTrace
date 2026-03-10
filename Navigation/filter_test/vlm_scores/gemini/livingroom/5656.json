@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5656",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5656/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, intersections, or physically impossible architectural features.",
+  "color_pass": false,
+  "color_reason": "Extremely dark floor and busy, high-contrast patterned wall create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Highly irregular and elongated layout with multiple turns and sections."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are consistent and connected, no obvious architectural impossibilities."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark floor and busy, high-contrast patterned wall reduce overall clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Relatively sparse distribution of furniture in a large, extended space."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "The large bed-like object and other elements are unusual for a dedicated living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous floor and generally sufficient space, though some areas are narrow or have central obstacles."
+    }
+  },
+  "overall_comment": "This scene features an unconventional, elongated layout with a dark floor and visually noisy wall texture, posing some semantic and visual challenges.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

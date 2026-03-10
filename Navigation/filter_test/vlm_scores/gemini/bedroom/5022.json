@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5022",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5022/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Severe architectural geometry distortions and floating, intersecting abstract objects are present.",
+  "color_pass": false,
+  "color_reason": "Dominant objects feature highly busy, high-contrast, and glitched textures creating significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "L-shaped room with distinct functional areas, but distortions obscure some layout details."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Extreme architectural geometry distortions and floating abstract elements are highly implausible."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Distorted geometry, glitched textures, and busy patterns severely hinder clear perception and layout parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a moderate number of essential bedroom objects without feeling too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Objects are severely glitched, intersecting, partially floating, and geometrically distorted, making them physically implausible."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Open floor plan allows for general movement, but extreme object distortions could pose navigation challenges."
+    }
+  },
+  "overall_comment": "This scene features a moderately complex room layout but is severely compromised by extensive geometric distortions, abstract, glitched objects, and highly unrealistic textures, rendering it unsuitable for navigation benchmarks.",
+  "avg_score_higher": 3.25,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

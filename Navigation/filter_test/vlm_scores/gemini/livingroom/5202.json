@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5202",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5202/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern and large dark wall/rug areas create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an angled wall and an extended section provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, with no floating elements or architectural inconsistencies observed."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The high-contrast floor pattern and dark elements somewhat reduce the scene's overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The number of objects feels balanced and realistic for a living room, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and physically consistent, forming a sensible living room arrangement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space are available, with good object spacing."
+    }
+  },
+  "overall_comment": "This living room offers plausible object placement and interesting structural complexity, but its high-contrast floor significantly impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

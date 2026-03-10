@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6023",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6023/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast repeating patterns and saturated object colors create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room is rectangular but includes two doors and an architectural recess, adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent with plausible doors and a recess, showing good architectural realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor and vibrant rug/object colors make the scene somewhat visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene is well-furnished without being overly cluttered, striking a balanced density."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, forming a realistic living room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways ensure good navigability throughout the room."
+    }
+  },
+  "overall_comment": "A structurally plausible living room with good traversable space, though the floor pattern is visually distracting.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

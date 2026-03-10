@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/8005",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/8005/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Non-standard room geometry and window treatment are coherent.",
+  "color_pass": true,
+  "color_reason": "Dark floor is acceptable; walls are moderate and clear.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shape and curved wall provide good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Curved wall with segmented openings is architecturally coherent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, easy to parse layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are realistically placed and semantically appropriate."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample and continuous walkable space with clear pathways."
+    }
+  },
+  "overall_comment": "This living room features an interesting non-rectangular layout with good object placement and clear visual presentation.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5607",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5607/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Architectural structure is sound; objects are grounded despite an unusual layout.",
+  "color_pass": false,
+  "color_reason": "The large, highly patterned rug has strong visual noise and saturated colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with angled walls and a central large obstacle create complex paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is consistent and realistic, with no visible structural flaws."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Bright lighting but the highly patterned, saturated rug creates significant visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a large central table but otherwise has a balanced, not cluttered, object arrangement."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "The oversized central table with a sofa tucked partially underneath is an unusual arrangement."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Continuous pathways exist, but the very large central table significantly limits free movement."
+    }
+  },
+  "overall_comment": "An L-shaped living room with an oversized central table and a highly patterned rug, offering constrained but clear navigation.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

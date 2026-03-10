@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6816",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6816/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast patterned floor and busy patterned wall create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct areas offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy, dark floor texture and highly patterned wall reduce perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically arranged and physically consistent for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways and sufficient space around furniture for navigation."
+    }
+  },
+  "overall_comment": "An L-shaped living room with reasonable object density, but hampered by visually noisy floor and wall textures.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

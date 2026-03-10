@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12077",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12077/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bookshelf is angled unnaturally and partially embedded into an adjacent cabinet.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark with a high-contrast, busy speckled pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an L-shaped alcove and diagonal wall."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are structurally coherent despite an unusual room shape."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture and subtle wall patterns reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bookshelf is unnaturally angled and partially intersects an adjacent cabinet."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Significant open floor space allows for easy navigation around furniture."
+    }
+  },
+  "overall_comment": "This bedroom scene features an interesting layout but suffers from an implausible bookshelf placement and a visually distracting floor texture.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

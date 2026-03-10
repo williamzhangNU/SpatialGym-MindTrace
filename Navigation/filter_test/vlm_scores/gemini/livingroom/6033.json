@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6033",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6033/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic wall fixture is partially embedded in the wall.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple patterns on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has varied geometry and multiple openings, not a simple box."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Wall fixture above TV is embedded and unrealistic, slightly unusual door frames."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors allow clear object and layout perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic density, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but one wall fixture is poorly integrated."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area allows for easy movement and turning."
+    }
+  },
+  "overall_comment": "A moderately complex living room with generally plausible object placement, but marred by one unrealistic wall fixture.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

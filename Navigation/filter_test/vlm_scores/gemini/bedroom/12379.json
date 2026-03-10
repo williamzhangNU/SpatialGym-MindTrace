@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12379",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12379/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Large portion of the floor has a busy, high-contrast checkered pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and varied functional zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and plausible irregular room geometry."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and strong shadows reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects for a bedroom without being too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though a sink unit in a bedroom is less common."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A bedroom scene with an unusual architectural layout and good furniture density, but with a visually noisy floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

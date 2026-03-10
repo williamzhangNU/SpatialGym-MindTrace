@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12014",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12014/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Heavily crumpled and distorted bedding appears physically unrealistic and like a rendering artifact.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark, reflective, and have a prominent high-contrast tile pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a slight alcove and furniture creating pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure (walls, floor, door, window) is coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, reflective walls and heavily crumpled bedding reduce object and layout clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture items for a two-person bedroom; not sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Heavily crumpled and distorted bedding appears physically unrealistic and like a rendering artifact."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area around furniture allows for clear paths and turning space."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a moderately complex layout but suffers from dark, reflective walls and heavily distorted bedding.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

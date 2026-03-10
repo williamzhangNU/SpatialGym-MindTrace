@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10751",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10751/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture appear physically sound and consistently placed.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors; floor pattern is noticeable but not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with an alcove and multiple doorways provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements like doors are appropriately placed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow clear object and layout perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object count; the space is neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically arranged for a dining room, with some minor object overlaps."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the table and in corridors allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A well-structured L-shaped dining room with appropriate furniture placement and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

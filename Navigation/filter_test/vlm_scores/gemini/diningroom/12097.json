@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12097",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12097/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating, unexplained blocks on walls and a visually disconnected wall segment.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal floor pattern creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with varied wall features and alcoves."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating wall blocks, opaque \"windows,\" and a visually disconnected wall segment."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Distracting floor pattern slightly hinders layout parsing; flat lighting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of essential furniture items and some additional objects."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Unexplained floating blocks on walls and a misplaced floor object are unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around central furniture."
+    }
+  },
+  "overall_comment": "An irregularly shaped dining room with good navigability, but visually hampered by unrealistic wall elements and a busy floor pattern.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

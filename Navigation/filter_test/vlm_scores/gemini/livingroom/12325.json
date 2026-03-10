@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12325",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12325/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "One wall features a high-contrast, busy, repeating patterned texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout provides meaningful spatial complexity with distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements like walls, windows, and doors are coherent and consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The busy patterned wall significantly detracts from the overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced object density, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and semantically consistent for a living room environment."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There are clear, continuous walkable paths and adequate space for navigation and turns."
+    }
+  },
+  "overall_comment": "A structurally plausible L-shaped living room with good navigation paths, but visual clarity is impacted by a busy wall pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

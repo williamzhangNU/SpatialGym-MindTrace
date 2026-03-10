@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12118",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12118/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Floor and walls are moderate gray with subtle texture, not too dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with an angled wall and a distinct counter area."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are fully enclosed and the angled wall design is structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Object boundaries are clearly distinguishable and the layout is easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A realistic and balanced number of furniture items for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically positioned, with chairs around the table and shelves against walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor area around the table allows for ample movement and turning."
+    }
+  },
+  "overall_comment": "This dining room offers a moderately complex layout with plausible object placement and good traversable space.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12381",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12381/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor is very dark, heavily textured, and features a high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has an L-shaped layout with multiple recesses, providing moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are fully formed and coherent, with no architectural inconsistencies observed."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The dark, heavily textured floor and busy patterns on some objects reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are placed logically and consistently within a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space is available, allowing for reasonable navigation and turning."
+    }
+  },
+  "overall_comment": "A bedroom scene with an L-shaped layout, offering good navigability despite a visually busy floor texture.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12064",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12064/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an extended arm."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor and flat lighting reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate furniture density for a dining room."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture logically placed and semantically realistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space with clear paths."
+    }
+  },
+  "overall_comment": "A moderately complex dining room with realistic object placement, but the floor texture reduces visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

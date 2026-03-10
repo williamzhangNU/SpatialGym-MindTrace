@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12323",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12323/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural elements are consistent.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with recessed areas and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent walls and realistic architectural elements like windows and doors."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and perceivable layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are appropriate for a bedroom and logically placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor space with clear paths and turning room."
+    }
+  },
+  "overall_comment": "A well-designed bedroom scene with an interesting layout and good navigability.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

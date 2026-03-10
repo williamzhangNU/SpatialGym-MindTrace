@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12118",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12118/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large circular object intersects furniture; bedding clips into bed frames; partition wall ends abruptly.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard floor pattern creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Narrow rectangular room with significant internal obstructions creating forced paths."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Abruptly ending partition wall and unusual, impractical room dimensions and layout."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast, busy checkerboard floor pattern significantly impedes visual parsing."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "The narrow room is densely packed with two beds and a large central obstruction."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects intersect (circular table, bedding) and are illogically placed within the narrow space."
+    },
+    "traversable_space": {
+      "score": 3,
+      "reason": "A massive central obstruction severely limits continuous walkable floor area and turning space."
+    }
+  },
+  "overall_comment": "This scene presents a very long and narrow bedroom with an impractical layout, significant object intersections, and a visually noisy floor.",
+  "avg_score_higher": 3.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7209",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7209/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Minimalist but structurally sound and physically plausible.",
+  "color_pass": true,
+  "color_reason": "Neutral colors and simple textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a prominent curved wall adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and geometry, no obvious architectural flaws observed."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Bright, even lighting and clear object boundaries enhance readability."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Sparse object placement leaves much open floor space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed against walls, with no intersections or floating elements."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample continuous floor area allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A minimalist living room scene with an interesting architectural shape, providing good visual clarity and traversable space.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

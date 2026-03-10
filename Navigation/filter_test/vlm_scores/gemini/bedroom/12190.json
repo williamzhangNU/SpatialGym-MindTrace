@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12190",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12190/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate, allowing easy perception of layout.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a distinct alcove and desk area, adding complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements like the alcove are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast make object boundaries and the overall layout clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces and minor objects, avoiding both sparsity and clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed on surfaces, supporting a functional bedroom layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center and clear pathways around furniture for navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom scene with plausible objects and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

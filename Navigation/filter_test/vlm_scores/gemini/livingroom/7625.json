@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7625",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7625/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic door installation and open, unfinished walls.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Sprawling L-shape with a curved wall and distinct areas offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Open, high walls and an ill-fitting door make the structure unrealistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation provide strong visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density, with enough objects to define areas without crowding."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally plausible object placement, but some minor clipping is present."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample and continuous walkable space with wide paths for navigation."
+    }
+  },
+  "overall_comment": "A spatially complex scene with good visual clarity, but significantly hampered by unfinished architectural elements and minor object clipping.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

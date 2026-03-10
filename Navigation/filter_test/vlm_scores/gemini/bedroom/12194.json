@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12194",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12194/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects (pillows) above the bed and an unsupported wall panel.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with subtle textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room features an L-shaped cutout and a central column, adding moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "A large rectangular panel on the wall appears unsupported and without purpose."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good general lighting and moderate contrast allow clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, provides a furnished look without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Pillows are floating above the bed, severely impacting physical consistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom with realistic object density, but suffers from floating objects and an inexplicable wall panel.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

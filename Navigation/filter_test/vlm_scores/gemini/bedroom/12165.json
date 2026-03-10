@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12165",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12165/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several major furniture pieces exhibit abstract, broken, or glitched geometries and textures.",
+  "color_pass": true,
+  "color_reason": "Floor pattern has moderate contrast and colors are generally subdued, suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room, but furniture placement creates distinct pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room architecture is complete and physically consistent with walls, floor, and door."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting and overall color scheme are clear, but some objects have abstract or broken forms."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A good number of furniture pieces without feeling overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Object placement is logical, but several key furniture pieces have unrealistic, abstract, or glitchy geometries."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and wide pathways are available for navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a navigable layout but is significantly hampered by the highly abstract and fragmented design of its furniture.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

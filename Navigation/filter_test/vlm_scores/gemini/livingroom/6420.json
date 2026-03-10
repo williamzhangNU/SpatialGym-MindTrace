@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6420",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6420/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported and placed realistically within a coherent architectural structure.",
+  "color_pass": false,
+  "color_reason": "One wall section features a busy, high-contrast, and strongly saturated pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with multiple doorways and furniture arrangements creating distinct pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent and complete architectural structure without any floating elements or inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object definition, though some wall and floor patterns are busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic and balanced number of furniture pieces and decor items."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture and objects are logically positioned and physically consistent within the room layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Offers wide clear paths around furniture and sufficient space for turning."
+    }
+  },
+  "overall_comment": "A long living room with realistic furniture and good traversable space, but a busy patterned wall section.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

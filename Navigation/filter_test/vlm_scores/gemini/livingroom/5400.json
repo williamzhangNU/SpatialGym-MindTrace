@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5400",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5400/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped main area connects to a long, winding corridor with several turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls, continuous floor, and realistically placed doorways/windows."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Bright, even lighting and clear object boundaries against subdued walls and floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Well-furnished main living area and a moderately decorated extended hallway."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Furniture is arranged functionally and all objects are correctly supported."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the main area and clear pathways throughout the corridor."
+    }
+  },
+  "overall_comment": "A well-lit and structurally complex living room and hallway scene with plausible object placement and good traversability.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

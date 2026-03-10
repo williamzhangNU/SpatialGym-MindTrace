@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10700",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10700/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture are physically plausible with no floating or intersecting elements.",
+  "color_pass": true,
+  "color_reason": "Colors are muted and textures are not overly busy or visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove and door provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are well-formed and structurally consistent with no flaws."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Even lighting and clear object definitions make the scene highly readable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic object density, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Many objects, such as a coffee maker, office chairs, and office supplies, are semantically mismatched for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open space around furniture ensures good and continuous navigability."
+    }
+  },
+  "overall_comment": "The scene is structurally sound and visually clear, but many objects are semantically incongruous with a traditional diningroom.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

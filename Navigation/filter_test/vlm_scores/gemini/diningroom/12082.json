@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12082",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12082/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and patterns on floors and walls are moderate and not visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a significant half-wall partition and two distinct openings creating varied paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, and architectural elements like the partition and door are well-formed and consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow for clear perception of objects and the room layout."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good number of essential furniture pieces for a dining room without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is placed logically and consistently, with chairs around the table and storage along walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the central table and along the perimeter for easy movement and turning."
+    }
+  },
+  "overall_comment": "A well-structured dining room with good visual clarity, realistic object placement, and sufficient traversable space.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

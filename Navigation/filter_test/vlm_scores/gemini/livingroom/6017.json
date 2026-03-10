@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6017",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6017/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture appear physically coherent and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and has a busy, high-contrast texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a doorway, window, and wall recesses offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object contrast, but the dark, busy floor reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture for a living room, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and arranged consistently for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous and clear navigation paths."
+    }
+  },
+  "overall_comment": "A well-structured living room with good object placement, though the dark, busy floor might slightly challenge visual processing.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

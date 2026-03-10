@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6050",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6050/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Winding layout with multiple turns and distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent walls and realistic architectural structure."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and clear object boundaries, busy floor."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density, realistically grouped furniture."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Logical and physically consistent object placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor and clear paths."
+    }
+  },
+  "overall_comment": "A structurally complex living room with realistic object placement, but the high-contrast checkerboard floor is visually busy.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

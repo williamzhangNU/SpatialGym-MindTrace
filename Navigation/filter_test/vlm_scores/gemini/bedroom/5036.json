@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5036",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5036/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the layout is physically consistent.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple floor tiles, and subtle wall texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a prominent partial dividing wall creates interesting navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the L-shape with a dividing wall is architecturally plausible."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, moderate contrast, and clear object boundaries make the scene easy to interpret."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two beds and associated furniture make the space quite full but not overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically placed and physically consistent, forming plausible sub-areas."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space and clear pathways, with the partial wall adding interesting navigation."
+    }
+  },
+  "overall_comment": "This is a plausible L-shaped bedroom scene with two distinct bed areas, offering good visual clarity and moderate navigation complexity.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

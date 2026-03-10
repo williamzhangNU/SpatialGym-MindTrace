@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12096",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12096/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows and blankets are floating above the bed, and the bed slightly intersects the wall.",
+  "color_pass": false,
+  "color_reason": "Noisy, high-contrast speckled texture on walls creates visual clutter.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an open side and a recess, adding complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the room structure is plausible with an open connection."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is decent, but noisy wall texture slightly reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a typical bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Pillows and blanket are clearly floating above the bed, and the bed intersects the wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor space and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom scene with good traversable space, but marred by floating bedding and noisy wall textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

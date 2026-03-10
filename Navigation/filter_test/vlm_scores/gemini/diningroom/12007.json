@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12007",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12007/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet and sink are present in a diningroom; floating door handle is visible.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and has a busy speckled texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no internal alcoves or turns."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Toilet and sink are implausibly placed in a dining room; floating door handle is present."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor texture can obscure floor details; bright white panels are stark."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Room is adequately furnished with a good number of furniture pieces."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Toilet and sink are semantically implausible in a dining room setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear paths around the central table and other furniture allow for good movement."
+    }
+  },
+  "overall_comment": "The scene offers decent navigation paths but suffers from severe semantic inconsistencies.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

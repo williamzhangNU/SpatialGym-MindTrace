@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5630",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5630/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Intersecting objects and an unrealistic, partial wall structure.",
+  "color_pass": false,
+  "color_reason": "High-contrast, saturated, and busy patterns on accent walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove and multiple doorways."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Partial and oddly shaped walls, along with unusual window geometry."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Strong shadows and busy, high-contrast wall patterns reduce clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces and decor items."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Minor clipping of side table with armchair, but most objects are logically placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "This living room features an L-shaped layout with some questionable architectural elements and busy wall patterns, but offers good traversable space.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

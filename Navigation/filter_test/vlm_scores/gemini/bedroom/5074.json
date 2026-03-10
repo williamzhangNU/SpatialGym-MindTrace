@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5074",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5074/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed frame intersects wall; bedside lamp floats without support.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an alcove and varied object placement adding mild complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Bed frame intersects the wall; bedside lamp floats without visible support."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is good, but the high-contrast checkerboard floor is visually distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Bed frame intersects wall; bedside lamp floats; bedding appears glitched."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for easy navigation."
+    }
+  },
+  "overall_comment": "A bedroom scene with good navigability, but notable issues with object realism and a busy floor texture.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

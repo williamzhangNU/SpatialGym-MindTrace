@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7823",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7823/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Couch is embedded into the back wall; small table clips couch.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multi-branching layout offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls form a coherent and physically consistent structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear delineation of surfaces and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with an open main area and furnished alcoves."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Significant object intersection issues with the couch and table."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open space and clear pathways in all sections."
+    }
+  },
+  "overall_comment": "A complex multi-room layout with clear pathways, but suffers from visible object intersection issues.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12049",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12049/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Minor object clipping and an unusually placed decorative panel, but no major structural inconsistencies.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple wall and floor materials, no overly saturated colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an L-shaped layout and various objects create moderate occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and geometry is physically consistent, except for one freestanding panel."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting defines object boundaries, and colors are moderate for clear parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture, not too sparse or cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but a chair clips the table, and chair styles are inconsistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area and good turning space around furniture."
+    }
+  },
+  "overall_comment": "A moderately complex scene with an L-shaped layout, providing good traversable space for navigation, despite minor object placement quirks.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

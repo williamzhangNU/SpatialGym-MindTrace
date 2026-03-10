@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10719",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10719/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are dark brown with a busy, high-contrast diagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and no architectural impossibilities are visible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast wall texture reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, creating a reasonably balanced density."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are placed logically and physically realistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open space around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "An L-shaped dining room with good traversable space but visually busy wall textures.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

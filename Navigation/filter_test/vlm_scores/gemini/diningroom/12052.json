@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12052",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12052/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Inexplicable floor extension with object placed outside main room boundary.",
+  "color_pass": false,
+  "color_reason": "Floor features explicit checkerboard pattern as main material.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room offers moderate spatial complexity with a distinct turn."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Unexplained floor extension and object placement outside primary room boundary reduce realism."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object definitions make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced amount of furniture, neither too sparse nor overly cluttered for a dining room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but a peripheral item is on an anomalous structure."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "L-shaped layout provides clear, continuous paths and sufficient turning room around furniture."
+    }
+  },
+  "overall_comment": "This L-shaped dining room offers good navigability and moderate complexity but suffers from structural inconsistencies and problematic floor patterns.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

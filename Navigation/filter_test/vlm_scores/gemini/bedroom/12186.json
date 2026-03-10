@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12186",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12186/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "The floor has an extremely high-contrast, busy, and visually noisy texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "The room has a very simple, rectangular box-like geometry with no architectural features."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and closed, with no floating elements or architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast floor texture significantly reduces the overall visual clarity and readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced density of objects for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All objects are logically positioned and consistent with typical bedroom arrangements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space, especially around the large central rug, allows for easy navigation."
+    }
+  },
+  "overall_comment": "A simple bedroom with good object placement but a visually distracting and noisy floor texture.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

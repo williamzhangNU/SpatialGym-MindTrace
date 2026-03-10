@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10721",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10721/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Room geometry is unconventional but physically possible, objects are grounded.",
+  "color_pass": true,
+  "color_reason": "Walls and floor colors are moderate and simple, not visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular, multi-angled room geometry with varied wall planes and recesses."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Highly unconventional room geometry with sharp, non-standard angles making it less realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries, making the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, creating a balanced space that is neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Objects are physically placed well but the stylized table and office chairs are semantically ill-suited for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor space for navigation around the central table and other furniture."
+    }
+  },
+  "overall_comment": "This scene features an unusually shaped room with modern, stylized furniture that poorly fits a traditional diningroom context.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

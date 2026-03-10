@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7819",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7819/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, low-contrast textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a rounded wall and various nooks adds meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, doors, and general structure are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a balanced amount of furniture and decorative items for a living space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and semantically appropriate for a living area."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor areas and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-lit and structurally coherent L-shaped living area with a balanced amount of objects, providing good navigation opportunities.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

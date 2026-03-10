@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10756",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10756/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating door structure outside the main room geometry.",
+  "color_pass": false,
+  "color_reason": "Walls are very dark with busy, high-contrast, quilted patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural features."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Floating door and ambiguous ceiling light connection detract from realism."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, busy wall textures and strong shadows reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, primarily a central dining set."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture arrangement is logical, though ceiling light connection is weak."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the central dining table."
+    }
+  },
+  "overall_comment": "A dining room with a generally logical furniture layout, but architectural issues and visually challenging walls.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

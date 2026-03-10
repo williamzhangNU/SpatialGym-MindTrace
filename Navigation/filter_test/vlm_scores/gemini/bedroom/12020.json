@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12020",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12020/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Severe rendering artifacts and corrupted geometry on objects and textures make the scene physically implausible.",
+  "color_pass": false,
+  "color_reason": "Walls and rug feature extremely busy, high-contrast, and saturated patterns that create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with minimal architectural features or variations."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Basic room geometry is coherent, but a highly artificial wall texture impacts overall realism."
+    },
+    "visual_clarity": {
+      "score": 2,
+      "reason": "Extremely busy patterns and significant rendering artifacts severely impede visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic and balanced number of furniture pieces and decorative items."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Major rendering artifacts and corrupted geometry on several objects make them physically implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The furniture is arranged to leave a good amount of clear floor space for navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene has a simple layout and moderate object density, but suffers from severe rendering artifacts and visually overwhelming patterns.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

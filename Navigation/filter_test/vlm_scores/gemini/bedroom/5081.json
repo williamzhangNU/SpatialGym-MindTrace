@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5081",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5081/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple materials, avoiding visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The sloped ceiling and irregular room shape add good complexity for navigation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The sloped wall is plausible for an attic room, and all architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is good, object boundaries are clear, and the layout is easy to visually parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent, fitting a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space are available for an agent."
+    }
+  },
+  "overall_comment": "This is a plausible attic bedroom scene with good structural and visual clarity, offering a moderately complex navigation environment.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5617",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5617/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials have moderate brightness and simple patterns, suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with internal partial wall provides good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural structures are coherent and physically consistent with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast, though the main floor texture is somewhat busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of furniture for the living room space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within a living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area with sufficient space for turning and movement."
+    }
+  },
+  "overall_comment": "This living room scene features an engaging L-shaped layout with plausible object placement and good navigability.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

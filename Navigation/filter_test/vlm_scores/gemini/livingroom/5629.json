@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5629",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5629/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": false,
+  "color_reason": "Central rug has highly saturated, high-contrast patterns creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple doorways and wall recesses add layout variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent with no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, high-contrast rug pattern detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects for a realistic living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area provides ample space for movement."
+    }
+  },
+  "overall_comment": "This living room scene features plausible architecture and object placement but suffers from a visually noisy and saturated rug.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

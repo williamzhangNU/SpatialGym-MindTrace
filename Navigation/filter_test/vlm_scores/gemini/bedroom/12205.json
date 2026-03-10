@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12205",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12205/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a dark, high-contrast, busy pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Room is a simple, long rectangular shape with minimal architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and no architectural flaws are visible."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy floor pattern significantly reduces perceptual readability of the ground plane."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture for the room size, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically appropriate for a bedroom."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Central aisle provides clear movement, but the narrowness limits turning space."
+    }
+  },
+  "overall_comment": "A long, narrow bedroom with plausible object placement, but a busy floor pattern reduces visual clarity for navigation.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

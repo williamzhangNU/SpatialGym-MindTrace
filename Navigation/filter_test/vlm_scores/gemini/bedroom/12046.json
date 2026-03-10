@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12046",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12046/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "The bed's geometry is broken and several objects intersect unrealistically.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple textures on walls and floors are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has an angled corner and a recess, offering good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and overall room structure are architecturally sound and consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct colors make the scene easy to perceive."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Bed's main structure appears broken, and several objects show intersection issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area ensures easy movement and turning."
+    }
+  },
+  "overall_comment": "The scene has a good layout and clear visuals but is significantly marred by highly implausible and broken object geometries.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

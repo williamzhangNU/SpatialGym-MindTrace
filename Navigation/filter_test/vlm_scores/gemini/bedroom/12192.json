@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12192",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12192/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bedding and some dresser items appear highly fragmented or corrupted, making them physically unrealistic.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct sub-areas provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room geometry is architecturally sound and consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Overall lighting is good, but highly stylized and fragmented object textures reduce clarity of key items."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic amount of furniture and decor for a typical bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Object placement is logical, but several key objects (bedding, dresser items) appear damaged or unreal."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "The scene features an L-shaped room with reasonable object density, but its visual clarity and object plausibility are significantly hampered by highly stylized and fragmented object textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

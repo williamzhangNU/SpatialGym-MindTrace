@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12065",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12065/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window treatment on wall without a visible window.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast floor pattern causes visual noise and obscurity.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with few architectural features."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Window treatment present without a visible window."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, busy floor and abstract bedding hinder perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, fitting a bedroom context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area provides sufficient navigation paths."
+    }
+  },
+  "overall_comment": "This bedroom features a moderate layout and object density, but suffers from an implausible window treatment and visually noisy floor.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

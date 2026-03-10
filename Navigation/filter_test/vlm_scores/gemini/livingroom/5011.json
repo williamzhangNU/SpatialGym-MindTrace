@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5011",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5011/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and have a visually busy, heavy pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Alcoves and varied wall structures provide moderate navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, and architectural elements are coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, patterned walls reduce overall clarity and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for the space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area with sufficient turning space for navigation."
+    }
+  },
+  "overall_comment": "A living room scene with interesting structural complexity, but its very dark and patterned walls may pose visual challenges.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

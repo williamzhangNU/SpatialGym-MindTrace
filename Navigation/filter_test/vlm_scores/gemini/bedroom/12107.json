@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12107",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12107/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible and coherent.",
+  "color_pass": false,
+  "color_reason": "Extremely busy, high-contrast patterns on a wall and the floor create significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an additional corner, creating moderate turns and recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and form a physically consistent room structure."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Highly detailed and high-contrast patterns on surfaces severely reduce visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of furniture items, leaving sufficient open floor space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically supported within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy navigation and turning around obstacles."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom layout with plausible object placement, but hindered by visually distracting surface textures.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

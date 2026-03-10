@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7629",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7629/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Furniture and architecture are physically consistent and logically placed.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast black and white checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with simple geometry and two standard doorways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent walls, floor, and ceiling with standard door openings."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Clear lighting and object definitions, although floor pattern is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, leaving ample open space."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Standard living room items are appropriately positioned and organized."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow easy navigation."
+    }
+  },
+  "overall_comment": "A simple living room with a clear layout but a visually high-contrast floor pattern.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

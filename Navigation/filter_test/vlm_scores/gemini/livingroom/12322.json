@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/12322",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/12322/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Main doorway is completely blocked by a wooden partition, and a white object appears to be floating.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple wall segments provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Primary doorway is completely blocked by a wooden partition, an architectural inconsistency."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong shadows create uneven lighting and obscure parts of the floor and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too crowded for the space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "A large wooden partition completely blocks a doorway, and a white object appears to be floating."
+    },
+    "traversable_space": {
+      "score": 3,
+      "reason": "A primary doorway is completely blocked by a large object, severely limiting ingress/egress."
+    }
+  },
+  "overall_comment": "A living room with an irregular layout but significant issues with a blocked doorway and floating objects.",
+  "avg_score_higher": 3.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

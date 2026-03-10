@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5004",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5004/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are very dark and busy; floor has a high-contrast, repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room is mostly rectangular with a cut corner, furniture creates meaningful spatial relationships."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is consistent and well-formed with no apparent issues."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy, dark wall and floor textures reduce overall visual clarity and parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are realistically placed and arranged in plausible ways."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large, unobstructed central area and clear pathways around the perimeter provide good navigability."
+    }
+  },
+  "overall_comment": "A bedroom with a busy wall and floor texture, but generally plausible layout and good traversable space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

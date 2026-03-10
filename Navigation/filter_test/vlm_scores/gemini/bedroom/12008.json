@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12008",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12008/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy repeating patterns on the ceiling and one wall are visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with a single doorway, minimal geometric variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the room structure is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy patterned wall and ceiling reduce overall clarity and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good number of furniture items without feeling overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are placed logically and consistently within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigation."
+    }
+  },
+  "overall_comment": "A structurally plausible bedroom with a reasonable object density, though the busy wall and ceiling patterns significantly detract from visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

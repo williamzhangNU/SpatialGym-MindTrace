@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10685",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10685/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent, and objects are mostly placed physically plausibly.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy hexagonal pattern that is visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Two doorways and scattered furniture provide moderate complexity beyond a simple box."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room architecture is entirely consistent and realistic with no obvious flaws."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting, but the busy, high-contrast floor pattern reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced density for a dining room, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are placed logically, though some chairs are very close to the table."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space and sufficient turning room around furniture."
+    }
+  },
+  "overall_comment": "A functionally laid out dining room with decent complexity and navigability, despite a visually busy floor pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

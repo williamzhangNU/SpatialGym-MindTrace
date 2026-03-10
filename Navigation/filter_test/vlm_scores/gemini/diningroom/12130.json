@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12130",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12130/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating object outside room, partially sunken chair, and ambiguous wall panel are unrealistic.",
+  "color_pass": true,
+  "color_reason": "Floor texture is busy but colors are not extremely dark or saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and object placement add good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Unusual angled wall and floating elements cause architectural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Overall clear, but strong shadows and busy floor texture reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density for a dining room scene."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "One chair is sunken into the floor, and a large wooden block is oddly placed."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable area and good turning space around furniture."
+    }
+  },
+  "overall_comment": "The scene offers good structural complexity and traversable space, but suffers from several visual and physical plausibility issues.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

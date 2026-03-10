@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7825",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7825/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy repeating hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an additional alcove offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast, busy floor pattern somewhat distracts from visual parsing of the layout."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "The scene is very sparse with minimal furniture and decor for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are few but placed logically and consistently within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area allows for easy navigation and turning due to low object density."
+    }
+  },
+  "overall_comment": "A geometrically interesting living room with an overly busy floor pattern and sparse object placement.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

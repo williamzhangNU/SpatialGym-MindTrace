@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5078",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5078/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls have busy, high-contrast repeating patterns and textures; one rug is strongly saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular L-shape with an angled wall and distinct zones adds good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and form a physically consistent, albeit unusually shaped, room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy wall textures and a very bright rug reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A good number of essential bedroom objects, but ample space remains."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, though minor intersections are present."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space, especially in the central area, allows for good navigation."
+    }
+  },
+  "overall_comment": "A uniquely shaped bedroom with balanced object density, but its busy wall textures and bright rug might challenge visual parsing.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

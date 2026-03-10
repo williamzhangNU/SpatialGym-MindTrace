@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7628",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7628/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Floor and one prominent wall feature busy, high-contrast repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an angled wall and multiple openings provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy floor and wall patterns create visual noise, hindering readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and decor are logically arranged and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear paths support effective navigation."
+    }
+  },
+  "overall_comment": "This living room features a complex layout but suffers from distracting and visually heavy patterns on surfaces.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

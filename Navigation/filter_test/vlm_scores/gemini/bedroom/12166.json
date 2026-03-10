@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12166",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12166/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtain-like structure is placed on a solid wall without a window.",
+  "color_pass": false,
+  "color_reason": "One wall features a busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with varied furniture creating moderate occlusions and pathways."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "A curtain-like structure is unrealistically mounted on a blank wall."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The highly patterned wall creates visual noise and reduces overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are well-placed, but the 'curtain' on a blank wall is a significant flaw."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The central area is largely clear, providing ample walkable and turning space."
+    }
+  },
+  "overall_comment": "The bedroom offers good traversable space and moderate complexity, but suffers from implausible elements and a visually noisy wall.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10633",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10633/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark with a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Long, narrow room with furniture creating minor occlusions and a mostly straight path."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, patterned floor combined with some dim lighting reduces overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density with a clear central pathway."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Objects are physically stable, but the furniture selection is unusual for a dining room."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "A clear, continuous path runs through the long room, with adequate space."
+    }
+  },
+  "overall_comment": "A long, narrow room with plausible structure but a very dark, high-contrast floor, furnished more like an office than a dining room.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12321",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12321/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and logically placed.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and low-contrast floor texture, not visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room layout with defined entrance and sleeping areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete, and architectural elements like the door and window are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors ensure objects are easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture for a bedroom, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are appropriately placed, with no floating or intersecting elements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways around furniture and sufficient space for agent movement."
+    }
+  },
+  "overall_comment": "This is a plausible and navigable bedroom scene with a good balance of furniture.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

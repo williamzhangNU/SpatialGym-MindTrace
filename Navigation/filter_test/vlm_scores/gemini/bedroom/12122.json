@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12122",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12122/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, major intersections, or impossible architectural elements observed.",
+  "color_pass": false,
+  "color_reason": "One wall is dark and busy, and the floor has a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with minimal spatial features and turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and floor are structurally coherent, with no obvious architectural flaws."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, dark patterned wall and checkerboard floor reduce overall perceptual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced number of objects for a small bedroom space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed, and objects are generally stable, with a minor mirror intersection."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "The room is quite narrow, limiting turning space and creating a constrained path."
+    }
+  },
+  "overall_comment": "A narrow bedroom with a busy patterned wall and checkerboard floor, but mostly plausible object placement.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6035",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6035/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are floating, and the architectural structure is fragmented and inconsistent.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple, non-distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular layout with multiple turns, doorways, and distinct sections."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Fragmented architecture with open sections, floating panels, and inconsistent room type."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good overall lighting and moderate colors, but the main rug pattern is visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Multiple objects are floating, and the overall object arrangement is illogical for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and wide passages provide clear space for navigation."
+    }
+  },
+  "overall_comment": "This scene has clear traversable space and visual clarity but is severely compromised by architectural and object placement implausibility.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

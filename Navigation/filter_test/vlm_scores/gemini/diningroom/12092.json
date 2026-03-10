@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12092",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12092/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark with busy textures, and the floor has a high-contrast pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "Very simple, box-like rectangular room geometry with no architectural variation."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The basic room architecture is coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, busy wall and floor textures combined with somewhat dim lighting make parsing difficult."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced object density for a dining room, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed; table and chairs are central, shelves against walls are consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space around the dining table and along the room perimeter."
+    }
+  },
+  "overall_comment": "A basic dining room layout with plausible object placement, but very dark and busy textures significantly reduce visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 5
+  }
+}

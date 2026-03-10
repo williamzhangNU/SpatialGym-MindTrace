@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6027",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6027/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple materials, and neutral colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Highly non-rectangular layout with multiple turns and alcoves."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent and consistent architecture with no impossible structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and clear object boundaries make the layout readable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate amount of furniture and few decorative items."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed with no intersections or floating elements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous walkable floor area with clear pathways through complex layout."
+    }
+  },
+  "overall_comment": "A well-structured open-plan scene with good navigational complexity and clear visuals, offering realistic object placement.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

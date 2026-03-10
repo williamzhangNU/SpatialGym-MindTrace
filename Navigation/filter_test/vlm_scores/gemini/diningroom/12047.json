@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12047",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12047/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall decorations and a window treatment without a window are present.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern and strongly saturated magenta table are visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with only two doorways."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Presence of floating elements and a window treatment on a solid wall is unrealistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Bright colors and patterned floor reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with a reasonable number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Chairs are clipping into the table and some wall objects float implausibly."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open space around the dining table allows for good movement."
+    }
+  },
+  "overall_comment": "A dining room with functional furniture placement but issues with structural plausibility, visual noise, and object clipping.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

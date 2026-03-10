@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12345",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12345/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically consistent.",
+  "color_pass": false,
+  "color_reason": "Large portions of the floor are extremely dark, hindering visual clarity.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room geometry with no architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The very dark floor obscures objects and reduces overall scene readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density with appropriate furnishings for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and smaller objects are logically placed and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area and sufficient space for an agent to move and turn."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good traversable space, but hindered by the extremely dark floor.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

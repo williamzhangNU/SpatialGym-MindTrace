@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12113",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12113/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtains are placed on a solid wall without a window.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast and visually busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped wall partition creates meaningful spatial divisions."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Curtains on a solid wall are an architectural inconsistency."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy floor pattern reduces overall visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally plausible placement, but simple wall art and minor clipping."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good navigability, but notable issues with architectural consistency and floor texture.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12182",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12182/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, busy floor and wall patterns reduce visual clarity.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating distinct zones and paths."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are consistent and physically coherent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy textures reduce object distinction and readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Most objects logically placed; some decorative items are abstract."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable space with sufficient room for maneuvering."
+    }
+  },
+  "overall_comment": "A modern bedroom with dark, patterned floors and walls, and moderately dense furniture, offering good traversability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

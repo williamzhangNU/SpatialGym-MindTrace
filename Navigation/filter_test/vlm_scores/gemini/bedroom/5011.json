@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5011",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5011/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Glitchy blanket texture on bed and floating, purposeless wall panels (one intersecting a bed).",
+  "color_pass": true,
+  "color_reason": "Colors are generally moderate, and materials are not overly busy or dark.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with varied furniture arrangement and some minor architectural recesses."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Floating, purposeless wall panels, especially the one intersecting a bed, reduce realism."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is a bit flat, but object boundaries and overall layout are easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Glitchy blanket, floating wall panels, and unusual bed proximity/placement detract from realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample walkable floor area and clear paths around furniture, with good turning space."
+    }
+  },
+  "overall_comment": "A reasonably spacious bedroom scene with moderate complexity, but notable issues in object rendering and placement.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

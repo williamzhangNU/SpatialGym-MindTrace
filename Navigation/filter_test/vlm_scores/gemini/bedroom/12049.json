@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12049",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12049/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene elements and architecture appear physically coherent.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with alcoves provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent with no floating or impossible structures."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear separation of objects from background."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Furnished appropriately, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically fit the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide open areas and clear paths allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-structured bedroom scene with good visual clarity and sufficient navigable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

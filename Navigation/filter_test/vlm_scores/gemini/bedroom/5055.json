@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5055",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5055/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Visible elements appear physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floors and walls are excessively dark, hindering visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Overall room geometry appears simple and lacks discernible complex features due to darkness."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the visible architecture appears physically consistent."
+    },
+    "visual_clarity": {
+      "score": 1,
+      "reason": "Extreme darkness and backlight make object boundaries and scene layout nearly indistinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A few key furniture pieces are visible, suggesting moderate and balanced object density."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Visible objects are placed logically and consistently with a bedroom setting."
+    },
+    "traversable_space": {
+      "score": 2,
+      "reason": "Extreme darkness makes it impossible to assess continuous walkable floor area and potential blockages."
+    }
+  },
+  "overall_comment": "This bedroom scene is extremely dark, making it visually unsuitable for navigation evaluation.",
+  "avg_score_higher": 4.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

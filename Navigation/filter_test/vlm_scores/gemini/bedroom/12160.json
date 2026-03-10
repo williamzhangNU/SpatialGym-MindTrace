@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12160",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12160/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtains/blinds appear on an interior wall with no window or leading to a white void.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with low-contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove for a wardrobe and an offset entrance door."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A window/blind structure appears on an interior wall with a white void behind it."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear definition of objects and room boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of standard bedroom furniture items, not sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "All furniture is realistically placed and consistent with a bedroom environment."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient clear floor space around furniture for an agent to navigate freely."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good navigability, but marred by an architectural inconsistency with a 'window' to nowhere.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

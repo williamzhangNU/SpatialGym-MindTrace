@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12370",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12370/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Thin, non-integrated wall panels and abstract bed frame elements lack physical realism.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room geometry includes recesses and a prominent central object."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Thin wall panels and abstract bed frame design lack structural coherence."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear contrast make objects distinguishable."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic number of furniture items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Object types and general arrangement are plausible, but some objects have physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open space around furniture for easy navigation."
+    }
+  },
+  "overall_comment": "This bedroom features a moderate density of plausible objects but suffers from some abstract architectural elements and object rendering inconsistencies.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

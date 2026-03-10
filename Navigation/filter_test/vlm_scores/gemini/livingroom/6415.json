@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6415",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6415/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating objects, intersections, or architectural inconsistencies observed.",
+  "color_pass": true,
+  "color_reason": "Floors and walls are light gray with subtle textures, suitable for perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular geometry with multiple turns, alcoves, and distinct areas."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and connected, no apparent structural impossibilities."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting and moderate contrast ensure clear object and layout perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically positioned and physically grounded, arranged plausibly for a living area."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Continuous floor area with sufficient space for movement and turning, few blockages."
+    }
+  },
+  "overall_comment": "A uniquely shaped living room with balanced object density, offering interesting navigational pathways.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

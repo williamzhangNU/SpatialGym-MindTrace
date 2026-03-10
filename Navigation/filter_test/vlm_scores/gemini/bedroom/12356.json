@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12356",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12356/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A lamp stand is embedded into the surface of a desk.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and the floor has a strong, busy yellow-green pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Rectangular room with furniture creating some paths and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and architecturally consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very dark walls and high-contrast floor pattern hinder visual parsing."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good amount of objects, creating a realistically furnished space without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are logically placed, but one lamp stand intersects its supporting desk."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate open floor area and turning space around furniture."
+    }
+  },
+  "overall_comment": "A bedroom scene with two beds and a desk, but suffers from dark walls, a busy floor, and an object intersection.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5637",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5637/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Circular rug geometry clips through the main floor carpet under the sofa.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate, and patterns are not excessively high-contrast or saturated.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Well-furnished rectangular room with distinct zones and pathways, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent, closed, and physically consistent with no floating structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Lighting is somewhat uneven with strong shadows, but object boundaries and layout are generally discernible."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density with sufficient furniture and decor without appearing overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Furniture placement is logical, but visible rug clipping reduces physical consistency."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Offers good continuous walkable floor area and adequate space for navigation and turning."
+    }
+  },
+  "overall_comment": "A well-furnished living room with a generally clear layout and good traversable space, despite a minor object intersection issue.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

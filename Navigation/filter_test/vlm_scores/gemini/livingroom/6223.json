@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6223",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6223/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Blinds are placed on a solid wall without a window.",
+  "color_pass": true,
+  "color_reason": "Moderate colors; floor pattern is somewhat busy but not visually disruptive.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped entry and multiple doors add moderate structural variation."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Blinds are illogically placed on a solid wall."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries aid readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic density; furnished but not overly crowded."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, but some wall art is oddly angled."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor area and pathways for agent movement."
+    }
+  },
+  "overall_comment": "A well-furnished living room with moderate complexity and good visual clarity, though it has one notable architectural inconsistency.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

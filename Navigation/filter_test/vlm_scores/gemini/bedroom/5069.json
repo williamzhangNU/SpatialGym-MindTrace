@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5069",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5069/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with an additional section provides moderate complexity for navigation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural structures are physically consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern reduces overall visual clarity and makes parsing harder."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced and realistic number of objects for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and arranged, showing no major intersections or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides continuous and ample walkable floor area with good turning space."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped bedroom with plausible object placement, but the high-contrast checkerboard floor is a significant visual distraction.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

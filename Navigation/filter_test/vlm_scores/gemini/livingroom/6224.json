@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6224",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6224/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically sound, with minor exceptions.",
+  "color_pass": false,
+  "color_reason": "Walls and floor are predominantly extremely dark (near black) and visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular floor plan with distinct nooks and a main open area."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Abstract dark wall textures and inconsistent window representations reduce realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Very dark walls and floor make the scene visually heavy, though objects are distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object distribution, neither sparse nor overly cluttered for the space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, with minor instances of floating or intersection."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear, wide pathways throughout the irregular layout."
+    }
+  },
+  "overall_comment": "An irregularly shaped living room with moderate object density, but its dark, abstract materials hinder realism and visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

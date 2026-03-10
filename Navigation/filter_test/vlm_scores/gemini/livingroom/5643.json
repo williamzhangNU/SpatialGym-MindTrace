@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5643",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5643/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects outside the room and architectural incompleteness with open walls to a void.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and non-distracting wall texture on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple openings provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Room features open walls to an undefined void, and external floating objects are present."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good uniform lighting, clear object boundaries, and moderate textures enhance readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of essential furniture items, striking a realistic balance."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically placed and semantically appropriate for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and wide pathways facilitate easy navigation."
+    }
+  },
+  "overall_comment": "An L-shaped living room with moderate furnishing, though the overall scene is undermined by architectural incompleteness and external floating objects.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

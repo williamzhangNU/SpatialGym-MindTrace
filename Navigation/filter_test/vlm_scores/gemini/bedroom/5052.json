@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5052",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5052/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and main object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Simple rectangular room with furniture providing some navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and door are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and distinct objects, but the high-contrast floor pattern is slightly distracting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Minor object clipping (desk legs, items on shelves) and somewhat arbitrary wall decoration placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A well-lit bedroom with a reasonable layout, but featuring a distracting high-contrast floor pattern and minor object clipping.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

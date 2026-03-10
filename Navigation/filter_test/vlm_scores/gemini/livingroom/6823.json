@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6823",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6823/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Poorly integrated brown door appears to float without a frame, and abstract wall letters are unrealistic.",
+  "color_pass": false,
+  "color_reason": "Busy, high-detail floor texture creates visual noise and hinders parsing.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shape with varied width offers meaningful turns and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Brown door appears to float, and abstract wall letters are architecturally inconsistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor texture slightly hinders visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Reasonably furnished with a balanced number of objects, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Unrealistic brown door placement and out-of-place 'AM' wall letters."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generous open floor areas and adequate turning space allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-lit L-shaped living room with good traversable space, but significant issues with architectural realism, object placement, and floor texture.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

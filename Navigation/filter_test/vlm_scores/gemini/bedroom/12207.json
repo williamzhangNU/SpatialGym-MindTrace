@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12207",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12207/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, highly textured walls create strong visual noise and are visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct functional zones and a clear turn."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry and architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy wall textures reduce overall scene readability and object definition."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains essential bedroom furniture without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically consistent, typical for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the L-shaped layout for navigation."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom offers moderate structural complexity and good traversable space, but the dark, busy wall textures detract from visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

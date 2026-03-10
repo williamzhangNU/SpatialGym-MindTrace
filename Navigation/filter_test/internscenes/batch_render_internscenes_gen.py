@@ -56,6 +56,45 @@ def load_ever_downloaded_ids() -> set[str]:
     return set(data.get("scene_ids_ever_downloaded", []))
 
 
+def _append_to_ever_downloaded(new_scene_ids: List[str]) -> None:
+    """Append newly added scene_ids to ever_downloaded.json so next add won't re-download them."""
+    EVER_DOWNLOADED_JSON.parent.mkdir(parents=True, exist_ok=True)
+    if EVER_DOWNLOADED_JSON.exists():
+        data = json.loads(EVER_DOWNLOADED_JSON.read_text(encoding="utf-8"))
+    else:
+        data = {
+            "description": "All scene_ids ever in Converted. Use to avoid re-downloading.",
+            "keep_avg_threshold": 8.5,
+            "total": 0,
+            "kept_count": 0,
+            "egocentric_out_count": 0,
+            "with_vlm_count": 0,
+            "scene_ids_ever_downloaded": [],
+            "entries": [],
+        }
+    existing_ids = set(data.get("scene_ids_ever_downloaded", []))
+    to_append = [sid for sid in new_scene_ids if sid not in existing_ids]
+    if not to_append:
+        return
+    for sid in to_append:
+        room_type, scene_index = sid.split("/", 1)
+        data["entries"].append({
+            "scene_id": sid,
+            "room_type": room_type,
+            "scene_index": scene_index,
+            "egocentric_out": True,
+            "plausibility_pass": None,
+            "color_pass": None,
+            "avg_score_higher": None,
+            "kept": False,
+            "reason": "newly_added",
+        })
+    data["scene_ids_ever_downloaded"] = sorted(set(data["scene_ids_ever_downloaded"]) | set(to_append))
+    data["total"] = len(data["scene_ids_ever_downloaded"])
+    EVER_DOWNLOADED_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[batch] Appended {len(to_append)} scene ids to {EVER_DOWNLOADED_JSON.name}")
+
+
 def run(cmd: List[str]) -> None:
     """Run a command, raising on non-zero exit."""
     print(f"[batch] Running: {' '.join(cmd)}")
@@ -337,6 +376,8 @@ def main() -> None:
                 encoding="utf-8",
             )
             print(f"[batch] Wrote added-scenes manifest: {manifest_path}")
+            # Append new scene_ids to ever_downloaded so next add batch won't re-download these
+            _append_to_ever_downloaded(all_added)
         return
 
     if args.room_types:

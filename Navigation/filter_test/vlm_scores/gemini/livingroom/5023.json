@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5023",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5023/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic floating door panels and thin, disconnected architectural elements.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple wall/floor materials, no strong saturation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular main space with distinct alcoves and multiple doorways."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Unrealistic floating door panels and thin, disconnected doorways."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors make the layout easy to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decorative items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is well-placed, but the TV setup is slightly ambiguous."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for navigation."
+    }
+  },
+  "overall_comment": "A moderately furnished living room with good open space, but hampered by some unrealistic architectural details.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

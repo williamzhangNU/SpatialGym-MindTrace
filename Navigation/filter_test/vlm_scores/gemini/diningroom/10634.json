@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10634",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10634/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Walls have an abstract, blocky appearance, and the window treatment is highly unrealistic.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor and very dark, busy wall textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Abstract, blocky wall textures and unusual window treatment detract from realism."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Harsh spotlighting, very dark walls, and blocky textures hinder visual parsing."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Sparse object placement, leaning towards a minimal rather than balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Main furniture is logically placed, but the highly unusual window/wall feature is odd."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear, continuous floor area with adequate space around furniture."
+    }
+  },
+  "overall_comment": "A dark L-shaped dining area with an abstract aesthetic, featuring a high-contrast floor and blocky walls.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

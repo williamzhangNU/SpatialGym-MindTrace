@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5210",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5210/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating frame object on the wall is unrealistic.",
+  "color_pass": false,
+  "color_reason": "Walls have a very dark, high-contrast, busy hexagonal pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout provides moderate turns and spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and architectural geometry is consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, high-contrast, and busy wall pattern reduces overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most furniture is plausible, but the floating frame and thin objects detract."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space available."
+    }
+  },
+  "overall_comment": "An L-shaped living room with good traversable space, but hindered by busy wall textures and some unrealistic object placements.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

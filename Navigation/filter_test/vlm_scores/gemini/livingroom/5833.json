@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5833",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5833/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy wall pattern creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room with a curved wall featuring multiple recesses and openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements appear consistent, though the curved wall design is unique."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy and high-contrast wall pattern detracts from overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate and balanced number of objects appropriate for a living room."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Furniture is logically placed and objects are physically grounded without intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture for navigation."
+    }
+  },
+  "overall_comment": "A living room with interesting structural complexity and good traversable space, but with a visually distracting wall pattern.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

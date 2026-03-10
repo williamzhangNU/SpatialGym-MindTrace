@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5033",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5033/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible with minor clipping.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with simple textures, suitable for evaluation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with an alcove and object arrangement creates varied pathways."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and overall architecture is consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting, clear object boundaries, and moderate contrast."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are appropriate and generally well-placed, though some minor clipping and unusual arrangements exist."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space, especially centrally, allowing good navigability."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with moderate complexity and generally plausible object placement, offering good traversable space.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7818",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7818/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A toilet is present in what is designated as a livingroom scene.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and textures, no distracting patterns or extreme darkness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with multiple angles and an open doorway adds complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "The inclusion of a toilet within the living room area is a major semantic inconsistency."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear distinction of objects and boundaries make the scene legible."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects for a living room, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The placement of a toilet in a living room is highly unrealistic and inappropriate."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around furniture for easy movement and turning."
+    }
+  },
+  "overall_comment": "A visually clear and navigable scene with moderate complexity, but its semantic plausibility as a living room is severely undermined by the toilet.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

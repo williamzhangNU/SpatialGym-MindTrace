@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6831",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6831/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All visible objects are grounded or wall-mounted in a physically plausible manner.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple patterns, and a balanced color palette.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room with minimal architectural features or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural features are consistently placed."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Clear, even lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The room feels somewhat sparse with a limited number of functional objects."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are physically grounded and semantically placed, though some primary furniture is absent."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Large open floor space with minimal obstacles allows for very easy navigation."
+    }
+  },
+  "overall_comment": "A simply structured living room with sparse but plausibly placed furniture, offering ample traversable space.",
+  "avg_score_higher": 8.75,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 4
+  }
+}

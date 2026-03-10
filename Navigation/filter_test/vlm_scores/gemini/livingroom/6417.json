@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6417",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6417/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects are floating and some objects intersect unrealistically.",
+  "color_pass": false,
+  "color_reason": "Walls are dark with busy, high-contrast repeating patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with multiple doorways and a central object cluster."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Walls are coherent, and room geometry is unusual but plausible."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark, busy, high-contrast wall textures and strong shadows reduce readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects are floating and some objects intersect unrealistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor area and turning space with no significant blockages."
+    }
+  },
+  "overall_comment": "A living room with an unusual layout, but marred by floating objects and visually busy walls.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

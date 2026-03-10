@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7836",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7836/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating architectural elements and decorative poles are present.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor and busy hexagonal wall patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Complex L-shaped layout with distinct alcoves and varied geometry."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Contains floating window-like structure and poles not supported by walls."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy floor and wall patterns reduce overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate object density provides a balanced sense of occupancy."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Minor floating objects like decorative poles and glasses on table."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open areas and clear paths for easy agent navigation."
+    }
+  },
+  "overall_comment": "An L-shaped living room scene with good layout complexity, but suffers from significant visual noise and unrealistic floating elements.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

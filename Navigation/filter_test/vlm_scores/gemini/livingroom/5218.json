@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5218",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5218/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Openings lead to an infinite white void, making the room incomplete and unrealistic.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy hexagonal pattern on the floor creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-trivial L-shape with an additional small segment provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Openings into an infinite void are architecturally incomplete and unrealistic."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Busy, high-contrast floor pattern makes the scene visually noisy and harder to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable and balanced amount of furniture for a living room scene."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though rugs slightly overlap."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and good turning space for navigation."
+    }
+  },
+  "overall_comment": "This living room offers a moderately complex layout but suffers from unrealistic open architectural boundaries and a visually distracting floor.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

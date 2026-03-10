@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5067",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5067/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and patterns are moderate, not overly dark, saturated, or noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Curved wall and strategic furniture placement offer moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structure is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries contribute to high readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene features a good number of objects, creating a balanced, realistic density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though the two beds are an unusual arrangement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The scene offers a continuous and spacious walkable area for navigation."
+    }
+  },
+  "overall_comment": "A well-lit bedroom scene with a unique curved wall and two beds, offering good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

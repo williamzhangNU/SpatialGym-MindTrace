@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10706",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10706/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern and saturated color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room with a door and some furniture creating minor occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls, floor, ceiling, and door are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Floor texture is busy, but lighting is good and object boundaries are clear."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate density with essential dining room furniture, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, though chair styles are mixed and some items are generic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the table and along walls for clear navigation."
+    }
+  },
+  "overall_comment": "A dining room scene with a busy floor texture, generally plausible layout, and good navigability.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

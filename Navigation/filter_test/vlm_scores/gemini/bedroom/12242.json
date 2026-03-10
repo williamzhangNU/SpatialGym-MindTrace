@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12242",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12242/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and a small recess."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and the irregular room geometry is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern hinders visual parsing and clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of furniture items for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are generally well-placed and appropriate for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture."
+    }
+  },
+  "overall_comment": "This bedroom features an irregular layout and moderate object density, but its dark, high-contrast floor pattern significantly detracts from visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

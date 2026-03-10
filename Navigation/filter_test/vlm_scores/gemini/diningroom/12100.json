@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12100",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12100/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded, and architectural elements are consistent.",
+  "color_pass": false,
+  "color_reason": "Floor has a checkerboard pattern, explicitly listed as a failure condition.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with minimal architectural features or turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are consistent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Bright, balanced lighting and clear distinction of objects and boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, furnishing the space without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "All objects are realistically placed and grounded in appropriate positions."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture."
+    }
+  },
+  "overall_comment": "This scene features a well-furnished and plausible dining room, though its checkerboard floor pattern is unsuitable.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

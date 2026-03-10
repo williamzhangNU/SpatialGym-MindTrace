@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6037",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6037/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A door is visibly floating unsupported in the 'corner_ne' view.",
+  "color_pass": false,
+  "color_reason": "One wall features a highly saturated, high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular C-shaped layout with multiple distinct areas and turns."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Floating door in 'corner_ne' view indicates a major architectural flaw."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely busy and high-contrast wallpaper significantly reduces visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced density with sufficient furniture without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and physically consistent on surfaces."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space provides good navigability despite irregular geometry."
+    }
+  },
+  "overall_comment": "This scene has an interesting complex layout but is severely hampered by structural implausibility and visually distracting textures.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

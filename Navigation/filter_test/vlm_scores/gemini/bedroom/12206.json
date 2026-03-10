@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12206",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12206/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are generally plausible, with minor bedding and rug texture quirks.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Large, elongated room with multiple furniture groupings creating distinct areas and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and connected, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting but busy floor texture and varied colors slightly reduce overall readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density of objects for a bedroom of this size, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most object placements are logical, though the presence and orientation of two beds is somewhat unusual for a single room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open areas and furniture mostly against walls provide excellent traversable and turning space."
+    }
+  },
+  "overall_comment": "A spacious bedroom with two distinct sleeping areas and ample navigation room, but with a visually distracting floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

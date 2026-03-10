@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5002",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5002/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Kitchen area with sink and dishes present in a designated bedroom scene.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast patterned carpet and some dark wall sections.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with distinct functional areas creates moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and room geometry are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Busy patterned carpet and dark wall sections slightly reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good amount of furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Kitchen counter and sink are out of place in a designated bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area provides good space for navigation."
+    }
+  },
+  "overall_comment": "A studio-like bedroom scene with an L-shaped layout, providing moderate complexity and good traversable space, though the busy carpet and kitchen area are notable.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

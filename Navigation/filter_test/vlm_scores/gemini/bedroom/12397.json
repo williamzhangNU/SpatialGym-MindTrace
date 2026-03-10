@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12397",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12397/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported and placed plausibly, architecture is coherent.",
+  "color_pass": false,
+  "color_reason": "Floor carpet has a high-contrast, busy repeating pattern that could hinder navigation perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with a simple layout; furniture provides minor occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete and coherent, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but the busy, high-contrast floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density with enough objects to feel furnished without being overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within a bedroom context."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample clear floor space and wide paths around furniture allow for excellent traversability."
+    }
+  },
+  "overall_comment": "A realistically furnished bedroom with good traversable space, though the floor pattern introduces visual noise.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 6
+  }
+}

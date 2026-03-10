@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5019",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5019/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple textures, colors are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 8,
+      "reason": "Highly irregular 'staircase' room geometry with multiple alcoves and recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, no floating elements, and architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, moderate contrast, and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced density of furniture, with ample open floor space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a living room and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Provides a large continuous walkable area and adequate turning space, despite the complex perimeter."
+    }
+  },
+  "overall_comment": "This living room features a highly complex and unconventional architectural layout with moderate object density, offering good navigational challenges.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 8,
+    "object_density": 5
+  }
+}

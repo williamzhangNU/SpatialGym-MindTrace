@@ -1,0 +1,25 @@
+{
+  "description": "Combined corner sheets: first-round pass+avg>=8.5 UNION all rounds pass+avg>8.0. Images from Converted and SpatialGym_Nav/InternScenes-Gen.",
+  "grid": "10x10",
+  "scenes_per_sheet": 100,
+  "num_sheets": 2,
+  "total_entries": 127,
+  "first_round_ids": 24,
+  "pass_gt8_ids": 103,
+  "union_ids": 127,
+  "missing_corner_images": [],
+  "top_sheets": [
+    "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/top_sheet_01.png",
+    "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/top_sheet_02.png"
+  ],
+  "corner_sheets": [
+    "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/corner_sheet_01.png",
+    "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/corner_sheet_02.png"
+  ],
+  "egocentric_sheets": [
+    "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/egocentric_sheet_01.png",
+    "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/egocentric_sheet_02.png"
+  ],
+  "coordinate_index_path": "/home/user/jingwen/SpatialGym/Navigation/filter_test/visualization/internscenes_corner_pass8_combined/corner_coordinate_index.json",
+  "coordinate_note": "Coordinates are 1-based: sheet 1..N, row 1..10, col 1..10. Use sheet/row/col to locate scenes."
+}

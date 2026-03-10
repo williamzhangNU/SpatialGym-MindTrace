@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5232",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5232/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Contains bathroom fixtures (toilet, vanity-like structure) in a designated living room.",
+  "color_pass": false,
+  "color_reason": "Floor features a busy, moderately high-contrast pattern with an unusual yellowish-green color.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with alcoves and turns provides good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Walls are coherent, but the inclusion of bathroom fixtures within a living room scene is architecturally implausible."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Lighting is good, but the floor's busy pattern slightly hinders overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of objects creates a balanced and not overly sparse or cluttered space."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Placement of a toilet and vanity is semantically inappropriate for a living room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths make the scene highly navigable for an agent."
+    }
+  },
+  "overall_comment": "A geometrically interesting layout with good traversable space, but significant semantic inconsistencies for a living room.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

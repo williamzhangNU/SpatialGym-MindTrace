@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7604",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7604/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A door opens directly into a wall, and a kitchen sink is in the main living area pathway.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, colors, and textures on surfaces do not impede perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multi-room layout with turns, an L-shape, and a connecting corridor."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "A door opens directly into a wall; architecture contains illogical elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good, even lighting and moderate contrast allow clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object placement, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Kitchen sink is centrally located in a path labeled for a living room scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths, allowing for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A multi-room scene with good visual clarity, but significant architectural and semantic plausibility issues.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

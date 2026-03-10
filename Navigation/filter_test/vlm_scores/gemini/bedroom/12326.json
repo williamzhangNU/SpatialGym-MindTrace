@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12326",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12326/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Monitor clips into the wall, and blanket clips into the bed frame.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and simple floor/wall patterns are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout creates distinct areas and turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Coherent L-shaped architecture with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two beds and multiple furnishings create a moderately dense layout."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Monitor clips into wall; blanket clips into headboard; items on tables are unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways around furniture."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped bedroom with good traversability, but minor object clipping issues reduce its overall realism.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

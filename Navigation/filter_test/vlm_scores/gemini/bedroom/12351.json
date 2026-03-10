@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12351",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12351/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet-like object placed next to the bed and several wall panels appear unsupported or floating.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy repeating pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with an angled wall and varied object placement offers moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 5,
+      "reason": "Floating wall panels and an out-of-place toilet object reduce architectural realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor pattern and dark, featureless wall objects reduce overall scene readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good balance of furniture and objects, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Presence of a toilet next to the bed and floating shelf unit are highly implausible."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space available for an agent to navigate and turn within the room."
+    }
+  },
+  "overall_comment": "The scene presents a moderately complex bedroom layout with good traversable space, but suffers from visually noisy floor textures and several implausible object placements.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

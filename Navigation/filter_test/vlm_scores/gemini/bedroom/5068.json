@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5068",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5068/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the architectural structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and subtle, non-distracting patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with angled walls adds moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The architectural structure is coherent and free of major inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Objects and layout are generally clear, but strong shadows on the floor reduce overall balance."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good number of essential and decorative objects provides balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some items are slightly atypical for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A spacious bedroom with an irregular shape and moderate furnishing, offering good navigability.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

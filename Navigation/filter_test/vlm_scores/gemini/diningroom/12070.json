@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12070",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12070/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating door frame and plank, unclosed room, and unattached corner sink.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and subtle textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Open room side and wall cutout provide varied geometry."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Room is open-sided with a floating door and external plank."
+    },
+    "visual_clarity": {
+      "score": 9,
+      "reason": "Bright, even lighting with clear object boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Floating door, external plank, and unattached corner sink are unrealistic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide clear paths around the central dining furniture."
+    }
+  },
+  "overall_comment": "A visually clear scene with good navigability, but significant structural and object placement inconsistencies.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

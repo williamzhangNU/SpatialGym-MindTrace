@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5809",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5809/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Dark, busy texture on lower walls creates visual noise and heaviness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with an alcove and a curved wall."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Unconventional wall heights and open sections reduce architectural realism."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but lower wall texture is dark and somewhat noisy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate and balanced object count, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is realistically placed and configured without overlaps or floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and space for turning, with diverse paths."
+    }
+  },
+  "overall_comment": "An irregularly shaped scene with plausible object placement, but the dark, busy wall textures might challenge visual parsing.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

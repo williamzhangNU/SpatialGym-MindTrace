@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12181",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12181/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Toilet and sink are semantically implausibly placed in a bedroom; some objects on bed clip.",
+  "color_pass": false,
+  "color_reason": "Floor has high-contrast black and yellow checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Basic rectangular room, furniture arrangement provides moderate internal occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements (walls, door) are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 2,
+      "reason": "High-contrast, busy checkerboard floor significantly degrades visual readability."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Numerous furniture items, including two beds and 'bathroom' fixtures, make the scene dense."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Toilet and sink are semantically implausible; abstract objects on black bed clip."
+    },
+    "traversable_space": {
+      "score": 4,
+      "reason": "Narrow aisles between beds and clustered furniture restrict free movement."
+    }
+  },
+  "overall_comment": "The scene is overly dense with furniture, including semantically implausible items, and suffers from poor visual clarity due to its high-contrast floor.",
+  "avg_score_higher": 4.25,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 7
+  }
+}

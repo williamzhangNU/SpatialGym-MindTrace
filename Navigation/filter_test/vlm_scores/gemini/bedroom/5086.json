@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5086",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5086/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are mostly physically plausible, with minor rug intersection with a bed frame.",
+  "color_pass": false,
+  "color_reason": "Floor is very dark and has a busy, high-contrast pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Elongated room with an L-shaped alcove and multiple large furniture items."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls and architectural elements are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy floor pattern hinders visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 8,
+      "reason": "Three large beds and other furniture make the room feel quite dense and packed."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Minor rug intersection with bed, and three beds in one room is unusual density."
+    },
+    "traversable_space": {
+      "score": 5,
+      "reason": "Multiple large beds create narrow pathways and limited turning space."
+    }
+  },
+  "overall_comment": "A densely packed bedroom with an L-shaped layout, but the dark and busy floor pattern reduces visual clarity.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 8
+  }
+}

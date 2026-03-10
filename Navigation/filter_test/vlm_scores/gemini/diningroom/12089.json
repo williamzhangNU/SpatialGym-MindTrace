@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12089",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12089/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Thin room divider and textured wall panel exhibit clipping and ambiguous structure.",
+  "color_pass": true,
+  "color_reason": "Moderate floor pattern and wall colors, without excessive saturation or darkness.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped main area and internal partial wall create good moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Thin wall divider and decorative wall panel have ambiguous function and visible clipping."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object boundaries make the scene easy to understand visually."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good, realistic density for a multi-purpose room without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are arranged logically and consistently for a functional living space."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "A multi-functional room with decent layout complexity and good visual clarity, though some architectural elements lack full plausibility.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

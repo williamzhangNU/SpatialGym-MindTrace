@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12044",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12044/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns, facilitating perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Simple rectangular room but furniture creates moderate navigational pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, room geometry is consistent, and a plausible door is present."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Even lighting, clear object boundaries, and moderate contrast make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Contains two beds and several furniture pieces, leading to a moderately dense object distribution."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and grounded, fitting the bedroom context well."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample central floor space and clear paths between furniture ensure good navigability."
+    }
+  },
+  "overall_comment": "This is a well-lit, structurally sound bedroom scene with two beds, offering clear paths for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 6
+  }
+}

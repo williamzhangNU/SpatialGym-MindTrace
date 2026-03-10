@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12369",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12369/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Objects (bed-like platform, dark table) are clipping into the walls.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and patterns on floor and walls are suitable.",
+  "scores": {
+    "structural_complexity": {
+      "score": 2,
+      "reason": "Basic rectangular room geometry with no alcoves or recesses."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and contrast allow for clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects provides interest without cluttering the space."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects clip into walls, and some object forms and placements are unconventional for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area allows for free movement and turning."
+    }
+  },
+  "overall_comment": "This is a basic rectangular room with moderate object density, but has issues with object-wall intersections and unusual object choices.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 2,
+    "object_density": 5
+  }
+}

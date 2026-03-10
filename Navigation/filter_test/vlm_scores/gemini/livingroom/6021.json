@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6021",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6021/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is coherent; objects are physically stable and mostly plausibly placed.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark, bordering on black, which is visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout offers distinct turns and two primary areas, adding complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent, walls are solid, and openings like doors/windows are realistic."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Strong contrast between the very dark floor and bright walls/rugs impacts overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced amount of furniture and decor, avoiding both sparsity and excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most furniture is well-placed, but a sink/utility cabinet is oddly located for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area around furniture and rugs, allowing for clear agent movement."
+    }
+  },
+  "overall_comment": "An L-shaped living room with a dark floor, featuring decent object density and good navigability, despite some semantic oddities.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

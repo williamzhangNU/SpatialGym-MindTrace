@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12080",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12080/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects are floating or intersecting with walls.",
+  "color_pass": false,
+  "color_reason": "Wall has busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Rectangular room with some furniture-induced occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and room geometry are coherent and consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object boundaries, but busy wallpaper and harsh shadows."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Multiple objects are floating or intersecting with walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for good navigability."
+    }
+  },
+  "overall_comment": "A bedroom scene with a good layout, but it suffers from object placement issues and busy wallpaper.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

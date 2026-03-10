@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12044",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12044/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic solid black window-like panels and an abstract, implausible 'TV' structure.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with subtle textures that don't distract.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room geometry with an angled wall and furniture layout adds navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "The solid black panels resembling windows/screens and the abstract 'TV' are architecturally unrealistic."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast generally make objects and layout distinguishable, despite dark panels."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced arrangement of dining furniture, storage, and decor without feeling too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most objects are logically placed, but the abstract wall decorations and 'TV' detract from realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the central dining table and clear paths for navigation."
+    }
+  },
+  "overall_comment": "An irregularly shaped dining room offering good traversable space, but with significant issues in architectural and object realism due to abstract features.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6029",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6029/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible and coherent.",
+  "color_pass": false,
+  "color_reason": "Dark mottled floor and busy, dark olive-green wall textures create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shape with multiple recesses and openings offers good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are closed and coherent, structural elements are physically grounded."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark mottled floor and busy wall textures reduce overall clarity and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of large and small objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, with no floating or intersections."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample continuous walkable floor area and wide passages with minimal blockage."
+    }
+  },
+  "overall_comment": "A structurally complex living room with generally plausible object placement, but visual clarity is hampered by busy, dark textures.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

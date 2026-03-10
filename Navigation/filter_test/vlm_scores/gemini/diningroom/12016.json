@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12016",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12016/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural elements are physically consistent.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple, non-distracting textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a window recess and a wall protrusion creating some internal turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent and physically consistent, with no apparent flaws."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast ensure clear visibility and distinct object boundaries."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, furnishing the dining space without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some display items are at unusual heights."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area around the central table, allowing for free movement and turns."
+    }
+  },
+  "overall_comment": "A well-lit and structurally sound dining room with a moderate density of objects, offering good navigability.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

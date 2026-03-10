@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5620",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5620/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "A large cabinet is visibly embedded within the wall.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct functional areas and turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent L-shaped architecture with distinct rooms; no major inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and moderate contrast make layout and objects easily distinguishable."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Relatively sparse, especially in the long central pathway."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "One large cabinet clips significantly into a wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide pathways and open central areas allow for easy movement."
+    }
+  },
+  "overall_comment": "A largely plausible L-shaped living room with clear visual properties, though minor object clipping and somewhat sparse furnishing reduce its quality.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

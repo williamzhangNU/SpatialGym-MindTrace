@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6400",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6400/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic doorway with a textured void inside instead of a passage or window.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with subtle patterns, not too dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with multiple openings, a partial wall, and varied floor patterns."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Ambiguous rectangular opening next to TV leads to a textured void, not a plausible space."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and moderate color contrast."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture, not too sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture is logically placed and oriented; no floating or intersecting objects."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area for navigation with clear paths around furniture."
+    }
+  },
+  "overall_comment": "A living room with moderate complexity and good visual clarity, but featuring an architecturally ambiguous wall opening.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

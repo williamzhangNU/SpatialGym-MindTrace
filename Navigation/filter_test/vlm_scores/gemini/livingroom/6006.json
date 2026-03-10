@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6006",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6006/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Large central floor area is transparent/missing; external floating objects visible.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast, busy checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Rectangular room with minor recesses and multiple openings."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Central floor is transparent/missing; external objects float outside room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting and object distinction, but high-contrast floor and transparent floor area are visually confusing."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Main central area is sparse; objects primarily along walls."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Object placement is logical and physically consistent within the visible solid areas."
+    },
+    "traversable_space": {
+      "score": 3,
+      "reason": "Large central floor area appears transparent and thus unwalkable based on visible evidence."
+    }
+  },
+  "overall_comment": "The scene presents fundamental structural flaws with a transparent floor and a visually distracting pattern, making it unsuitable for navigation evaluation.",
+  "avg_score_higher": 4.5,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 4
+  }
+}

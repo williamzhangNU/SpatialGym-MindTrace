@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10687",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10687/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are physically grounded, architecture is coherent, no impossible placements.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually noisy and distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating internal paths and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and closed, with consistent architectural structures."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object distinction, but floor pattern reduces overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Well-furnished with various items, providing a balanced density."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Objects are office furniture (desk, office chairs, bookshelves), semantically implausible for a diningroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate continuous walkable space and turning room around furniture."
+    }
+  },
+  "overall_comment": "This scene depicts an office, not a diningroom, which makes the object types and arrangement semantically inappropriate for the declared scene type.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

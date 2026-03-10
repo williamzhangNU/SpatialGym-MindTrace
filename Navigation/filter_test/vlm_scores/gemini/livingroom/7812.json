@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7812",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7812/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects are clipping into walls and other furniture.",
+  "color_pass": false,
+  "color_reason": "Floor texture is busy and noisy, and the rug has a high-contrast, complex pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with basic door placements."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Noisy floor texture and high-contrast rug pattern reduce visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Several objects are clipping into walls and other furniture unrealistically."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A simply structured living room with good traversable space, but hindered by noisy textures and object clipping issues.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

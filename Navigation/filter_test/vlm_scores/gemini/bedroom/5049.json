@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5049",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5049/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed clips into wall and rug clips into bed frame.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no architectural variations."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Minor object clipping into walls detracts from structural realism."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and clear object boundaries, though strong shadows are present."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Bed and rug clipping issues reduce realism of object placement."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample space around main objects for clear navigation paths."
+    }
+  },
+  "overall_comment": "A moderately furnished bedroom with a clear layout, but suffering from minor object clipping and a high-contrast floor pattern.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

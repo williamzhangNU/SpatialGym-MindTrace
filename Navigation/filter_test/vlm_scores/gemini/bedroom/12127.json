@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12127",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12127/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Objects are clipping into walls, and the bed's geometry appears distorted.",
+  "color_pass": false,
+  "color_reason": "Floor texture is busy, high-contrast, and creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room geometry includes multiple recesses and an extended, non-box layout."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and form a closed room, despite some unusual structural features."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy floor texture and distorted object geometry reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects provides a balanced, realistic density."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Significant object clipping and distorted bed geometry reduce placement realism."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient open floor area and clear pathways are available for navigation."
+    }
+  },
+  "overall_comment": "The scene offers moderate structural complexity and traversable space, but suffers from significant object rendering issues, clipping, and a busy floor texture.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

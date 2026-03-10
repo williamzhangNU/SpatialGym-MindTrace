@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12053",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12053/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Magenta table has an intersecting sphere and office chairs, which is semantically unrealistic.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and feature a busy, high-contrast texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove and entry provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls and room geometry are coherent; no obvious architectural flaws."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy wall textures and strong shadows reduce overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good number of furniture and decorative items; not sparse or overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Magenta table with intersecting sphere and office chairs is highly unrealistic for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A structurally complex but visually dark room with highly unrealistic object placement for a dining area.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

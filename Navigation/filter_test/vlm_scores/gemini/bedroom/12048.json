@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12048",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12048/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Multiple objects, including the bed and a table, clip into walls and other objects.",
+  "color_pass": false,
+  "color_reason": "Floor and lower walls feature dark, busy, and visually heavy textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an internal partition creates good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room structure is coherent and architecturally plausible, despite an irregular shape."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, busy floor and wall textures, coupled with shadows, reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, not overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Minor object-wall and object-object intersections, though overall placement is logical."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for easy navigation."
+    }
+  },
+  "overall_comment": "This bedroom features an L-shaped layout with dark, busy textures and a moderate amount of furnishing, offering reasonable navigational complexity despite minor visual and physical issues.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5025",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5025/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically sound.",
+  "color_pass": false,
+  "color_reason": "Floor has a high-contrast repeating checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple turns and an alcove."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architectural elements are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast floor pattern creates visual noise and reduces readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "Includes a toilet in a living room context, reducing semantic realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear paths for navigation."
+    }
+  },
+  "overall_comment": "A spatially interesting scene with good traversability, but visual noise from the floor and a semantic mismatch for objects.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

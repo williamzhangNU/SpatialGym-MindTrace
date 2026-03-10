@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10681",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10681/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene elements are physically grounded and arranged plausibly, despite a mixed-use feel.",
+  "color_pass": true,
+  "color_reason": "Moderate wall and floor colors with subtle textures and good visibility.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Long, narrow room with an alcove and multiple doorways provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "All architectural structures are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast ensure clear object and layout perception."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Adequate objects present, creating a balanced density without overcrowding."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically grounded, but the mix of functions (dining, office, sink) reduces semantic plausibility for a 'diningroom'."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Clear central path exists, but the narrow geometry might limit turning radius for an agent."
+    }
+  },
+  "overall_comment": "A long, narrow, multi-functional room with plausible objects and good visual clarity, though its classification as a sole 'diningroom' is debatable.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

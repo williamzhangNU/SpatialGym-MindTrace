@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5631",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5631/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating objects outside room and a windowless wall panel.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness, simple colors and textures on walls and floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room with basic wall openings."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Main room structure is plausible, but a wall panel is unexplained."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, distinct object boundaries, and clear layout perception."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced furniture and decor, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Furniture and decor are mostly logically positioned."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area for easy navigation and turning."
+    }
+  },
+  "overall_comment": "A well-furnished living room with clear pathways, but compromised by minor architectural issues and external scene elements.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

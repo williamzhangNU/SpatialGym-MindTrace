@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12130",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12130/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillow on the left bed is noticeably clipping into the headboard.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with subtle textures, not overly dark or busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular room shape with internal wall recesses and an offset entrance."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed, coherent, and architecturally consistent throughout the room."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and distinct object boundaries make the layout easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, furnishing the space without being cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "One bed has a pillow noticeably clipping into its headboard."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central floor area and clear paths around furniture provide good navigability."
+    }
+  },
+  "overall_comment": "A moderately complex bedroom scene with good traversable space, but minor object clipping detracts from realism.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

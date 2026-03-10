@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12117",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12117/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Objects are physically supported, no floating elements or impossible geometry.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast, busy hexagonal repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "T-shaped layout with an alcove, doorway, and partial walls provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Open-top walls and a toilet-like object in the dining area reduce realism for this scene type."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and well-defined object boundaries, though floor pattern is visually busy."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A balanced number of furniture pieces and decorative items are present."
+    },
+    "object_plausibility": {
+      "score": 5,
+      "reason": "The presence of a toilet-like object is semantically implausible for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Spacious layout with continuous walkable floor area and adequate turning room."
+    }
+  },
+  "overall_comment": "This scene offers reasonable spatial complexity and good traversability, but its open-top design and incongruous objects detract from its structural and semantic plausibility as a diningroom, and the floor pattern is problematic.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

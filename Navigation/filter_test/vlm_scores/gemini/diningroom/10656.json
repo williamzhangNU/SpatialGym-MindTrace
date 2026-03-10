@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10656",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10656/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a dark, high-contrast repeating hexagonal pattern which creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a central dining set and varied wall-mounted elements providing moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are coherent, walls are closed, and no floating structures are observed."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The dark, busy hexagonal floor pattern reduces overall visual clarity and makes parsing challenging."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Object density is balanced and appropriate for a dining room, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers ample and continuous walkable floor area around the central dining table for navigation."
+    }
+  },
+  "overall_comment": "A plausible dining room with a suitable layout for navigation, but the visually noisy floor texture may hinder perception.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

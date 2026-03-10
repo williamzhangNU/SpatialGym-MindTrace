@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12056",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12056/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls feature high-contrast, very busy repeating patterns creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Furniture layout creates meaningful paths and occlusions within a rectangular room."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are complete and coherent with a functioning door, no major architectural flaws."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast, busy wall and floor patterns significantly reduce perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed for a bedroom, with minor abstract items on surfaces."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and turning space allows for easy navigation."
+    }
+  },
+  "overall_comment": "A plausible bedroom with good navigation potential, but visual clarity is impaired by busy wall textures.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

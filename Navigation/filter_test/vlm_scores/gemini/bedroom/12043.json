@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12043",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12043/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Basin on stand is clipping into the floor; books clip bed frame.",
+  "color_pass": true,
+  "color_reason": "Moderate brightness and simple textures on floors and walls.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating distinct sub-areas and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and form a complete, architecturally sound room."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear contrast make objects and layout easily discernible."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Realistic and balanced density, providing sufficient furniture without clutter."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Several objects, notably the basin and books, exhibit clipping issues."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space in the center and clear paths around furniture."
+    }
+  },
+  "overall_comment": "A generally well-designed bedroom scene, though marred by significant object clipping issues.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

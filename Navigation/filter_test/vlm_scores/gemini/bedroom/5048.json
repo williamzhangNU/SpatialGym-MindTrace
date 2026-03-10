@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5048",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5048/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate, suitable for navigation evaluation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The 'L' shape and curved wall add good complexity to the room's geometry."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors ensure clear perception of objects and layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though a sink in a bedroom is slightly unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and turning space allow for easy navigation."
+    }
+  },
+  "overall_comment": "This is a plausible bedroom scene with good visual clarity and sufficient traversable space, featuring a moderately complex layout.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

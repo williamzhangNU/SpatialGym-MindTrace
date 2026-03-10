@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12128",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12128/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are physically supported and placed plausibly, with coherent architecture.",
+  "color_pass": true,
+  "color_reason": "Floors and walls have moderate brightness and simple, non-distracting textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout and alcoves provide good structural variation and turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "The architectural structure is entirely consistent and believable, with no floating elements."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is balanced, and object boundaries are clear, making the scene easy to parse."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "The scene has a realistic and balanced density of furniture without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent, although two beds is less common for one room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "There is ample continuous walkable floor area and sufficient turning space for an agent."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good structural complexity and clear traversable paths, suitable for navigation.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

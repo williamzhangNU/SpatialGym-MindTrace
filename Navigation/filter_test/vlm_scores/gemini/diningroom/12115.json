@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12115",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12115/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent and plausible.",
+  "color_pass": false,
+  "color_reason": "The floor is extremely dark, almost black, and the main table is a highly saturated pink.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an angled wall and varied geometry provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are well-formed and consistent without any floating parts."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The very dark floor makes it difficult to distinguish objects and ground details clearly."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though the bright pink table and printer in a dining room are slightly unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space around the table and along walls allows for good navigation."
+    }
+  },
+  "overall_comment": "This L-shaped dining room offers good traversable space but struggles with visual clarity due to very dark flooring and unusual furniture colors.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

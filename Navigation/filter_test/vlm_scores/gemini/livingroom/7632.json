@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7632",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7632/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a dark, busy, and visually heavy patterned texture.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove and multiple openings provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, no floating elements, and overall architecture is consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and contrast, but the floor pattern is somewhat visually busy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density with sufficient open space for navigation."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Wide open floor area and clear paths for easy agent movement."
+    }
+  },
+  "overall_comment": "A well-structured living room scene with an L-shaped layout and realistic object placement, though the floor pattern is busy.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

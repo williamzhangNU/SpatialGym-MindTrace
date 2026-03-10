@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12068",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12068/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Bed frame clips into the angled wall and blanket geometry is highly unnatural.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angular walls and a small alcove provide good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Bed frame clips into the wall and large wall panels are ambiguous."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast floor pattern creates visual noise and reduces readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains essential bedroom furniture without feeling cluttered or sparse."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Blanket geometry is highly unrealistic, and bed frame slightly clips into the wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space allows for easy navigation around furniture."
+    }
+  },
+  "overall_comment": "An angular bedroom with good traversability, but unrealistic object details and distracting floor textures.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5026",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5026/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architecture are physically plausible and coherent.",
+  "color_pass": false,
+  "color_reason": "Dark floor has a high-contrast repeating diamond pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room geometry and furniture layout provide moderate navigational turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and architecture is structurally sound."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, high-contrast floor pattern and busy bedding create visual noise."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced amount of furniture, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent for a bedroom."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor space and clear pathways for agent movement."
+    }
+  },
+  "overall_comment": "A functionally arranged bedroom, though visual clarity is somewhat reduced by busy textures.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

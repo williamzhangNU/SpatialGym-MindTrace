@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12325",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12325/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Window blinds on a solid wall; door opens to a void.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with no complex architectural features."
+    },
+    "structural_plausibility": {
+      "score": 2,
+      "reason": "Blinds on a solid wall and a door opening to an unrealistic void."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Clear lighting and distinct object boundaries make the scene easy to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic amount of furniture and objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Circular mat is under a bed; two beds are unusually close together."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient open floor space for general navigation, though some areas are tight."
+    }
+  },
+  "overall_comment": "This bedroom scene features good visual clarity but suffers from several unrealistic structural and object placement choices.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

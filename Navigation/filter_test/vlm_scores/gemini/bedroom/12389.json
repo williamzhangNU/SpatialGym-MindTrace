@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12389",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12389/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark and have a high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Rectangular room with a simple layout and minimal architectural features."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, and the overall room geometry is realistic and coherent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely dark, busy wall texture significantly reduces visual clarity and creates noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and arranged consistent with a bedroom layout."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous movement and turning around furniture."
+    }
+  },
+  "overall_comment": "A rectangular bedroom with a plausible layout and object placement, but suffers from very dark and visually noisy wall textures.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

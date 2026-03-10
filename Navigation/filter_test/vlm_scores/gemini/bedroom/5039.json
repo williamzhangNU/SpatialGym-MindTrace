@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5039",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5039/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and logically placed; architectural structure is coherent.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark, and the floor has a very busy, high-contrast repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with a rounded corner and angled wall adds moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and walls are consistently enclosed, no floating elements."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "Extremely dark walls and floor, combined with busy floor pattern, severely hinder visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of objects for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though a sink on a table in a bedroom is somewhat unconventional."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A bedroom scene with unusual dark aesthetics and a non-rectangular layout, offering moderate navigability despite visual clarity issues.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

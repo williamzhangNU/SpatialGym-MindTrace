@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5216",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5216/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic object (plunger) on a shelf; chaotic, unorganized collection of items.",
+  "color_pass": false,
+  "color_reason": "Very busy, high-contrast purple/brown wall pattern creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room provides good spatial complexity with turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural structure is coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very busy wall pattern and active floor pattern reduce overall clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Generally sparse in main area with a few cluttered zones."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The 'plunger' and disorganized floor items are not realistic for a living room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area provides ample space for navigation and turns."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped room with largely open space, but marred by visually distracting patterns and semantically implausible object placement.",
+  "avg_score_higher": 5.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

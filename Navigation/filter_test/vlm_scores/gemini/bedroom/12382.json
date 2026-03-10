@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12382",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12382/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows and shoes are floating, and some objects show minor intersections.",
+  "color_pass": false,
+  "color_reason": "Busy, high-contrast repeating patterns on accent wall and rug create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with varied furniture arrangement creating internal pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed, coherent, and all architectural structures are consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy and high-contrast patterns on accent wall and rug reduce visual parseability."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Contains many furniture pieces including two beds, making the space quite full."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Pillows and shoes are floating, and some objects show minor intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Adequate continuous walkable floor area with sufficient turning space."
+    }
+  },
+  "overall_comment": "A functionally laid-out bedroom with dense object placement, but suffers from visually distracting patterns and several floating objects.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 7
+  }
+}

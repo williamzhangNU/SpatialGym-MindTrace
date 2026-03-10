@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12331",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12331/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects intersect each other, and the TV is embedded in the wall.",
+  "color_pass": false,
+  "color_reason": "Floors and walls feature high-contrast, busy patterns and very dark colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural features or turns."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Walls are consistent, but the embedded TV and strange window cutout reduce realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark walls and a busy, high-contrast floor pattern reduce overall readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Appropriate amount of furniture and decorations for a bedroom setting."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Numerous objects intersect each other, and the TV is unrealistically embedded in the wall."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "A large central rug provides clear traversable space with sufficient room around furniture."
+    }
+  },
+  "overall_comment": "This bedroom scene features a decent layout and traversability but is significantly impacted by object intersection issues and a challenging color scheme.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

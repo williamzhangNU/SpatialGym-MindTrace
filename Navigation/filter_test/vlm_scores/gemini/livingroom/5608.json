@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5608",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5608/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Accent wall has very dark, high-contrast repeating patterns, creating strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an alcove provides good moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and coherent, despite some unusual window treatments."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The dark, highly patterned accent wall significantly reduces visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced number of objects for the living room space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly well-placed and grounded, with plausible functional arrangements."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable area and turning space for an agent."
+    }
+  },
+  "overall_comment": "This L-shaped living room offers good structural complexity and traversability, but its busy accent wall hinders visual clarity.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

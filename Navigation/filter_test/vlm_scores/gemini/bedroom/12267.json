@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12267",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12267/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible, with no floating or intersecting elements.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate with simple patterns, suitable for navigation.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with a distinct alcove and strategic object placement provides good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent and enclosed, and architectural structures are physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast allow for easy parsing of the scene layout and objects."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic number of objects are present, making the space feel furnished but not cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically positioned, though a toilet within the main bedroom area is unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear pathways around furniture provide ample traversable space."
+    }
+  },
+  "overall_comment": "A well-structured bedroom scene with good visual clarity and ample traversable space, though the inclusion of a toilet in the main room is unconventional.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

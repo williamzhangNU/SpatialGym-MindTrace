@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12099",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12099/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkered pattern on the floor creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with a prominent divider creates distinct areas and turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and the L-shape architecture is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark wall and busy checkered floor pattern diminish overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects creates a realistic and balanced density."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most furniture is logically arranged, but some chairs are very close and the divider is stark."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space, though the dining area around the table is somewhat tight."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped dining and entry area with a distinct visual style, but the floor pattern impacts visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

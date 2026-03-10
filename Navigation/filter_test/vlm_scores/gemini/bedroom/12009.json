@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12009",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12009/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floating wall decor, impossible bedding crumpling, and architectural inconsistencies like windowless frames.",
+  "color_pass": false,
+  "color_reason": "High-contrast yellow and black checkerboard floor pattern is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Angled wall and partial dividers create a moderately complex layout."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Unrealistic window-like elements without windows and odd tall partition are present."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Busy, high-contrast floor pattern hinders overall visual parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered for a shared bedroom."
+    },
+    "object_plausibility": {
+      "score": 4,
+      "reason": "Bedding appears unnaturally crumpled, and some wall items float or are poorly justified."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open floor area and clear paths around furniture allow for easy navigation."
+    }
+  },
+  "overall_comment": "This bedroom scene presents a decent layout but suffers from unrealistic object details, architectural oddities, and a visually distracting floor pattern.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12358",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12358/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Curtains/blinds are present on a wall without any visible window; bed frame design is highly unusual.",
+  "color_pass": false,
+  "color_reason": "Floor is extremely dark with a high-contrast, busy pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Basic rectangular room; furniture and a structured panel on one wall add minor complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Window treatments on a wall without a window and the unusual bed frame design are implausible."
+    },
+    "visual_clarity": {
+      "score": 3,
+      "reason": "The dark, busy floor texture significantly hinders visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic and balanced amount of furniture and objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are mostly logically placed, but a bedside table intersects the wall and bed frame is odd."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space are available around the furniture."
+    }
+  },
+  "overall_comment": "This bedroom scene has a simple layout and adequate traversable space but is severely hampered by an extremely dark and noisy floor texture and architectural inconsistencies.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12329",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12329/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Floor lamps are unrealistically embedded in other furniture.",
+  "color_pass": false,
+  "color_reason": "Dark, high-contrast patterns on wall and floor are visually heavy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 4,
+      "reason": "Simple rectangular room; furniture provides moderate path complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Room geometry is a standard, coherent, and physically consistent box."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Busy patterns on one wall and floor reduce overall visual clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of furniture and decorative items, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Floor lamps are unrealistically intersecting with other furniture pieces."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space provides clear and continuous navigation paths."
+    }
+  },
+  "overall_comment": "This bedroom offers good traversable space but has issues with embedded objects and busy patterns.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 4,
+    "object_density": 5
+  }
+}

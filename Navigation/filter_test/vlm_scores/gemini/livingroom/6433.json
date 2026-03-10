@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6433",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6433/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Some furniture appears slightly floating, and architectural elements like 'windows' are unconvincing bright rectangles.",
+  "color_pass": false,
+  "color_reason": "Walls are very dark and visually heavy, and the floor features a high-contrast checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The L-shaped layout with an adjacent smaller room offers good spatial and navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 6,
+      "reason": "Overall room layout is coherent, but the unrealistic 'windows' and some floating objects reduce realism."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Dark walls and a busy, high-contrast floor pattern make the scene perceptually difficult to parse."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a balanced number of objects, avoiding both extreme sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Most large objects are logically placed within their functional areas, but minor items exhibit floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The layout provides continuous walkable areas and sufficient turning space for an agent to navigate."
+    }
+  },
+  "overall_comment": "This L-shaped apartment scene with distinct living, sleeping, and bathroom zones offers good navigational complexity but is hampered by dark aesthetics and minor physical inconsistencies.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

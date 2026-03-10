@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12015",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12015/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows are floating above the bed and a small stool is floating near the wall.",
+  "color_pass": false,
+  "color_reason": "Floor features a very busy, high-contrast repeating diamond pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "The room has a slightly irregular L-shape with an alcove, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "The room's architectural structure appears coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast floor pattern significantly detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene contains a realistic and balanced number of objects for a bedroom."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Multiple objects, notably pillows and a small stool, are clearly floating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "The room offers ample continuous floor space and adequate turning room for navigation."
+    }
+  },
+  "overall_comment": "A bedroom scene with good traversable space and structural integrity, but severely impacted by floating objects and a visually noisy floor.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

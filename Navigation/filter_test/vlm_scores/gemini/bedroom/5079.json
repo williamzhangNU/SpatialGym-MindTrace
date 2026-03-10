@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5079",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5079/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Room geometry and object placements are generally physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor is visually distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room geometry with furniture placement creates moderate spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Overall L-shaped room structure is coherent, with clearly defined walls."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast checkerboard floor and busy wall textures reduce overall clarity."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Appropriate number of furniture items for a bedroom, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though some textures and minor intersections reduce realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "This is an L-shaped bedroom with a distracting high-contrast floor pattern but otherwise good traversable space.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

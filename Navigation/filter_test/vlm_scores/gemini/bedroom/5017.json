@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5017",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5017/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "White rug clips into the patterned floor, and the purple table's legs intersect the floor.",
+  "color_pass": false,
+  "color_reason": "Floor features a dark, high-contrast, busy repeating pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Room has a generally simple rectangular shape but furniture placement creates distinct zones."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Architectural elements are sound, but the clipping of floor coverings and furniture lowers overall structural realism."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "The busy, high-contrast floor texture significantly degrades visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic and balanced number of objects for a typical bedroom."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are logically placed, but the rug and table leg clipping issues reduce realism."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for easy navigation."
+    }
+  },
+  "overall_comment": "A well-furnished bedroom with good navigability, but visually hampered by a busy floor texture and minor object clipping.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

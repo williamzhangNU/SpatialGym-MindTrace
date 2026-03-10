@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12017",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12017/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Visible debug navigation mesh on the floor makes the scene visually unsuitable.",
+  "color_pass": true,
+  "color_reason": "Plain white walls and floor provide moderate brightness and simple materials.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Highly irregular and winding geometry with multiple distinct zones and turns."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are coherent and physically consistent, forming a plausible structure."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Good lighting and contrast, but the debug line on the floor significantly detracts from scene clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Balanced object placement, providing visual interest without excessive clutter."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Objects are not consistent with a 'diningroom' scene, lacking appropriate dining furniture."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample and varied walkable floor area with sufficient turning space in most sections."
+    }
+  },
+  "overall_comment": "A structurally complex scene with good traversable space, but visually unsuitable due to a debug overlay and objects inconsistent with a dining room.",
+  "avg_score_higher": 6.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

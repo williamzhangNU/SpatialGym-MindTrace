@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6016",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6016/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure is physically coherent; objects are realistically placed without floating or intersections.",
+  "color_pass": false,
+  "color_reason": "Main living room floor is very dark and visually heavy, potentially hindering perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an angled wall and separate bathroom adds meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is consistent and walls are coherent, despite an unconventional layout."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, patterned main floor reduces visual distinction and parsing, though lighting is fair."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a realistic amount of furniture without feeling too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and physically grounded within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Good open pathways exist around furniture, allowing for varied navigation."
+    }
+  },
+  "overall_comment": "A uniquely shaped living room with moderate object density and good traversable space, but features a very dark floor.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

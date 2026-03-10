@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5646",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5646/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Several objects intersect walls or other furniture, and a large central pillar is uncharacteristic for a living room.",
+  "color_pass": true,
+  "color_reason": "Muted colors and simple textures on floors and walls provide good visual clarity.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with an internal pillar provides good spatial complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "The large central pillar is an architectural anomaly, and external elements appear to float."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate contrast ensure objects and layout are easily distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "The scene has a balanced amount of furniture, neither too sparse nor too cluttered."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "The central pillar is highly unrealistic, and several small objects intersect walls or other furniture."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "The large central pillar obstructs the main floor area, but sufficient space remains for navigation."
+    }
+  },
+  "overall_comment": "This living room scene features an interesting layout and good visual clarity, but its architectural and object placement plausibility is significantly hampered by an unrealistic central pillar and intersecting objects.",
+  "avg_score_higher": 5.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12108",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12108/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Pillows float above bed and books intersect a shelf.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy checkerboard pattern on the floor.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Rectangular room with furniture arrangement creating distinct zones and moderate navigation paths."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, floor, and room geometry are coherent and physically consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "High-contrast, busy checkerboard floor texture significantly reduces overall visual readability."
+    },
+    "object_density": {
+      "score": 7,
+      "reason": "Room contains many large furniture pieces, making it quite full and leaning towards cluttered."
+    },
+    "object_plausibility": {
+      "score": 2,
+      "reason": "Prominent floating pillows and intersecting books demonstrate significant physical inconsistencies."
+    },
+    "traversable_space": {
+      "score": 6,
+      "reason": "Walkable paths are available but are somewhat narrow in places, especially between the beds."
+    }
+  },
+  "overall_comment": "This bedroom scene contains two beds and various furniture, but suffers from significant object placement issues and a visually distracting floor pattern.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 7
+  }
+}

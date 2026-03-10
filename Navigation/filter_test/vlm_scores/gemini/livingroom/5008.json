@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5008",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5008/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Coherent architecture and realistic object placement.",
+  "color_pass": false,
+  "color_reason": "High-contrast, pixelated pattern on archway creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular L-shaped layout with distinct areas and a prominent archway."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent room structure with all architectural elements physically grounded."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Generally good lighting and clear objects, but the archway pattern is visually noisy."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced amount of furniture and decor, neither too sparse nor crowded."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central floor area with clear pathways for good navigability."
+    }
+  },
+  "overall_comment": "A living room scene with an irregular layout and balanced object density, but a busy patterned archway reduces visual clarity.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

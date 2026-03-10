@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6429",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6429/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement appear physically plausible and coherent.",
+  "color_pass": true,
+  "color_reason": "Main walls are moderate, floor is dark but not black, one busy wall pattern does not hinder layout perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Multiple distinct zones and an L-shaped main area provide meaningful navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, no floating elements or obvious architectural inconsistencies observed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, distinct object boundaries, and clear spatial organization, despite a busy wall texture."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects for a living space, neither too sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are correctly placed on surfaces, no floating, and arranged logically for the room's function."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space allows for continuous movement and turning throughout the distinct room areas."
+    }
+  },
+  "overall_comment": "A multi-zone livingroom with plausible structure and object placement, offering good visual clarity and traversable paths.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

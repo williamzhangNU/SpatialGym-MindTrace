@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5005",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5005/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are grounded and architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "Dark, busy patterned rug and dark floor sections, not moderate brightness or simple materials.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with distinct zones offers meaningful complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and overall architecture is physically consistent."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting, clear object boundaries, and perceivable layout."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of objects, avoiding both sparseness and clutter."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically positioned and well-grounded; no intersections."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable area with sufficient turning space."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped studio with plausible object placement but some visually heavy floor elements.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

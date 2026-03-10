@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6012",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6012/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "No floating or intersecting objects, walls are coherent.",
+  "color_pass": false,
+  "color_reason": "Highly saturated and busy patterned wall creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Non-rectangular shape with alcoves and an angled wall section."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent and structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Busy patterned wall detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of objects provides a realistic, balanced feel."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "TV placement seems illogical relative to main seating."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open floor area allows for easy navigation."
+    }
+  },
+  "overall_comment": "A living room with good traversable space and structural complexity, but features a visually distracting wall pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

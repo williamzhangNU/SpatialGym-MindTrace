@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/8013",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/8013/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architecture is consistent.",
+  "color_pass": false,
+  "color_reason": "High-contrast hexagonal pattern on the floor is visually busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with angled walls and internal objects."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent wall structure with no floating architectural elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Visually busy and high-contrast floor pattern reduces readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for the room size."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are physically consistent and mostly logically placed, though the central object is unique."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear paths around furniture."
+    }
+  },
+  "overall_comment": "An irregularly shaped living room with moderate object density and good navigability, but a very busy floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

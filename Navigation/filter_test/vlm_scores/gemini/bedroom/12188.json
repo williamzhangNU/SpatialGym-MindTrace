@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12188",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12188/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and the room structure is coherent.",
+  "color_pass": true,
+  "color_reason": "Walls and floor have moderate brightness and simple, unobtrusive textures.",
+  "scores": {
+    "structural_complexity": {
+      "score": 5,
+      "reason": "Basic rectangular room with no complex alcoves or turns."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are complete, and architectural elements are coherent and realistic."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and clear object separation make the scene easily parsable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A realistic amount of furniture without feeling sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically placed and physically consistent within the bedroom setting."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Clear pathways exist around the bed and between furniture for easy movement."
+    }
+  },
+  "overall_comment": "This is a well-furnished and plausible bedroom scene with good navigability.",
+  "avg_score_higher": 8.5,
+  "difficulty": {
+    "structural_complexity": 5,
+    "object_density": 5
+  }
+}

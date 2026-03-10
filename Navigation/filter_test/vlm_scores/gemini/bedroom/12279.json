@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12279",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12279/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Severe distortion and intersection of soft furnishings (bed covers, floor items).",
+  "color_pass": false,
+  "color_reason": "The main floor is solid black and visually very dark.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with no complex architectural features."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room architecture is coherent with no structural inconsistencies."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Very dark floor and distorted objects reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, neither too sparse nor excessively cluttered."
+    },
+    "object_plausibility": {
+      "score": 1,
+      "reason": "Objects are severely distorted, highly intersecting, and some are semantically misplaced (toilet)."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient open floor area allows for general movement and turning."
+    }
+  },
+  "overall_comment": "This scene presents a basic bedroom layout but suffers from severe object distortions, an unusual black floor, and an out-of-place toilet.",
+  "avg_score_higher": 5.0,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

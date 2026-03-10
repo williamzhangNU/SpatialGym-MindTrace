@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12019",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12019/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually noisy and distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Simple rectangular room with minimal architectural features beyond an open doorway."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and the room structure is standard and realistic."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "The high-contrast checkerboard floor creates significant visual noise, hindering parsing."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced number of objects for a dining room."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically positioned and physically consistent within the dining room context."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths around furniture allow for good navigability."
+    }
+  },
+  "overall_comment": "A well-arranged dining room with good navigability, but visually hindered by a high-contrast floor pattern.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 5
+  }
+}

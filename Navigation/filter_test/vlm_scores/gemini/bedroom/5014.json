@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5014",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5014/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically coherent.",
+  "color_pass": false,
+  "color_reason": "Floor features a busy, high-contrast repeating pattern causing visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an angled wall and small nooks provides good spatial variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are consistent and coherent, though the room shape is somewhat unconventional."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "The busy, high-contrast floor pattern reduces overall visual clarity despite adequate lighting."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A reasonable number of furnishings provides a balanced sense of space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are mostly logically placed, though some items like the bed and rug have unusual designs."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for good traversability around furniture."
+    }
+  },
+  "overall_comment": "An L-shaped bedroom with moderate structural complexity and object density, but hindered by a visually noisy floor pattern.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

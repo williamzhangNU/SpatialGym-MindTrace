@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7414",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7414/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Main room structure and internal object placement are realistic.",
+  "color_pass": false,
+  "color_reason": "Floor and accent wall are dark, busy, and highly patterned.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped partition and alcove create moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Main room walls are coherent and structurally sound."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark, busy floor and patterned wall reduce perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced number of objects, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed and semantically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area for easy navigation."
+    }
+  },
+  "overall_comment": "A living room with a moderately complex layout, but visually challenging due to dark, busy textures.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

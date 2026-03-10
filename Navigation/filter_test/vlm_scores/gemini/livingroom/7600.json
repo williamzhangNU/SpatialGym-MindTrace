@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7600",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7600/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Architectural elements (doors/windows) are detached and the room lacks realistic enclosed exterior walls.",
+  "color_pass": true,
+  "color_reason": "Moderate colors and subtle textures on walls and floor, no high contrast patterns.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shape with internal partition and curved wall provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 3,
+      "reason": "Architectural elements are detached, and the room lacks a realistic enclosed structure."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Lighting is balanced, and object boundaries are well-defined."
+    },
+    "object_density": {
+      "score": 3,
+      "reason": "Very sparse; the main living area has few objects."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Few objects are present, but their placement is logical and physically consistent."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous floor area and turning space are available."
+    }
+  },
+  "overall_comment": "A spacious L-shaped living room with clear visual presentation, but suffers from significant architectural implausibilities and sparse object density.",
+  "avg_score_higher": 6.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 3
+  }
+}

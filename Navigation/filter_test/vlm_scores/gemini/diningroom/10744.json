@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10744",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10744/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects are supported, and architectural structures are consistent.",
+  "color_pass": false,
+  "color_reason": "Significant portions of walls are excessively dark/black, hindering visual perception.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple distinct zones and alcoves offers good complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is coherent with no obvious structural inconsistencies or floating elements."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Extensive very dark wall sections significantly hinder visual parsing and object distinction."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "A good number of furniture items and decorations without feeling overly dense or sparse."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are consistently placed and physically supported, despite some semantic mismatch for a dining room."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Wide paths around the central table and along walls provide good traversability."
+    }
+  },
+  "overall_comment": "A structurally complex scene with generally plausible object placement, but significantly hampered by extremely dark wall sections impacting visual clarity for navigation.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

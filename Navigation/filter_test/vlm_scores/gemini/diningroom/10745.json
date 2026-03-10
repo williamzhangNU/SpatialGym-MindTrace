@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10745",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10745/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor features a high-contrast black and white checkerboard pattern.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Basic rectangular room with a single doorway and functional furniture arrangement."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are coherent, and architectural elements are consistent with realism."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting, but the high-contrast floor pattern adds visual noise."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic number of furniture pieces and a few decorative items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "All furniture and objects are logically placed and physically consistent within the scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Sufficient open floor area and adequate space around furniture for agent movement."
+    }
+  },
+  "overall_comment": "A well-structured dining room scene with a plausible layout and objects, though the high-contrast floor pattern is visually distracting.",
+  "avg_score_higher": 8.0,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

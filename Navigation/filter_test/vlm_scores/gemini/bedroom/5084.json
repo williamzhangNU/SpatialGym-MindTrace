@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5084",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5084/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All objects and architectural elements are physically supported and logically placed.",
+  "color_pass": true,
+  "color_reason": "Floor and wall colors are moderate in brightness; textures are not overly distracting.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with furniture creating distinct zones and occlusions, offering moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Architectural elements are consistent and coherent, with no floating structures or impossible geometry."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Objects are distinguishable, but strong shadows and saturated floor color slightly reduce overall clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Well-furnished but not overly cluttered, providing a realistic and balanced object density."
+    },
+    "object_plausibility": {
+      "score": 9,
+      "reason": "Objects are logically positioned and physically consistent for a bedroom scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable floor area and turning space, with clear paths around furniture."
+    }
+  },
+  "overall_comment": "This bedroom scene offers a clear layout and good traversable space, despite its somewhat unconventional color palette.",
+  "avg_score_higher": 8.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

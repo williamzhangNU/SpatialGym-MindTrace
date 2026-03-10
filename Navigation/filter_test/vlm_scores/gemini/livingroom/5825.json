@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5825",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5825/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Missing wall/floor section in one corner and floating extraneous objects are present.",
+  "color_pass": false,
+  "color_reason": "The floor is very dark and visually heavy, combined with somewhat saturated wall colors.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Unique curved wall and asymmetrical layout provide good complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Missing wall segment and floating elements significantly detract from realism."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark floor and somewhat busy textures reduce clarity, but objects are mostly distinguishable."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "A balanced number of objects, neither sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Main furniture is logically placed, but some objects are slightly embedded or have odd interactions with walls."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space for easy navigation, good turning radius around the table."
+    }
+  },
+  "overall_comment": "The scene features an interesting layout but is marred by significant structural inconsistencies and challenging color choices.",
+  "avg_score_higher": 6.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

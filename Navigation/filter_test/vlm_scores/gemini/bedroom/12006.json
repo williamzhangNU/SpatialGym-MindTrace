@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12006",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12006/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "All architectural elements and objects are physically plausible and supported.",
+  "color_pass": false,
+  "color_reason": "The floor/carpet is extremely dark, making visual parsing difficult.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Rectangular room with two beds and furniture creates distinct pathways and occlusions."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, floor, ceiling, and door are all consistently defined."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "Dark floor significantly reduces contrast and makes object boundaries hard to discern."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Adequately furnished with two beds and associated furniture, neither sparse nor cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically positioned and physically consistent within the bedroom setting."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Sufficient clear floor space and turning room around furniture, despite the dark floor."
+    }
+  },
+  "overall_comment": "A plausibly furnished twin bedroom, but the extremely dark floor detracts from visual clarity and navigation suitability.",
+  "avg_score_higher": 7.0,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

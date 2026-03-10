@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6020",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6020/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Very busy, high-contrast patterned wall creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with an internal partition creates good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architectural elements are consistent and walls are coherent."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast, busy pattern on a prominent wall reduces visual readability."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "The scene is quite sparse with minimal furniture for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are physically consistent, but the 'livingroom' semantic is very minimal."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Mostly clear floor area with ample turning space for navigation."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped room with good traversable space but a visually distracting patterned wall.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

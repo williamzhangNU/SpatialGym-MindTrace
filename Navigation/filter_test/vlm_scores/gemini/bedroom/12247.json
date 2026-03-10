@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12247",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12247/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast, busy patterned wall creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with a curved wall provides good layout variation."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Architecture is consistent and structurally sound, despite its unusual shape."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Highly patterned and contrasting wall significantly reduces visual parseability."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Room is somewhat sparse, but not empty, for a bedroom scene."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is logically positioned and physically consistent within the room."
+    },
+    "traversable_space": {
+      "score": 9,
+      "reason": "Ample open floor space and minimal obstructions allow for easy navigation."
+    }
+  },
+  "overall_comment": "An unusually shaped bedroom with good traversable space, but visual clarity is impaired by a busy patterned wall.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}

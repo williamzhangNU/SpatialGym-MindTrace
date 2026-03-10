@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/5238",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/5238/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically coherent and plausible.",
+  "color_pass": false,
+  "color_reason": "Walls are extremely dark with a high-contrast repeating pattern, and the rug is overly busy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple turns and an alcove provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Room geometry is coherent and architecturally plausible for a living room."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Dark, patterned walls and a very busy rug reduce overall perceptual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Realistic and balanced amount of furniture and decorations for a living room."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed and grounded, but some arrangements feel slightly generic."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear pathways for an agent to navigate."
+    }
+  },
+  "overall_comment": "A moderately complex L-shaped living room with decent object density, but its dark, patterned walls and busy rug reduce visual clarity.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

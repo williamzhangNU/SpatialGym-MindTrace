@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/5082",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/5082/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Busy, dark brick wall textures create strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with an alcove and a main corridor area."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls are coherent, and room geometry is architecturally sound."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "Harsh shadows and busy, dark wall textures reduce overall readability."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Good balance of furniture for a bedroom, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Objects are logically placed, though some individual models show minor glitches."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor area and clear pathways allow for good traversability."
+    }
+  },
+  "overall_comment": "A bedroom scene with a good structural layout and object density, though visual clarity is somewhat hampered by busy wall textures and harsh lighting.",
+  "avg_score_higher": 7.25,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 6
+  }
+}

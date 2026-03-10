@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12005",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12005/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placements are physically and semantically plausible, with only minor clipping.",
+  "color_pass": false,
+  "color_reason": "Floor has an extremely busy, high-contrast repeating pattern that creates strong visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped room with significant alcoves and furniture creating distinct sub-spaces."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "Walls are closed, coherent, and architectural elements are structurally consistent."
+    },
+    "visual_clarity": {
+      "score": 4,
+      "reason": "Extremely busy and high-contrast floor pattern hinders visual parsing and object boundary distinction."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Moderate number of essential bedroom furniture and decorative items, not too sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Generally logical placement, but minor object clipping and an unusual open-plan toilet/sink."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample clear floor space around furniture allows for easy and continuous navigation."
+    }
+  },
+  "overall_comment": "This L-shaped bedroom scene features moderate furnishing but its extremely busy and high-contrast floor significantly impacts visual clarity.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "bedroom",
+  "room_topology": "single-room",
+  "scene_id": "bedroom/12245",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/bedroom/12245/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard pattern on the floor creates significant visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 3,
+      "reason": "Basic rectangular room with minimal architectural features or alcoves."
+    },
+    "structural_plausibility": {
+      "score": 7,
+      "reason": "Walls are coherent, but some wall hangings are ambiguous regarding windows."
+    },
+    "visual_clarity": {
+      "score": 5,
+      "reason": "High-contrast checkerboard floor pattern reduces overall visual clarity."
+    },
+    "object_density": {
+      "score": 6,
+      "reason": "Two beds and multiple furniture items create a moderately dense scene."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Objects are logically placed and physically consistent for a bedroom."
+    },
+    "traversable_space": {
+      "score": 7,
+      "reason": "Ample space to move around furniture, though some paths are somewhat narrow."
+    }
+  },
+  "overall_comment": "A rectangular bedroom scene with two beds and several furniture items, but the busy checkerboard floor pattern is a significant visual detractor.",
+  "avg_score_higher": 6.75,
+  "difficulty": {
+    "structural_complexity": 3,
+    "object_density": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/6403",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/6403/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically plausible.",
+  "color_pass": true,
+  "color_reason": "Colors and materials are moderate and do not create visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shaped layout with multiple openings and an alcove provides moderate complexity."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Walls, doors, and windows are consistently and plausibly placed."
+    },
+    "visual_clarity": {
+      "score": 8,
+      "reason": "Good lighting and moderate colors make the layout and objects easy to distinguish."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Contains a reasonable number of objects without being overly sparse or cluttered."
+    },
+    "object_plausibility": {
+      "score": 6,
+      "reason": "Objects are physically consistent but the presence of a bed is atypical for a livingroom scene."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample open floor space and clear paths provide good navigability."
+    }
+  },
+  "overall_comment": "A moderately complex studio-like scene with good visual clarity and traversability, though object arrangement is atypical for a livingroom.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/12095",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/12095/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically consistent and logical.",
+  "color_pass": false,
+  "color_reason": "Floor has a very busy and highly detailed brick texture, creating visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 6,
+      "reason": "Standard rectangular room with a central obstruction and clear perimeter pathways."
+    },
+    "structural_plausibility": {
+      "score": 9,
+      "reason": "All architectural elements like walls, doorway, and window are realistic and coherent."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting and object distinction, but the detailed floor texture adds some visual busyness."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Balanced object density, providing a functional yet not overly cluttered space."
+    },
+    "object_plausibility": {
+      "score": 7,
+      "reason": "Most objects are logically placed, though a robot vacuum on the main table is slightly unusual."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Ample continuous walkable area around the central table, with good turning space."
+    }
+  },
+  "overall_comment": "A well-lit and structurally plausible dining room scene with realistic object density but a visually busy floor texture.",
+  "avg_score_higher": 7.75,
+  "difficulty": {
+    "structural_complexity": 6,
+    "object_density": 5
+  }
+}

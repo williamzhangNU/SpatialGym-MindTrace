@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "livingroom",
+  "room_topology": "single-room",
+  "scene_id": "livingroom/7216",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/livingroom/7216/composed_scene.usd",
+  "plausibility_pass": true,
+  "plausibility_reason": "Scene structure and object placement are physically and semantically plausible.",
+  "color_pass": false,
+  "color_reason": "Floor has a busy, high-contrast hexagonal pattern that creates visual noise.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "Irregular room shape with angled walls and multiple door openings."
+    },
+    "structural_plausibility": {
+      "score": 8,
+      "reason": "Coherent, continuous walls with realistic door openings and no floating elements."
+    },
+    "visual_clarity": {
+      "score": 6,
+      "reason": "High-contrast, busy hexagonal floor pattern detracts from overall visual readability."
+    },
+    "object_density": {
+      "score": 5,
+      "reason": "Good balance of furniture, neither too sparse nor overly cluttered."
+    },
+    "object_plausibility": {
+      "score": 8,
+      "reason": "Furniture is arranged logically and appropriately for a living room setup."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Large open central area and clear paths around furniture provide good navigability."
+    }
+  },
+  "overall_comment": "An angular living room with plausibly placed furniture, offering good navigation space, but featuring a visually busy floor.",
+  "avg_score_higher": 7.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 5
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "dataset": "internscenes-gen",
+  "room_type": "diningroom",
+  "room_topology": "single-room",
+  "scene_id": "diningroom/10680",
+  "usd_path": "/home/user/jingwen/Data/scene_assets/InternScenes/InternScenes_Gen/Converted/diningroom/10680/composed_scene.usd",
+  "plausibility_pass": false,
+  "plausibility_reason": "Unrealistic jagged doorway geometry and semantic inconsistency with scene type.",
+  "color_pass": false,
+  "color_reason": "High-contrast checkerboard floor pattern is visually noisy.",
+  "scores": {
+    "structural_complexity": {
+      "score": 7,
+      "reason": "L-shape and hallway extension offer good navigational complexity."
+    },
+    "structural_plausibility": {
+      "score": 4,
+      "reason": "Highly unrealistic jagged doorway geometry is present."
+    },
+    "visual_clarity": {
+      "score": 7,
+      "reason": "Good lighting but checkerboard floor and grainy wall textures reduce clarity."
+    },
+    "object_density": {
+      "score": 4,
+      "reason": "Sparse in the hallway section, moderate around the desk."
+    },
+    "object_plausibility": {
+      "score": 3,
+      "reason": "Contains office furniture, not dining room items, despite scene label."
+    },
+    "traversable_space": {
+      "score": 8,
+      "reason": "Generally open paths with adequate turning space."
+    }
+  },
+  "overall_comment": "The scene has an interesting layout but is hindered by an unrealistic doorway, distracting floor pattern, and a semantic mismatch.",
+  "avg_score_higher": 5.5,
+  "difficulty": {
+    "structural_complexity": 7,
+    "object_density": 4
+  }
+}
