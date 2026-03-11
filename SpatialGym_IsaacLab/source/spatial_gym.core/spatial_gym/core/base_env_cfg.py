@@ -31,11 +31,12 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
 
     # Simulation defaults
     decimation = 1
-    episode_length_s = 10.0
     sim: SimulationCfg = SimulationCfg(dt=1 / 60, render_interval=1)
     scene: InteractiveSceneCfg = InteractiveSceneCfg(num_envs=1, env_spacing=4.0, replicate_physics=True)
 
     def __post_init__(self) -> None:
-        """Derive num_envs from K × B."""
+        """Derive num_envs from K × B, and episode_length_s from max_episode_steps."""
         self.scene.num_envs = self.num_variations * self.num_repeats
+        # Derive episode_length_s so DirectRLEnv computes max_episode_length correctly
+        self.episode_length_s = self.max_episode_steps * self.decimation * self.sim.dt
         super().__post_init__()

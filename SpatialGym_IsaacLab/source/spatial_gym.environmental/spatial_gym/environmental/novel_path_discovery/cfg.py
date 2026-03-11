@@ -1,4 +1,4 @@
-"""NovelPathDiscovery task — EnvCfg and WrapperCfg."""
+"""NovelPathDiscovery task — EnvCfg and VLMEnvWrapperCfg."""
 
 from __future__ import annotations
 
@@ -11,7 +11,11 @@ from spatial_gym.core import BaseSpatialEnvCfg, WrapperCfg
 
 @configclass
 class NovelPathDiscoveryEnvCfg(BaseSpatialEnvCfg):
-    """Configuration for the Novel Path Discovery environment."""
+    """Configuration for the Novel Path Discovery environment.
+
+    Task-specific fields extend BaseSpatialEnvCfg.
+    Scene assets should be declared as InteractiveSceneCfg fields.
+    """
 
     # Spaces
     action_space = 4  # discrete: forward, back, left, right
@@ -24,8 +28,8 @@ class NovelPathDiscoveryEnvCfg(BaseSpatialEnvCfg):
 
 
 @dataclass
-class NovelPathDiscoveryWrapperCfg(WrapperCfg):
-    """Wrapper configuration for Novel Path Discovery task."""
+class NovelPathDiscoveryVLMEnvWrapperCfg(WrapperCfg):
+    """VLM env wrapper configuration for Novel Path Discovery task."""
 
     action_set: list[str] = field(default_factory=lambda: ["forward", "backward", "left", "right"])
     system_prompt_template: str = (

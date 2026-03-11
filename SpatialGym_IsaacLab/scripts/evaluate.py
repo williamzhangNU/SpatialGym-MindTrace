@@ -53,18 +53,18 @@ def main() -> None:
         unwrapped.cfg.num_variations = args_cli.num_variations
         unwrapped.cfg.num_repeats = args_cli.num_repeats
 
-    # Wrapper (factory pattern — no task-specific imports needed)
-    wrapper = unwrapped.create_wrapper()
+    # Env wrapper (factory pattern — no task-specific imports needed)
+    env_wrapper = unwrapped.create_wrapper()
 
     # Agent
     if args_cli.agent == "random":
-        agent = RandomProxyAgent(RandomAgentCfg(), wrapper)
+        agent = RandomProxyAgent(RandomAgentCfg(), env_wrapper)
     else:
         agent = APIAgent(APIAgentCfg(base_url=args_cli.api_base_url, model=args_cli.api_model))
 
     # Orchestrator
     orch_cfg = OrchestratorCfg(mode="eval", max_turns=args_cli.max_turns)
-    orchestrator = MultiTurnOrchestrator(orch_cfg, wrapper, agent)
+    orchestrator = MultiTurnOrchestrator(orch_cfg, env_wrapper, agent)
 
     # Run
     results = orchestrator.run()

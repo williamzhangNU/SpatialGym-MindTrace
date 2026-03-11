@@ -2,39 +2,42 @@
 
 ## Project
 
-SpatialGym — Isaac Lab extension for VLM spatial reasoning benchmark + GRPO training. Direct workflow only.
+SpatialGym — Isaac Lab extension for VLM spatial reasoning benchmark + GRPO training. Direct workflow only (not Manager-based).
 
 ## Architecture
 
 Three extensions: `spatial_gym.core` (base env, wrapper, orchestrator, agents, metrics), `spatial_gym.figural` (tabletop tasks), `spatial_gym.environmental` (navigation tasks). Dependencies: figural → core, environmental → core, never cross.
 
-Each task = 3 files: `__init__.py` (gym register), `cfg.py` (EnvCfg + WrapperCfg), `env.py` (Env + TaskWrapper).
+Each task = 3 files: `__init__.py` (gym register), `cfg.py` (EnvCfg + WrapperCfg), `env.py` (Env + VLMEnvWrapper).
 
-## Rules
+## Code Standards
 
-- Use `@configclass` for env configs, plain `@dataclass` for wrapper/agent/orchestrator configs
-- Type annotations on every function signature — no `Any` unless unavoidable
-- Google-style docstrings; one-liner for trivial methods, full for public API
-- All envs inherit `DirectRLEnv` via `BaseSpatialEnv` — no Manager-based workflow
-- Env handles only tensors; text↔tensor mapping lives in wrapper
-- Config boundaries are strict: EnvCfg, WrapperCfg, AgentCfg, OrchestratorCfg never nest
+- **Simple, short, clear, concise** — minimize code; modular over monolithic; no redundant or unnecessary code
+- **All config/data structures are dataclasses** — `@configclass` for env configs, `@dataclass` for wrapper/agent/orchestrator configs
+- **Type annotations on every function signature** — no `Any` unless truly unavoidable
+- **Docstrings**: Google style, one-liner for trivial methods, full for public API
+- **No Manager-based workflow** — all envs inherit `DirectRLEnv` via `BaseSpatialEnv`
+- **No VLM logic inside env** — env handles only tensors (obs dict may contain `"image"` tensor from camera); text↔tensor mapping lives in env wrapper
+- **Config boundaries are strict**: EnvCfg, WrapperCfg, AgentCfg, OrchestratorCfg are independent; never nest one inside another
 
 ## Naming
 
-- `{Task}Env(BaseSpatialEnv)`, `{Task}EnvCfg(BaseSpatialEnvCfg)`
-- `{Task}Wrapper(BaseVLMWrapper)`, `{Task}WrapperCfg(WrapperCfg)`
+- Env class: `{Task}Env(BaseSpatialEnv)` — e.g. `MentalRotationEnv`
+- Env config: `{Task}EnvCfg(BaseSpatialEnvCfg)`
+- Wrapper: `{Task}VLMEnvWrapper(BaseVLMEnvWrapper)`
+- Wrapper config: `{Task}VLMEnvWrapperCfg(WrapperCfg)`
 - Gym ID: `"SpatialGym-{TaskName}-v0"`
 
-## Parallelism
+## K×B Parallelism
 
-`num_envs = K × B` (variations × repeats). `_variation_ids = env_id // B`. All assets declared before `sim.reset()`.
+`num_envs = num_variations (K) × num_repeats (B)`. Variation assignment: `_variation_ids = env_id // B`. Set in `BaseSpatialEnvCfg.__post_init__`. All assets declared before `sim.reset()`.
 
 ## Key Patterns
 
-- **Wrapper factory**: env exposes `create_wrapper() → BaseVLMWrapper` — entry scripts need zero task-specific imports
-- **Agent protocol**: `VLMAgent.act(conversations) → list[str]` — stateless, orchestrator maintains history
-- **Conversation**: `list[Message]` → `{role, content: list[{type, text?, image?}]}`
-- **Entry scripts**: `AppLauncher` must init before any `omni.*` imports
+- **Wrapper factory**: each env exposes `create_wrapper() → BaseVLMEnvWrapper` so entry scripts need zero task-specific imports
+- **Agent protocol**: `VLMAgent.act(conversations: list[Conversation]) → list[str]` — stateless, conversation history maintained by orchestrator
+- **Conversation**: `list[Message]`, where `Message = {role, content: list[MessageContent]}`, `MessageContent = {type: "text"|"image", text?, image?}`
+- **Entry scripts**: `argparse + AppLauncher` — AppLauncher must init before any `omni.*` imports
 
 ## Coding Preferences
 
@@ -44,37 +47,44 @@ Each task = 3 files: `__init__.py` (gym register), `cfg.py` (EnvCfg + WrapperCfg
 - Prim paths: absolute (`/World/...`) for shared prims; `{ENV_REGEX_NS}/...` for per-env cloned prims
 - Late spawning in `_setup_scene()`: call `clone_environments()` then `filter_collisions()`
 - Set `replicate_physics=False` when using `MultiAssetSpawnerCfg` or `MultiUsdFileCfg`
-- Use `RigidObjectCollectionCfg` for multiple distinct rigid objects per env — state shape `(num_envs, num_objects, 13)`
 - After `write_root_pose_to_sim` + `write_root_velocity_to_sim`, always call `reset()` to flush buffers
 - State must be in world frame — add `env_origins` for per-env offsets
 - Prefer static collider (no `rigid_props`) for decorative geometry; use kinematic rigid body only when tensor API access is needed
-- Include `collision_props` on any prim that must collide
 - Use `f"{__name__}:ClassName"` in `gym.register()` — never hardcode module paths
-- Aggregate all tasks in `tasks/__init__.py` via sub-package imports
-- Assert `env.unwrapped` type in custom wrappers; preserve `(num_envs, ...)` batch dim
 
-## Reference Docs
+## Isaac Lab Reference Docs
 
-See `doc/references/INDEX.md` for Isaac Lab API patterns (scene, spawning, state, registration, wrappers, colliders).
+See `doc/references/INDEX.md` for summaries and links to all Isaac Lab API reference files (scene setup, asset spawning, rigid object state, gym registration, wrappers, static colliders). Read the index first, then open only the file you need.
 
 ## Don'ts
 
-- No rendering/prompt logic in env classes
-- No Manager-based workflow or ManagerTermCfg
-- No dynamic prim creation after `sim.reset()`
-- No `omni.*` imports before AppLauncher init in entry scripts
+- Don't create separate CSS/JS files — not a web project
+- Don't add Hydra as a dependency
+- Don't put rendering/prompt logic in env classes
+- Don't nest AgentCfg or WrapperCfg inside OrchestratorCfg
+- Don't use Manager-based workflow or ManagerTermCfg
+- Don't dynamically create prims after `sim.reset()`
+- Don't import `omni.*` before AppLauncher initialization in entry scripts
 
-## File Layout
+## Maintenance
+
+- Update `README.md` when changes affect setup, usage, CLI, or features. Keep it concise and user-focused.
+- Run relevant tests/linters after code changes.
+- Prefer small, focused edits that keep docs in sync with code.
+
+## File Layout Reference
 
 ```
-exts/spatial_gym.core/spatial_gym/core/
-  base_env.py, base_env_cfg.py, wrapper.py, wrapper_cfg.py,
+source/spatial_gym.core/spatial_gym/core/
+  __init__.py, base_env.py, base_env_cfg.py, wrapper.py, wrapper_cfg.py,
   orchestrator.py, orchestrator_cfg.py, metrics.py, utils.py,
-  agents/{protocol.py, random_agent.py, api_agent.py}
+  agents/{__init__.py, vlm_agent.py, random_agent.py, api_agent.py}
 
-exts/spatial_gym.figural/spatial_gym/figural/
-  {task}/__init__.py, cfg.py, env.py
+source/spatial_gym.figural/spatial_gym/figural/
+  __init__.py
+  {task}/__init__.py, cfg.py, env.py    # per task
 
-exts/spatial_gym.environmental/spatial_gym/environmental/
-  {task}/__init__.py, cfg.py, env.py
+source/spatial_gym.environmental/spatial_gym/environmental/
+  __init__.py
+  {task}/__init__.py, cfg.py, env.py    # per task
 ```

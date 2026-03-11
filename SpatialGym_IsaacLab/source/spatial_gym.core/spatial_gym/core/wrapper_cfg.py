@@ -1,4 +1,4 @@
-"""WrapperCfg and RenderCfg — configuration for VLM wrappers."""
+"""WrapperCfg and VLMImageCfg — configuration for VLM env wrappers."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 
 
 @dataclass
-class RenderCfg:
-    """Rendering parameters for VLM observation images."""
+class VLMImageCfg:
+    """Image capture settings for VLM observations (distinct from Isaac Lab render settings)."""
 
     image_width: int = 256
     image_height: int = 256
@@ -19,6 +19,6 @@ class RenderCfg:
 class WrapperCfg:
     """Base wrapper configuration. Task wrappers extend this."""
 
-    render: RenderCfg = field(default_factory=RenderCfg)
+    vlm_image: VLMImageCfg = field(default_factory=VLMImageCfg)
     action_set: list[str] = field(default_factory=list)
     system_prompt_template: str = ""

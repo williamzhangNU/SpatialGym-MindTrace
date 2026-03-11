@@ -1,4 +1,4 @@
-"""MentalRotation task — EnvCfg and WrapperCfg."""
+"""MentalRotation task — EnvCfg and VLMEnvWrapperCfg."""
 
 from __future__ import annotations
 
@@ -11,7 +11,11 @@ from spatial_gym.core import BaseSpatialEnvCfg, WrapperCfg
 
 @configclass
 class MentalRotationEnvCfg(BaseSpatialEnvCfg):
-    """Configuration for the Mental Rotation environment."""
+    """Configuration for the Mental Rotation environment.
+
+    Task-specific fields extend BaseSpatialEnvCfg.
+    Scene assets should be declared as InteractiveSceneCfg fields.
+    """
 
     # Spaces (discrete action: choose which object matches)
     action_space = 1
@@ -24,8 +28,8 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
 
 
 @dataclass
-class MentalRotationWrapperCfg(WrapperCfg):
-    """Wrapper configuration for Mental Rotation task."""
+class MentalRotationVLMEnvWrapperCfg(WrapperCfg):
+    """VLM env wrapper configuration for Mental Rotation task."""
 
     action_set: list[str] = field(default_factory=lambda: ["A", "B", "C", "D"])
     system_prompt_template: str = (

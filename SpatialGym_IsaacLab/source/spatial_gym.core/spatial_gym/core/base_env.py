@@ -10,14 +10,22 @@ from isaaclab.envs import DirectRLEnv
 
 if TYPE_CHECKING:
     from .base_env_cfg import BaseSpatialEnvCfg
-    from .wrapper import BaseVLMWrapper
+    from .wrapper import BaseVLMEnvWrapper
 
 
 class BaseSpatialEnv(DirectRLEnv):
     """Base environment for SpatialGym tasks (Direct workflow).
 
     Manages K×B parallel grouping and provides the wrapper factory hook.
-    Subclasses must implement all DirectRLEnv hooks plus `create_wrapper`.
+
+    Subclasses must implement:
+        create_wrapper() -> BaseVLMEnvWrapper: factory returning task-specific wrapper.
+        _setup_scene(): create scene assets (use InteractiveSceneCfg pattern).
+        _pre_physics_step(actions): store actions before physics.
+        _get_observations() -> dict: return {"policy": tensor, "image": tensor(N,H,W,3)}.
+        _get_rewards() -> Tensor: compute per-env rewards.
+        _get_dones() -> (terminated, truncated): episode termination logic.
+        _reset_idx(env_ids): reset specified envs by variation_id.
     """
 
     cfg: BaseSpatialEnvCfg
@@ -35,7 +43,7 @@ class BaseSpatialEnv(DirectRLEnv):
 
     # -- Wrapper factory (subclass must override) --
 
-    def create_wrapper(self) -> BaseVLMWrapper:
+    def create_wrapper(self) -> BaseVLMEnvWrapper:
         """Factory: return task-specific VLM wrapper bound to this env.
 
         Raises:

@@ -1,9 +1,10 @@
-"""BaseVLMWrapper — bridges tensor env with text/image VLM interface."""
+"""BaseVLMEnvWrapper — bridges tensor env with text/image VLM interface."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import numpy as np
 import torch
 
 if TYPE_CHECKING:
@@ -11,11 +12,15 @@ if TYPE_CHECKING:
     from .wrapper_cfg import WrapperCfg
 
 
-class BaseVLMWrapper:
-    """Base wrapper that converts tensor obs/actions to text/image for VLM agents.
+class BaseVLMEnvWrapper:
+    """Wraps a BaseSpatialEnv to expose a text/image interface for VLM agents.
 
-    Subclasses implement parse_action, format_observation, get_system_prompt,
-    and sample_random_action for each task.
+    The env's ``_get_observations()`` returns a dict containing an ``"image"``
+    key with a tensor ``(N, H, W, 3)``. The wrapper extracts and converts
+    these to numpy arrays for VLM consumption.
+
+    Subclasses must implement:
+        parse_action, format_observation, get_system_prompt, sample_random_action.
     """
 
     def __init__(self, env: BaseSpatialEnv, cfg: WrapperCfg) -> None:
@@ -24,71 +29,76 @@ class BaseVLMWrapper:
 
     @property
     def num_envs(self) -> int:
+        """Number of parallel environments."""
         return self.env.num_envs
 
-    def reset(self) -> tuple[list[torch.Tensor], list[str], dict]:
-        """Reset env and return (images, prompts, info) per env.
+    def reset(self) -> tuple[list[np.ndarray], list[str], dict]:
+        """Reset env, extract images and prompts.
 
         Returns:
-            Tuple of (images list, prompt strings, info dict).
+            images: Per-env numpy images (H, W, 3), uint8.
+            prompts: Per-env text prompts for the VLM.
+            info: Additional info dict from the env.
         """
         obs, info = self.env.reset()
-        images = self._render()
+        images = self._extract_images(obs)
         prompts = [self.format_observation(i, obs) for i in range(self.num_envs)]
         return images, prompts, info
 
-    def step(self, text_actions: list[str]) -> tuple[list[torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor, dict]:
-        """Parse text actions, step env, return (images, rewards, terminated, truncated, info).
+    def step(self, text_actions: list[str]) -> tuple[list[np.ndarray], torch.Tensor, torch.Tensor, torch.Tensor, dict]:
+        """Parse text actions, step env, extract images.
 
         Args:
-            text_actions: One text action string per env.
+            text_actions: Per-env text action strings from the VLM agent.
 
         Returns:
-            Tuple of (images, rewards, terminated, truncated, info).
+            images: Per-env numpy images (H, W, 3), uint8.
+            rewards: Per-env reward tensor.
+            terminated: Per-env termination flags.
+            truncated: Per-env truncation flags.
+            info: Additional info dict from the env.
         """
         tensor_actions = self._text_to_tensor(text_actions)
         obs, rewards, terminated, truncated, info = self.env.step(tensor_actions)
-        images = self._render()
+        images = self._extract_images(obs)
         return images, rewards, terminated, truncated, info
 
-    def _render(self) -> list[torch.Tensor]:
-        """Render camera observations for all envs."""
-        # TODO: implement camera rendering via Isaac Lab tiled camera API
-        return [torch.zeros(self.cfg.render.image_height, self.cfg.render.image_width, 3) for _ in range(self.num_envs)]
+    def _extract_images(self, obs: dict) -> list[np.ndarray]:
+        """Extract per-env images from obs dict, convert to numpy uint8.
+
+        Args:
+            obs: Observation dict with optional ``"image"`` tensor (N, H, W, 3).
+
+        Returns:
+            List of numpy arrays (H, W, 3), uint8.
+        """
+        if "image" in obs:
+            batch = obs["image"]  # (N, H, W, 3)
+            if batch.is_floating_point():
+                batch = (batch.clamp(0, 1) * 255).to(torch.uint8)
+            return [batch[i].cpu().numpy() for i in range(self.num_envs)]
+        # Fallback for skeleton envs
+        h, w = self.cfg.vlm_image.image_height, self.cfg.vlm_image.image_width
+        return [np.zeros((h, w, 3), dtype=np.uint8) for _ in range(self.num_envs)]
 
     def _text_to_tensor(self, text_actions: list[str]) -> torch.Tensor:
-        """Convert text actions to tensor via parse_action."""
-        parsed = [self.parse_action(t) for t in text_actions]
-        # Default: stack into single-dim tensor. Subclasses may override.
+        """Convert text actions to action index tensor (num_envs, 1)."""
+        action_set = self.cfg.action_set
         indices = []
-        for p in parsed:
-            idx = self.cfg.action_set.index(p.get("action", "")) if p.get("action") in self.cfg.action_set else 0
-            indices.append(idx)
+        for t in text_actions:
+            parsed = self.parse_action(t)
+            action = parsed.get("action", "")
+            indices.append(action_set.index(action) if action in action_set else 0)
         return torch.tensor(indices, device=self.env.device, dtype=torch.float32).unsqueeze(-1)
 
     # -- Subclass hooks --
 
     def parse_action(self, text: str) -> dict:
-        """Parse a text action string into a structured dict.
-
-        Args:
-            text: Raw text action from VLM agent.
-
-        Returns:
-            Dict with at least an "action" key.
-        """
+        """Parse VLM text response into ``{"action": ...}`` dict."""
         raise NotImplementedError
 
     def format_observation(self, env_idx: int, obs: dict) -> str:
-        """Format env observation as text prompt for VLM.
-
-        Args:
-            env_idx: Index of the environment.
-            obs: Raw observation dict from env.
-
-        Returns:
-            Formatted observation string.
-        """
+        """Format env observation as text prompt for VLM."""
         raise NotImplementedError
 
     def get_system_prompt(self) -> str:
@@ -96,12 +106,5 @@ class BaseVLMWrapper:
         return self.cfg.system_prompt_template
 
     def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random valid text action for debugging.
-
-        Args:
-            env_idx: Index of the environment.
-
-        Returns:
-            A random action string.
-        """
+        """Sample a random valid text action for debugging."""
         raise NotImplementedError

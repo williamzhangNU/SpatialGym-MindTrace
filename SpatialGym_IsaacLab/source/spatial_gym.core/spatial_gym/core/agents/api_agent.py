@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .protocol import Conversation
+from .vlm_agent import Conversation
 
 
 @dataclass
@@ -19,7 +19,11 @@ class APIAgentCfg:
 
 
 class APIAgent:
-    """VLM agent that queries an OpenAI-compatible chat API."""
+    """VLM agent that queries an OpenAI-compatible chat API.
+
+    Implements VLMAgent protocol. Must implement:
+        act(): convert Conversation to ChatML, call API, return text actions.
+    """
 
     def __init__(self, cfg: APIAgentCfg) -> None:
         self.cfg = cfg

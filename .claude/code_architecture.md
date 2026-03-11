@@ -23,7 +23,7 @@ SpatialGym 是基于 Isaac Lab 的 VLM 空间推理 benchmark，同时支持 GRP
 入口脚本采用 Isaac Lab 标准的 `argparse + AppLauncher` 模式（而非 Hydra decorator，因为 Isaac Sim 要求 AppLauncher 在所有 `omni.*` import 之前初始化）。通过 argparse dot-notation 实现 Hydra 风格嵌套 override。
 
 ### P3. VLM 交互不进入 Env 内部
-env 只处理 tensor action / tensor obs。VLM 相关逻辑（渲染、text↔tensor 映射、prompt 组装）全部在 Wrapper 层。
+env 只处理 tensor action / tensor obs。VLM 相关逻辑（text↔tensor 映射、prompt 组装）全部在 Wrapper 层。env 的 `_get_observations()` 返回包含 `"image"` key 的 dict，wrapper 从中提取图像。
 
 ---
 
@@ -39,12 +39,14 @@ env 只处理 tensor action / tensor obs。VLM 相关逻辑（渲染、text↔te
 ## A. 项目目录树
 
 ```
-SpatialGym/
+SpatialGym_IsaacLab/
 ├── pyproject.toml
-├── evaluate.py                          # Evaluation 入口（argparse + AppLauncher）
-├── train.py                             # Training 入口
+├── scripts/
+│   ├── evaluate.py                     # Evaluation 入口（argparse + AppLauncher）
+│   ├── train.py                        # Training 入口
+│   └── list_envs.py                    # 列出已注册环境
 │
-├── exts/
+├── source/
 │   ├── spatial_gym.core/
 │   │   ├── pyproject.toml
 │   │   ├── config/extension.toml
@@ -52,18 +54,17 @@ SpatialGym/
 │   │       ├── __init__.py
 │   │       ├── base_env.py              # BaseSpatialEnv(DirectRLEnv)
 │   │       ├── base_env_cfg.py          # BaseSpatialEnvCfg(DirectRLEnvCfg)
-│   │       ├── wrapper.py               # BaseVLMWrapper
-│   │       ├── wrapper_cfg.py           # RenderCfg, WrapperCfg
+│   │       ├── wrapper.py               # BaseVLMEnvWrapper
+│   │       ├── wrapper_cfg.py           # VLMImageCfg, WrapperCfg
 │   │       ├── orchestrator.py          # MultiTurnOrchestrator
 │   │       ├── orchestrator_cfg.py      # OrchestratorCfg
 │   │       ├── agents/
 │   │       │   ├── __init__.py
-│   │       │   ├── protocol.py          # VLMAgent Protocol, Conversation/Message
+│   │       │   ├── vlm_agent.py         # VLMAgent Protocol, Conversation/Message
 │   │       │   ├── random_agent.py      # RandomProxyAgent
 │   │       │   └── api_agent.py         # APIAgent
 │   │       ├── metrics.py               # SGS score, epistemic ratio
-│   │       └── utils.py                 # 图像编码等
-│   │                                    # ── ~12 文件 / ~1650 行 ──
+│   │       └── utils.py                 # image encoding helpers
 │   │
 │   ├── spatial_gym.figural/             # T1–T5, C1, C3, C4
 │   │   ├── pyproject.toml
@@ -73,7 +74,7 @@ SpatialGym/
 │   │       ├── mental_rotation/         # 每个 task 3 文件
 │   │       │   ├── __init__.py          #   Gymnasium 注册
 │   │       │   ├── cfg.py               #   EnvCfg + WrapperCfg
-│   │       │   └── env.py               #   Env + TaskWrapper
+│   │       │   └── env.py               #   Env + VLMEnvWrapper
 │   │       ├── mental_folding/          # 同结构
 │   │       ├── ...
 │   │
@@ -95,9 +96,9 @@ SpatialGym/
 
 | Extension | 职责 |
 |:---|:---|
-| `spatial_gym.core` | 框架基础设施 — base env（K×B）、VLM wrapper、orchestrator、agent 协议与实现、通用 metrics |
-| `spatial_gym.figural` | 所有 figural-scale task 的 env 与 wrapper（T1–T5, C1, C3, C4） |
-| `spatial_gym.environmental` | 所有 environmental-scale task 的 env 与 wrapper（T6, T7, C2） |
+| `spatial_gym.core` | 框架基础设施 — base env（K×B）、VLM env wrapper、orchestrator、agent 协议与实现、通用 metrics |
+| `spatial_gym.figural` | 所有 figural-scale task 的 env 与 env wrapper（T1–T5, C1, C3, C4） |
+| `spatial_gym.environmental` | 所有 environmental-scale task 的 env 与 env wrapper（T6, T7, C2） |
 
 依赖方向单向：figural → core, environmental → core，彼此不耦合。新增 task 只需 3 文件 + 注册，不动 core。
 
@@ -117,7 +118,7 @@ Conversation  = list[Message]
 
 ### C2. BaseSpatialEnv(DirectRLEnv)
 
-职责：管理 K×B 并行分组，提供 camera 渲染公共入口，定义子类必须实现的钩子。
+职责：管理 K×B 并行分组，定义子类必须实现的钩子。
 
 ```
 BaseSpatialEnv(DirectRLEnv)
@@ -127,42 +128,41 @@ BaseSpatialEnv(DirectRLEnv)
 ├── _setup_scene()                         # 子类：创建场景资产
 ├── _reset_idx(env_ids)                    # 子类：按 variation_id 重置
 ├── _pre_physics_step(actions)             # 子类
-├── _get_observations() → dict             # 子类
+├── _get_observations() → dict             # 子类：返回含 "image" key 的 dict
 ├── _get_rewards() → Tensor                # 子类
 ├── _get_dones() → (terminated, truncated) # 子类
 │
-├── render_cameras() → Tensor(N, H, W, 3)  # 公共
-└── create_wrapper() → BaseVLMWrapper       # 工厂：返回 task-specific wrapper
+└── create_wrapper() → BaseVLMEnvWrapper   # 工厂：返回 task-specific env wrapper
 ```
 
 `BaseSpatialEnvCfg(DirectRLEnvCfg)` 新增：`num_variations(K)`, `num_repeats(B)`, `camera_width`, `camera_height`, `max_episode_steps`, `debug_viz`。`__post_init__` 自动推导 `scene.num_envs = K × B`。
 
-### C3. Wrapper 分层
+### C3. VLM Env Wrapper 分层
 
 ```
-DirectRLEnv（tensor action / tensor obs）
+DirectRLEnv（tensor action / tensor obs dict with "image" key）
       ↓ 包裹
-BaseVLMWrapper（core：tensor obs → RGB，参数化渲染）
+BaseVLMEnvWrapper（core：从 obs dict 提取图像，text↔tensor 映射）
       ↓ 继承
-TaskSpecificWrapper（task 内：action set、text↔tensor、prompt）
+{Task}VLMEnvWrapper（task 内：action set、prompt 模板、parse/format）
       ↓ 暴露给
 Orchestrator / VLM Agent
 ```
 
-**BaseVLMWrapper** 接口：
+**BaseVLMEnvWrapper** 接口：
 
 ```
-BaseVLMWrapper
-├── reset() → (images, prompts, info)
-├── step(text_actions: list[str]) → (images, rewards, terminated, truncated, info)
+BaseVLMEnvWrapper
+├── reset() → (images, prompts, info)        # 从 obs dict 提取 images
+├── step(text_actions) → (images, rewards, terminated, truncated, info)
 │
-├── parse_action(text) → dict              # 子类实现
-├── format_observation(env_idx, obs) → str  # 子类实现
-├── get_system_prompt() → str               # 子类实现
-└── sample_random_action(env_idx) → str     # 子类实现
+├── parse_action(text) → dict                # 子类实现
+├── format_observation(env_idx, obs) → str   # 子类实现
+├── get_system_prompt() → str                # 子类实现
+└── sample_random_action(env_idx) → str      # 子类实现
 ```
 
-`WrapperCfg` dataclass 含嵌套 `RenderCfg`（分辨率、FOV、输出格式），以及 `action_set` 和 `system_prompt_template`。子类扩展自己的 task-specific 字段。
+`WrapperCfg` dataclass 含嵌套 `VLMImageCfg`（分辨率、FOV、输出格式），以及 `action_set` 和 `system_prompt_template`。子类扩展自己的 task-specific 字段。
 
 ### C4. VLMAgent Protocol
 
@@ -172,7 +172,7 @@ VLMAgent (Protocol)
 ```
 
 两个 core 实现：
-- **RandomProxyAgent**：接受 wrapper 引用，调 `sample_random_action()`，用于 debug
+- **RandomProxyAgent**：接受 env_wrapper 引用，调 `sample_random_action()`，用于 debug
 - **APIAgent**：OpenAI-compatible API 调用，并行请求，Conversation → ChatML
 
 各自有独立的 `RandomAgentCfg` / `APIAgentCfg` dataclass。
@@ -181,7 +181,7 @@ VLMAgent (Protocol)
 
 ```
 MultiTurnOrchestrator
-├── __init__(cfg: OrchestratorCfg, wrapper: BaseVLMWrapper, agent: VLMAgent)
+├── __init__(cfg: OrchestratorCfg, env_wrapper: BaseVLMEnvWrapper, agent: VLMAgent)
 └── run() → dict
 ```
 
@@ -194,7 +194,7 @@ MultiTurnOrchestrator
 ```
 function run():
     # 1. Reset
-    images, prompts, info ← wrapper.reset()
+    images, prompts, info ← env_wrapper.reset()
     conversations ← 为每个 env 初始化 [system_msg, user_msg(image + prompt)]
     active[0..N-1] ← True
 
@@ -206,7 +206,7 @@ function run():
         text_actions ← agent.act(conversations)
 
         # Env step
-        images, rewards, terminated, truncated, info ← wrapper.step(text_actions)
+        images, rewards, terminated, truncated, info ← env_wrapper.step(text_actions)
 
         # Per-env 更新
         for each active env i:
@@ -240,7 +240,7 @@ function run():
 │  EnvCfg         │  │  WrapperCfg     │  │  AgentCfg       │  │ OrchestratorCfg │
 │ (DirectRLEnvCfg)│  │                 │  │ (联合类型)       │  │                 │
 ├─────────────────┤  ├─────────────────┤  ├─────────────────┤  ├─────────────────┤
-│ num_variations  │  │ RenderCfg       │  │ RandomAgentCfg  │  │ mode            │
+│ num_variations  │  │ VLMImageCfg     │  │ RandomAgentCfg  │  │ mode            │
 │ num_repeats     │  │  image_w/h      │  │   seed          │  │ max_turns       │
 │ max_episode_steps│ │  fov            │  │ APIAgentCfg     │  │ log_dir         │
 │ debug_viz       │  │  output_format  │  │   base_url      │  │ save_trajectories│
@@ -255,21 +255,21 @@ function run():
 入口脚本中独立构建四个 config，注入各自的消费者：
 
 ```
-env_cfg   ← Gymnasium registry 默认值 + CLI override
-env       ← gym.make(task_id, cfg=env_cfg)
-wrapper   ← env.create_wrapper()       # 工厂方法，内部绑定对应 WrapperCfg
-agent     ← build_agent(agent_type, agent_cfg)
-orch      ← MultiTurnOrchestrator(orch_cfg, wrapper, agent)
-results   ← orch.run()
+env_cfg      ← Gymnasium registry 默认值 + CLI override
+env          ← gym.make(task_id, cfg=env_cfg)
+env_wrapper  ← env.create_wrapper()       # 工厂方法，内部绑定对应 WrapperCfg
+agent        ← build_agent(agent_type, agent_cfg)
+orch         ← MultiTurnOrchestrator(orch_cfg, env_wrapper, agent)
+results      ← orch.run()
 ```
 
 ### Task cfg 扩展模式
 
 每个 task 的 `cfg.py` 定义：
 - `{Task}EnvCfg(BaseSpatialEnvCfg)` — 添加 task-specific 字段（如 rotation range、grid size）
-- `{Task}WrapperCfg(WrapperCfg)` — 指定 action_set、system_prompt_template、task-specific 渲染参数
+- `{Task}VLMEnvWrapperCfg(WrapperCfg)` — 指定 action_set、system_prompt_template、task-specific 参数
 
-通过 `create_wrapper()` 工厂方法将 Env 与对应的 Wrapper + WrapperCfg 绑定。
+通过 `create_wrapper()` 工厂方法将 Env 与对应的 VLMEnvWrapper + WrapperCfg 绑定。
 
 ---
 
@@ -302,4 +302,4 @@ extension 顶层 `__init__.py` import 各 task 模块 → 触发自动注册。�
 ### create_wrapper() 工厂方法
 - 入口脚本不需要 task-specific import
 - 新增 task 时入口脚本零修改
-- Env 与 Wrapper 在 task 内部自然绑定
+- Env 与 VLMEnvWrapper 在 task 内部自然绑定

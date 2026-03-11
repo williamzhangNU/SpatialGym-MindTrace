@@ -1,14 +1,14 @@
-"""RandomProxyAgent — samples random actions via the wrapper, for debugging."""
+"""RandomProxyAgent — samples random actions via the env wrapper, for debugging."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .protocol import Conversation
+from .vlm_agent import Conversation
 
 if TYPE_CHECKING:
-    from ..wrapper import BaseVLMWrapper
+    from ..wrapper import BaseVLMEnvWrapper
 
 
 @dataclass
@@ -19,11 +19,14 @@ class RandomAgentCfg:
 
 
 class RandomProxyAgent:
-    """Debug agent that delegates to wrapper.sample_random_action()."""
+    """Debug agent that delegates to env_wrapper.sample_random_action().
 
-    def __init__(self, cfg: RandomAgentCfg, wrapper: BaseVLMWrapper) -> None:
+    Implements VLMAgent protocol. No model inference — just random sampling.
+    """
+
+    def __init__(self, cfg: RandomAgentCfg, env_wrapper: BaseVLMEnvWrapper) -> None:
         self.cfg = cfg
-        self.wrapper = wrapper
+        self.env_wrapper = env_wrapper
 
     def act(self, conversations: list[Conversation]) -> list[str]:
         """Return a random action for each env.
@@ -34,4 +37,4 @@ class RandomProxyAgent:
         Returns:
             List of random text actions.
         """
-        return [self.wrapper.sample_random_action(i) for i in range(len(conversations))]
+        return [self.env_wrapper.sample_random_action(i) for i in range(len(conversations))]

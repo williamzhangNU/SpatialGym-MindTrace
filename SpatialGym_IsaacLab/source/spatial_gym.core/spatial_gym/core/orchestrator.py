@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .agents.protocol import Conversation, Message, MessageContent
+from .agents.vlm_agent import Conversation, Message, MessageContent
 from .orchestrator_cfg import OrchestratorCfg
 
 if TYPE_CHECKING:
-    from .agents.protocol import VLMAgent
-    from .wrapper import BaseVLMWrapper
+    from .agents.vlm_agent import VLMAgent
+    from .wrapper import BaseVLMEnvWrapper
 
 
 class MultiTurnOrchestrator:
@@ -18,9 +18,9 @@ class MultiTurnOrchestrator:
     Maintains per-env conversation history and delegates decisions to the agent.
     """
 
-    def __init__(self, cfg: OrchestratorCfg, wrapper: BaseVLMWrapper, agent: VLMAgent) -> None:
+    def __init__(self, cfg: OrchestratorCfg, env_wrapper: BaseVLMEnvWrapper, agent: VLMAgent) -> None:
         self.cfg = cfg
-        self.wrapper = wrapper
+        self.env_wrapper = env_wrapper
         self.agent = agent
 
     def run(self) -> dict:
@@ -30,9 +30,9 @@ class MultiTurnOrchestrator:
             Dict with trajectories, metrics, and optionally rollout data for training.
         """
         # 1. Reset
-        images, prompts, info = self.wrapper.reset()
-        num_envs = self.wrapper.num_envs
-        system_prompt = self.wrapper.get_system_prompt()
+        images, prompts, info = self.env_wrapper.reset()
+        num_envs = self.env_wrapper.num_envs
+        system_prompt = self.env_wrapper.get_system_prompt()
 
         # Init per-env conversations
         conversations: list[Conversation] = []
@@ -58,7 +58,7 @@ class MultiTurnOrchestrator:
             text_actions = self.agent.act(conversations)
 
             # Env step
-            images, rewards, terminated, truncated, info = self.wrapper.step(text_actions)
+            images, rewards, terminated, truncated, info = self.env_wrapper.step(text_actions)
 
             # Per-env update
             for i in range(num_envs):
@@ -83,7 +83,7 @@ class MultiTurnOrchestrator:
                     active[i] = False
                 else:
                     # Append next observation
-                    obs_text = self.wrapper.format_observation(i, info)
+                    obs_text = self.env_wrapper.format_observation(i, info)
                     conversations[i].append(
                         Message(role="user", content=[
                             MessageContent(type="image", image=images[i]),
