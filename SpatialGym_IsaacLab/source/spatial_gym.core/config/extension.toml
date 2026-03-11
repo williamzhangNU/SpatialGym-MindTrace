@@ -1,0 +1,15 @@
+[package]
+version = "0.1.0"
+category = "isaaclab"
+title = "SpatialGym Core"
+author = "SpatialGym Developers"
+maintainer = "SpatialGym Developers"
+description = "Core framework for SpatialGym: base env, VLM wrapper, orchestrator, agents, metrics."
+repository = ""
+keywords = ["isaaclab", "spatial", "vlm", "benchmark"]
+
+[dependencies]
+"isaaclab" = {}
+
+[[python.module]]
+name = "spatial_gym.core"

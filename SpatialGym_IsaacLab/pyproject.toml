@@ -96,6 +96,8 @@ section-order = [
 "isaaclab-mimic" = ["isaaclab_mimic"]
 "isaaclab-tasks" = ["isaaclab_tasks"]
 
+"first-party" = ["spatial_gym"]
+
 [tool.ruff.format]
 
 docstring-code-format = true
