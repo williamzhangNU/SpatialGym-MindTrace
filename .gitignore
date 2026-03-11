@@ -59,3 +59,5 @@ htmlcov/
 # Render outputs
 render_images/
 *glbs*/
+downloaded_glbs/
+objaverse++/annotated_800k.json
