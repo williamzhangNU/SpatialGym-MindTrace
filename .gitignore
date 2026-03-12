@@ -1,5 +1,9 @@
-# 输出目录
+# Output directories
 mental_rotation_output/
+**output**/
+downloaded_glbs/
+
+# Images
 *.png
 *.jpg
 *.jpeg
@@ -11,21 +15,38 @@ mental_rotation_output/
 *.so
 .Python
 
-# 临时文件
+# pip install -e / build artifacts
+**/*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+MANIFEST
+
+# Testing
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temp files
 *.swp
 *.swo
 *~
 .DS_Store
+*.log
 
 # IDE
 .vscode/
 .idea/
 *.iml
 
-# output
-**output**/
-
+# JSON outputs (not config files)
 *.json
-
 **/*.json
-downloaded_glbs/
