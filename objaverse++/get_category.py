@@ -53,8 +53,8 @@ def main():
     print(f"category 总条数: {len(all_categories)}")
     print(f"去重后类别数: {len(unique_categories)}")
     print("所有类别（去重后，按字典序）：")
-    save_path = 'category.json'
-    with open(save_path, 'w') as f:
+    save_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "category.json")
+    with open(save_path, "w", encoding="utf-8") as f:
         json.dump(unique_categories, f)
     for c in unique_categories:
         print(c)
