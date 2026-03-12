@@ -15,7 +15,7 @@ SpatialGym provides a suite of 3D spatial reasoning tasks for evaluating and tra
 Three Isaac Lab extensions with one-way dependencies:
 
 ```
-spatial_gym.core          — base env, VLM env wrapper, orchestrator, agents, metrics
+spatial_gym.core          — base env, VLM env, orchestrator, agents, metrics
 spatial_gym.figural       — figural-scale tasks (depends on core)
 spatial_gym.environmental — environmental-scale tasks (depends on core)
 ```
@@ -24,7 +24,7 @@ spatial_gym.environmental — environmental-scale tasks (depends on core)
 
 ```
 DirectRLEnv (tensor actions/obs)
-    → BaseVLMEnvWrapper (text/image ↔ tensor translation)
+    → BaseVLMEnv (text/image ↔ tensor translation)
         → MultiTurnOrchestrator (observe → act → step loop)
             → VLMAgent (RandomProxyAgent | APIAgent)
 ```
@@ -37,9 +37,9 @@ Requires Isaac Lab (Isaac Sim 4.5+). Install all three extensions in editable mo
 cd SpatialGym_IsaacLab
 
 # Install extensions (order matters: core first)
-pip install -e source/spatial_gym.core
-pip install -e source/spatial_gym.figural
-pip install -e source/spatial_gym.environmental
+pip install -e source/spatial_gym_core
+pip install -e source/spatial_gym_figural
+pip install -e source/spatial_gym_environmental
 ```
 
 ## Usage
@@ -53,14 +53,14 @@ python scripts/list_envs.py
 ### Evaluate with Random Agent
 
 ```bash
-python scripts/evaluate.py --task mental_rotation --agent random --headless
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless
 ```
 
 ### Evaluate with API Agent
 
 ```bash
-python scripts/evaluate.py --task mental_rotation --agent api \
-    --api_base_url http://localhost:8000/v1 --api_model gpt-4o
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api \
+    agent.base_url=http://localhost:8000/v1 agent.model=gpt-4o
 ```
 
 ### K×B Parallelism
@@ -68,54 +68,75 @@ python scripts/evaluate.py --task mental_rotation --agent api \
 Run K scene variations with B repeats each:
 
 ```bash
-python scripts/evaluate.py --task mental_rotation --num_variations 4 --num_repeats 8 --headless
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --headless \
+    env.num_variations=4 env.num_repeats=8
 ```
 
 ## Adding a New Task
 
 Each task requires exactly 3 files in its extension. Example for a figural task `my_task`:
 
-### 1. `source/spatial_gym.figural/spatial_gym/figural/my_task/__init__.py`
+### 1. Register task
+
+`source/spatial_gym_figural/spatial_gym/figural/my_task/__init__.py`
 
 ```python
 import gymnasium as gym
-from .cfg import MyTaskEnvCfg
+from .my_task_env_cfg import MyTaskEnvCfg
 
 gym.register(
     id="SpatialGym-MyTask-v0",
-    entry_point=f"{__name__}.env:MyTaskEnv",
-    kwargs={"env_cfg_entry_point": f"{__name__}.cfg:MyTaskEnvCfg"},
+    entry_point=f"{__name__}.my_task_env:MyTaskEnv",
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.my_task_env_cfg:MyTaskEnvCfg",
+        "random_cfg_entry_point": "spatial_gym.core.agents.random_agent:RandomAgentCfg",
+        "api_cfg_entry_point": "spatial_gym.core.agents.api_agent:APIAgentCfg",
+    },
 )
 ```
 
-### 2. `cfg.py` — EnvCfg + VLMEnvWrapperCfg
+### 2. Define configs
+
+`source/spatial_gym_figural/spatial_gym/figural/my_task/my_task_env_cfg.py`
 
 ```python
 @configclass
+class MyTaskSceneCfg(BaseSpatialSceneCfg):
+    """Inherits ground + light. Add task-specific assets here."""
+    # e.g. per-env rigid object: cube = RigidObjectCfg(prim_path="{ENV_REGEX_NS}/Cube", ...)
+
+@configclass
 class MyTaskEnvCfg(BaseSpatialEnvCfg):
-    """Extend with task-specific fields. Declare scene assets in InteractiveSceneCfg."""
+    """Extend with task-specific fields."""
     action_space = ...
     observation_space = ...
+    scene: MyTaskSceneCfg = MyTaskSceneCfg(
+        num_envs=1,
+        env_spacing=4.0,
+        replicate_physics=True,  # set False if envs have different assets
+    )
 
 @dataclass
-class MyTaskVLMEnvWrapperCfg(WrapperCfg):
+class MyTaskVLMEnvCfg(VLMEnvCfg):
     """Define action_set and system_prompt_template."""
     action_set: list[str] = field(default_factory=lambda: [...])
     system_prompt_template: str = "..."
 ```
 
-### 3. `env.py` — Env + VLMEnvWrapper
+### 3. Implement env and VLM env
+
+`source/spatial_gym_figural/spatial_gym/figural/my_task/my_task_env.py`
 
 **Env** (inherits `BaseSpatialEnv`) — must implement:
-- `create_wrapper()`: factory returning `MyTaskVLMEnvWrapper`
-- `_setup_scene()`: spawn assets via InteractiveSceneCfg, then `clone_environments()` + `filter_collisions()`
+- `create_vlm_env()`: factory returning `MyTaskVLMEnv`
+- `_setup_scene()`: only for late-spawned prims; scene assets go in `MyTaskSceneCfg`. Call `clone_environments()` + `filter_collisions()`
 - `_reset_idx(env_ids)`: reset by `variation_ids`, write poses to sim, call `reset()`
 - `_get_observations()`: return `{"policy": tensor}`
 - `_get_rewards()`: per-env reward tensor
 - `_get_dones()`: `(terminated, truncated)` tensors
 - `_pre_physics_step(actions)`: store actions
 
-**VLMEnvWrapper** (inherits `BaseVLMEnvWrapper`) — must implement:
+**VLMEnv** (inherits `BaseVLMEnv`) — bridges the tensor env with VLM text/image I/O. Must implement:
 - `parse_action(text)`: VLM text → `{"action": ...}` dict
 - `format_observation(env_idx, obs)`: env obs → text prompt
 - `sample_random_action(env_idx)`: random valid action string
@@ -130,17 +151,21 @@ Add `from . import my_task` to `spatial_gym/figural/__init__.py`.
 SpatialGym_IsaacLab/
 ├── pyproject.toml                          # ruff/pyright config
 ├── README.md
+├── assets/                                 # USD/mesh assets
+│   ├── common/                             # shared (ground, light, etc.)
+│   ├── figural/                            # figural task assets
+│   └── environmental/                      # environmental task assets
 ├── scripts/
-│   ├── evaluate.py                         # Evaluation entry (argparse + AppLauncher)
+│   ├── evaluate.py                         # Evaluation entry (Hydra-style config)
 │   ├── train.py                            # Training entry (skeleton)
 │   └── list_envs.py                        # List registered environments
 └── source/
-    ├── spatial_gym.core/                   # Core framework
+    ├── spatial_gym_core/                   # Core framework
     │   └── spatial_gym/core/
     │       ├── base_env.py                 # BaseSpatialEnv(DirectRLEnv)
-    │       ├── base_env_cfg.py             # BaseSpatialEnvCfg — K×B parallelism
-    │       ├── wrapper.py                  # BaseVLMEnvWrapper — text/image bridge
-    │       ├── wrapper_cfg.py              # VLMImageCfg, WrapperCfg
+    │       ├── base_env_cfg.py             # BaseSpatialSceneCfg, BaseSpatialEnvCfg
+    │       ├── vlm_env.py                  # BaseVLMEnv — text/image bridge
+    │       ├── vlm_env_cfg.py              # VLMImageCfg, VLMEnvCfg
     │       ├── orchestrator.py             # MultiTurnOrchestrator
     │       ├── orchestrator_cfg.py         # OrchestratorCfg
     │       ├── metrics.py                  # SGS score, epistemic ratio
@@ -149,10 +174,10 @@ SpatialGym_IsaacLab/
     │           ├── vlm_agent.py            # VLMAgent protocol, Conversation types
     │           ├── random_agent.py         # RandomProxyAgent (debug)
     │           └── api_agent.py            # APIAgent (OpenAI-compatible)
-    ├── spatial_gym.figural/                # Figural tasks
+    ├── spatial_gym_figural/                # Figural tasks
     │   └── spatial_gym/figural/
     │       └── mental_rotation/            # Example task (skeleton)
-    └── spatial_gym.environmental/          # Environmental tasks
+    └── spatial_gym_environmental/          # Environmental tasks
         └── spatial_gym/environmental/
             └── novel_path_discovery/       # Example task (skeleton)
 ```

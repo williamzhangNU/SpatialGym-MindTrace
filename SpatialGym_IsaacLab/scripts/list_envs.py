@@ -14,8 +14,8 @@ simulation_app = app_launcher.app
 import gymnasium as gym
 from prettytable import PrettyTable
 
-import spatial_gym.figural  # noqa: F401
 import spatial_gym.environmental  # noqa: F401
+import spatial_gym.figural  # noqa: F401
 
 
 def main() -> None:

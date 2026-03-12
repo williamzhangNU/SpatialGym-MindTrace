@@ -6,9 +6,9 @@ SpatialGym — Isaac Lab extension for VLM spatial reasoning benchmark + GRPO tr
 
 ## Architecture
 
-Three extensions: `spatial_gym.core` (base env, wrapper, orchestrator, agents, metrics), `spatial_gym.figural` (tabletop tasks), `spatial_gym.environmental` (navigation tasks). Dependencies: figural → core, environmental → core, never cross.
+Three extensions: `spatial_gym_core` (base env, VLM env, orchestrator, agents, metrics), `spatial_gym_figural` (tabletop tasks), `spatial_gym_environmental` (navigation tasks). Dependencies: figural → core, environmental → core, never cross.
 
-Each task = 3 files: `__init__.py` (gym register), `cfg.py` (EnvCfg + WrapperCfg), `env.py` (Env + VLMEnvWrapper).
+Each task = 3 files: `__init__.py` (gym register), `{task}_env_cfg.py` (SceneCfg + EnvCfg + VLMEnvCfg), `{task}_env.py` (Env + VLMEnv).
 
 ## Code Standards
 
@@ -17,15 +17,16 @@ Each task = 3 files: `__init__.py` (gym register), `cfg.py` (EnvCfg + WrapperCfg
 - **Type annotations on every function signature** — no `Any` unless truly unavoidable
 - **Docstrings**: Google style, one-liner for trivial methods, full for public API
 - **No Manager-based workflow** — all envs inherit `DirectRLEnv` via `BaseSpatialEnv`
-- **No VLM logic inside env** — env handles only tensors (obs dict may contain `"image"` tensor from camera); text↔tensor mapping lives in env wrapper
-- **Config boundaries are strict**: EnvCfg, WrapperCfg, AgentCfg, OrchestratorCfg are independent; never nest one inside another
+- **No VLM logic inside env** — env handles only tensors (obs dict may contain `"image"` tensor from camera); text↔tensor mapping lives in VLM env
+- **Config boundaries are strict**: EnvCfg, VLMEnvCfg, AgentCfg, OrchestratorCfg are independent; never nest one inside another
 
 ## Naming
 
+- Scene config: `{Task}SceneCfg(BaseSpatialSceneCfg)` — declares scene assets (ground/light inherited)
 - Env class: `{Task}Env(BaseSpatialEnv)` — e.g. `MentalRotationEnv`
-- Env config: `{Task}EnvCfg(BaseSpatialEnvCfg)`
-- Wrapper: `{Task}VLMEnvWrapper(BaseVLMEnvWrapper)`
-- Wrapper config: `{Task}VLMEnvWrapperCfg(WrapperCfg)`
+- Env config: `{Task}EnvCfg(BaseSpatialEnvCfg)` — sets `scene: {Task}SceneCfg`
+- VLM env: `{Task}VLMEnv(BaseVLMEnv)`
+- VLM env config: `{Task}VLMEnvCfg(VLMEnvCfg)`
 - Gym ID: `"SpatialGym-{TaskName}-v0"`
 
 ## K×B Parallelism
@@ -34,15 +35,16 @@ Each task = 3 files: `__init__.py` (gym register), `cfg.py` (EnvCfg + WrapperCfg
 
 ## Key Patterns
 
-- **Wrapper factory**: each env exposes `create_wrapper() → BaseVLMEnvWrapper` so entry scripts need zero task-specific imports
+- **VLM env factory**: each env exposes `create_vlm_env() → BaseVLMEnv` so entry scripts need zero task-specific imports
 - **Agent protocol**: `VLMAgent.act(conversations: list[Conversation]) → list[str]` — stateless, conversation history maintained by orchestrator
 - **Conversation**: `list[Message]`, where `Message = {role, content: list[MessageContent]}`, `MessageContent = {type: "text"|"image", text?, image?}`
 - **Entry scripts**: `argparse + AppLauncher` — AppLauncher must init before any `omni.*` imports
+- **Hydra-style config**: `@hydra_task_config(task, agent_entry_point)` from `isaaclab_tasks.utils.hydra` resolves EnvCfg + AgentCfg from gym registry entry points, applies CLI overrides (`env.xxx=val`, `agent.xxx=val`)
 
 ## Coding Preferences
 
 - Prefer `@dataclass` for structured input/output types (not just configs) — improves readability, enables type checking, and keeps interfaces explicit
-- Prefer Hydra for config management in entry scripts — consistent with Isaac Lab project style
+- Prefer `hydra_task_config` from `isaaclab_tasks.utils.hydra` for config management in entry scripts — resolves configs post-AppLauncher init, supports `env.xxx`/`agent.xxx` CLI overrides
 - Prefer `InteractiveScene` for scene setup — declare assets as fields in `InteractiveSceneCfg`, access via `scene["name"]`
 - Prim paths: absolute (`/World/...`) for shared prims; `{ENV_REGEX_NS}/...` for per-env cloned prims
 - Late spawning in `_setup_scene()`: call `clone_environments()` then `filter_collisions()`
@@ -59,9 +61,9 @@ See `doc/references/INDEX.md` for summaries and links to all Isaac Lab API refer
 ## Don'ts
 
 - Don't create separate CSS/JS files — not a web project
-- Don't add Hydra as a dependency
+- Don't add Hydra as a dependency — use `isaaclab_tasks.utils.hydra.hydra_task_config` instead
 - Don't put rendering/prompt logic in env classes
-- Don't nest AgentCfg or WrapperCfg inside OrchestratorCfg
+- Don't nest AgentCfg or VLMEnvCfg inside OrchestratorCfg
 - Don't use Manager-based workflow or ManagerTermCfg
 - Don't dynamically create prims after `sim.reset()`
 - Don't import `omni.*` before AppLauncher initialization in entry scripts
@@ -75,16 +77,16 @@ See `doc/references/INDEX.md` for summaries and links to all Isaac Lab API refer
 ## File Layout Reference
 
 ```
-source/spatial_gym.core/spatial_gym/core/
-  __init__.py, base_env.py, base_env_cfg.py, wrapper.py, wrapper_cfg.py,
+source/spatial_gym_core/spatial_gym/core/
+  __init__.py, base_env.py, base_env_cfg.py, vlm_env.py, vlm_env_cfg.py,
   orchestrator.py, orchestrator_cfg.py, metrics.py, utils.py,
   agents/{__init__.py, vlm_agent.py, random_agent.py, api_agent.py}
 
-source/spatial_gym.figural/spatial_gym/figural/
+source/spatial_gym_figural/spatial_gym/figural/
   __init__.py
-  {task}/__init__.py, cfg.py, env.py    # per task
+  {task}/__init__.py, {task}_env_cfg.py, {task}_env.py    # per task
 
-source/spatial_gym.environmental/spatial_gym/environmental/
+source/spatial_gym_environmental/spatial_gym/environmental/
   __init__.py
-  {task}/__init__.py, cfg.py, env.py    # per task
+  {task}/__init__.py, {task}_env_cfg.py, {task}_env.py    # per task
 ```

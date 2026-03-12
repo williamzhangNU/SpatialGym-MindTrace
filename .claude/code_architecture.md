@@ -17,13 +17,13 @@ SpatialGym 是基于 Isaac Lab 的 VLM 空间推理 benchmark，同时支持 GRP
 ## 设计原则
 
 ### P1. Dataclass-Driven Configuration
-效仿 Isaac Lab 的 `@configclass` 模式：所有配置、数据传递结构均用 dataclass 定义（env cfg、wrapper cfg、orchestrator cfg、agent cfg）。好处：类型安全、IDE 友好、与 CLI override 天然兼容、支持嵌套组合。
+效仿 Isaac Lab 的 `@configclass` 模式：所有配置、数据传递结构均用 dataclass 定义（env cfg、VLM env cfg、orchestrator cfg、agent cfg）。好处：类型安全、IDE 友好、与 CLI override 天然兼容、支持嵌套组合。
 
 ### P2. Hydra 风格 CLI
-入口脚本采用 Isaac Lab 标准的 `argparse + AppLauncher` 模式（而非 Hydra decorator，因为 Isaac Sim 要求 AppLauncher 在所有 `omni.*` import 之前初始化）。通过 argparse dot-notation 实现 Hydra 风格嵌套 override。
+入口脚本采用 `argparse + AppLauncher`（AppLauncher 必须在 `omni.*` import 前初始化），通过 `isaaclab_tasks.utils.hydra.hydra_task_config` 装饰器实现 Hydra 风格 dot-notation override：`env.num_variations=4 agent.model=gpt-4o`。Agent cfg 通过 `gym.register()` 的 `kwargs` 中的 entry point 传入，与 env cfg entry point 并列。
 
 ### P3. VLM 交互不进入 Env 内部
-env 只处理 tensor action / tensor obs。VLM 相关逻辑（text↔tensor 映射、prompt 组装）全部在 Wrapper 层。env 的 `_get_observations()` 返回包含 `"image"` key 的 dict，wrapper 从中提取图像。
+env 只处理 tensor action / tensor obs。VLM 相关逻辑（text↔tensor 映射、prompt 组装）全部在 VLM Env 层。env 的 `_get_observations()` 返回包含 `"image"` key 的 dict，VLM env 从中提取图像。
 
 ---
 
@@ -41,21 +41,25 @@ env 只处理 tensor action / tensor obs。VLM 相关逻辑（text↔tensor 映�
 ```
 SpatialGym_IsaacLab/
 ├── pyproject.toml
+├── assets/                              # USD/mesh 资产
+│   ├── common/                          # 共享资产（ground、light 等）
+│   ├── figural/                         # figural task 专用资产
+│   └── environmental/                   # environmental task 专用资产
 ├── scripts/
-│   ├── evaluate.py                     # Evaluation 入口（argparse + AppLauncher）
+│   ├── evaluate.py                     # Evaluation 入口（Hydra 风格 config）
 │   ├── train.py                        # Training 入口
 │   └── list_envs.py                    # 列出已注册环境
 │
 ├── source/
-│   ├── spatial_gym.core/
+│   ├── spatial_gym_core/
 │   │   ├── pyproject.toml
 │   │   ├── config/extension.toml
 │   │   └── spatial_gym/core/
 │   │       ├── __init__.py
 │   │       ├── base_env.py              # BaseSpatialEnv(DirectRLEnv)
-│   │       ├── base_env_cfg.py          # BaseSpatialEnvCfg(DirectRLEnvCfg)
-│   │       ├── wrapper.py               # BaseVLMEnvWrapper
-│   │       ├── wrapper_cfg.py           # VLMImageCfg, WrapperCfg
+│   │       ├── base_env_cfg.py          # BaseSpatialSceneCfg, BaseSpatialEnvCfg
+│   │       ├── vlm_env.py              # BaseVLMEnv
+│   │       ├── vlm_env_cfg.py          # VLMImageCfg, VLMEnvCfg
 │   │       ├── orchestrator.py          # MultiTurnOrchestrator
 │   │       ├── orchestrator_cfg.py      # OrchestratorCfg
 │   │       ├── agents/
@@ -66,27 +70,27 @@ SpatialGym_IsaacLab/
 │   │       ├── metrics.py               # SGS score, epistemic ratio
 │   │       └── utils.py                 # image encoding helpers
 │   │
-│   ├── spatial_gym.figural/             # T1–T5, C1, C3, C4
+│   ├── spatial_gym_figural/             # T1–T5, C1, C3, C4
 │   │   ├── pyproject.toml
 │   │   ├── config/extension.toml
 │   │   └── spatial_gym/figural/
 │   │       ├── __init__.py              # import 各 task → 触发注册
 │   │       ├── mental_rotation/         # 每个 task 3 文件
 │   │       │   ├── __init__.py          #   Gymnasium 注册
-│   │       │   ├── cfg.py               #   EnvCfg + WrapperCfg
-│   │       │   └── env.py               #   Env + VLMEnvWrapper
+│   │       │   ├── mental_rotation_env_cfg.py  # SceneCfg + EnvCfg + VLMEnvCfg
+│   │       │   └── mental_rotation_env.py      # Env + VLMEnv
 │   │       ├── mental_folding/          # 同结构
 │   │       ├── ...
 │   │
-│   └── spatial_gym.environmental/       # T6, T7, C2
+│   └── spatial_gym_environmental/       # T6, T7, C2
 │       ├── pyproject.toml
 │       ├── config/extension.toml
 │       └── spatial_gym/environmental/
 │           ├── __init__.py
 │           ├── novel_path_discovery/    # 同 3 文件结构
 │           │   ├── __init__.py
-│           │   ├── cfg.py
-│           │   └── env.py
+│           │   ├── novel_path_discovery_env_cfg.py
+│           │   └── novel_path_discovery_env.py
 │           ├── ...
 ```
 
@@ -96,11 +100,11 @@ SpatialGym_IsaacLab/
 
 | Extension | 职责 |
 |:---|:---|
-| `spatial_gym.core` | 框架基础设施 — base env（K×B）、VLM env wrapper、orchestrator、agent 协议与实现、通用 metrics |
-| `spatial_gym.figural` | 所有 figural-scale task 的 env 与 env wrapper（T1–T5, C1, C3, C4） |
-| `spatial_gym.environmental` | 所有 environmental-scale task 的 env 与 env wrapper（T6, T7, C2） |
+| `spatial_gym.core` | 框架基础设施 — base env（K×B）、VLM env、orchestrator、agent 协议与实现、通用 metrics |
+| `spatial_gym.figural` | 所有 figural-scale task 的 env 与 VLM env（T1–T5, C1, C3, C4） |
+| `spatial_gym.environmental` | 所有 environmental-scale task 的 env 与 VLM env（T6, T7, C2） |
 
-依赖方向单向：figural → core, environmental → core，彼此不耦合。新增 task 只需 3 文件 + 注册，不动 core。
+依赖方向单向：figural → core, environmental → core，彼此不耦合。新增 task 只需 3 文件 + gym.register() 注册，不动 core 其他代码。
 
 ---
 
@@ -125,44 +129,31 @@ BaseSpatialEnv(DirectRLEnv)
 ├── cfg: BaseSpatialEnvCfg
 ├── _variation_ids: Tensor[num_envs]      # = env_id // B
 │
-├── _setup_scene()                         # 子类：创建场景资产
+├── _setup_scene()                         # 仅用于 late-spawn / 额外接线；场景资产在 SceneCfg 中声明
 ├── _reset_idx(env_ids)                    # 子类：按 variation_id 重置
 ├── _pre_physics_step(actions)             # 子类
 ├── _get_observations() → dict             # 子类：返回含 "image" key 的 dict
 ├── _get_rewards() → Tensor                # 子类
 ├── _get_dones() → (terminated, truncated) # 子类
 │
-└── create_wrapper() → BaseVLMEnvWrapper   # 工厂：返回 task-specific env wrapper
+└── create_vlm_env() → BaseVLMEnv          # 工厂：返回 task-specific VLM env
 ```
 
-`BaseSpatialEnvCfg(DirectRLEnvCfg)` 新增：`num_variations(K)`, `num_repeats(B)`, `camera_width`, `camera_height`, `max_episode_steps`, `debug_viz`。`__post_init__` 自动推导 `scene.num_envs = K × B`。
+`BaseSpatialSceneCfg(InteractiveSceneCfg)` 预置 ground plane + dome light，task 继承后添加自己的资产。
 
-### C3. VLM Env Wrapper 分层
+`BaseSpatialEnvCfg(DirectRLEnvCfg)` 新增：`num_variations(K)`, `num_repeats(B)`, `camera_width`, `camera_height`, `max_episode_steps`, `debug_viz`。`scene` 默认为 `BaseSpatialSceneCfg`。`__post_init__` 自动推导 `scene.num_envs = K × B`。
+
+### C3. VLM Env 分层
 
 ```
 DirectRLEnv（tensor action / tensor obs dict with "image" key）
       ↓ 包裹
-BaseVLMEnvWrapper（core：从 obs dict 提取图像，text↔tensor 映射）
+BaseVLMEnv（core：从 obs dict 提取图像，text↔tensor 映射）
       ↓ 继承
-{Task}VLMEnvWrapper（task 内：action set、prompt 模板、parse/format）
+{Task}VLMEnv（task 内：action set、prompt 模板、parse/format）
       ↓ 暴露给
 Orchestrator / VLM Agent
 ```
-
-**BaseVLMEnvWrapper** 接口：
-
-```
-BaseVLMEnvWrapper
-├── reset() → (images, prompts, info)        # 从 obs dict 提取 images
-├── step(text_actions) → (images, rewards, terminated, truncated, info)
-│
-├── parse_action(text) → dict                # 子类实现
-├── format_observation(env_idx, obs) → str   # 子类实现
-├── get_system_prompt() → str                # 子类实现
-└── sample_random_action(env_idx) → str      # 子类实现
-```
-
-`WrapperCfg` dataclass 含嵌套 `VLMImageCfg`（分辨率、FOV、输出格式），以及 `action_set` 和 `system_prompt_template`。子类扩展自己的 task-specific 字段。
 
 ### C4. VLMAgent Protocol
 
@@ -172,118 +163,76 @@ VLMAgent (Protocol)
 ```
 
 两个 core 实现：
-- **RandomProxyAgent**：接受 env_wrapper 引用，调 `sample_random_action()`，用于 debug
+- **RandomProxyAgent**：接受 vlm_env 引用，调 `sample_random_action()`，用于 debug
 - **APIAgent**：OpenAI-compatible API 调用，并行请求，Conversation → ChatML
-
-各自有独立的 `RandomAgentCfg` / `APIAgentCfg` dataclass。
 
 ### C5. MultiTurnOrchestrator
 
 ```
 MultiTurnOrchestrator
-├── __init__(cfg: OrchestratorCfg, env_wrapper: BaseVLMEnvWrapper, agent: VLMAgent)
+├── __init__(cfg: OrchestratorCfg, vlm_env: BaseVLMEnv, agent: VLMAgent)
 └── run() → dict
 ```
 
-`OrchestratorCfg` 只含编排相关配置：`mode("eval"|"train")`, `max_turns`, `log_dir`, `save_trajectories`。**不嵌套** WrapperCfg / AgentCfg / EnvCfg — 四者在入口脚本中独立构建后注入。
+`OrchestratorCfg` 只含编排相关配置：`mode("eval"|"train")`, `max_turns`, `log_dir`, `save_trajectories`。**不嵌套** VLMEnvCfg / AgentCfg / EnvCfg — 四者在入口脚本中独立构建后注入。
+
+### C6. isaaclab_tasks hydra_task_config
+
+```python
+from isaaclab_tasks.utils.hydra import hydra_task_config
+
+@hydra_task_config(args_cli.task, "agent_cfg_entry_point")
+def main(env_cfg, agent_cfg):
+    ...  # env.xxx → env_cfg, agent.xxx → agent_cfg
+```
+
+`hydra_task_config` 来自 `isaaclab_tasks.utils.hydra`：
+- 从 gymnasium registry 解析 `env_cfg_entry_point` → 获取默认 EnvCfg
+- 从 gymnasium registry 解析 `agent_cfg_entry_point`（在 `gym.register()` 的 kwargs 中注册）→ 获取默认 AgentCfg
+- 应用 CLI dot-notation override（`env.xxx=val`, `agent.xxx=val`）
 
 ---
 
-## D. Orchestrator 伪代码
+## D. Config 体系
 
-```
-function run():
-    # 1. Reset
-    images, prompts, info ← env_wrapper.reset()
-    conversations ← 为每个 env 初始化 [system_msg, user_msg(image + prompt)]
-    active[0..N-1] ← True
+### 组装方式（Hydra 风格）
 
-    # 2. Multi-turn loop
-    for turn in range(max_turns):
-        if no env active: break
-
-        # Agent 决策
-        text_actions ← agent.act(conversations)
-
-        # Env step
-        images, rewards, terminated, truncated, info ← env_wrapper.step(text_actions)
-
-        # Per-env 更新
-        for each active env i:
-            append assistant_msg(text_actions[i]) to conversations[i]
-            record (action, reward, done) to trajectory[i]
-
-            if terminated[i] or truncated[i]:
-                active[i] ← False
-            else:
-                append user_msg(images[i], observation_text) to conversations[i]
-
-    # 3. Aggregate
-    results ← compute_metrics(trajectories)  # SGS score, epistemic ratio, accuracy
-
-    if mode == "train":
-        results["rollout_data"] ← pack_grpo_rollout(conversations, rewards)
-
-    return results
+```python
+@hydra_task_config(args_cli.task, "agent_cfg_entry_point")
+def main(env_cfg, agent_cfg):
+    env = gym.make(args_cli.task, cfg=env_cfg)
+    vlm_env = env.unwrapped.create_vlm_env()
+    agent = build_agent(agent_cfg, vlm_env)
+    results = MultiTurnOrchestrator(orch_cfg, vlm_env, agent).run()
 ```
 
----
-
-## E. Config 体系
-
-### 职责边界
-
-四类 config 完全独立，在入口脚本中分别构建后注入：
-
-```
-┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│  EnvCfg         │  │  WrapperCfg     │  │  AgentCfg       │  │ OrchestratorCfg │
-│ (DirectRLEnvCfg)│  │                 │  │ (联合类型)       │  │                 │
-├─────────────────┤  ├─────────────────┤  ├─────────────────┤  ├─────────────────┤
-│ num_variations  │  │ VLMImageCfg     │  │ RandomAgentCfg  │  │ mode            │
-│ num_repeats     │  │  image_w/h      │  │   seed          │  │ max_turns       │
-│ max_episode_steps│ │  fov            │  │ APIAgentCfg     │  │ log_dir         │
-│ debug_viz       │  │  output_format  │  │   base_url      │  │ save_trajectories│
-│ [task-specific] │  │ action_set      │  │   model         │  └─────────────────┘
-│                 │  │ system_prompt   │  │   temperature   │
-└─────────────────┘  │ [task-specific] │  │   max_tokens    │
-                     └─────────────────┘  └─────────────────┘
-```
-
-### 组装方式
-
-入口脚本中独立构建四个 config，注入各自的消费者：
-
-```
-env_cfg      ← Gymnasium registry 默认值 + CLI override
-env          ← gym.make(task_id, cfg=env_cfg)
-env_wrapper  ← env.create_wrapper()       # 工厂方法，内部绑定对应 WrapperCfg
-agent        ← build_agent(agent_type, agent_cfg)
-orch         ← MultiTurnOrchestrator(orch_cfg, env_wrapper, agent)
-results      ← orch.run()
-```
+CLI override: `env.num_variations=4 agent.model=gpt-4o`
 
 ### Task cfg 扩展模式
 
-每个 task 的 `cfg.py` 定义：
-- `{Task}EnvCfg(BaseSpatialEnvCfg)` — 添加 task-specific 字段（如 rotation range、grid size）
-- `{Task}VLMEnvWrapperCfg(WrapperCfg)` — 指定 action_set、system_prompt_template、task-specific 参数
+每个 task 的 `{task}_env_cfg.py` 定义：
+- `{Task}SceneCfg(BaseSpatialSceneCfg)` — 继承 ground + light，添加 task-specific 场景资产
+- `{Task}EnvCfg(BaseSpatialEnvCfg)` — 设置 `scene: {Task}SceneCfg`，添加 task-specific 字段
+- `{Task}VLMEnvCfg(VLMEnvCfg)` — 指定 action_set、system_prompt_template、task-specific 参数
 
-通过 `create_wrapper()` 工厂方法将 Env 与对应的 VLMEnvWrapper + WrapperCfg 绑定。
+通过 `create_vlm_env()` 工厂方法将 Env 与对应的 VLMEnv + VLMEnvCfg 绑定。
 
 ---
 
-## F. Gymnasium 注册
+## E. Gymnasium 注册
 
 每个 task 的 `__init__.py` 通过 `gymnasium.register()` 注册：
 
 ```
 id:          "SpatialGym-{TaskName}-v0"
-entry_point: "spatial_gym.{scale}.{task}.env:{TaskName}Env"
-kwargs:      {"cfg": {TaskName}EnvCfg()}
+entry_point: "spatial_gym.{scale}.{task}.{task}_env:{TaskName}Env"
+kwargs:      {
+    "env_cfg_entry_point": "...{task}_env_cfg:{TaskName}EnvCfg",
+    "agent_cfg_entry_point": "...agents.api_agent:APIAgentCfg",
+}
 ```
 
-extension 顶层 `__init__.py` import 各 task 模块 → 触发自动注册。入口脚本维护 `task_name → gym_id` 映射表，CLI `--task` 参数选择。
+extension 顶层 `__init__.py` import 各 task 模块 → 触发自动注册。`hydra_task_config` 通过 gym registry 的 kwargs 中的 entry point 解析默认配置。
 
 ---
 
@@ -292,14 +241,14 @@ extension 顶层 `__init__.py` import 各 task 模块 → 触发自动注册。�
 ### 三 Extension 拆分
 - 依赖方向清晰，彼此不耦合
 - 可独立安装（figural 不需要 environmental 的大型 indoor scene 资产）
-- 11 tasks 分两组是 task 数量与管理成本的最佳平衡
 
-### argparse 而非 Hydra
-- Isaac Sim 的 AppLauncher 必须在所有 `omni.*` import 前初始化，Hydra decorator 无法满足
-- Isaac Lab 官方示例均使用此模式
-- argparse dot-notation 可实现等价的嵌套 override 体验
+### argparse + hydra_task_config
+- Isaac Sim 的 AppLauncher 必须在所有 `omni.*` import 前初始化，原生 Hydra decorator 无法满足
+- `isaaclab_tasks.utils.hydra.hydra_task_config` 装饰器在调用时（post-AppLauncher）解析 config，兼容 AppLauncher 约束
+- dot-notation override（`env.xxx=val`）提供等价的 Hydra 体验
+- Agent cfg 通过 gym.register() kwargs 中的 entry point 注册，与 env cfg entry point 机制一致
 
-### create_wrapper() 工厂方法
+### create_vlm_env() 工厂方法
 - 入口脚本不需要 task-specific import
 - 新增 task 时入口脚本零修改
-- Env 与 VLMEnvWrapper 在 task 内部自然绑定
+- Env 与 VLMEnv 在 task 内部自然绑定
