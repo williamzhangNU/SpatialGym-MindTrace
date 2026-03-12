@@ -37,7 +37,6 @@ from isaacsim.core.utils.string import find_unique_string_name
 
 
 def _add_overlay_ground_plane_no_grid():
-    """在默认地面上方加一层无网格平面，遮住默认网格线（与 objaverse++/render.py 一致）。"""
     size = 30.0
     z = 0.01
     color = (0.25, 0.35, 0.7)
@@ -54,7 +53,6 @@ def _ensure_prim_path_free(prim_path: str):
 
 
 def _quat_multiply(q1, q2):
-    """四元数乘法 q1 * q2，顺序 (w,x,y,z)。"""
     w1, x1, y1, z1 = q1
     w2, x2, y2, z2 = q2
     return np.array(
@@ -69,7 +67,6 @@ def _quat_multiply(q1, q2):
 
 
 def _quat_from_axis_angle(axis: str, angle_degrees: float):
-    """生成绕 world 轴 (x/y/z) 旋转 angle 的四元数 (w,x,y,z)。"""
     a = math.radians(angle_degrees) * 0.5
     s = math.sin(a)
     c = math.cos(a)
@@ -95,7 +92,6 @@ def _rot_matrix(axis: str, angle_degrees: float):
 
 
 def _rotate_pose_about_axis(obj, axis: str, angle_degrees: float, center: np.ndarray):
-    """绕 world 轴 (x/y/z) 且通过 center 的轴线旋转对象（同时更新位置与四元数）。"""
     pos, orient = obj.get_world_pose()
     pos_np = pos.cpu().numpy() if hasattr(pos, "cpu") else np.array(pos, dtype=np.float64)
     q_np = orient.cpu().numpy() if hasattr(orient, "cpu") else np.array(orient, dtype=np.float64)

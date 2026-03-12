@@ -1,8 +1,8 @@
 {
   "model": "gemini-2.5-flash",
   "images_dir": "/home/user/isaacsim/SpatialGym/objaverse++/render_images",
-  "total": 1078,
-  "passed": 710,
+  "total": 1552,
+  "passed": 1037,
   "results": [
     {
       "category": "shoe",
@@ -7549,6 +7549,3324 @@
       "reason": "The object has a well-defined shape but its category is ambiguous and does not match any entry in the provided list.",
       "image_id": "033ff7ae21ff460e977a8ff532f1ec5b",
       "image_path": "033ff7ae21ff460e977a8ff532f1ec5b/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined stylized figure that clearly fits the 'toy' category; reference axes are ignored.",
+      "image_id": "0341049d4e824646b1dec7cef28d991d",
+      "image_path": "0341049d4e824646b1dec7cef28d991d/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined toy set resembling a roundabout, with a clear category and no extraneous objects besides the reference axes.",
+      "image_id": "0341c567f13a467fabc352fdbbdd8c2e",
+      "image_path": "0341c567f13a467fabc352fdbbdd8c2e/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": true,
+      "reason": "The image shows a single well-defined creature with a clear shape; the axes are for reference only.",
+      "image_id": "0342897749014f68ab892a7ea4c4b9ef",
+      "image_path": "0342897749014f68ab892a7ea4c4b9ef/view0,view1,view2"
+    },
+    {
+      "category": "panel",
+      "pass": true,
+      "reason": "Single clear panel with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "0342d740e66a438bbe962758d2f31160",
+      "image_path": "0342d740e66a438bbe962758d2f31160/view0,view1,view2"
+    },
+    {
+      "category": "cup",
+      "pass": true,
+      "reason": "Single clear cup with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "03434e4224eb48f1aba7fefb900acbd3",
+      "image_path": "03434e4224eb48f1aba7fefb900acbd3/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": false,
+      "reason": "The object is rendered at an extremely small scale, making its shape and category difficult to discern clearly and unambiguously without significant effort.",
+      "image_id": "0343641f30af4a3ca856580638a1c98d",
+      "image_path": "0343641f30af4a3ca856580638a1c98d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a weapon, which is not an allowed category in the provided list, thus it is marked as 'unknown' and fails.",
+      "image_id": "03436a0d205d4548b8bb37c17f7698a3",
+      "image_path": "03436a0d205d4548b8bb37c17f7698a3/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a monster/creature which does not fit any of the provided categories, making the category unknown.",
+      "image_id": "03436ef484114b388969eb11ee716347",
+      "image_path": "03436ef484114b388969eb11ee716347/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a well-defined, single anthropomorphic character (Sonic) which can be categorized as a 'person' in a broader sense within the given options, and the axes are for reference only.",
+      "image_id": "0343a7c323aa49509b60a5bb76f7fb14",
+      "image_path": "0343a7c323aa49509b60a5bb76f7fb14/view0,view1,view2"
+    },
+    {
+      "category": "cup",
+      "pass": true,
+      "reason": "Single clear cup with a lid and straw, with a regular shape; axes are reference only.",
+      "image_id": "0344e4be3f9f47db808d48558bfdc1f4",
+      "image_path": "0344e4be3f9f47db808d48558bfdc1f4/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a single, clearly defined statue of a head with a regular shape; axes are for reference only.",
+      "image_id": "0344ec39f1d947a4989a537ec554bb16",
+      "image_path": "0344ec39f1d947a4989a537ec554bb16/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined architectural structure with clear geometric shapes; reference axes are ignored.",
+      "image_id": "0346fed304914d6380a47f1dce64106e",
+      "image_path": "0346fed304914d6380a47f1dce64106e/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "Single clear human figure with regular shape; axes are for reference only.",
+      "image_id": "03474c14b2f046cab8c6271a1a013bff",
+      "image_path": "03474c14b2f046cab8c6271a1a013bff/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a dragon, but this category is not available in the provided list of categories.",
+      "image_id": "034755f217bb43378005158743b2f86e",
+      "image_path": "034755f217bb43378005158743b2f86e/view0,view1,view2"
+    },
+    {
+      "category": "guitar",
+      "pass": true,
+      "reason": "Single clear guitar with regular shape; axes are reference only.",
+      "image_id": "0347edb7602c4c458c845adee1d7ad03",
+      "image_path": "0347edb7602c4c458c845adee1d7ad03/view0,view1,view2"
+    },
+    {
+      "category": "food",
+      "pass": true,
+      "reason": "The object is a single, clear food item (resembling a burger) with a well-defined shape, and the axes are for reference only.",
+      "image_id": "0348204ee1b648839708108bc00be20b",
+      "image_path": "0348204ee1b648839708108bc00be20b/view0,view1,view2"
+    },
+    {
+      "category": "stand",
+      "pass": true,
+      "reason": "The object is a single, clearly defined stand with a regular shape; the axes are for reference only.",
+      "image_id": "03488181835f47f09db9d81131a2036e",
+      "image_path": "03488181835f47f09db9d81131a2036e/view0,view1,view2"
+    },
+    {
+      "category": "crate",
+      "pass": true,
+      "reason": "Single clear crate with a regular, well-defined shape; axes are reference only.",
+      "image_id": "0349a641a4564308bc3d0eb0fb8bf124",
+      "image_path": "0349a641a4564308bc3d0eb0fb8bf124/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single clear toy with a regular shape; axes are reference only.",
+      "image_id": "034a2b96da124c408638df5de1f40a04",
+      "image_path": "034a2b96da124c408638df5de1f40a04/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined person, and the category is clear; axes are for reference only.",
+      "image_id": "034aa4ae1e6e41adace46065bd4c2bfe",
+      "image_path": "034aa4ae1e6e41adace46065bd4c2bfe/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a well-defined, single statue of a creature, with clear shape and no ambiguity; coordinate axes are ignored.",
+      "image_id": "034bbd01a6cd49d5a9a033aea7e37d67",
+      "image_path": "034bbd01a6cd49d5a9a033aea7e37d67/view0,view1,view2"
+    },
+    {
+      "category": "panel",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined curved panel on a stand; reference axes are ignored.",
+      "image_id": "034e0bd2fe1a4104acd133390d1a3b2c",
+      "image_path": "034e0bd2fe1a4104acd133390d1a3b2c/view0,view1,view2"
+    },
+    {
+      "category": "switch",
+      "pass": true,
+      "reason": "The object is a single, well-defined power switch with a clear category; reference axes are ignored.",
+      "image_id": "034e0d9e9af5420187637fb8b7f99d5c",
+      "image_path": "034e0d9e9af5420187637fb8b7f99d5c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular, amorphous shape with unclear features, making its category ambiguous and not well-defined in the provided list.",
+      "image_id": "034e4b2b9fea4aaa904ab4350d03e027",
+      "image_path": "034e4b2b9fea4aaa904ab4350d03e027/view0,view1,view2"
+    },
+    {
+      "category": "ball",
+      "pass": false,
+      "reason": "The object has an irregular surface with messy textures and spikes, which means it does not have a regular, well-defined shape.",
+      "image_id": "034ef2aa10dc442ab7bd0e3b75465bac",
+      "image_path": "034ef2aa10dc442ab7bd0e3b75465bac/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": false,
+      "reason": "The image displays two distinct, separate objects (a vape mod and a vape tank) rather than a single object.",
+      "image_id": "034ff2c8d75642f0a89b887bd594e926",
+      "image_path": "034ff2c8d75642f0a89b887bd594e926/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "Single clear machine (dump truck) with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "0350d98db51b4e31bce0200b59176c64",
+      "image_path": "0350d98db51b4e31bce0200b59176c64/view0,view1,view2"
+    },
+    {
+      "category": "duct",
+      "pass": true,
+      "reason": "The object is a single, clear duct with a regular and well-defined shape; the axes are for reference only.",
+      "image_id": "03521f8244b649239a9be612966085a5",
+      "image_path": "03521f8244b649239a9be612966085a5/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is an anatomical model of human organs, which does not fit any of the specified categories.",
+      "image_id": "035316622877438cb62de673b8f19217",
+      "image_path": "035316622877438cb62de673b8f19217/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "Single clear object (a train car) with a regular shape; 'car' is the most appropriate category from the provided list, ignoring reference axes.",
+      "image_id": "03532cc34da94fb2b05d20b81ee29a96",
+      "image_path": "03532cc34da94fb2b05d20b81ee29a96/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The image clearly shows a single, well-defined character (person) with integrated gear; reference axes are ignored.",
+      "image_id": "035365ce741e4ee99ca1f13a39a3da71",
+      "image_path": "035365ce741e4ee99ca1f13a39a3da71/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single, well-defined stylized character resembling a toy; reference axes are ignored.",
+      "image_id": "0353a8ae4e014a6fbdda8e03e0ad3c3a",
+      "image_path": "0353a8ae4e014a6fbdda8e03e0ad3c3a/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "Single clear statue with a regular, well-defined shape; axes are reference only.",
+      "image_id": "0353cae3c9c24151a96af7cd29f70a2a",
+      "image_path": "0353cae3c9c24151a96af7cd29f70a2a/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": true,
+      "reason": "Single clear object (shield) with a regular, well-defined shape; axes are reference only, and 'shield' is not a specific category listed.",
+      "image_id": "0353e0488d2b4ff6a5826ee240c749e6",
+      "image_path": "0353e0488d2b4ff6a5826ee240c749e6/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a fictional creature that does not fit any of the predefined categories, making its category unknown.",
+      "image_id": "035402a99390471e8bdec6281aa8ff95",
+      "image_path": "035402a99390471e8bdec6281aa8ff95/view0,view1,view2"
+    },
+    {
+      "category": "bottle",
+      "pass": true,
+      "reason": "The object is a single, clearly identifiable bottle with a regular shape; reference axes are ignored.",
+      "image_id": "0354180a3bb249fdb9ffce688e235e48",
+      "image_path": "0354180a3bb249fdb9ffce688e235e48/view0,view1,view2"
+    },
+    {
+      "category": "basin",
+      "pass": true,
+      "reason": "The object is a single, well-defined basin with a clear shape and unambiguous category; axes are for reference only.",
+      "image_id": "0354489f54824298bc3e08c6a18a8ee8",
+      "image_path": "0354489f54824298bc3e08c6a18a8ee8/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined stylized animal figure, which can be categorized as a toy; axes are reference only.",
+      "image_id": "0355900578024a6e9cd819e2f7b1f85e",
+      "image_path": "0355900578024a6e9cd819e2f7b1f85e/view0,view1,view2"
+    },
+    {
+      "category": "table",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined table, and only one object is present besides the ignored reference axes.",
+      "image_id": "0355e76e4a4145c58b76087eaae509c0",
+      "image_path": "0355e76e4a4145c58b76087eaae509c0/view0,view1,view2"
+    },
+    {
+      "category": "mailbox",
+      "pass": true,
+      "reason": "The object is clearly a single, well-defined mailbox with a regular shape, and the axes are for reference only.",
+      "image_id": "03567b3881dc44a98ff3e6c1d449e32d",
+      "image_path": "03567b3881dc44a98ff3e6c1d449e32d/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "The main object is a single, clearly identifiable chair with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "035709ca05084073a469465410285ee1",
+      "image_path": "035709ca05084073a469465410285ee1/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": true,
+      "reason": "The image shows a single clear rock, which is a well-defined object with a natural shape; reference axes are ignored.",
+      "image_id": "03579b4e630c461cb5136e57f321da6c",
+      "image_path": "03579b4e630c461cb5136e57f321da6c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a rifle, but this specific category is not present in the allowed list, thus it is classified as 'unknown' and rejected.",
+      "image_id": "0357f3196c7f40fb95ef4a9fe0078f29",
+      "image_path": "0357f3196c7f40fb95ef4a9fe0078f29/view0,view1,view2"
+    },
+    {
+      "category": "pot",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined pot with a regular shape; the axes are ignored as per instructions.",
+      "image_id": "0358bd85358143a585fef8ba3ab5c6b2",
+      "image_path": "0358bd85358143a585fef8ba3ab5c6b2/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has a regular shape and is a single entity, but its specific category is ambiguous and does not clearly match any item in the provided list.",
+      "image_id": "0358fad6f0464b95bab5d1cd60c8cd52",
+      "image_path": "0358fad6f0464b95bab5d1cd60c8cd52/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a single, well-defined statue of a skull on a stand, with a clear shape; axes are for reference only.",
+      "image_id": "03591dbcab964b358f8a6e153ad02533",
+      "image_path": "03591dbcab964b358f8a6e153ad02533/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is broken and has an irregular, messy shape, making its category unclear and not well-defined.",
+      "image_id": "035940399e0f492ba614817a99243eb0",
+      "image_path": "035940399e0f492ba614817a99243eb0/view0,view1,view2"
+    },
+    {
+      "category": "food",
+      "pass": false,
+      "reason": "The scene contains multiple distinct objects (an ice cream cone and floating text elements) in addition to the reference axes.",
+      "image_id": "035a8d3892f8455698ed20612a95f88c",
+      "image_path": "035a8d3892f8455698ed20612a95f88c/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "The object is a single, clearly rendered chair with a regular shape, and the axes are for reference only.",
+      "image_id": "035aa8e8c99d455f91e96d9c78a6a404",
+      "image_path": "035aa8e8c99d455f91e96d9c78a6a404/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a clear, well-defined device with a regular shape, and there is only one main object aside from reference axes.",
+      "image_id": "035bc87ae8e943688011b6a54edb8737",
+      "image_path": "035bc87ae8e943688011b6a54edb8737/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a lighter, but this specific category is not present in the provided list.",
+      "image_id": "035bcf5784634b6fbd9e495f1309e9da",
+      "image_path": "035bcf5784634b6fbd9e495f1309e9da/view0,view1,view2"
+    },
+    {
+      "category": "box",
+      "pass": true,
+      "reason": "Single clear box with a regular, well-defined shape; axes are reference only.",
+      "image_id": "035c2a56e55f4dae894ab605125fd908",
+      "image_path": "035c2a56e55f4dae894ab605125fd908/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined architectural model of a building on landscaped terrain, which fits the category 'structure' as a single cohesive unit.",
+      "image_id": "035cabb6886648b3ae764b39faf6b265",
+      "image_path": "035cabb6886648b3ae764b39faf6b265/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a hay bale or straw stack, which is not present in the provided category list.",
+      "image_id": "035cd8557a23484e8b2986da0504b737",
+      "image_path": "035cd8557a23484e8b2986da0504b737/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined 3D model of a person, ignoring the reference axes.",
+      "image_id": "035cdd251a7c499c8f4f5f827848fdc0",
+      "image_path": "035cdd251a7c499c8f4f5f827848fdc0/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object, which resembles a sci-fi hilt or decorative device, does not clearly and unambiguously fit any specific category from the provided list.",
+      "image_id": "035d14abda6c4b6d894c6f09c9c04ecf",
+      "image_path": "035d14abda6c4b6d894c6f09c9c04ecf/view0,view1,view2"
+    },
+    {
+      "category": "food",
+      "pass": true,
+      "reason": "The main object is a single, clearly identifiable cupcake (food item) with a well-defined stylized shape; the axes are for reference only.",
+      "image_id": "035da7e5abd743afbb11f911379eb285",
+      "image_path": "035da7e5abd743afbb11f911379eb285/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a rifle, which is not available in the provided category list, therefore it is marked as unknown and rejected.",
+      "image_id": "035e202199be4f17b2ab98664e287c49",
+      "image_path": "035e202199be4f17b2ab98664e287c49/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a clearly identifiable tool (a hammer) with a regular shape, and it is the only main object present.",
+      "image_id": "035efce4fae546009802ce2199e86d58",
+      "image_path": "035efce4fae546009802ce2199e86d58/view0,view1,view2"
+    },
+    {
+      "category": "ball",
+      "pass": true,
+      "reason": "The main object is a single, clear spherical shape resembling a coconut, which fits the 'ball' category, and the axes are for reference only.",
+      "image_id": "035f2d0dcead4740a0ded9d40b6e9570",
+      "image_path": "035f2d0dcead4740a0ded9d40b6e9570/view0,view1,view2"
+    },
+    {
+      "category": "steps",
+      "pass": true,
+      "reason": "The image clearly displays a single object identifiable as steps with a regular and well-defined shape; the axes are ignored as per instructions.",
+      "image_id": "035fb764b81149159c6fecd2c1a48cf9",
+      "image_path": "035fb764b81149159c6fecd2c1a48cf9/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a single, well-defined tool with a clear shape; axes are for reference only.",
+      "image_id": "036037350f4d478d828189b0c50e11b1",
+      "image_path": "036037350f4d478d828189b0c50e11b1/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined person with a regular shape, and the category is unambiguous.",
+      "image_id": "03638def32a448aaa6bbd2c153bdbcbc",
+      "image_path": "03638def32a448aaa6bbd2c153bdbcbc/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The object is a single, clearly defined van (a type of car) with a regular shape, and the axes are for reference only.",
+      "image_id": "03647d73340541cc8b00493c7a82bcfd",
+      "image_path": "03647d73340541cc8b00493c7a82bcfd/view0,view1,view2"
+    },
+    {
+      "category": "can",
+      "pass": true,
+      "reason": "The object is a single, clearly defined can with a regular shape; coordinate axes are ignored.",
+      "image_id": "0364ab96f338493c972248102b462aa4",
+      "image_path": "0364ab96f338493c972248102b462aa4/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a lizard/gecko, which does not match any of the provided specific categories, so it is marked as 'unknown' and rejected.",
+      "image_id": "0364ceec22904a95847edea62ad1e9fd",
+      "image_path": "0364ceec22904a95847edea62ad1e9fd/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": false,
+      "reason": "The scene contains two distinct main objects (a stylized statue figure and a white cube), violating the single-object requirement for the dataset.",
+      "image_id": "036590b2ca1e434e85e835f487e88603",
+      "image_path": "036590b2ca1e434e85e835f487e88603/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a fish, which is not present in the provided category list.",
+      "image_id": "03660ffa531544339c8746504286fe78",
+      "image_path": "03660ffa531544339c8746504286fe78/view0,view1,view2"
+    },
+    {
+      "category": "computer",
+      "pass": true,
+      "reason": "Single clear computer-like object with a regular shape; coordinate axes are for reference only.",
+      "image_id": "0366713dc3f44973bc9f127c117f67a2",
+      "image_path": "0366713dc3f44973bc9f127c117f67a2/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a clearly defined ring, but 'ring' is not among the allowed categories, therefore it must be labeled as 'unknown' and rejected.",
+      "image_id": "03668f6077d04e93845575e1e1e6a801",
+      "image_path": "03668f6077d04e93845575e1e1e6a801/view0,view1,view2"
+    },
+    {
+      "category": "glass",
+      "pass": true,
+      "reason": "Single clear glass with a regular, well-defined shape; axes and grid are for reference only.",
+      "image_id": "0367336574904207b7386f39f631750f",
+      "image_path": "0367336574904207b7386f39f631750f/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a generic geometric composition (cylinder with intersecting planes) that does not clearly fit any specific category on the provided list, making its category ambiguous.",
+      "image_id": "0367a746e1664020b05989a68bcc969b",
+      "image_path": "0367a746e1664020b05989a68bcc969b/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The object is a single, well-defined car with a regular shape; axes are for reference only.",
+      "image_id": "03680417fa26467dbc9c9b8d130e923d",
+      "image_path": "03680417fa26467dbc9c9b8d130e923d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a firearm/weapon, which is not present in the provided category list.",
+      "image_id": "036820e6923547d6be7d9781b5630e57",
+      "image_path": "036820e6923547d6be7d9781b5630e57/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "The object is a single, clear decorative item with a well-defined shape across all views; axes are reference only.",
+      "image_id": "036824f6dda442dfa2e134d02470f167",
+      "image_path": "036824f6dda442dfa2e134d02470f167/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": false,
+      "reason": "The image displays three distinct identical objects, not a single object as required for the dataset.",
+      "image_id": "0368716c2bae4bcd99e22a1796aceec6",
+      "image_path": "0368716c2bae4bcd99e22a1796aceec6/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a fictional creature which does not fit any category from the provided list, thus it is unknown and rejected.",
+      "image_id": "03689d75e7a04a8cb26ac8626926c868",
+      "image_path": "03689d75e7a04a8cb26ac8626926c868/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The main object is a single, clear toy with a regular, well-defined shape; the axes are for reference only.",
+      "image_id": "0369d88b1da4455f82c1c6d22855568a",
+      "image_path": "0369d88b1da4455f82c1c6d22855568a/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a coin, but 'coin' is not a valid category in the provided list, therefore the category is unknown and the sample is rejected.",
+      "image_id": "036c9dfe99604c62bd57aa443e56be4e",
+      "image_path": "036c9dfe99604c62bd57aa443e56be4e/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined tool (hammer) and is the only object present besides the ignored reference axes.",
+      "image_id": "036ca872750c42059b0ad10a67495002",
+      "image_path": "036ca872750c42059b0ad10a67495002/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a single, well-defined machine (likely a spacecraft or lander) with a regular shape; coordinate axes are ignored as reference.",
+      "image_id": "036ea414b0bd4cb0a8ec1bffdadd0962",
+      "image_path": "036ea414b0bd4cb0a8ec1bffdadd0962/view0,view1,view2"
+    },
+    {
+      "category": "rail",
+      "pass": true,
+      "reason": "The object is a well-defined metallic railing structure, which fits the 'rail' category; it is a single object, ignoring the reference axes.",
+      "image_id": "037052e293624ab2906a55f94b029f42",
+      "image_path": "037052e293624ab2906a55f94b029f42/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is 3D text (a word) which does not clearly or unambiguously fit any of the provided object categories.",
+      "image_id": "037114216a17456796cc6cb9f8f2d612",
+      "image_path": "037114216a17456796cc6cb9f8f2d612/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The main object is a single, clear device with a regular, well-defined shape; the axes are for reference only.",
+      "image_id": "037256bf35b24b799f8d8fb548a636de",
+      "image_path": "037256bf35b24b799f8d8fb548a636de/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a well-defined saw blade, which is categorized as a tool, and there is only one main object visible.",
+      "image_id": "037285b2ed5244f1a52ba678e5112cec",
+      "image_path": "037285b2ed5244f1a52ba678e5112cec/view0,view1,view2"
+    },
+    {
+      "category": "coffee maker",
+      "pass": true,
+      "reason": "The object is a clear, well-defined coffee maker, and it is the only main object in the scene.",
+      "image_id": "0372d9ae08d447dca8c9b390aa0bee48",
+      "image_path": "0372d9ae08d447dca8c9b390aa0bee48/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a fantasy creature which does not fit any of the specific categories provided.",
+      "image_id": "0373e2b7e4f94a5fa8c420954531b26e",
+      "image_path": "0373e2b7e4f94a5fa8c420954531b26e/view0,view1,view2"
+    },
+    {
+      "category": "box",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined box with a regular shape, and the coordinate axes are for reference only.",
+      "image_id": "037473db36bf404fa4f4edf38efd63c2",
+      "image_path": "037473db36bf404fa4f4edf38efd63c2/view0,view1,view2"
+    },
+    {
+      "category": "tv",
+      "pass": true,
+      "reason": "Single clear TV object with a regular shape; coordinate axes are for reference only.",
+      "image_id": "03765a7e66374ec7b3fa18749795189a",
+      "image_path": "03765a7e66374ec7b3fa18749795189a/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined stylized creature that fits the category of a toy; reference axes are ignored.",
+      "image_id": "0376dd5fb37a4200aa2de122d6952ad1",
+      "image_path": "0376dd5fb37a4200aa2de122d6952ad1/view0,view1,view2"
+    },
+    {
+      "category": "telephone",
+      "pass": true,
+      "reason": "The image shows a single, well-defined telephone (smartphone) with a clear category; reference axes are ignored.",
+      "image_id": "03772ec493194563a4141a91a9fb609c",
+      "image_path": "03772ec493194563a4141a91a9fb609c/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a well-defined cartoon character, which can be categorized as a toy, and it is the only main object in the scene besides reference axes.",
+      "image_id": "0377628ec9694d35be8a259546a5dfe7",
+      "image_path": "0377628ec9694d35be8a259546a5dfe7/view0,view1,view2"
+    },
+    {
+      "category": "bowl",
+      "pass": true,
+      "reason": "The object is a single, clear bowl with a regular shape; the coordinate axes are for reference only and ignored.",
+      "image_id": "03783acabff94a4fa72315254892c61a",
+      "image_path": "03783acabff94a4fa72315254892c61a/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined person model with a regular shape, and the axes are for reference only.",
+      "image_id": "0378b7e27a094af9a8cde50a9dfcb20e",
+      "image_path": "0378b7e27a094af9a8cde50a9dfcb20e/view0,view1,view2"
+    },
+    {
+      "category": "dispenser",
+      "pass": true,
+      "reason": "Single clear dispenser with a regular shape; axes are reference only.",
+      "image_id": "0378f066b051434490640aa4ccc7fdd0",
+      "image_path": "0378f066b051434490640aa4ccc7fdd0/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The image clearly shows a single, well-defined person model with a regular shape; coordinate axes are present for reference only and are ignored.",
+      "image_id": "0378f8ac1da54738b5c2dd0a797c20ab",
+      "image_path": "0378f8ac1da54738b5c2dd0a797c20ab/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "A single, well-defined toy dinosaur is present, with its base considered part of the object; axes are ignored.",
+      "image_id": "03794137fd5040d9b2d12c154218368b",
+      "image_path": "03794137fd5040d9b2d12c154218368b/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular and undefined shape, and its specific category (like a rock or debris) is not present in the allowed list.",
+      "image_id": "037a7364f775459dbc704fd30136a4ed",
+      "image_path": "037a7364f775459dbc704fd30136a4ed/view0,view1,view2"
+    },
+    {
+      "category": "box",
+      "pass": true,
+      "reason": "The object is a single, well-defined chest, which fits the category 'box' unambiguously; reference axes are ignored.",
+      "image_id": "037b03a3e0274279be4b93b7c7cedf01",
+      "image_path": "037b03a3e0274279be4b93b7c7cedf01/view0,view1,view2"
+    },
+    {
+      "category": "plant",
+      "pass": true,
+      "reason": "The object is a well-defined single seed pod, which falls under the category of 'plant', and its shape is regular and clear.",
+      "image_id": "037b5eeda6f54c87866aeea423279edf",
+      "image_path": "037b5eeda6f54c87866aeea423279edf/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has a regular, well-defined shape, but its specific category is not identifiable from the provided list, making it ambiguous for classification.",
+      "image_id": "037b838eb0e94167bb059a3e35634a10",
+      "image_path": "037b838eb0e94167bb059a3e35634a10/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an abstract, voxelated blob with no recognizable or well-defined shape, making its category ambiguous.",
+      "image_id": "037b9f38fa9241fd9ef22827f32938b1",
+      "image_path": "037b9f38fa9241fd9ef22827f32938b1/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, clearly defined human figure with a regular shape, and the axes are for reference only.",
+      "image_id": "037ba93c9a4b44ecae206766285455eb",
+      "image_path": "037ba93c9a4b44ecae206766285455eb/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "Ignoring the reference axes, the main object is an abstract, blurry, and irregularly shaped entity that does not fit any defined category.",
+      "image_id": "037da74675b54253bdbeb2eb6041ca95",
+      "image_path": "037da74675b54253bdbeb2eb6041ca95/view0,view1,view2"
+    },
+    {
+      "category": "rod",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined rod with a regular shape; coordinate axes are for reference only.",
+      "image_id": "037e544c1abe4d1a86902447ffe6447c",
+      "image_path": "037e544c1abe4d1a86902447ffe6447c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object, a small arrow-like item, does not fit any of the predefined categories, making its category unclear and unambiguous from the given list.",
+      "image_id": "037e69549b9d47979e58f9190e18d5d9",
+      "image_path": "037e69549b9d47979e58f9190e18d5d9/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "Single clear stylized person with a regular shape; axes are for reference only.",
+      "image_id": "038146e61b4e43929fbcf1c3b3e328f7",
+      "image_path": "038146e61b4e43929fbcf1c3b3e328f7/view0,view1,view2"
+    },
+    {
+      "category": "knife",
+      "pass": true,
+      "reason": "The object is a single, well-defined knife with a clear category; axes are for reference only.",
+      "image_id": "0381ccdda8014158b4a261c57c183afe",
+      "image_path": "0381ccdda8014158b4a261c57c183afe/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is an airplane, which is not present in the provided list of categories.",
+      "image_id": "03828dd028324cd883b9afafd5b8a494",
+      "image_path": "03828dd028324cd883b9afafd5b8a494/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined architectural structure, ignoring the reference axes.",
+      "image_id": "0382c4edf0ae497e9b727c07b089801d",
+      "image_path": "0382c4edf0ae497e9b727c07b089801d/view0,view1,view2"
+    },
+    {
+      "category": "shoe",
+      "pass": true,
+      "reason": "The object is a single, clearly defined shoe with a regular shape, and the axes are for reference only.",
+      "image_id": "0382ed6f21434176abc650cda14bf696",
+      "image_path": "0382ed6f21434176abc650cda14bf696/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "No main object is present in the images, only the reference coordinate axes and ground plane.",
+      "image_id": "03838a406bc049bc92296373397f5091",
+      "image_path": "03838a406bc049bc92296373397f5091/view0,view1,view2"
+    },
+    {
+      "category": "wire",
+      "pass": false,
+      "reason": "The object is a messy, tangled structure of wires with no regular or well-defined shape, making its category ambiguous and unsuitable for a clean dataset.",
+      "image_id": "03839688b42a46c3bc1ba067f656f29b",
+      "image_path": "03839688b42a46c3bc1ba067f656f29b/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a handgun/revolver, which is not available in the provided category list.",
+      "image_id": "038416d7fb2649e2833d5989b47885db",
+      "image_path": "038416d7fb2649e2833d5989b47885db/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a hand, which is not an available category in the provided list.",
+      "image_id": "0384db11951743a39d00c6e8bba41534",
+      "image_path": "0384db11951743a39d00c6e8bba41534/view0,view1,view2"
+    },
+    {
+      "category": "bucket",
+      "pass": true,
+      "reason": "A single, clear bucket with a well-defined shape is present across all views; ignore the reference axes.",
+      "image_id": "03859fd06f4042d3a875ba2b7153a1cf",
+      "image_path": "03859fd06f4042d3a875ba2b7153a1cf/view0,view1,view2"
+    },
+    {
+      "category": "bottle",
+      "pass": true,
+      "reason": "The main object is a single, clearly identifiable bottle with a regular shape; coordinate axes are for reference only.",
+      "image_id": "03860ba96d824aeb87acc457ca6e65f9",
+      "image_path": "03860ba96d824aeb87acc457ca6e65f9/view0,view1,view2"
+    },
+    {
+      "category": "glasses",
+      "pass": true,
+      "reason": "The main object is a single, well-defined pair of glasses with a regular shape; axes are for reference only.",
+      "image_id": "0386202b085940c4a2f51bd374f17bd2",
+      "image_path": "0386202b085940c4a2f51bd374f17bd2/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The main object is a clear and well-defined statue, and the coordinate axes are for reference only and ignored.",
+      "image_id": "038667640f364d19bbd7dd1012563e62",
+      "image_path": "038667640f364d19bbd7dd1012563e62/view0,view1,view2"
+    },
+    {
+      "category": "helmets",
+      "pass": true,
+      "reason": "Single clear helmet with regular shape; axes are reference only.",
+      "image_id": "03876ac53a75432f96b0ce3dc27a3559",
+      "image_path": "03876ac53a75432f96b0ce3dc27a3559/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined architectural structure with clear components, ignoring the reference axes.",
+      "image_id": "038813103c6d4518b6e85679f3953130",
+      "image_path": "038813103c6d4518b6e85679f3953130/view0,view1,view2"
+    },
+    {
+      "category": "wood",
+      "pass": true,
+      "reason": "Single clear wooden block with a regular, well-defined shape; axes are reference only.",
+      "image_id": "03883aee33084ab0861288582ea76d6b",
+      "image_path": "03883aee33084ab0861288582ea76d6b/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": false,
+      "reason": "The object has a very intricate and fragmented shape, which appears messy and not well-defined for a clean dataset.",
+      "image_id": "03887d9454274c468ecf89910869a946",
+      "image_path": "03887d9454274c468ecf89910869a946/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined sign, with reference axes ignored.",
+      "image_id": "038b09e59b59477ea3c64f2e9de0bbf0",
+      "image_path": "038b09e59b59477ea3c64f2e9de0bbf0/view0,view1,view2"
+    },
+    {
+      "category": "table",
+      "pass": true,
+      "reason": "The object is a single, clearly defined table with a regular shape; the axes are ignored as reference.",
+      "image_id": "038c3b273e674e4c9681e8a5886e261c",
+      "image_path": "038c3b273e674e4c9681e8a5886e261c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a sword, but 'sword' is not present in the allowed category list, therefore it is categorized as unknown and rejected.",
+      "image_id": "038d27be06594c33ae187cf623be53ff",
+      "image_path": "038d27be06594c33ae187cf623be53ff/view0,view1,view2"
+    },
+    {
+      "category": "plant",
+      "pass": true,
+      "reason": "The object is a single, well-defined plant in a pot, with a clear and unambiguous category; axes are reference only.",
+      "image_id": "038dd157c9d74fa4a410e53411342da8",
+      "image_path": "038dd157c9d74fa4a410e53411342da8/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an abstract, ambiguous shape that does not clearly fit any specific category in the provided list.",
+      "image_id": "038e33cd8aa5452e9436d3bcca91c655",
+      "image_path": "038e33cd8aa5452e9436d3bcca91c655/view0,view1,view2"
+    },
+    {
+      "category": "food",
+      "pass": true,
+      "reason": "The object is a single, well-defined roll of bubble gum, which is clearly identifiable as food; axes are reference only.",
+      "image_id": "038ec90b56824962b51418e78af88b51",
+      "image_path": "038ec90b56824962b51418e78af88b51/view0,view1,view2"
+    },
+    {
+      "category": "bottle",
+      "pass": false,
+      "reason": "The scene includes spilled liquid and drips which make it messy and not a clean representation of a single object.",
+      "image_id": "038f8fc691c54c00af3865f4fcd62e8c",
+      "image_path": "038f8fc691c54c00af3865f4fcd62e8c/view0,view1,view2"
+    },
+    {
+      "category": "knife",
+      "pass": true,
+      "reason": "Single clear knife with a regular shape; axes are reference only.",
+      "image_id": "0390ea9ba8894f42b71c66e236b1268c",
+      "image_path": "0390ea9ba8894f42b71c66e236b1268c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of a horse and a jockey, which are two distinct entities, failing the single-object criterion, and no specific category for this composite exists in the provided list.",
+      "image_id": "03915f66e0f84b3488d55d85f1c654d2",
+      "image_path": "03915f66e0f84b3488d55d85f1c654d2/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of a bowl, food, and a heating stand, which is not a single, clear category from the list and violates the 'exactly one object' rule.",
+      "image_id": "039171dd98ed45309cc62b7a0313fdef",
+      "image_path": "039171dd98ed45309cc62b7a0313fdef/view0,view1,view2"
+    },
+    {
+      "category": "barricade",
+      "pass": true,
+      "reason": "The object is a single, well-defined barricade with a control arm, and the category is clear.",
+      "image_id": "039185662b954bb48dbeb8ea75713b87",
+      "image_path": "039185662b954bb48dbeb8ea75713b87/view0,view1,view2"
+    },
+    {
+      "category": "panel",
+      "pass": true,
+      "reason": "Single clear panel with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "0391daa2f57f444386620e7cba32e538",
+      "image_path": "0391daa2f57f444386620e7cba32e538/view0,view1,view2"
+    },
+    {
+      "category": "frame",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined frame; coordinate axes are for reference only and ignored.",
+      "image_id": "03920a8a0a80465d9a8ca4ea04aea0b1",
+      "image_path": "03920a8a0a80465d9a8ca4ea04aea0b1/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a vertebra, which is not present in the allowed category list, so it is categorized as unknown.",
+      "image_id": "0392aace125740b4b35d3ec1651293c5",
+      "image_path": "0392aace125740b4b35d3ec1651293c5/view0,view1,view2"
+    },
+    {
+      "category": "clock",
+      "pass": true,
+      "reason": "Single clear clock with a regular, well-defined octagonal shape; axes are reference only.",
+      "image_id": "03931f6d4f38472c937cbf51d277defe",
+      "image_path": "03931f6d4f38472c937cbf51d277defe/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a spacecraft which does not fit any of the provided specific categories.",
+      "image_id": "0393aaafe74748758a0d5d6917ebc6c4",
+      "image_path": "0393aaafe74748758a0d5d6917ebc6c4/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The object is a single, clear car with a regular shape, and the axes are for reference only.",
+      "image_id": "0394d802935641b8891478e08d771774",
+      "image_path": "0394d802935641b8891478e08d771774/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a stylized creature that does not fit any specific category in the provided list.",
+      "image_id": "03962866340f4351ab17fdf96b294e51",
+      "image_path": "03962866340f4351ab17fdf96b294e51/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "The object is a single, well-defined arrangement of decorative stones, and its category is unambiguous as 'decoration' from the list; axes are reference only.",
+      "image_id": "03971549d58745d896930844f489d69e",
+      "image_path": "03971549d58745d896930844f489d69e/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a single, well-defined device (VR headset) with a regular shape, ignoring the reference axes.",
+      "image_id": "0397617c6eb84fd7a4d8d69eca999ea3",
+      "image_path": "0397617c6eb84fd7a4d8d69eca999ea3/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a fantasy creature and does not fit any of the predefined categories, therefore it must be rejected.",
+      "image_id": "0397ff8b6a3148028f6db1e9e77925a8",
+      "image_path": "0397ff8b6a3148028f6db1e9e77925a8/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The scene contains three distinct objects (a small cart, a cylindrical object, and a weapon), violating the single-object requirement.",
+      "image_id": "0398f0475c1d4e4b885e0ad5afa8743d",
+      "image_path": "0398f0475c1d4e4b885e0ad5afa8743d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is extremely small and generic, making its category ambiguous and not fitting any specific item in the provided list.",
+      "image_id": "03993a60ce844b25b4c42e41f0b0afbf",
+      "image_path": "03993a60ce844b25b4c42e41f0b0afbf/view0,view1,view2"
+    },
+    {
+      "category": "table",
+      "pass": true,
+      "reason": "The object is a single, well-defined table with a clear category, and the axes are for reference only.",
+      "image_id": "039abaaa7c484d49b03d9f21a3a764f2",
+      "image_path": "039abaaa7c484d49b03d9f21a3a764f2/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is an abstract figure that does not clearly and unambiguously fit into any specific category from the provided list.",
+      "image_id": "039c19f433794e968fe4b4a35ee9a4d8",
+      "image_path": "039c19f433794e968fe4b4a35ee9a4d8/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "The object is a single, well-defined rocking chair with clear features; axes are for reference only.",
+      "image_id": "039c6026571943d6ac45c6816bcc7ff1",
+      "image_path": "039c6026571943d6ac45c6816bcc7ff1/view0,view1,view2"
+    },
+    {
+      "category": "table",
+      "pass": true,
+      "reason": "The object is a single, clearly defined table with a regular shape, and the coordinate axes are for reference only.",
+      "image_id": "039d4af016924aceb4c42402071a1bde",
+      "image_path": "039d4af016924aceb4c42402071a1bde/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly an airplane, but 'airplane' is not an available category in the provided list, thus it is categorized as unknown and rejected.",
+      "image_id": "039f7db06e0448f299ea760b640111dc",
+      "image_path": "039f7db06e0448f299ea760b640111dc/view0,view1,view2"
+    },
+    {
+      "category": "trophy",
+      "pass": true,
+      "reason": "Single clear abstract trophy with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "039f7ee9129844108d52779125c826b6",
+      "image_path": "039f7ee9129844108d52779125c826b6/view0,view1,view2"
+    },
+    {
+      "category": "container",
+      "pass": true,
+      "reason": "The object is a single, clear barrel with a regular shape, which fits the 'container' category; the axes are for reference only.",
+      "image_id": "03a1bd520eec41e19de73307324fa070",
+      "image_path": "03a1bd520eec41e19de73307324fa070/view0,view1,view2"
+    },
+    {
+      "category": "desk",
+      "pass": true,
+      "reason": "Single clear L-shaped desk with a drawer; regular shape. Axes are for reference only.",
+      "image_id": "03a20787ac8147a88ab1898ce12ec98b",
+      "image_path": "03a20787ac8147a88ab1898ce12ec98b/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "Single clear stylized person with a dice for a head and a regular shape; axes are reference only.",
+      "image_id": "03a2ed8c0fa145de99e3fa3808da46f1",
+      "image_path": "03a2ed8c0fa145de99e3fa3808da46f1/view0,view1,view2"
+    },
+    {
+      "category": "player",
+      "pass": true,
+      "reason": "The object is a single, well-defined player device with a clear shape; coordinate axes are for reference only.",
+      "image_id": "03a3a1b186fb4a9e81f1da17f0450030",
+      "image_path": "03a3a1b186fb4a9e81f1da17f0450030/view0,view1,view2"
+    },
+    {
+      "category": "lamp",
+      "pass": true,
+      "reason": "The object is a single, well-defined lamp with a clear shape; reference axes are ignored.",
+      "image_id": "03a3abdc4c9149eba0d6e6f968458fe9",
+      "image_path": "03a3abdc4c9149eba0d6e6f968458fe9/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The main object is a single, well-defined car with a clear category; reference axes and grid are ignored.",
+      "image_id": "03a45d6d62a94ed9bfd308e2ac96cca3",
+      "image_path": "03a45d6d62a94ed9bfd308e2ac96cca3/view0,view1,view2"
+    },
+    {
+      "category": "brush",
+      "pass": true,
+      "reason": "Single clear brush with regular shape; axes are reference only.",
+      "image_id": "03a592eac46d43d1b767639ffa6ebe77",
+      "image_path": "03a592eac46d43d1b767639ffa6ebe77/view0,view1,view2"
+    },
+    {
+      "category": "lamp",
+      "pass": false,
+      "reason": "The main object has a messy, corroded-like texture on its body, which violates the requirement for a regular, well-defined shape.",
+      "image_id": "03a5f54034b64995bcce6291b35bff71",
+      "image_path": "03a5f54034b64995bcce6291b35bff71/view0,view1,view2"
+    },
+    {
+      "category": "box",
+      "pass": true,
+      "reason": "The object is a single, well-defined black box with decorative patterns, and the coordinate axes are for reference only.",
+      "image_id": "03a64e1498a94a69977aa90aec932a65",
+      "image_path": "03a64e1498a94a69977aa90aec932a65/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a rifle/gun, but this specific category is not available in the provided list; therefore, the sample is rejected.",
+      "image_id": "03a65ad281794d34bd86e18df625950d",
+      "image_path": "03a65ad281794d34bd86e18df625950d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a clear, well-defined sword, but 'sword' is not an available category in the provided list, making its category assignment unknown.",
+      "image_id": "03a72d9d342342ccaf90b371e17de408",
+      "image_path": "03a72d9d342342ccaf90b371e17de408/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a handgun, but this category is not present in the provided list of allowed categories, thus it must be rejected.",
+      "image_id": "03a80017797e4aa1908feab8ed40f212",
+      "image_path": "03a80017797e4aa1908feab8ed40f212/view0,view1,view2"
+    },
+    {
+      "category": "bench",
+      "pass": true,
+      "reason": "Single clear bench with a regular, well-defined shape; coordinate axes are for reference only and ignored.",
+      "image_id": "03a82b7229e54637b2e6b500a224462f",
+      "image_path": "03a82b7229e54637b2e6b500a224462f/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a messy pile of irregular pieces, which does not constitute a single, well-defined shape or clear category from the list.",
+      "image_id": "03a91d11818741f5a6bc1a21013b7d1c",
+      "image_path": "03a91d11818741f5a6bc1a21013b7d1c/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined chair seat, and it is the only object present aside from the reference axes and rendering environment.",
+      "image_id": "03a99369b26145e08c0a2178c1789ea3",
+      "image_path": "03a99369b26145e08c0a2178c1789ea3/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined person with a regular shape, and the category is unambiguous.",
+      "image_id": "03ab8a8ea1404b62be6f903b780d12ea",
+      "image_path": "03ab8a8ea1404b62be6f903b780d12ea/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "After ignoring the coordinate axes as instructed, there is no main 3D object visible in the images to categorize.",
+      "image_id": "03ad74c37fd34498ab61e7ba278c6bfc",
+      "image_path": "03ad74c37fd34498ab61e7ba278c6bfc/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a screw, which is not present in the provided list of accepted categories, leading to an 'unknown' classification and rejection.",
+      "image_id": "03adf743d5284173b87377e32811b795",
+      "image_path": "03adf743d5284173b87377e32811b795/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a single, well-defined stylized figurine (statue) with a clear shape, ignoring the reference axes.",
+      "image_id": "03ae44ea4f5f40afb64255a3604fbd01",
+      "image_path": "03ae44ea4f5f40afb64255a3604fbd01/view0,view1,view2"
+    },
+    {
+      "category": "telephone",
+      "pass": true,
+      "reason": "The object is a single, clearly defined telephone with a regular shape; the colored rods are reference axes and are ignored.",
+      "image_id": "03af8be8df5946229b9bc30b6dcb2c54",
+      "image_path": "03af8be8df5946229b9bc30b6dcb2c54/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The main object is a single, clear statue with a regular, well-defined shape, and the axes are for reference only.",
+      "image_id": "03b12df1cbca4f3da4fe9d7fe57d5323",
+      "image_path": "03b12df1cbca4f3da4fe9d7fe57d5323/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "The main object is a clear and well-defined chair, and there is exactly one object visible besides the reference axes.",
+      "image_id": "03b13857f79d4b75889b16fd6c922a61",
+      "image_path": "03b13857f79d4b75889b16fd6c922a61/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular, broken, and messy shape, making its category unclear and failing the 'regular, well-defined shape' criterion.",
+      "image_id": "03b1b6703610447584b5eccb0b56ef7e",
+      "image_path": "03b1b6703610447584b5eccb0b56ef7e/view0,view1,view2"
+    },
+    {
+      "category": "urn",
+      "pass": true,
+      "reason": "Single clear urn with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "03b2ed38e5b746af86025285ad963fed",
+      "image_path": "03b2ed38e5b746af86025285ad963fed/view0,view1,view2"
+    },
+    {
+      "category": "bag",
+      "pass": true,
+      "reason": "The object is a single, clearly defined bag with a regular shape; the axes are ignored as per instructions.",
+      "image_id": "03b55ef1a7ac4f89817f15a75acf35bc",
+      "image_path": "03b55ef1a7ac4f89817f15a75acf35bc/view0,view1,view2"
+    },
+    {
+      "category": "base",
+      "pass": true,
+      "reason": "The object is a single, well-defined geometric structure resembling a base or platform, ignoring the reference axes.",
+      "image_id": "03b5e7bf16d14cae92c993152044446f",
+      "image_path": "03b5e7bf16d14cae92c993152044446f/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined kendama toy, and the coordinate axes are ignored as per instructions.",
+      "image_id": "03b652b3678e4eba9fcad09145e51aa0",
+      "image_path": "03b652b3678e4eba9fcad09145e51aa0/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a ring, which is not present in the provided category list, thus it is categorized as unknown and rejected.",
+      "image_id": "03b6bb0134d44bfbb0c9778d21e809d1",
+      "image_path": "03b6bb0134d44bfbb0c9778d21e809d1/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a single, well-defined optical device with a clear shape and purpose, ignoring the reference axes.",
+      "image_id": "03b721583643441caaa4509f83c74e19",
+      "image_path": "03b721583643441caaa4509f83c74e19/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, well-defined character (person) with a clear shape; coordinate axes are ignored.",
+      "image_id": "03b811f4fd044b11acaad2c01cab3af4",
+      "image_path": "03b811f4fd044b11acaad2c01cab3af4/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object's category is unclear and ambiguous, not matching any specific item from the provided list.",
+      "image_id": "03b86561bfbf42b8ac7f4d46a7ee1a25",
+      "image_path": "03b86561bfbf42b8ac7f4d46a7ee1a25/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined toy character with a regular shape, and the axes are for reference only.",
+      "image_id": "03b86d2b65974705af34ed83a28ade4a",
+      "image_path": "03b86d2b65974705af34ed83a28ade4a/view0,view1,view2"
+    },
+    {
+      "category": "vase",
+      "pass": true,
+      "reason": "The object is a single, well-defined vase with a clear category, and the axes are for reference only.",
+      "image_id": "03b8fe140d0f4e20b3819998adc58b92",
+      "image_path": "03b8fe140d0f4e20b3819998adc58b92/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single, well-defined blocky character model that fits the 'toy' category; axes are for reference only.",
+      "image_id": "03b94509dec24eceadaa1f87abeea679",
+      "image_path": "03b94509dec24eceadaa1f87abeea679/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": false,
+      "reason": "The sample displays a car with a ladder on its roof, which is a composite object and therefore not a single object for the dataset.",
+      "image_id": "03b9e77233dd480086174998e2fbb04c",
+      "image_path": "03b9e77233dd480086174998e2fbb04c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object, a textured rock-like block, does not clearly and unambiguously fit any of the provided categories, making its category 'unknown'.",
+      "image_id": "03ba54375bcb45d1a92a5dcb9e8e3a59",
+      "image_path": "03ba54375bcb45d1a92a5dcb9e8e3a59/view0,view1,view2"
+    },
+    {
+      "category": "board",
+      "pass": true,
+      "reason": "The object is a single, clear, circular wooden board with engravings and a central hole; the coordinate axes are ignored as per instructions.",
+      "image_id": "03bb0fbd0fc046f6aaf4b6f6185176ab",
+      "image_path": "03bb0fbd0fc046f6aaf4b6f6185176ab/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a well-defined turtle, but 'turtle' is not present in the allowed category list, therefore it is categorized as unknown and rejected.",
+      "image_id": "03bbf11ee3654f4a87f6a2ea016fe72c",
+      "image_path": "03bbf11ee3654f4a87f6a2ea016fe72c/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined voxel character representing a person, with a regular shape; axes are reference only.",
+      "image_id": "03bc0799e93441c6875a113e56336167",
+      "image_path": "03bc0799e93441c6875a113e56336167/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The scene contains multiple distinct chess pieces, violating the single-object requirement for this dataset.",
+      "image_id": "03bc6e239d304d01bf8c3a08967177de",
+      "image_path": "03bc6e239d304d01bf8c3a08967177de/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a complex composite of several distinct elements, making its category ambiguous and failing the 'no composite or merged objects' criterion.",
+      "image_id": "03bc89ebf7864a80868ee2891579a723",
+      "image_path": "03bc89ebf7864a80868ee2891579a723/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object, a stylized hand combined with a mechanical part, does not clearly or unambiguously fit any specific category on the provided list.",
+      "image_id": "03bd50cd3998407aa8097bccb6f5c921",
+      "image_path": "03bd50cd3998407aa8097bccb6f5c921/view0,view1,view2"
+    },
+    {
+      "category": "dresser",
+      "pass": true,
+      "reason": "The main object is a clearly defined dresser with a regular shape, and the axes are for reference only.",
+      "image_id": "03bd83a60bf340bf8a7c2170dbff9c80",
+      "image_path": "03bd83a60bf340bf8a7c2170dbff9c80/view0,view1,view2"
+    },
+    {
+      "category": "kettle",
+      "pass": true,
+      "reason": "The object is a single, clearly identifiable kettle with a regular, well-defined shape; coordinate axes are ignored.",
+      "image_id": "03bd85bfd69647af9ef8863b865b3ae4",
+      "image_path": "03bd85bfd69647af9ef8863b865b3ae4/view0,view1,view2"
+    },
+    {
+      "category": "cube",
+      "pass": true,
+      "reason": "The main object is a single, clear cube with a regular shape, ignoring the reference axes.",
+      "image_id": "03bde2fbcfaf4b738caf22b835bb858b",
+      "image_path": "03bde2fbcfaf4b738caf22b835bb858b/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a well, but this specific category is not present in the provided list, leading to an 'unknown' classification which fails the sample.",
+      "image_id": "03be04b11db54b1db94870a43967f833",
+      "image_path": "03be04b11db54b1db94870a43967f833/view0,view1,view2"
+    },
+    {
+      "category": "flowerpot",
+      "pass": true,
+      "reason": "Single clear flowerpot with a regular, well-defined shape; axes are reference only.",
+      "image_id": "03c0260373c7406ea408c2dec9f8d502",
+      "image_path": "03c0260373c7406ea408c2dec9f8d502/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a single, clear mechanical figure with a well-defined shape, and the coordinate axes are for reference only.",
+      "image_id": "03c0bb0cbacf41aa837965fa644df811",
+      "image_path": "03c0bb0cbacf41aa837965fa644df811/view0,view1,view2"
+    },
+    {
+      "category": "food",
+      "pass": true,
+      "reason": "The object is a single, well-defined slice of pizza, which fits the 'food' category and has a regular shape; axes are for reference only.",
+      "image_id": "03c190dcf15e4ee7b9398576313b4981",
+      "image_path": "03c190dcf15e4ee7b9398576313b4981/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is clearly an axe, which can be categorized as a tool, and has a well-defined shape with only one main object visible.",
+      "image_id": "03c1ae5ee27c4b27ae941fdf3d26f775",
+      "image_path": "03c1ae5ee27c4b27ae941fdf3d26f775/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, clearly defined character (person) with a regular shape; the axes are for reference only.",
+      "image_id": "03c2ba56473f49aab5f86908c3ba22f7",
+      "image_path": "03c2ba56473f49aab5f86908c3ba22f7/view0,view1,view2"
+    },
+    {
+      "category": "glass",
+      "pass": true,
+      "reason": "Single clear pane of glass with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "03c2cb15e5b44422a60e9551bc7f4f07",
+      "image_path": "03c2cb15e5b44422a60e9551bc7f4f07/view0,view1,view2"
+    },
+    {
+      "category": "faucet",
+      "pass": true,
+      "reason": "The object is a single, clear, and well-defined faucet; coordinate axes are ignored as reference.",
+      "image_id": "03c409c40d7b4a90903764296d0dd707",
+      "image_path": "03c409c40d7b4a90903764296d0dd707/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": true,
+      "reason": "The sample displays a single, well-defined robotic object with a regular shape; the category 'object' is clear, and coordinate axes are ignored.",
+      "image_id": "03c49d30cbd04cf69630fce0279dd014",
+      "image_path": "03c49d30cbd04cf69630fce0279dd014/view0,view1,view2"
+    },
+    {
+      "category": "bar",
+      "pass": true,
+      "reason": "The main object is a single, well-defined white bar; the coordinate axes are for reference and ignored.",
+      "image_id": "03c4aa774b3d4c82af6f8e1ce32a423b",
+      "image_path": "03c4aa774b3d4c82af6f8e1ce32a423b/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a cat, which is not present in the allowed category list; therefore, the category is 'unknown' and the sample is rejected as per instructions.",
+      "image_id": "03c4e26fa21f40638c9ed690437721c0",
+      "image_path": "03c4e26fa21f40638c9ed690437721c0/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined stylized robot figure which can be categorized as a toy; reference axes are ignored.",
+      "image_id": "03c53cdc7c1b4b9bae14d94fe55d7da3",
+      "image_path": "03c53cdc7c1b4b9bae14d94fe55d7da3/view0,view1,view2"
+    },
+    {
+      "category": "stand",
+      "pass": true,
+      "reason": "The object is a clear, single stand with a regular shape, and the axes are for reference only.",
+      "image_id": "03c5576672f34219b7b604aa3bf274b0",
+      "image_path": "03c5576672f34219b7b604aa3bf274b0/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "Single clear person with a regular shape; axes are for reference only.",
+      "image_id": "03c559675da645359056508fe52b1505",
+      "image_path": "03c559675da645359056508fe52b1505/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined human figure, and the axes are for reference only.",
+      "image_id": "03c5802f43bb4fa7b7aef87ae290b9e6",
+      "image_path": "03c5802f43bb4fa7b7aef87ae290b9e6/view0,view1,view2"
+    },
+    {
+      "category": "bottle",
+      "pass": true,
+      "reason": "Single clear object resembling a bottle, with a regular, well-defined shape; axes are reference only.",
+      "image_id": "03c5defd07be4da481637cfc4a8f5c58",
+      "image_path": "03c5defd07be4da481637cfc4a8f5c58/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": false,
+      "reason": "The image displays two distinct gun-like objects instead of a single object, violating the dataset's requirement for a single-object dataset.",
+      "image_id": "03c604628bde45149d84b801f864fd9c",
+      "image_path": "03c604628bde45149d84b801f864fd9c/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "Single clear car with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "03c68480c9c34174826f836b6c95c27e",
+      "image_path": "03c68480c9c34174826f836b6c95c27e/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular, crumpled, and messy shape, making it not well-defined, and its exact category is ambiguous.",
+      "image_id": "03c694c131734f49af850a8983496ea9",
+      "image_path": "03c694c131734f49af850a8983496ea9/view0,view1,view2"
+    },
+    {
+      "category": "panel",
+      "pass": true,
+      "reason": "Single clear transparent panel with a regular, well-defined shape; axes are reference only.",
+      "image_id": "03c6ecf8d0534d7c90395faa6f5e6664",
+      "image_path": "03c6ecf8d0534d7c90395faa6f5e6664/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a well-defined 3D logo/text which can be categorized as a sign, and it is the only main object in the scene besides reference axes.",
+      "image_id": "03c7fd7a03f440b398523766ac3930ee",
+      "image_path": "03c7fd7a03f440b398523766ac3930ee/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The image clearly shows a single, well-defined toy character with a regular shape; coordinate axes are for reference only.",
+      "image_id": "03c804f7661c45cfbb50bff2ae95707d",
+      "image_path": "03c804f7661c45cfbb50bff2ae95707d/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "Single clear device with a regular shape, likely an electronic component; axes are reference only.",
+      "image_id": "03c88644f0d74dd4860f9d2ff60435ac",
+      "image_path": "03c88644f0d74dd4860f9d2ff60435ac/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object's category is unknown, and it appears to be two distinct, unmerged entities rather than a single object.",
+      "image_id": "03c8c57dfe73463399922fb73488cddd",
+      "image_path": "03c8c57dfe73463399922fb73488cddd/view0,view1,view2"
+    },
+    {
+      "category": "bread",
+      "pass": true,
+      "reason": "The main object is a single, clearly identifiable piece of bread with a regular, natural shape, and the axes are for reference only.",
+      "image_id": "03cc1e92bbdc4d448701ac8979a6a4f6",
+      "image_path": "03cc1e92bbdc4d448701ac8979a6a4f6/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular, abstract, and messy shape, making its category unclear and ambiguous, thus it cannot be accepted.",
+      "image_id": "03ccd7cc21fd40608d6bb4dbd6e61578",
+      "image_path": "03ccd7cc21fd40608d6bb4dbd6e61578/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a tank, which is not present in the allowed category list.",
+      "image_id": "03cdc4b7164a49279688af6dad7af55a",
+      "image_path": "03cdc4b7164a49279688af6dad7af55a/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a single, clear handgun with a regular shape, which can be categorized as a 'device' from the provided list; axes are reference only.",
+      "image_id": "03cf05c8693b4cb181ac2d32d5e33d11",
+      "image_path": "03cf05c8693b4cb181ac2d32d5e33d11/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "After ignoring the reference coordinate axes, there is no main 3D object present in the images to categorize.",
+      "image_id": "03cf18dce4a44aae887bfc51f2d185a5",
+      "image_path": "03cf18dce4a44aae887bfc51f2d185a5/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object's numerical texture suggests it is a test asset rather than a clearly identifiable object from the given list, making its category ambiguous.",
+      "image_id": "03d046cbff334651acc4ae503034edf4",
+      "image_path": "03d046cbff334651acc4ae503034edf4/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a well-defined 3D model of a robot/mech, which is best categorized as a 'toy' from the provided list, ignoring the reference axes.",
+      "image_id": "03d0b4db1bd7438eb3eb77ce064b23cd",
+      "image_path": "03d0b4db1bd7438eb3eb77ce064b23cd/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "No main 3D object is present in the images; only reference axes are shown, which should be ignored.",
+      "image_id": "03d10c0ce2c54a0689884b73afc3db12",
+      "image_path": "03d10c0ce2c54a0689884b73afc3db12/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a fictional character (Donatello from TMNT) which does not fit any category in the provided list.",
+      "image_id": "03d22c99fe2b4db681cafd49e97c83a9",
+      "image_path": "03d22c99fe2b4db681cafd49e97c83a9/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single clear toy robot on a base with a regular shape; axes are for reference only.",
+      "image_id": "03d267e84db84fa4bff5b035aedb87c9",
+      "image_path": "03d267e84db84fa4bff5b035aedb87c9/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "Single clear chair with a regular shape; axes are reference only.",
+      "image_id": "03d2bee0656647b591809f0f73cbdc3b",
+      "image_path": "03d2bee0656647b591809f0f73cbdc3b/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a handgun, but this specific category is not present in the provided list of allowed categories, making it 'unknown'.",
+      "image_id": "03d4ef0017be42a980ade21614317c04",
+      "image_path": "03d4ef0017be42a980ade21614317c04/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, well-defined 3D rendered sign with clear text and a ring, ignoring the reference axes.",
+      "image_id": "03d514598d084a35a29f468c5ad05c4b",
+      "image_path": "03d514598d084a35a29f468c5ad05c4b/view0,view1,view2"
+    },
+    {
+      "category": "barricade",
+      "pass": true,
+      "reason": "The object is a single, well-defined barricade, with coordinate axes for reference only.",
+      "image_id": "03d6991b5a8b43328975cee1eea2a877",
+      "image_path": "03d6991b5a8b43328975cee1eea2a877/view0,view1,view2"
+    },
+    {
+      "category": "helmets",
+      "pass": true,
+      "reason": "The object is a single, clearly defined helmet with a regular shape; axes are reference only.",
+      "image_id": "03d6c5506b6d4f648effd31f4e237639",
+      "image_path": "03d6c5506b6d4f648effd31f4e237639/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single clear toy object with a regular shape; coordinate axes are for reference only and ignored.",
+      "image_id": "03d6d40308db45a392a248d49510bddf",
+      "image_path": "03d6d40308db45a392a248d49510bddf/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a clear, well-defined bust resembling a statue, with no other objects present besides the ignorable reference axes.",
+      "image_id": "03d7639ecbe943bba20b22ba1f9746d3",
+      "image_path": "03d7639ecbe943bba20b22ba1f9746d3/view0,view1,view2"
+    },
+    {
+      "category": "screen",
+      "pass": true,
+      "reason": "Single clear screen object with a regular shape and internal details; axes are reference only.",
+      "image_id": "03d7ae7770a348ab9936a3f7b6279a9e",
+      "image_path": "03d7ae7770a348ab9936a3f7b6279a9e/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, clearly defined sign with a regular shape, and the axes are for reference only.",
+      "image_id": "03d81767bbc7424ab9a23a466d8f5698",
+      "image_path": "03d81767bbc7424ab9a23a466d8f5698/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The object is a single, clearly defined car with a regular shape; axes are for reference only.",
+      "image_id": "03d82016fb0e4a0b8ce8fe93e258143b",
+      "image_path": "03d82016fb0e4a0b8ce8fe93e258143b/view0,view1,view2"
+    },
+    {
+      "category": "container",
+      "pass": false,
+      "reason": "The images show two distinct objects (barrels) instead of exactly one, which violates the single-object requirement.",
+      "image_id": "03d827a609e4400d81fa0d9fa8ee928d",
+      "image_path": "03d827a609e4400d81fa0d9fa8ee928d/view0,view1,view2"
+    },
+    {
+      "category": "tablet",
+      "pass": true,
+      "reason": "Single clear tablet with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "03d83c791787438181014b24ed8b4f72",
+      "image_path": "03d83c791787438181014b24ed8b4f72/view0,view1,view2"
+    },
+    {
+      "category": "can",
+      "pass": true,
+      "reason": "Single clear can with a regular, well-defined shape; axes are reference only.",
+      "image_id": "03dad84f1f424aae8521cf8eda940936",
+      "image_path": "03dad84f1f424aae8521cf8eda940936/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "A single, well-defined machine (generator) with a regular shape is depicted across all views; axes are reference only.",
+      "image_id": "03db834f3fd94212a6a07d3127630b3b",
+      "image_path": "03db834f3fd94212a6a07d3127630b3b/view0,view1,view2"
+    },
+    {
+      "category": "barricade",
+      "pass": true,
+      "reason": "The object is a single, well-defined boom barrier, which fits the category 'barricade'; the coordinate axes are for reference only.",
+      "image_id": "03dbd0cf8dec44ebb7e6653fdbd56a73",
+      "image_path": "03dbd0cf8dec44ebb7e6653fdbd56a73/view0,view1,view2"
+    },
+    {
+      "category": "trophy",
+      "pass": true,
+      "reason": "The object is a single, clear, stylized trophy with a regular shape, and the axes are for reference.",
+      "image_id": "03dc867adbbe4bc7a092f71f8a03b431",
+      "image_path": "03dc867adbbe4bc7a092f71f8a03b431/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single clear toy (boat-like) object with a regular shape; axes are for reference only.",
+      "image_id": "03dd1323c7584871a67f15623d159886",
+      "image_path": "03dd1323c7584871a67f15623d159886/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The scene contains multiple distinct objects (an armchair, a table, and a cup), not a single object as required for a single-object dataset.",
+      "image_id": "03dd7e1a4219427883b6f715ac39957d",
+      "image_path": "03dd7e1a4219427883b6f715ac39957d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is overly abstract with an irregular shape and does not clearly fit any of the predefined categories.",
+      "image_id": "03de1b1fdec14562a520be7e8f5c7320",
+      "image_path": "03de1b1fdec14562a520be7e8f5c7320/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": false,
+      "reason": "The skull object is incomplete and damaged, with missing jaw and facial elements, which does not constitute a regular, well-defined shape.",
+      "image_id": "03df995ebf434273b7fefeb0b06ca6e7",
+      "image_path": "03df995ebf434273b7fefeb0b06ca6e7/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": false,
+      "reason": "The main object is a composite of a target board and a dart, violating the single-object requirement.",
+      "image_id": "03e07087107944f8957571f8ce4bcaa4",
+      "image_path": "03e07087107944f8957571f8ce4bcaa4/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined multi-level structure with stairs and platforms; axes are for reference only.",
+      "image_id": "03e3cd037c3f4db29d3b81544233b89d",
+      "image_path": "03e3cd037c3f4db29d3b81544233b89d/view0,view1,view2"
+    },
+    {
+      "category": "cabinet",
+      "pass": true,
+      "reason": "The object is a single, well-defined furniture unit with shelves and drawers, fitting the 'cabinet' category; reference axes are ignored.",
+      "image_id": "03e3d2c0bfb847a7aaf1c6213c50340a",
+      "image_path": "03e3d2c0bfb847a7aaf1c6213c50340a/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular and undefined shape, making its category unclear and not well-defined for a clean dataset.",
+      "image_id": "03e536d7744e444ea817c6bc7b0c7b6e",
+      "image_path": "03e536d7744e444ea817c6bc7b0c7b6e/view0,view1,view2"
+    },
+    {
+      "category": "telephone",
+      "pass": true,
+      "reason": "The object is a clear, well-rendered smartphone, fitting the 'telephone' category, with only reference axes present.",
+      "image_id": "03e5edbebf2948c2ba7e7178dd2257ff",
+      "image_path": "03e5edbebf2948c2ba7e7178dd2257ff/view0,view1,view2"
+    },
+    {
+      "category": "jacket",
+      "pass": true,
+      "reason": "The object is a single, clearly defined jacket with a regular shape; axes are for reference only.",
+      "image_id": "03e615002f844aa49d6db7ef1fd0b5ab",
+      "image_path": "03e615002f844aa49d6db7ef1fd0b5ab/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined geometric structure, with the colored cylinders clearly serving as reference axes that are ignored per instructions.",
+      "image_id": "03e706cd42504955b08379f45633c9ef",
+      "image_path": "03e706cd42504955b08379f45633c9ef/view0,view1,view2"
+    },
+    {
+      "category": "screen",
+      "pass": true,
+      "reason": "The object is a single, clear screen with a regular, well-defined rectangular shape; the axes are for reference only.",
+      "image_id": "03e722d7934f4304a0c9468bc888f9ae",
+      "image_path": "03e722d7934f4304a0c9468bc888f9ae/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": false,
+      "reason": "The scene contains multiple distinct 3D objects (the red blob, the white textured plane, and the dark blue plane), not exactly one object.",
+      "image_id": "03e77e0949904dfe840959ea75455e2c",
+      "image_path": "03e77e0949904dfe840959ea75455e2c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of multiple distinct items (a car, a bench, and plants on a base), which forms a miniature scene and is not considered a single object.",
+      "image_id": "03e8754a102e402987cd530f8ec28727",
+      "image_path": "03e8754a102e402987cd530f8ec28727/view0,view1,view2"
+    },
+    {
+      "category": "desk",
+      "pass": true,
+      "reason": "The object is a single, well-defined desk with a clear shape, and the axes are for reference only.",
+      "image_id": "03e8889a66134d358b915a816c91d3e3",
+      "image_path": "03e8889a66134d358b915a816c91d3e3/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a clear, well-defined architectural structure, and there is only one main object excluding the reference axes.",
+      "image_id": "03e904c6a4e04d0085f2fec83cc2ad10",
+      "image_path": "03e904c6a4e04d0085f2fec83cc2ad10/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a creature or monster, which does not fit any of the predefined categories, therefore it must be rejected.",
+      "image_id": "03e96b8e0cfe4b40b71fbad430ab8657",
+      "image_path": "03e96b8e0cfe4b40b71fbad430ab8657/view0,view1,view2"
+    },
+    {
+      "category": "coil",
+      "pass": true,
+      "reason": "Single clear metallic coil object with a regular shape; axes are reference only.",
+      "image_id": "03ea425642394bdd9f5e7fe8af0b8963",
+      "image_path": "03ea425642394bdd9f5e7fe8af0b8963/view0,view1,view2"
+    },
+    {
+      "category": "vase",
+      "pass": true,
+      "reason": "The object is a single, clear vase with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "03ead9f44e5c47ef8b79be3dfbcb66f2",
+      "image_path": "03ead9f44e5c47ef8b79be3dfbcb66f2/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a clearly rendered axe, which is categorized as a tool, and appears as a single main object in all views, ignoring the reference axes.",
+      "image_id": "03eb1138779e4db385c894872c1b21e8",
+      "image_path": "03eb1138779e4db385c894872c1b21e8/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single, well-defined voxel art toy robot; axes are reference only.",
+      "image_id": "03eb2c1281174fb78f60a14db16261aa",
+      "image_path": "03eb2c1281174fb78f60a14db16261aa/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an abstract, cartoonish form that does not fit clearly or unambiguously into any of the provided categories.",
+      "image_id": "03eb5c4f4d6b4e7f9a9bd0af0b259e2a",
+      "image_path": "03eb5c4f4d6b4e7f9a9bd0af0b259e2a/view0,view1,view2"
+    },
+    {
+      "category": "urn",
+      "pass": true,
+      "reason": "The object is a single, clear urn with a well-defined, albeit aged, shape; axes are for reference only.",
+      "image_id": "03eb74e770d44ae2bfd9cd38956a4812",
+      "image_path": "03eb74e770d44ae2bfd9cd38956a4812/view0,view1,view2"
+    },
+    {
+      "category": "package",
+      "pass": true,
+      "reason": "The object is a clear, well-rendered product package with a regular shape; axes are for reference only, and there is only one main object.",
+      "image_id": "03ebfda284554df7bf69dae29c406639",
+      "image_path": "03ebfda284554df7bf69dae29c406639/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a tank, but 'tank' is not an allowed category, therefore it must be marked as unknown and rejected.",
+      "image_id": "03ed2e84fd884533a837cc538590d558",
+      "image_path": "03ed2e84fd884533a837cc538590d558/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has a regular shape, but its category is not clear or unambiguous from the provided list, leading to 'unknown'.",
+      "image_id": "03edcd901a66404a8b0f1384cf9aa17c",
+      "image_path": "03edcd901a66404a8b0f1384cf9aa17c/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "A single, well-defined toy object is present, with coordinate axes for reference only.",
+      "image_id": "03eeab6e442c48e18776818346f5231b",
+      "image_path": "03eeab6e442c48e18776818346f5231b/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "Single clear chair with regular shape; axes are reference only.",
+      "image_id": "03f16302c1a54c46b438dac78e9d7048",
+      "image_path": "03f16302c1a54c46b438dac78e9d7048/view0,view1,view2"
+    },
+    {
+      "category": "column",
+      "pass": true,
+      "reason": "Single clear column fragment with regular, well-defined shape and intricate details; axes are reference only.",
+      "image_id": "03f18fa9b86b4383aba5df9cd6af4324",
+      "image_path": "03f18fa9b86b4383aba5df9cd6af4324/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a stylized character, clearly falling under the 'person' category, with a regular, well-defined shape, and it is the only main object in the scene.",
+      "image_id": "03f1e5f668364aa39fe797ad6969b91b",
+      "image_path": "03f1e5f668364aa39fe797ad6969b91b/view0,view1,view2"
+    },
+    {
+      "category": "boots",
+      "pass": true,
+      "reason": "The image clearly shows a single, well-defined boot, which fits the 'boots' category, and the reference axes are correctly ignored.",
+      "image_id": "03f2af58cebf4256925ba3179d32045e",
+      "image_path": "03f2af58cebf4256925ba3179d32045e/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "Single clear decorative object with a well-defined shape and pattern; axes are for reference only.",
+      "image_id": "03f37ab74d1d48a08bac0c88374e4fef",
+      "image_path": "03f37ab74d1d48a08bac0c88374e4fef/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined futuristic device, and the axes are for reference only.",
+      "image_id": "03f3a02c255b49ec930ef7cbf0ac7d47",
+      "image_path": "03f3a02c255b49ec930ef7cbf0ac7d47/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": false,
+      "reason": "While the character is a clear toy with a regular shape, the object includes a significant portion of irregularly shaped black liquid, which does not meet the 'regular, well-defined shape' criterion for the overall object.",
+      "image_id": "03f3da06c44b4f498c484203f08c4064",
+      "image_path": "03f3da06c44b4f498c484203f08c4064/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of a bowl and numerous individual candies, which does not represent a single, unambiguous object category and violates the 'no composite or merged objects' rule for a single-object dataset.",
+      "image_id": "03f42e4b87374bcfadb9954c83788a50",
+      "image_path": "03f42e4b87374bcfadb9954c83788a50/view0,view1,view2"
+    },
+    {
+      "category": "chair",
+      "pass": true,
+      "reason": "The object is a single, clearly defined chair with a regular shape, and the axes are for reference only.",
+      "image_id": "03f4659afb7f42b3aeaf0bdcfbe4a41d",
+      "image_path": "03f4659afb7f42b3aeaf0bdcfbe4a41d/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "The main object is a single, well-defined ornamental ring, which fits the 'decoration' category. Reference axes are ignored.",
+      "image_id": "03f4c08b0b2040339a8423aa77ad1cfa",
+      "image_path": "03f4c08b0b2040339a8423aa77ad1cfa/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a clear, well-defined human figure; axes are reference only, and it is a single object.",
+      "image_id": "03f5760d674c43bfbfc6be9a0a82f7ce",
+      "image_path": "03f5760d674c43bfbfc6be9a0a82f7ce/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined human figure with a regular shape; coordinate axes are ignored as per instructions.",
+      "image_id": "03f597548ea64c7d94eaf00daba54d43",
+      "image_path": "03f597548ea64c7d94eaf00daba54d43/view0,view1,view2"
+    },
+    {
+      "category": "food",
+      "pass": true,
+      "reason": "The object is a clearly rendered croissant, which falls under the 'food' category, and it is the only main object present with a well-defined shape.",
+      "image_id": "03f6493537284dbd998d4b3a7dbffc29",
+      "image_path": "03f6493537284dbd998d4b3a7dbffc29/view0,view1,view2"
+    },
+    {
+      "category": "shovel",
+      "pass": false,
+      "reason": "The object is a composite of a shovel and dirt/plant material, making it a merged or multi-object scene for a single-object dataset.",
+      "image_id": "03f85a89665c426980f275f86ab5f5f9",
+      "image_path": "03f85a89665c426980f275f86ab5f5f9/view0,view1,view2"
+    },
+    {
+      "category": "pot",
+      "pass": true,
+      "reason": "The object is a single, clearly defined pot with a regular shape; reference axes are ignored.",
+      "image_id": "03f86ca05f63496caa81f2bb10493620",
+      "image_path": "03f86ca05f63496caa81f2bb10493620/view0,view1,view2"
+    },
+    {
+      "category": "knife",
+      "pass": true,
+      "reason": "A single, well-defined knife is present, with its category being clear and unambiguous, ignoring the reference axes.",
+      "image_id": "03f89bc39a5f49fcac99c9b26f3bfab3",
+      "image_path": "03f89bc39a5f49fcac99c9b26f3bfab3/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a resistor, but this category is not present in the provided list, and no other category fits unambiguously.",
+      "image_id": "03f90136e4cb49f7bf1266e62b31fe73",
+      "image_path": "03f90136e4cb49f7bf1266e62b31fe73/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined sign or emblem with a regular shape; coordinate axes are for reference only.",
+      "image_id": "03f91d592be748b09a0e6bd87682c8e4",
+      "image_path": "03f91d592be748b09a0e6bd87682c8e4/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined character (person) with a regular shape; axes are for reference only.",
+      "image_id": "03f91dab98a7495e9412e8b9becad1db",
+      "image_path": "03f91dab98a7495e9412e8b9becad1db/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a single, clearly defined statue with a regular shape; the axes are for reference only.",
+      "image_id": "03f9fee6c2184546a2e38ab8eaf3830e",
+      "image_path": "03f9fee6c2184546a2e38ab8eaf3830e/view0,view1,view2"
+    },
+    {
+      "category": "control",
+      "pass": true,
+      "reason": "The object is a single, well-defined control unit with clear features, ignoring the reference axes.",
+      "image_id": "03fa56a433c74712a123d19f346c5d55",
+      "image_path": "03fa56a433c74712a123d19f346c5d55/view0,view1,view2"
+    },
+    {
+      "category": "knife",
+      "pass": true,
+      "reason": "The image clearly displays a single, well-defined knife; the axes are only for reference.",
+      "image_id": "03face83e69541078d8c40c42f1fdb84",
+      "image_path": "03face83e69541078d8c40c42f1fdb84/view0,view1,view2"
+    },
+    {
+      "category": "ironware",
+      "pass": true,
+      "reason": "The main object is a single, well-defined piece of ironware (a screw/bolt); the axes are for reference only.",
+      "image_id": "03faf209331a414ca99eec6c0bd9cd24",
+      "image_path": "03faf209331a414ca99eec6c0bd9cd24/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a brain, but 'brain' is not in the provided list of categories, thus it must be classified as 'unknown' and rejected.",
+      "image_id": "03fb5513ab2849a59be87192879d083f",
+      "image_path": "03fb5513ab2849a59be87192879d083f/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a well-defined 3D bust of a person with a clear category, and the axes are for reference only.",
+      "image_id": "03fbf6f982c6483dac240deaf89ac686",
+      "image_path": "03fbf6f982c6483dac240deaf89ac686/view0,view1,view2"
+    },
+    {
+      "category": "cabinet",
+      "pass": true,
+      "reason": "The object is a single, well-defined modular cabinet unit with shelves and drawers; reference axes are ignored.",
+      "image_id": "03fbf71d72fd4ddc9e9ad555290564ea",
+      "image_path": "03fbf71d72fd4ddc9e9ad555290564ea/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "Single clear architectural structure with a regular and well-defined shape; axes are reference only.",
+      "image_id": "03fcd2cdc84f432098143bcc5189e065",
+      "image_path": "03fcd2cdc84f432098143bcc5189e065/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly rendered person with a regular shape, and the coordinate axes are ignored as per instructions.",
+      "image_id": "03fd3a897935498386f38cbb376159a3",
+      "image_path": "03fd3a897935498386f38cbb376159a3/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a rifle, but 'rifle' is not present in the provided category list, so it must be classified as 'unknown' and rejected.",
+      "image_id": "03fde27da4bb4e45b56c437a20d46520",
+      "image_path": "03fde27da4bb4e45b56c437a20d46520/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "No main object is present in the image apart from the coordinate axes, which are to be ignored.",
+      "image_id": "03fe514951d34a0293ab1d6bbfe85b5b",
+      "image_path": "03fe514951d34a0293ab1d6bbfe85b5b/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a single, well-defined mechanical figure with a clear shape; axes are reference only.",
+      "image_id": "03fe5e0d4ddf433bbcd6470004b2d776",
+      "image_path": "03fe5e0d4ddf433bbcd6470004b2d776/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is overly abstract with no clear category, and there are multiple distinct text objects in addition to the main abstract mesh.",
+      "image_id": "03fe9c23450f43c08246fb6c76522b90",
+      "image_path": "03fe9c23450f43c08246fb6c76522b90/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a skeleton, which is not an available category in the provided list, leading to an unknown classification and automatic rejection.",
+      "image_id": "03fed10ccb9e46e6887cd7514761e934",
+      "image_path": "03fed10ccb9e46e6887cd7514761e934/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "Single clear machine (animatronic) with a regular, detailed shape; axes are for reference only.",
+      "image_id": "03feea734faf47d88212426b8791ff6e",
+      "image_path": "03feea734faf47d88212426b8791ff6e/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an abstract and messy shape resembling a distorted skull with mechanical parts, making its category unclear and its shape not well-defined.",
+      "image_id": "03feec9b6ceb494a82159b15ed3f4fde",
+      "image_path": "03feec9b6ceb494a82159b15ed3f4fde/view0,view1,view2"
+    },
+    {
+      "category": "vent",
+      "pass": true,
+      "reason": "The object is a single, well-defined rendered model that clearly resembles a vent or grille, with a textured top and open sides suggesting airflow.",
+      "image_id": "03ff0b874c07454896dd7c5db3d31b17",
+      "image_path": "03ff0b874c07454896dd7c5db3d31b17/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a snowman-like figure which does not match any of the provided categories exactly, so it is marked as unknown and rejected.",
+      "image_id": "03ffbc7569ed42e0b238555331c0915b",
+      "image_path": "03ffbc7569ed42e0b238555331c0915b/view0,view1,view2"
+    },
+    {
+      "category": "backpack",
+      "pass": true,
+      "reason": "The object is a single, clearly defined backpack with a regular shape, and the coordinate axes are for reference only.",
+      "image_id": "040089295e3a4ee684d4562a8fabce9f",
+      "image_path": "040089295e3a4ee684d4562a8fabce9f/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an owl, which is not available in the provided category list, making the category 'unknown'; furthermore, the object's shape appears inconsistent or incomplete in view2.",
+      "image_id": "040143111d264848949bee737058b83c",
+      "image_path": "040143111d264848949bee737058b83c/view0,view1,view2"
+    },
+    {
+      "category": "vent",
+      "pass": true,
+      "reason": "The object is a single, well-defined item with a shape consistent with a vent or a component for directing airflow, ignoring the reference axes.",
+      "image_id": "0403204e0b914b959549e803295cf683",
+      "image_path": "0403204e0b914b959549e803295cf683/view0,view1,view2"
+    },
+    {
+      "category": "fence",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined fence section; coordinate axes are ignored.",
+      "image_id": "04034176c53d4627836bed786e6f05a6",
+      "image_path": "04034176c53d4627836bed786e6f05a6/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, clear toy train with a regular shape, and the axes are for reference only.",
+      "image_id": "0403f1d111034abb8a8e3937a39a77bc",
+      "image_path": "0403f1d111034abb8a8e3937a39a77bc/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a relief sculpture or plaque which does not clearly or unambiguously fit any specific category from the provided list, such as 'statue' or 'panel'.",
+      "image_id": "040442eb9f484c20a78b7e5ff05b6d9e",
+      "image_path": "040442eb9f484c20a78b7e5ff05b6d9e/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined character (person) with a clear shape; axes are for reference only.",
+      "image_id": "040556faa18348a396a35fffcfa90bf8",
+      "image_path": "040556faa18348a396a35fffcfa90bf8/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a VR headset, which is clearly a single, well-defined device; axes are for reference only.",
+      "image_id": "0409b1c5d37a428c94cb7105750db691",
+      "image_path": "0409b1c5d37a428c94cb7105750db691/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of multiple distinct geometric primitives and does not clearly fit any single, unambiguous category from the provided list.",
+      "image_id": "040a4e4e8d1a453bbcb9e6824ad9c3b9",
+      "image_path": "040a4e4e8d1a453bbcb9e6824ad9c3b9/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The object is a single, blocky car with a clear and well-defined shape, and the reference axes are ignored.",
+      "image_id": "040a9830ada7417a833176293bd145cc",
+      "image_path": "040a9830ada7417a833176293bd145cc/view0,view1,view2"
+    },
+    {
+      "category": "player",
+      "pass": true,
+      "reason": "The object is a single, well-defined game-playing device, and the coordinate axes are for reference only.",
+      "image_id": "040b3dfe391d48de9ade5f76d724d12b",
+      "image_path": "040b3dfe391d48de9ade5f76d724d12b/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "Single clear object with a regular shape; axes are reference only. The object is a type of machine.",
+      "image_id": "040be22412f04cfb9ed9d53771da8c4c",
+      "image_path": "040be22412f04cfb9ed9d53771da8c4c/view0,view1,view2"
+    },
+    {
+      "category": "frame",
+      "pass": true,
+      "reason": "Single clear structural frame with a regular, well-defined shape; axes are reference only.",
+      "image_id": "040c7378b0af4afc9fb478e0093231da",
+      "image_path": "040c7378b0af4afc9fb478e0093231da/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The image clearly displays a single humanoid character with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "040c8c4191ca4ee1bccb4cae1cf759cb",
+      "image_path": "040c8c4191ca4ee1bccb4cae1cf759cb/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The main object is a single, well-defined mesh resembling a simplified tent or stall, which can be categorized as a toy; the coordinate axes and small marker are reference only.",
+      "image_id": "040f59db3d424af3b0c0c9e68176623c",
+      "image_path": "040f59db3d424af3b0c0c9e68176623c/view0,view1,view2"
+    },
+    {
+      "category": "panel",
+      "pass": true,
+      "reason": "Single clear panel with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "040fa8108a6e4bd4808871cf286ea368",
+      "image_path": "040fa8108a6e4bd4808871cf286ea368/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a single, clear machine with a well-defined, regular shape across all views; coordinate axes are for reference only.",
+      "image_id": "04103035ea8c483db55ba61173929809",
+      "image_path": "04103035ea8c483db55ba61173929809/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "No main object is present in the images, only reference axes.",
+      "image_id": "0411cdfb5a3c4310825041c535fbf136",
+      "image_path": "0411cdfb5a3c4310825041c535fbf136/view0,view1,view2"
+    },
+    {
+      "category": "screen",
+      "pass": true,
+      "reason": "The object is a single, well-defined screen with a regular shape, ignoring the reference axes.",
+      "image_id": "0412d1af80ea40daaf465d9f47e19c32",
+      "image_path": "0412d1af80ea40daaf465d9f47e19c32/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a clear, well-defined skeletal structure, likely a building frame, and there is only one main object besides the ignored reference axes.",
+      "image_id": "041342fb348e49b9ab3013199989f2fd",
+      "image_path": "041342fb348e49b9ab3013199989f2fd/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a robot, but 'robot' is not an available category in the provided list, thus making the category 'unknown' and the sample rejected.",
+      "image_id": "041344e7afc7404ba4da3747e68ce09d",
+      "image_path": "041344e7afc7404ba4da3747e68ce09d/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The main object is a single, well-defined device with multiple components; the coordinate axes are ignored as per instructions.",
+      "image_id": "0415547ed3594a219fd246db098eeda6",
+      "image_path": "0415547ed3594a219fd246db098eeda6/view0,view1,view2"
+    },
+    {
+      "category": "handle",
+      "pass": true,
+      "reason": "The image clearly shows a single, well-defined handle with a regular shape and clear texture; the axes are for reference only.",
+      "image_id": "04157f60226c4f2d95c319ecae25b3dd",
+      "image_path": "04157f60226c4f2d95c319ecae25b3dd/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined car with a regular shape; the axes are only for reference.",
+      "image_id": "0415f74af924470fbd4b9fa3129279b7",
+      "image_path": "0415f74af924470fbd4b9fa3129279b7/view0,view1,view2"
+    },
+    {
+      "category": "lamp",
+      "pass": true,
+      "reason": "The object is a single, well-defined lamp with a regular shape; axes are reference only.",
+      "image_id": "04162b09c1fc40ee8215ce6c01f747cc",
+      "image_path": "04162b09c1fc40ee8215ce6c01f747cc/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single, well-defined character model resembling a toy or figurine; axes are reference only.",
+      "image_id": "0416350e376041e1976085ae5bbb8c99",
+      "image_path": "0416350e376041e1976085ae5bbb8c99/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an abstract model that does not fit any of the defined categories, leading to rejection.",
+      "image_id": "0416cd35a49e4444bbc9553bf49dfd52",
+      "image_path": "0416cd35a49e4444bbc9553bf49dfd52/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a creature that does not fit any of the predefined categories, therefore it must be rejected.",
+      "image_id": "0417147211f7420a8a9fdf854b8ef1ab",
+      "image_path": "0417147211f7420a8a9fdf854b8ef1ab/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a single, well-defined device with a regular shape, ignoring the reference axes.",
+      "image_id": "0417378b21304dbf8bcdd76a9027052d",
+      "image_path": "0417378b21304dbf8bcdd76a9027052d/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "Single clear electronic device with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "041773c72dab4a49925c5baa00f24282",
+      "image_path": "041773c72dab4a49925c5baa00f24282/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an abstract, generic structure that does not clearly fit any specific category from the provided list, making its classification ambiguous.",
+      "image_id": "04188828b5cf4edb9a0cd61569cdc283",
+      "image_path": "04188828b5cf4edb9a0cd61569cdc283/view0,view1,view2"
+    },
+    {
+      "category": "lamp",
+      "pass": true,
+      "reason": "The object is a single, clearly defined lamp with a regular shape; coordinate axes are for reference only.",
+      "image_id": "0418c0e9a06740deb0d50a025cc6cc42",
+      "image_path": "0418c0e9a06740deb0d50a025cc6cc42/view0,view1,view2"
+    },
+    {
+      "category": "board",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined rectangular board with a regular shape; axes are reference only.",
+      "image_id": "041912d97b8e4b55ab1b5210cd95cd5e",
+      "image_path": "041912d97b8e4b55ab1b5210cd95cd5e/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a well-defined robot, which can be categorized as a 'machine', and it is the only primary object in the scene besides the ignored reference axes.",
+      "image_id": "0419551d3b134aaab0f9bc284904df04",
+      "image_path": "0419551d3b134aaab0f9bc284904df04/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a dinosaur, which is not explicitly listed in the allowed categories; therefore, it is classified as 'unknown' and rejected.",
+      "image_id": "0419748a01e8476a832f87b40efafec8",
+      "image_path": "0419748a01e8476a832f87b40efafec8/view0,view1,view2"
+    },
+    {
+      "category": "fruit",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined cartoon tomato (fruit); the axes are for reference only.",
+      "image_id": "0419bd8379344124bf29cf488da98528",
+      "image_path": "0419bd8379344124bf29cf488da98528/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object's specific category is ambiguous, as it could be interpreted as a stylized food item (like a chili pepper) or a decoration (like a horn amulet), and no single unambiguous category from the list applies.",
+      "image_id": "041a7f79ab8e4a7993f29bda7177dc3c",
+      "image_path": "041a7f79ab8e4a7993f29bda7177dc3c/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined stadium-like structure, and the category 'structure' is clear and unambiguous; the axes are for reference only.",
+      "image_id": "041b99f8f40a4e85816307e609cb865e",
+      "image_path": "041b99f8f40a4e85816307e609cb865e/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is abstract and does not clearly fit any specific, unambiguous category from the provided list.",
+      "image_id": "041bc4c509634e52aa02d0bff5bf1ad8",
+      "image_path": "041bc4c509634e52aa02d0bff5bf1ad8/view0,view1,view2"
+    },
+    {
+      "category": "dispenser",
+      "pass": true,
+      "reason": "The object is a clear, single beverage dispenser with a well-defined shape; axes are for reference only.",
+      "image_id": "041ca9b9db8242e29ffe8246d9c6e35f",
+      "image_path": "041ca9b9db8242e29ffe8246d9c6e35f/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a complex mechanical component that does not clearly fit any of the provided categories, thus it is rejected.",
+      "image_id": "041e2cca6e2f455280699cdb688ad9f2",
+      "image_path": "041e2cca6e2f455280699cdb688ad9f2/view0,view1,view2"
+    },
+    {
+      "category": "table",
+      "pass": true,
+      "reason": "The object is a single, clearly defined table with a regular shape; coordinate axes are for reference only.",
+      "image_id": "041e48014da84390a360acf0ff5f8ed1",
+      "image_path": "041e48014da84390a360acf0ff5f8ed1/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "The object is a single, well-defined decorative fountain/garden feature; axes are for reference only.",
+      "image_id": "041eb60044144d358aa33e3c070eb7a9",
+      "image_path": "041eb60044144d358aa33e3c070eb7a9/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined stylized figurine, which clearly fits the 'toy' category. The coordinate axes are ignored as per instructions.",
+      "image_id": "041ff593cec544c19a2a37cc38c06194",
+      "image_path": "041ff593cec544c19a2a37cc38c06194/view0,view1,view2"
+    },
+    {
+      "category": "cabinet",
+      "pass": true,
+      "reason": "The object is a single, clearly defined cabinet with a regular shape, and the axes are for reference only.",
+      "image_id": "041ff9ca49ac4bcaa8e3f07417702c75",
+      "image_path": "041ff9ca49ac4bcaa8e3f07417702c75/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a rock, which is not available in the specified category list, hence it is categorized as unknown and rejected.",
+      "image_id": "04204685bc6f4a7db272cb86eb0c472d",
+      "image_path": "04204685bc6f4a7db272cb86eb0c472d/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a well-defined catapult model, which is a type of machine, and it is the only object in the scene besides reference axes.",
+      "image_id": "0420483306fc4a4b930e93523eae2ab6",
+      "image_path": "0420483306fc4a4b930e93523eae2ab6/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a ring, but 'ring' is not an available category in the provided list, making the category 'unknown'.",
+      "image_id": "0420f53f2df2460f9a43b3305e4e37a6",
+      "image_path": "0420f53f2df2460f9a43b3305e4e37a6/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is 3D rendered text 'eq.ox' which does not clearly fit any of the provided object categories.",
+      "image_id": "04221d89e6c14c97b7d2a47febd1abd3",
+      "image_path": "04221d89e6c14c97b7d2a47febd1abd3/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined geometric structure with a regular shape; the axes are ignored.",
+      "image_id": "04230c850ecd44d8a62add08ba552947",
+      "image_path": "04230c850ecd44d8a62add08ba552947/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, clearly identifiable person with a well-defined shape, ignoring the reference axes.",
+      "image_id": "042325c05abb49c1bf4f7173d0137a8d",
+      "image_path": "042325c05abb49c1bf4f7173d0137a8d/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "The object is a single, well-defined ring, which serves as a personal decoration; axes are reference only.",
+      "image_id": "04237685d8384bc9b1150ffa5a150cc5",
+      "image_path": "04237685d8384bc9b1150ffa5a150cc5/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined structure composed of platforms and steps; axes are for reference only.",
+      "image_id": "04239b73e22b4546ad2bd7cb5d47166a",
+      "image_path": "04239b73e22b4546ad2bd7cb5d47166a/view0,view1,view2"
+    },
+    {
+      "category": "cup",
+      "pass": true,
+      "reason": "The object is a single, clear cup with a regular shape; the axes are ignored as reference.",
+      "image_id": "0423a2de1d4942e6a2778353994fad42",
+      "image_path": "0423a2de1d4942e6a2778353994fad42/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "Single clear electronic device with a regular, well-defined shape; coordinate axes are for reference only.",
+      "image_id": "0423c1c7ab274d6396f07b2b168bf1c3",
+      "image_path": "0423c1c7ab274d6396f07b2b168bf1c3/view0,view1,view2"
+    },
+    {
+      "category": "glass",
+      "pass": true,
+      "reason": "The main object is a single, well-defined glass with a clear shape, ignoring the reference axes.",
+      "image_id": "0423dd6d2cde48b996049c296903c29d",
+      "image_path": "0423dd6d2cde48b996049c296903c29d/view0,view1,view2"
+    },
+    {
+      "category": "brush",
+      "pass": true,
+      "reason": "The object is clearly a brush with a well-defined shape, and it is the only object present besides the reference axes.",
+      "image_id": "042457f7aad740e5bb027aeb847a17e8",
+      "image_path": "042457f7aad740e5bb027aeb847a17e8/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a stylized, well-defined figure resembling a statue, and it is the only main object in the scene; coordinate axes are ignored.",
+      "image_id": "0425cea2cb0a4f9a8a8d7060148e57d7",
+      "image_path": "0425cea2cb0a4f9a8a8d7060148e57d7/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined stylized person across all views; coordinate axes are ignored.",
+      "image_id": "04267f74f87245bdadf8f4aad529477d",
+      "image_path": "04267f74f87245bdadf8f4aad529477d/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined person (firefighter) with a clear category; axes are for reference only.",
+      "image_id": "042691a0afb8497798bc50174f633e68",
+      "image_path": "042691a0afb8497798bc50174f633e68/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a sword, which is not present in the provided category list, therefore it is categorized as unknown and rejected.",
+      "image_id": "0426fef8fa844911a99dc243e5a3918c",
+      "image_path": "0426fef8fa844911a99dc243e5a3918c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a fictional creature that does not clearly fit any of the provided categories, making its category ambiguous for this dataset.",
+      "image_id": "04270c7c2c334855a9d8df9fe1cb21a7",
+      "image_path": "04270c7c2c334855a9d8df9fe1cb21a7/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, well-defined human-like figure (person) with a clear shape; reference axes are ignored.",
+      "image_id": "0427290971fe4edd9facd8ae91c4b486",
+      "image_path": "0427290971fe4edd9facd8ae91c4b486/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a bird, but 'bird' is not an allowed category, hence it is classified as unknown and rejected.",
+      "image_id": "0427573ae6c84cb6b772e76155db8717",
+      "image_path": "0427573ae6c84cb6b772e76155db8717/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a shield, but 'shield' is not an available category in the provided list, thus resulting in an unknown category and a failed sample.",
+      "image_id": "04277810c3814ea9a45362eeb0cd553c",
+      "image_path": "04277810c3814ea9a45362eeb0cd553c/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular, messy, and abstract shape, making its category unclear and not well-defined.",
+      "image_id": "0427e862b1784e3f938a7862e062d05f",
+      "image_path": "0427e862b1784e3f938a7862e062d05f/view0,view1,view2"
+    },
+    {
+      "category": "mouse",
+      "pass": true,
+      "reason": "Single clear object resembling an animal mouse with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "04282a89fdbf4c9cbb4287ecefe6889e",
+      "image_path": "04282a89fdbf4c9cbb4287ecefe6889e/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The image shows a single, well-defined person with a regular shape; axes are for reference only.",
+      "image_id": "04285ad04e084785afb4f6517b0a8894",
+      "image_path": "04285ad04e084785afb4f6517b0a8894/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an irregular, abstract, and messy shape, and its category is not clear or unambiguous from the provided list.",
+      "image_id": "04288bf5e27149cf9ad3e6314103587f",
+      "image_path": "04288bf5e27149cf9ad3e6314103587f/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "There is no main 3D object rendered in the images, only coordinate axes which should be ignored.",
+      "image_id": "0428f446efc145bdacdd5f08024584b2",
+      "image_path": "0428f446efc145bdacdd5f08024584b2/view0,view1,view2"
+    },
+    {
+      "category": "radio",
+      "pass": true,
+      "reason": "The object is a single, clearly identifiable radio with a well-defined shape; coordinate axes are for reference only.",
+      "image_id": "0429194153784509bf4a42091f430730",
+      "image_path": "0429194153784509bf4a42091f430730/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined toy gun with a clear shape; reference axes are ignored.",
+      "image_id": "04292352ca634c36984970fa8af1a8e7",
+      "image_path": "04292352ca634c36984970fa8af1a8e7/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined abstract structure with a clear category, and the axes are for reference only.",
+      "image_id": "04299b9d916048cfb34c414562b88f28",
+      "image_path": "04299b9d916048cfb34c414562b88f28/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a sword, but 'sword' is not an available category in the provided list, thus it must be rejected.",
+      "image_id": "042ae6460a3c4e739bed94df4d701597",
+      "image_path": "042ae6460a3c4e739bed94df4d701597/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The image shows a single clear bird statue with a regular shape; axes are for reference only.",
+      "image_id": "042bd154317742feba7ed55f0674f8b8",
+      "image_path": "042bd154317742feba7ed55f0674f8b8/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "Single clear car with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "042d244824e34d9aa770ff59abd18f6d",
+      "image_path": "042d244824e34d9aa770ff59abd18f6d/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, well-defined sign with a clear shape and category; axes are for reference only.",
+      "image_id": "042da1efa81d4408b15f906f163ae46c",
+      "image_path": "042da1efa81d4408b15f906f163ae46c/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined person with a regular shape, and the axes are for reference only.",
+      "image_id": "042f7727d3f84420a6c905ce853da7d2",
+      "image_path": "042f7727d3f84420a6c905ce853da7d2/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly an airplane, but 'airplane' is not a valid category from the provided list, so it must be marked as 'unknown' and rejected.",
+      "image_id": "042f8ae68d594a0497d10b5f73e154d9",
+      "image_path": "042f8ae68d594a0497d10b5f73e154d9/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a rifle, but 'rifle' or 'gun' is not an available category in the provided list, so it must be rejected as unknown.",
+      "image_id": "042fb3e969f3453f8833080d7e793069",
+      "image_path": "042fb3e969f3453f8833080d7e793069/view0,view1,view2"
+    },
+    {
+      "category": "steps",
+      "pass": true,
+      "reason": "The object is a well-defined structure containing clear steps, making it a single and unambiguous item, ignoring the reference axes.",
+      "image_id": "042fb86185664d1cab99a676868acc5d",
+      "image_path": "042fb86185664d1cab99a676868acc5d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object's category is ambiguous, as it could be considered a toy, a statue, or a decoration, making it not clearly and unambiguously one specific item from the provided list.",
+      "image_id": "042fec1ec2c3484bbbb5b4f0e1808b17",
+      "image_path": "042fec1ec2c3484bbbb5b4f0e1808b17/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has an overly abstract and irregular shape, making its category unclear and ambiguous among the provided list.",
+      "image_id": "0430c03e48484533b814f856de6bef71",
+      "image_path": "0430c03e48484533b814f856de6bef71/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": false,
+      "reason": "The image displays three distinct medal objects, which violates the requirement for exactly one object in a single-object dataset.",
+      "image_id": "0431972ac6c54967b5d6a4d82adeda90",
+      "image_path": "0431972ac6c54967b5d6a4d82adeda90/view0,view1,view2"
+    },
+    {
+      "category": "control",
+      "pass": true,
+      "reason": "A single, well-defined game controller is present; the coordinate axes are for reference only.",
+      "image_id": "0431ada1c7234acab1ec7966ffcbcf6f",
+      "image_path": "0431ada1c7234acab1ec7966ffcbcf6f/view0,view1,view2"
+    },
+    {
+      "category": "picture",
+      "pass": true,
+      "reason": "A single, well-defined framed painting (picture) with a clear category and regular shape is present; coordinate axes are ignored.",
+      "image_id": "0433235fe8d049f1830b3dec48eec23a",
+      "image_path": "0433235fe8d049f1830b3dec48eec23a/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is an abstract, stylized element composed of arrow segments, which does not clearly fit any specific category from the provided list.",
+      "image_id": "043520728d504c26976014c4b86a351f",
+      "image_path": "043520728d504c26976014c4b86a351f/view0,view1,view2"
+    },
+    {
+      "category": "container",
+      "pass": true,
+      "reason": "The object is a single, well-defined barrel, which is a clear type of container; axes are for reference only.",
+      "image_id": "043543f1c728406197dcbf70bba78d3f",
+      "image_path": "043543f1c728406197dcbf70bba78d3f/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined transparent sign with etched details, and there is only one object aside from the reference axes.",
+      "image_id": "0435596b561a4198ae2ac2da7585a73f",
+      "image_path": "0435596b561a4198ae2ac2da7585a73f/view0,view1,view2"
+    },
+    {
+      "category": "plant",
+      "pass": true,
+      "reason": "The object is a single, well-defined low-poly tree, which fits the 'plant' category; coordinate axes are for reference only.",
+      "image_id": "043563d59e574894bbc3de8a037a0b9f",
+      "image_path": "043563d59e574894bbc3de8a037a0b9f/view0,view1,view2"
+    },
+    {
+      "category": "board",
+      "pass": true,
+      "reason": "Single clear object with a regular shape, resembling an insulation board or panel; axes are reference only.",
+      "image_id": "043568b6ced1463da33c4023770e5847",
+      "image_path": "043568b6ced1463da33c4023770e5847/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a single, clearly rendered tool with a well-defined shape; coordinate axes are ignored.",
+      "image_id": "0436193adaf34d3595d99c6f5f5e54cb",
+      "image_path": "0436193adaf34d3595d99c6f5f5e54cb/view0,view1,view2"
+    },
+    {
+      "category": "container",
+      "pass": true,
+      "reason": "The main object is a barrel, which clearly falls under the 'container' category, and it has a regular, well-defined shape; coordinate axes are ignored.",
+      "image_id": "0436241b164f4e21afb1e857d0c2fc48",
+      "image_path": "0436241b164f4e21afb1e857d0c2fc48/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined blocky humanoid figure (person), with reference axes ignored.",
+      "image_id": "04364e1dd47d48a8b137699ee504cc10",
+      "image_path": "04364e1dd47d48a8b137699ee504cc10/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined car with a regular shape, and the axes are for reference only.",
+      "image_id": "0436c445f1bf4a7c895e627ddd12b9c7",
+      "image_path": "0436c445f1bf4a7c895e627ddd12b9c7/view0,view1,view2"
+    },
+    {
+      "category": "lamp",
+      "pass": true,
+      "reason": "Single clear lamp with a regular, well-defined shape; axes are reference only.",
+      "image_id": "0436d29dd2c44b74a27d4aee5f031796",
+      "image_path": "0436d29dd2c44b74a27d4aee5f031796/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is an irregularly shaped rock or stone, which does not fit any of the provided specific categories, making its category 'unknown'.",
+      "image_id": "043711d5399c47cca60b4250c10d04ff",
+      "image_path": "043711d5399c47cca60b4250c10d04ff/view0,view1,view2"
+    },
+    {
+      "category": "barricade",
+      "pass": true,
+      "reason": "The object is a single, well-defined barricade, with coordinate axes for reference only.",
+      "image_id": "0437f2cf132247e982047356ca77c88f",
+      "image_path": "0437f2cf132247e982047356ca77c88f/view0,view1,view2"
+    },
+    {
+      "category": "screen",
+      "pass": true,
+      "reason": "The object is a single, well-defined transparent screen with etched details, despite its abstract nature; axes are for reference only.",
+      "image_id": "043bcfdbdfe54cf7b520e3c66215754d",
+      "image_path": "043bcfdbdfe54cf7b520e3c66215754d/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of a figure and a mug, which violates the single-object requirement for a clean dataset.",
+      "image_id": "043c4e38fda9441eb798f3b0c14bd350",
+      "image_path": "043c4e38fda9441eb798f3b0c14bd350/view0,view1,view2"
+    },
+    {
+      "category": "object",
+      "pass": false,
+      "reason": "The main object has an irregular and undefined shape, failing the 'regular, well-defined shape' criterion.",
+      "image_id": "043d065e1980439fac9ffcbcff0b5e55",
+      "image_path": "043d065e1980439fac9ffcbcff0b5e55/view0,view1,view2"
+    },
+    {
+      "category": "lamp",
+      "pass": true,
+      "reason": "Single clear lamp post with an attached sign, which is considered part of the main object; it has a regular shape, and axes are for reference only.",
+      "image_id": "043dfbe13d8041289e277e175df2f279",
+      "image_path": "043dfbe13d8041289e277e175df2f279/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a fish, which is not in the provided category list. Additionally, there are two distinct objects (a fish and a small cube) present, not just one.",
+      "image_id": "043e2971d87f47b7a9ee00184d429631",
+      "image_path": "043e2971d87f47b7a9ee00184d429631/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The object is a single, well-defined structure resembling a castle tower, and the reference axes are ignored.",
+      "image_id": "043e6c932b3c489f807e80d5496d27e0",
+      "image_path": "043e6c932b3c489f807e80d5496d27e0/view0,view1,view2"
+    },
+    {
+      "category": "knife",
+      "pass": true,
+      "reason": "Single clear knife with a regular shape; axes are reference only.",
+      "image_id": "0440a976005f4475a5a11cd9d839c968",
+      "image_path": "0440a976005f4475a5a11cd9d839c968/view0,view1,view2"
+    },
+    {
+      "category": "fan",
+      "pass": true,
+      "reason": "The object is a single, well-defined fan or propeller, and the category is clear; axes are for reference only.",
+      "image_id": "04425ab580f04d70a87290ff13c7da4d",
+      "image_path": "04425ab580f04d70a87290ff13c7da4d/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The images display a single, well-defined humanoid character, which clearly falls under the 'person' category, ignoring the reference axes.",
+      "image_id": "04432f8f62614580a270e8d427ca109d",
+      "image_path": "04432f8f62614580a270e8d427ca109d/view0,view1,view2"
+    },
+    {
+      "category": "board",
+      "pass": true,
+      "reason": "The object is a single, clear, well-defined board; coordinate axes are present for reference only and are ignored.",
+      "image_id": "044374f8f1cf4c4285f6533897e2b0bb",
+      "image_path": "044374f8f1cf4c4285f6533897e2b0bb/view0,view1,view2"
+    },
+    {
+      "category": "screen",
+      "pass": true,
+      "reason": "Single clear transparent screen with faint etched lines, having a regular well-defined shape; axes are reference only.",
+      "image_id": "04438ab47bd9430c97b5aac8f9907e4c",
+      "image_path": "04438ab47bd9430c97b5aac8f9907e4c/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "A single, well-defined robot model that fits the 'toy' category, with reference axes ignored.",
+      "image_id": "04442bac3b6d43d9a4e23cc9660d9990",
+      "image_path": "04442bac3b6d43d9a4e23cc9660d9990/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly a spaceship (Millennium Falcon), but 'spaceship' is not a category in the provided list, thus the category is unknown and the sample must be rejected.",
+      "image_id": "04451dd6bad64ac390a0f07f5961e13b",
+      "image_path": "04451dd6bad64ac390a0f07f5961e13b/view0,view1,view2"
+    },
+    {
+      "category": "kettle",
+      "pass": true,
+      "reason": "The image shows a single, well-defined kettle with a clear category; axes are for reference only.",
+      "image_id": "0445b3baee4b4a6fb40d7e03be4e8550",
+      "image_path": "0445b3baee4b4a6fb40d7e03be4e8550/view0,view1,view2"
+    },
+    {
+      "category": "dresser",
+      "pass": true,
+      "reason": "The main object is a single, clearly defined dresser with a regular shape; coordinate axes are ignored as per instructions.",
+      "image_id": "0446a7763b4f442395facc97e4de65e2",
+      "image_path": "0446a7763b4f442395facc97e4de65e2/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": false,
+      "reason": "The image contains two distinct objects (signs), which violates the requirement for exactly one object in the dataset.",
+      "image_id": "044714d6f0ff4b408ddce5a08516d03e",
+      "image_path": "044714d6f0ff4b408ddce5a08516d03e/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined character figure, which can be categorized as a toy, and the coordinate axes are for reference only.",
+      "image_id": "0447ac7a3be14058badedcf3ade478d0",
+      "image_path": "0447ac7a3be14058badedcf3ade478d0/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The object is a single, well-defined rendered device with a clear shape; axes are for reference only.",
+      "image_id": "0447c45261e4444d963bbdb61a19fec4",
+      "image_path": "0447c45261e4444d963bbdb61a19fec4/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a clear, well-defined statue-like figure on a base, presented as a single item; coordinate axes are for reference only.",
+      "image_id": "044a2fd0e3174f5da9c1187771107ea3",
+      "image_path": "044a2fd0e3174f5da9c1187771107ea3/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a single, well-defined mechanical or robotic component, fitting the 'machine' category; its damaged appearance is aesthetic, not a mesh issue.",
+      "image_id": "044a53140f1f47d8b3a7b2aef0faec6c",
+      "image_path": "044a53140f1f47d8b3a7b2aef0faec6c/view0,view1,view2"
+    },
+    {
+      "category": "doorway",
+      "pass": true,
+      "reason": "The object is a single, clear doorway featuring an arch and a door, with a regular, well-defined shape; the axes are for reference only.",
+      "image_id": "044a71eeff9340a5adea35d1d399f5de",
+      "image_path": "044a71eeff9340a5adea35d1d399f5de/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "Single clear object (an animatronic character) with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "044b4c644bc64cc48f0ada7852eb203a",
+      "image_path": "044b4c644bc64cc48f0ada7852eb203a/view0,view1,view2"
+    },
+    {
+      "category": "bucket",
+      "pass": true,
+      "reason": "The object is clearly a well-defined bucket, and there is only one main object besides the ignored reference axes.",
+      "image_id": "044b5aa9d46a4e90959ff3e9b35d2b04",
+      "image_path": "044b5aa9d46a4e90959ff3e9b35d2b04/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a composite of a plant and a pot, violating the 'exactly one object' rule, and 'potted plant' is not a specific category in the provided list.",
+      "image_id": "044cd2cde7e84eaa8786631184783d41",
+      "image_path": "044cd2cde7e84eaa8786631184783d41/view0,view1,view2"
+    },
+    {
+      "category": "couch",
+      "pass": true,
+      "reason": "The main object is a clear and well-defined couch, and the coordinate axes are for reference only.",
+      "image_id": "044d861ab92f4930a17fc55ae40fb14e",
+      "image_path": "044d861ab92f4930a17fc55ae40fb14e/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, well-defined sign with clear text, and the colored rods are ignored as coordinate axes.",
+      "image_id": "044eb34a923c4ce59ce50e118d5e1baf",
+      "image_path": "044eb34a923c4ce59ce50e118d5e1baf/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a clearly defined axe, which falls under the category of 'tool', with only one main object visible aside from reference axes.",
+      "image_id": "044f2f319e59422fbe0825dbc6ce030a",
+      "image_path": "044f2f319e59422fbe0825dbc6ce030a/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": false,
+      "reason": "The car object is damaged and deformed, which means it does not have a regular, well-defined shape.",
+      "image_id": "04523f06728a464382ec43066cf96622",
+      "image_path": "04523f06728a464382ec43066cf96622/view0,view1,view2"
+    },
+    {
+      "category": "structure",
+      "pass": true,
+      "reason": "The main object is a clearly defined building-like structure; the category 'structure' fits well, and there is only one object besides the reference axes.",
+      "image_id": "04527c55da77419c8d23ef9720e52d4d",
+      "image_path": "04527c55da77419c8d23ef9720e52d4d/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "A single clear stylized figure with a regular, well-defined shape is present; the axes are reference only.",
+      "image_id": "0452d9359d934e9b85241248170211af",
+      "image_path": "0452d9359d934e9b85241248170211af/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is clearly an insect (mosquito/gnat), but no specific category for biological organisms or insects is provided in the given list, making 'unknown' the appropriate classification; thus, the sample must be rejected.",
+      "image_id": "045381e0227e4059bdc3678224e9334b",
+      "image_path": "045381e0227e4059bdc3678224e9334b/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "Single clear object depicting a knight (a person) with a regular, well-defined shape; axes are reference only.",
+      "image_id": "0453f93869af4776ac69d9ef896aa6a1",
+      "image_path": "0453f93869af4776ac69d9ef896aa6a1/view0,view1,view2"
+    },
+    {
+      "category": "sign",
+      "pass": true,
+      "reason": "The object is a single, clearly defined sign with a regular shape; axes are reference only.",
+      "image_id": "04571cfa96e146aa98efb6d755872b0a",
+      "image_path": "04571cfa96e146aa98efb6d755872b0a/view0,view1,view2"
+    },
+    {
+      "category": "cup",
+      "pass": true,
+      "reason": "A single, clearly defined cup with a regular shape is present; coordinate axes are for reference only.",
+      "image_id": "045749b1e8404e87aa39c6edb14d3a35",
+      "image_path": "045749b1e8404e87aa39c6edb14d3a35/view0,view1,view2"
+    },
+    {
+      "category": "panel",
+      "pass": true,
+      "reason": "Single clear panel with a regular, transparent shape; axes are reference only.",
+      "image_id": "04579ee7188d40a6bda8c4a9572b0a96",
+      "image_path": "04579ee7188d40a6bda8c4a9572b0a96/view0,view1,view2"
+    },
+    {
+      "category": "car",
+      "pass": true,
+      "reason": "The object is a single, well-defined military truck (categorized as a 'car') with a clear shape; reference axes are ignored.",
+      "image_id": "0457b583571247569c7a7c04858518fb",
+      "image_path": "0457b583571247569c7a7c04858518fb/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined person figure with a clear shape; the axes are for reference only.",
+      "image_id": "0457eada7af9497ca488523b07d5e151",
+      "image_path": "0457eada7af9497ca488523b07d5e151/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has a broken and messy shape, and its category is unclear and ambiguous.",
+      "image_id": "0458d69375e44a97a225df881aa20851",
+      "image_path": "0458d69375e44a97a225df881aa20851/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined stylized character that fits the 'toy' category; axes are for reference only.",
+      "image_id": "04591dc2acc54e95814e792a86aea583",
+      "image_path": "04591dc2acc54e95814e792a86aea583/view0,view1,view2"
+    },
+    {
+      "category": "cart",
+      "pass": true,
+      "reason": "The image shows a single, well-defined cart with a clear shape; coordinate axes are for reference only.",
+      "image_id": "04592a5b58884bc39e4e77dd7f3127e5",
+      "image_path": "04592a5b58884bc39e4e77dd7f3127e5/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "The main object is a single, clear electronic device with a regular shape; axes are for reference only.",
+      "image_id": "04595dd83a4c4a1fb3b910adb78a583d",
+      "image_path": "04595dd83a4c4a1fb3b910adb78a583d/view0,view1,view2"
+    },
+    {
+      "category": "decoration",
+      "pass": true,
+      "reason": "The object is a single, clear decorative item with a well-defined shape across all views; axes are for reference only.",
+      "image_id": "045a423cda284a629d176f8a3212e2f7",
+      "image_path": "045a423cda284a629d176f8a3212e2f7/view0,view1,view2"
+    },
+    {
+      "category": "box",
+      "pass": true,
+      "reason": "The main object is a single, clear box with a regular shape; the axes are only for reference.",
+      "image_id": "045be2603b4f4c9da784b44e31d3c723",
+      "image_path": "045be2603b4f4c9da784b44e31d3c723/view0,view1,view2"
+    },
+    {
+      "category": "device",
+      "pass": true,
+      "reason": "Single, well-defined object that clearly represents a futuristic device; reference axes are ignored.",
+      "image_id": "045d8f4d86e943208eb3128c86bdb927",
+      "image_path": "045d8f4d86e943208eb3128c86bdb927/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined, stylized humanoid figure, which falls under the 'person' category, ignoring the reference axes.",
+      "image_id": "045d93b529974188a55f4bbb97c84375",
+      "image_path": "045d93b529974188a55f4bbb97c84375/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The object is a single, well-defined humanoid figure (a zombie-like person), with reference axes ignored.",
+      "image_id": "045f03e60d494baabc25c04008a4a877",
+      "image_path": "045f03e60d494baabc25c04008a4a877/view0,view1,view2"
+    },
+    {
+      "category": "pot",
+      "pass": true,
+      "reason": "Single clear pot with a regular, well-defined shape; axes are for reference only.",
+      "image_id": "045f09b1d46a487c8419ead74a76eff1",
+      "image_path": "045f09b1d46a487c8419ead74a76eff1/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a robot character, which does not clearly or unambiguously match any of the provided categories.",
+      "image_id": "045fe935fcac479e8a3701090ed12e2d",
+      "image_path": "045fe935fcac479e8a3701090ed12e2d/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, well-defined person sitting on a block, and the category is clear; reference axes are ignored.",
+      "image_id": "04608c2dfa5144859ca7a2bfee950eea",
+      "image_path": "04608c2dfa5144859ca7a2bfee950eea/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a rifle, which is not available in the specified category list; therefore, the sample must be rejected.",
+      "image_id": "0460b24348bd45d883a400158b7d6fe6",
+      "image_path": "0460b24348bd45d883a400158b7d6fe6/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object is a train car, which is not an exact match for any of the categories in the provided list.",
+      "image_id": "0460c57e9e2e45eb8c36d9df13d39118",
+      "image_path": "0460c57e9e2e45eb8c36d9df13d39118/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined humanoid figure, which fits the 'person' category, and there is only one such object ignoring the reference axes.",
+      "image_id": "04617a507cd04aec927836fefafa32ed",
+      "image_path": "04617a507cd04aec927836fefafa32ed/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined toy figure; the coordinate axes are for reference only.",
+      "image_id": "04629445e5b14f93bf18dcd211fa3d78",
+      "image_path": "04629445e5b14f93bf18dcd211fa3d78/view0,view1,view2"
+    },
+    {
+      "category": "statue",
+      "pass": true,
+      "reason": "The object is a single, well-rendered abstract statue on a base; the reference axes are ignored.",
+      "image_id": "0462dc66153b4a2e8968cf8d121a95f5",
+      "image_path": "0462dc66153b4a2e8968cf8d121a95f5/view0,view1,view2"
+    },
+    {
+      "category": "tool",
+      "pass": true,
+      "reason": "The object is a well-defined axe (a tool), and only one main object is present besides the reference axes.",
+      "image_id": "0463a7b5011f4925a50424ab3c1e3463",
+      "image_path": "0463a7b5011f4925a50424ab3c1e3463/view0,view1,view2"
+    },
+    {
+      "category": "plant",
+      "pass": true,
+      "reason": "The object is a single, clear, stylized flower with a regular shape, fitting the 'plant' category; coordinate axes are for reference only.",
+      "image_id": "046480b45715470b841cd49ea9a7388f",
+      "image_path": "046480b45715470b841cd49ea9a7388f/view0,view1,view2"
+    },
+    {
+      "category": "toy",
+      "pass": true,
+      "reason": "The object is a single, well-defined toy character with a clear shape, ignoring the reference axes.",
+      "image_id": "04650533b46f4986ae5f253216b34684",
+      "image_path": "04650533b46f4986ae5f253216b34684/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The image shows a single, well-defined stylized person with a clear shape; coordinate axes are ignored as per instructions.",
+      "image_id": "046513c79d2f463384250a070a4ad00e",
+      "image_path": "046513c79d2f463384250a070a4ad00e/view0,view1,view2"
+    },
+    {
+      "category": "ball",
+      "pass": true,
+      "reason": "The main object is a clear, well-defined ball, and the category is unambiguous; axes are reference only.",
+      "image_id": "04653f419a7840c5b007d50d483bec25",
+      "image_path": "04653f419a7840c5b007d50d483bec25/view0,view1,view2"
+    },
+    {
+      "category": "person",
+      "pass": true,
+      "reason": "The main object is a single, well-defined person, and the coordinate axes are ignored as per instructions.",
+      "image_id": "04669e8657ad4c81b7e931923ba310e4",
+      "image_path": "04669e8657ad4c81b7e931923ba310e4/view0,view1,view2"
+    },
+    {
+      "category": "camera",
+      "pass": true,
+      "reason": "The object is a single, clearly defined camera with a regular shape; axes are for reference only.",
+      "image_id": "0466ac2193a84f37ba6de5fea6186df8",
+      "image_path": "0466ac2193a84f37ba6de5fea6186df8/view0,view1,view2"
+    },
+    {
+      "category": "machine",
+      "pass": true,
+      "reason": "The object is a single, well-defined fictional machine model; reference axes are ignored.",
+      "image_id": "0466ca0763f7423587cc72b7f072da18",
+      "image_path": "0466ca0763f7423587cc72b7f072da18/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The object has a well-defined shape but its specific category (e.g., toy, decoration, abstract sculpture) is ambiguous and does not clearly match any single entry on the provided list.",
+      "image_id": "0466f47ec54a440ebc944454257b1a9e",
+      "image_path": "0466f47ec54a440ebc944454257b1a9e/view0,view1,view2"
+    },
+    {
+      "category": "screen",
+      "pass": true,
+      "reason": "The main object is a single, clear, transparent rectangular screen with subtle internal details, and the axes are for reference only.",
+      "image_id": "04670c51cf5f48b79dedf050851d51f2",
+      "image_path": "04670c51cf5f48b79dedf050851d51f2/view0,view1,view2"
+    },
+    {
+      "category": "unknown",
+      "pass": false,
+      "reason": "The main object is a rock, which does not match any of the provided object categories, making the category 'unknown'; therefore, the sample must be rejected.",
+      "image_id": "046712fd040b43e593eae2e4c8b63f5b",
+      "image_path": "046712fd040b43e593eae2e4c8b63f5b/view0,view1,view2"
     }
   ]
 }
