@@ -8,4 +8,4 @@ from .orchestrator_cfg import OrchestratorCfg
 from .vlm_env import BaseVLMEnv
 from .vlm_env_cfg import VLMEnvCfg, VLMImageCfg
 
-from .utils import compute_axes_poses, create_axes_markers, encode_image_to_base64
+from .utils import compute_axes_poses, create_axes_markers

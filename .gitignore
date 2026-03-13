@@ -3,6 +3,9 @@ mental_rotation_output/
 **output**/
 downloaded_glbs/
 
+# Assets (USD/mesh assets — large binary files, not version-controlled)
+assets/
+
 # Images
 *.png
 *.jpg
