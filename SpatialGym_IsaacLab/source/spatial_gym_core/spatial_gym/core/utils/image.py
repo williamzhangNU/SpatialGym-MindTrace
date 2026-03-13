@@ -1,4 +1,4 @@
-"""Utilities — image encoding helpers."""
+"""Image encoding utilities."""
 
 from __future__ import annotations
 
