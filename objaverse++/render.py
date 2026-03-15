@@ -90,7 +90,6 @@ if spatial_gym_dir not in sys.path:
 
 BASE_HEIGHT = 1.0
 PRIM_PATH = "/World/ObjaverseObject_0"
-OBJECT_NAME = "objaverse_object_0"
 
 def _add_overlay_ground_plane_no_grid():
     """在默认地面上方加一层无网格的简单平面，用来遮住网格线。"""
