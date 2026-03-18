@@ -1,4 +1,4 @@
-"""MultiTurnOrchestrator — drives the observe → act → step loop."""
+"""MultiTurnOrchestrator — drives the observe -> act -> step loop."""
 
 from __future__ import annotations
 
@@ -13,10 +13,7 @@ if TYPE_CHECKING:
 
 
 class MultiTurnOrchestrator:
-    """Runs multi-turn VLM evaluation or training rollouts.
-
-    Maintains per-env conversation history and delegates decisions to the agent.
-    """
+    """Multi-turn VLM evaluation/training loop. Done envs receive null actions."""
 
     def __init__(self, cfg: OrchestratorCfg, vlm_env: BaseVLMEnv, agent: VLMAgent) -> None:
         self.cfg = cfg
@@ -27,10 +24,10 @@ class MultiTurnOrchestrator:
         """Execute the multi-turn interaction loop.
 
         Returns:
-            Dict with trajectories, metrics, and optionally rollout data for training.
+            Dict with trajectories, metrics, and optionally rollout data.
         """
         # 1. Reset
-        images, prompts, info = self.vlm_env.reset()
+        obs, info = self.vlm_env.reset()
         num_envs = self.vlm_env.num_envs
         system_prompt = self.vlm_env.get_system_prompt()
 
@@ -40,8 +37,8 @@ class MultiTurnOrchestrator:
             conv: Conversation = [
                 Message(role="system", content=[MessageContent(type="text", text=system_prompt)]),
                 Message(role="user", content=[
-                    MessageContent(type="image", image=images[i]),
-                    MessageContent(type="text", text=prompts[i]),
+                    MessageContent(type="image", image=obs["image"][i]),
+                    MessageContent(type="text", text=obs["text"][i]),
                 ]),
             ]
             conversations.append(conv)
@@ -54,23 +51,25 @@ class MultiTurnOrchestrator:
             if not any(active):
                 break
 
-            # Agent decides
-            text_actions = self.agent.act(conversations)
+            # Only query agent for active envs (saves API costs)
+            active_indices = [i for i in range(num_envs) if active[i]]
+            active_conversations = [conversations[i] for i in active_indices]
+            active_responses = self.agent.act(active_conversations) if active_conversations else []
 
-            # Env step
-            images, rewards, terminated, truncated, info = self.vlm_env.step(text_actions)
+            # Build full action list: null for inactive, agent response for active
+            text_actions = [self.vlm_env.null_action] * num_envs
+            for idx, response in zip(active_indices, active_responses):
+                text_actions[idx] = response
 
-            # Per-env update
-            for i in range(num_envs):
-                if not active[i]:
-                    continue
+            # Env step (batched — all envs stepped together)
+            obs, rewards, terminated, truncated, info = self.vlm_env.step(text_actions)
 
-                # Append assistant response
+            # Per-env update (only record active envs)
+            for i in active_indices:
                 conversations[i].append(
                     Message(role="assistant", content=[MessageContent(type="text", text=text_actions[i])])
                 )
 
-                # Record trajectory
                 trajectories[i].append({
                     "turn": turn,
                     "action": text_actions[i],
@@ -82,17 +81,15 @@ class MultiTurnOrchestrator:
                 if terminated[i] or truncated[i]:
                     active[i] = False
                 else:
-                    # Append next observation
-                    obs_text = self.vlm_env.format_observation(i, info)
                     conversations[i].append(
                         Message(role="user", content=[
-                            MessageContent(type="image", image=images[i]),
-                            MessageContent(type="text", text=obs_text),
+                            MessageContent(type="image", image=obs["image"][i]),
+                            MessageContent(type="text", text=obs["text"][i]),
                         ])
                     )
 
         # 3. Aggregate
-        from .metrics import compute_sgs_score, compute_epistemic_ratio
+        from .metrics import compute_epistemic_ratio, compute_sgs_score
 
         results = {
             "trajectories": trajectories,

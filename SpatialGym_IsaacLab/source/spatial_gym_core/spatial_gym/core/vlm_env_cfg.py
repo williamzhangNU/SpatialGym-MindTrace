@@ -17,7 +17,7 @@ class VLMImageCfg:
 
 @dataclass
 class VLMEnvCfg:
-    """Base VLM environment configuration. Task VLM envs extend this."""
+    """Base VLM env config. ``action_set[0]`` must be the null/no-op action."""
 
     vlm_image: VLMImageCfg = field(default_factory=VLMImageCfg)
     action_set: list[str] = field(default_factory=list)

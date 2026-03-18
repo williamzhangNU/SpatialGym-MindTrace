@@ -1,4 +1,4 @@
-"""BaseVLMEnv — VLM-facing environment that converts between text and tensor interfaces."""
+"""BaseVLMEnv — wrapper that bridges text/image VLM interface with tensor-based env."""
 
 from __future__ import annotations
 
@@ -13,14 +13,10 @@ if TYPE_CHECKING:
 
 
 class BaseVLMEnv:
-    """VLM-facing environment bridging text/image VLM interface with tensor-based env.
+    """Wrapper: text/image VLM interface around a tensor-based ``BaseSpatialEnv``.
 
-    Converts VLM text actions to tensor actions for the underlying DirectRLEnv,
-    and converts tensor observations (including camera images) to numpy images
-    and text prompts for VLM agents.
-
-    Subclasses must implement:
-        parse_action, format_observation, get_system_prompt, sample_random_action.
+    Subclasses must implement: ``parse_action``, ``format_observation``,
+    ``sample_random_action``.
     """
 
     def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
@@ -32,36 +28,29 @@ class BaseVLMEnv:
         """Number of parallel environments."""
         return self.env.num_envs
 
-    def reset(self) -> tuple[list[np.ndarray], list[str], dict]:
-        """Reset env, extract images and prompts.
+    @property
+    def null_action(self) -> str:
+        """No-op action text (first entry in action_set)."""
+        return self.cfg.action_set[0]
 
-        Returns:
-            images: Per-env numpy images (H, W, 3), uint8.
-            prompts: Per-env text prompts for the VLM.
-            info: Additional info dict from the env.
-        """
+    def reset(self) -> tuple[dict, dict]:
+        """Reset env. Returns ``(obs, info)`` where obs has ``"image"`` and ``"text"`` keys."""
         obs, info = self.env.reset()
-        images = self._extract_images(obs)
-        prompts = [self.format_observation(i, obs) for i in range(self.num_envs)]
-        return images, prompts, info
+        vlm_obs = {
+            "image": self._extract_images(obs),
+            "text": [self.format_observation(i, info) for i in range(self.num_envs)],
+        }
+        return vlm_obs, info
 
-    def step(self, text_actions: list[str]) -> tuple[list[np.ndarray], torch.Tensor, torch.Tensor, torch.Tensor, dict]:
-        """Parse text actions, step env, extract images.
-
-        Args:
-            text_actions: Per-env text action strings from the VLM agent.
-
-        Returns:
-            images: Per-env numpy images (H, W, 3), uint8.
-            rewards: Per-env reward tensor.
-            terminated: Per-env termination flags.
-            truncated: Per-env truncation flags.
-            info: Additional info dict from the env.
-        """
+    def step(self, text_actions: list[str]) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
+        """Step env. Returns ``(obs, rewards, terminated, truncated, info)``."""
         tensor_actions = self._text_to_tensor(text_actions)
         obs, rewards, terminated, truncated, info = self.env.step(tensor_actions)
-        images = self._extract_images(obs)
-        return images, rewards, terminated, truncated, info
+        vlm_obs = {
+            "image": self._extract_images(obs),
+            "text": [self.format_observation(i, info) for i in range(self.num_envs)],
+        }
+        return vlm_obs, rewards, terminated, truncated, info
 
     def _extract_images(self, obs: dict) -> list[np.ndarray]:
         """Extract per-env images from obs dict, convert to numpy uint8.
@@ -97,8 +86,8 @@ class BaseVLMEnv:
         """Parse VLM text response into ``{"action": ...}`` dict."""
         raise NotImplementedError
 
-    def format_observation(self, env_idx: int, obs: dict) -> str:
-        """Format env observation as text prompt for VLM."""
+    def format_observation(self, env_idx: int, info: dict) -> str:
+        """Format info from env into a text prompt for the VLM."""
         raise NotImplementedError
 
     def get_system_prompt(self) -> str:

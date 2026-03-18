@@ -44,6 +44,12 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     # Episode limits
     max_episode_steps: int = 10
 
+    # Reproducibility
+    seed: int = 1024
+
+    # Asset directory override (empty = auto-detect)
+    assets_dir: str = ""
+
     # Debug
     debug_viz: bool = False
 

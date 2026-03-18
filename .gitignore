@@ -3,8 +3,8 @@ mental_rotation_output/
 **output**/
 downloaded_glbs/
 
-# Assets (USD/mesh assets — large binary files, not version-controlled)
-assets/
+# Assets — data/ contains USDs, textures, manifests (not version-controlled)
+**/assets/data/
 
 # Images
 *.png
@@ -50,6 +50,5 @@ htmlcov/
 .idea/
 *.iml
 
-# JSON outputs (not config files)
-*.json
-**/*.json
+# JSON outputs (not config/manifest files)
+**/*output*/**/*.json

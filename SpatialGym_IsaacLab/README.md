@@ -72,6 +72,21 @@ python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --headless \
     env.num_variations=4 env.num_repeats=8
 ```
 
+### Asset Path Configuration
+
+Assets are auto-detected at `SpatialGym_IsaacLab/assets/data/`. Override via env var or Hydra-style CLI:
+
+```bash
+# Environment variable
+export SPATIAL_GYM_ASSETS_DIR=/data/spatial_gym_assets
+
+# Or per-run via CLI
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 \
+    env.assets_dir=/data/spatial_gym_assets
+```
+
+See [assets/README.md](assets/README.md) for manifest format and directory layout.
+
 ## Adding a New Task
 
 Each task requires exactly 3 files in its extension. Example for a figural task `my_task`:
@@ -138,7 +153,7 @@ class MyTaskVLMEnvCfg(VLMEnvCfg):
 
 **VLMEnv** (inherits `BaseVLMEnv`) — bridges the tensor env with VLM text/image I/O. Must implement:
 - `parse_action(text)`: VLM text → `{"action": ...}` dict
-- `format_observation(env_idx, obs)`: env obs → text prompt
+- `format_observation(env_idx, info)`: env info → text prompt
 - `sample_random_action(env_idx)`: random valid action string
 
 ### 4. Register in extension `__init__.py`
@@ -151,10 +166,13 @@ Add `from . import my_task` to `spatial_gym/figural/__init__.py`.
 SpatialGym_IsaacLab/
 ├── pyproject.toml                          # ruff/pyright config
 ├── README.md
-├── assets/                                 # USD/mesh assets
-│   ├── common/                             # shared (ground, light, etc.)
-│   ├── figural/                            # figural task assets
-│   └── environmental/                      # environmental task assets
+├── assets/                                 # Asset management
+│   ├── README.md                           # Manifest format, path setup
+│   ├── data/                               # USD/mesh data (gitignored)
+│   │   ├── common/                         # shared (ground, light, etc.)
+│   │   ├── figural/                        # figural task assets
+│   │   └── environmental/                  # environmental task assets
+│   └── utils/                              # Manifest generation scripts
 ├── scripts/
 │   ├── evaluate.py                         # Evaluation entry (Hydra-style config)
 │   ├── train.py                            # Training entry (skeleton)
@@ -164,19 +182,20 @@ SpatialGym_IsaacLab/
     │   └── spatial_gym/core/
     │       ├── base_env.py                 # BaseSpatialEnv(DirectRLEnv)
     │       ├── base_env_cfg.py             # BaseSpatialSceneCfg, BaseSpatialEnvCfg
-    │       ├── vlm_env.py                  # BaseVLMEnv — text/image bridge
+    │       ├── vlm_env.py                  # BaseVLMEnv — text/image wrapper
     │       ├── vlm_env_cfg.py              # VLMImageCfg, VLMEnvCfg
+    │       ├── assets.py                   # AssetEntry, load_manifest
     │       ├── orchestrator.py             # MultiTurnOrchestrator
     │       ├── orchestrator_cfg.py         # OrchestratorCfg
     │       ├── metrics.py                  # SGS score, epistemic ratio
-    │       ├── utils.py                    # Image encoding helpers
+    │       ├── utils/                      # seed derivation, visualization
     │       └── agents/
     │           ├── vlm_agent.py            # VLMAgent protocol, Conversation types
     │           ├── random_agent.py         # RandomProxyAgent (debug)
     │           └── api_agent.py            # APIAgent (OpenAI-compatible)
     ├── spatial_gym_figural/                # Figural tasks
     │   └── spatial_gym/figural/
-    │       └── mental_rotation/            # Example task (skeleton)
+    │       └── mental_rotation/            # Mental rotation task
     └── spatial_gym_environmental/          # Environmental tasks
         └── spatial_gym/environmental/
             └── novel_path_discovery/       # Example task (skeleton)
