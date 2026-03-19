@@ -15,6 +15,7 @@ import os
 import shutil
 from typing import List, Optional, Tuple
 
+import numpy as np
 from isaacsim import SimulationApp
 
 try:
@@ -46,7 +47,13 @@ def _parse_args() -> argparse.Namespace:
         "--out-dir",
         default=None,
         help="USD 和拷贝图片输出目录，默认 objaverse++/select_objects",
-    )
+    ),
+    parser.add_argument(
+        "--obj_num",
+        type=int,
+        default=200,
+        help="处理前 N 个物体（默认 200）",
+    ),
     parser.add_argument(
         "--headless",
         action="store_true",
@@ -64,6 +71,11 @@ def _parse_args() -> argparse.Namespace:
 
 ARGS = _parse_args()
 
+# 全局只创建一次 SimulationApp，用于 omni.kit.asset_converter（下方延迟导入）
+simulation_app = SimulationApp({"headless": ARGS.headless})
+
+from pxr import Gf, Usd, UsdGeom  # noqa: E402
+
 # 路径设置
 script_dir = os.path.dirname(os.path.abspath(__file__))
 RESULTS_JSON = os.path.abspath(
@@ -72,6 +84,62 @@ RESULTS_JSON = os.path.abspath(
 GLB_DIR = os.path.abspath(ARGS.glb_dir or os.path.join(script_dir, "downloaded_glbs"))
 OUT_DIR = os.path.abspath(ARGS.out_dir or os.path.join(script_dir, "select_objects"))
 os.makedirs(OUT_DIR, exist_ok=True)
+
+BASE_HEIGHT = 1.0
+
+
+def _normalize_usd_in_place(usd_path: str, simulation_app: SimulationApp) -> None:
+    """
+    参考 objaverse++/render.py，将 USD 物体等比例缩放到 [-1,1]^3，
+    并将几何中心平移到 (0, 0, BASE_HEIGHT)，然后覆盖保存到原 usd_path。
+
+    这里直接用 pxr.Usd 打开并修改 usd_path，对其中的默认 prim 做 transform，
+    避免再通过 omni.usd 上下文做自引用，从而消除 “Unresolved reference prim path”。
+    """
+    stage = Usd.Stage.Open(usd_path)
+    if stage is None:
+        print(f"  [归一化] 无法打开 USD: {usd_path}")
+        return
+
+    # 选定需要归一化的 prim：优先默认 prim，其次根下第一个子 prim
+    prim = stage.GetDefaultPrim()
+    if not prim or not prim.IsValid():
+        root = stage.GetPseudoRoot()
+        children = list(root.GetChildren())
+        if not children:
+            print(f"  [归一化] USD 中没有可用的 prim: {usd_path}")
+            return
+        prim = children[0]
+        stage.SetDefaultPrim(prim)
+
+    # 计算 bbox 并得到统一缩放和中心
+    bbox_cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default"])
+    bbox = bbox_cache.ComputeWorldBound(prim)
+    box = bbox.GetBox()
+    min_pt = box.GetMin()
+    max_pt = box.GetMax()
+    min_np = np.array([min_pt[0], min_pt[1], min_pt[2]], dtype=np.float64)
+    max_np = np.array([max_pt[0], max_pt[1], max_pt[2]], dtype=np.float64)
+    size = max_np - min_np
+    max_extent = float(np.max(np.abs(size)))
+    if max_extent <= 0:
+        uniform_scale = 1.0
+    else:
+        uniform_scale = 2.0 / max_extent
+    center = (min_np + max_np) * 0.5
+
+    scale_vec = np.array(
+        [uniform_scale, uniform_scale, uniform_scale], dtype=np.float64
+    )
+    scaled_center = scale_vec * center
+    target_center = np.array([0.0, 0.0, BASE_HEIGHT], dtype=np.float64)
+    translation = target_center - scaled_center
+
+    xform_api = UsdGeom.XformCommonAPI(prim)
+    xform_api.SetTranslate(Gf.Vec3d(*translation.tolist()))
+    xform_api.SetScale(Gf.Vec3f(*scale_vec.tolist()))
+
+    stage.GetRootLayer().Export(usd_path)
 
 
 def _find_asset_path(image_id: str) -> Optional[str]:
@@ -196,15 +264,19 @@ def main() -> None:
         print("JSON 中的 'results' 字段格式不正确。")
         return
 
+    selected = [r for r in results if r.get("pass") is True]
+    if ARGS.obj_num is not None:
+        selected = selected[: max(0, int(ARGS.obj_num))]
+    print(f"总结果数: {len(results)}, 通过数: {len(selected)}")
+    selected = selected[:ARGS.obj_num]
+    print(f"处理前 {ARGS.obj_num} 个物体")
+
     # 确定渲染图片根目录
     images_root = ARGS.images_dir or data.get("images_dir")
     if not images_root:
         print("未在 JSON 中找到 images_dir 且未通过参数指定 --images-dir。")
         return
     images_root = os.path.abspath(images_root)
-
-    selected = [r for r in results if r.get("pass") is True]
-    print(f"总结果数: {len(results)}, 通过数: {len(selected)}")
 
     # 先确保模型并记录需要转换的 (src, dst)
     asset_pairs: List[Tuple[str, str]] = []
@@ -236,11 +308,17 @@ def main() -> None:
         print("没有任何可处理的物体（模型或图片都缺失），退出。")
         return
 
-    # 启动 Kit 用于 USD 转换（不渲染场景）
-    simulation_app = SimulationApp({"headless": ARGS.headless})
-
     print("\n开始资产转换为 USD ...")
     _convert_assets_to_usd(asset_pairs)
+
+    # 只对前 200 个物体做归一化处理
+    print("\n开始对前 200 个 USD 进行归一化（缩放到 [-1,1]^3 并平移到统一高度）...")
+    for idx, (_, usd_out) in enumerate(asset_pairs[:200]):
+        print(f"  [{idx + 1}/{min(200, len(asset_pairs))}] 归一化 {os.path.basename(usd_out)}")
+        try:
+            _normalize_usd_in_place(usd_out, simulation_app)
+        except Exception as e:
+            print(f"    归一化失败 {usd_out}: {e}")
 
     print("\n开始从 render_images 拷贝第一张图片 ...")
     os.makedirs(OUT_DIR, exist_ok=True)

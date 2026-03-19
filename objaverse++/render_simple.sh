@@ -1,0 +1,1 @@
+/home/user/isaacsim/python.sh objaverse++/render_simple.py --usd-path objaverse++/select_objects/00a0bec7eaab4977a2acdd3e3ecc4a14.usd --out-dir render_simple_out/

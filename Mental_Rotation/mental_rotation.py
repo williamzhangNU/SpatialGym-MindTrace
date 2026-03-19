@@ -123,7 +123,15 @@ elif OBJECT_MODE == "random_shape":
     if ARGS.difficulty:
         difficulty = ARGS.difficulty
     print(f"创建随机物体（seed={RANDOM_SEED}）和 xyz 轴...（难度：{difficulty}）")
-    object, n_cubes = create_random_shape(my_world, seed=RANDOM_SEED, cube_size=0.5, base_height=base_height, difficulty=difficulty)
+    random_shape_xform, n_cubes, rotation_center = create_random_shape(
+        my_world,
+        seed=RANDOM_SEED,
+        cube_size=0.5,
+        base_height=base_height,
+        difficulty=difficulty,
+    )
+    # 后续旋转统一对这个 Xform 进行
+    object = [random_shape_xform]
     print(f"  生成了 {n_cubes} 个方块")
     metadata["difficulty"] = difficulty
 elif OBJECT_MODE == "objaverse_plus":
@@ -151,10 +159,10 @@ else:
     raise ValueError(
         f"未知 OBJECT_MODE: {OBJECT_MODE}，应为 'four_L'、'random_shape'、'objaverse_plus' 或 'isaac_asset'"
     )
-# 坐标系原点设在与旋转中心一致（随机选中的物体中心；random_shape 时只从正方体里选）
-if OBJECT_MODE == "random_shape":
-    rotation_center = get_rotation_center(object[:n_cubes], RANDOM_SEED)
-else:
+# 坐标系原点设在与旋转中心一致：
+# - random_shape：create_random_shape 已经返回 rotation_center
+# - 其他模式：沿用原来的 get_rotation_center 逻辑
+if OBJECT_MODE != "random_shape":
     rotation_center = get_rotation_center(object, RANDOM_SEED)
 print(f"旋转中心: {rotation_center}")
 metadata["rotation_center"] = rotation_center.tolist()

@@ -1,1 +1,1 @@
-/home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/objaverse++/render_new.py --render_num 2000
+/home/user/isaacsim/python.sh /home/user/isaacsim/SpatialGym/objaverse++/render_new.py --render_num 300 
