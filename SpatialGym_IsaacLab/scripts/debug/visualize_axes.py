@@ -74,7 +74,7 @@ def main() -> None:
 
     pos = torch.tensor(args_cli.pos, dtype=torch.float32)
     quat = torch.tensor(args_cli.quat, dtype=torch.float32)
-    translations, quats, indices = compute_axes_poses(pos, quat, args_cli.arrow_len)
+    translations, quats, indices = compute_axes_poses(pos, orientation=quat)
 
     print("[INFO] Scene ready. Axes: X=red, Y=blue, Z=yellow. Close the window to exit.")
     while simulation_app.is_running():

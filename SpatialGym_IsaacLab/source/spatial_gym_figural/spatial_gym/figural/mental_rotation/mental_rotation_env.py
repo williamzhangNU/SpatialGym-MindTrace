@@ -79,7 +79,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._current_quat = torch.zeros(n, 4, device=self.device)
         self._current_quat[:, 0] = 1.0  # identity wxyz
         self._target_quat = self._current_quat.clone()
-        self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device)
+        self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
         self._is_reset = torch.zeros(n, device=self.device, dtype=torch.bool)
 
         # Axis/sign lookup on device
@@ -163,6 +163,7 @@ class MentalRotationEnv(BaseSpatialEnv):
             )[0]
 
         self._write_poses(self._target_quat, env_ids_t)
+        self.scene.write_data_to_sim()
         self.sim.step(render=True)
         self.scene.update(self.cfg.sim.dt)
 
@@ -176,6 +177,7 @@ class MentalRotationEnv(BaseSpatialEnv):
             )[0]
 
         self._write_poses(self._current_quat, env_ids_t)
+        self.scene.write_data_to_sim()
         self.sim.step(render=True)
         self.scene.update(self.cfg.sim.dt)
 
@@ -256,8 +258,10 @@ class MentalRotationVLMEnv(BaseVLMEnv):
 
         Example: ``"+y"`` or ``"-z 2"``.
         """
-        direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
-        multiplier = random.randint(1, 3)
+        # direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
+        # multiplier = random.randint(1, 3)
+        direction = "+z"
+        multiplier = 3
         return direction if multiplier == 1 else f"{direction} {multiplier}"
 
     def _text_to_tensor(self, text_actions: list[str]) -> torch.Tensor:

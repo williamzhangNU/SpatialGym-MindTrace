@@ -54,12 +54,19 @@ class BaseSpatialEnv(DirectRLEnv):
     # -- DirectRLEnv hooks (subclass must implement) --
 
     def _setup_scene(self) -> None:
-        """Clone per-env prims and set up collision filtering.
+        """Set up the scene after InteractiveScene creation.
 
-        Override and call ``super()._setup_scene()`` for task-specific setup.
+        For config-based scenes, ``InteractiveScene.__init__`` already handles
+        cloning and collision filtering. Only call ``clone_environments`` here
+        when ``replicate_physics=True`` (homogeneous envs that need physics
+        replication) — heterogeneous scenes (``replicate_physics=False``) are
+        fully handled during ``InteractiveScene.__init__``.
+
+        Override for task-specific late-spawning, then call ``super()``.
         """
-        self.scene.clone_environments(copy_from_source=False)
-        self.scene.filter_collisions(global_prim_paths=[])
+        if self.cfg.scene.replicate_physics:
+            self.scene.clone_environments(copy_from_source=False)
+            self.scene.filter_collisions(global_prim_paths=[])
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         raise NotImplementedError

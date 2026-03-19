@@ -61,16 +61,16 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
                 sim_utils.CapsuleCfg(radius=0.2, height=0.8),
                 sim_utils.SphereCfg(radius=0.4),
             ],
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
             random_choice=False,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True, disable_gravity=True),
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=_OBJECT_CENTER),
     )
 
-    # Axis reference bars (static colored cuboids — visual prompt for VLM)
-    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", center=_OBJECT_CENTER)
-    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=_OBJECT_CENTER)
-    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=_OBJECT_CENTER)
+    # Axis reference bars (USD arrows preferred, cuboid fallback)
+    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", bar_length=1.5)
+    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", bar_length=1.5)
+    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", bar_length=1.5)
 
     # Camera — position only; orientation set via set_world_poses_from_view in env
     camera: TiledCameraCfg = TiledCameraCfg(
@@ -95,7 +95,7 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: MentalRotationSceneCfg = MentalRotationSceneCfg(
-        num_envs=1, env_spacing=4.0, replicate_physics=False,
+        num_envs=1, env_spacing=4, replicate_physics=False,
     )
 
     assets: MentalRotationAssetCfg = MentalRotationAssetCfg()
@@ -112,10 +112,11 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
 
     # Viewport camera (debug): looks at env 0's object center
     viewer: ViewerCfg = ViewerCfg(
-        eye=(2.0, -3.0, 2.0),
+        eye=(3.0, 3.0, 3.0),
         lookat=_OBJECT_CENTER,
         origin_type="env",
         env_index=0,
+        resolution=(2560, 1440),
     )
 
     @property

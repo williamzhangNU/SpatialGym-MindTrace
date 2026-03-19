@@ -64,6 +64,7 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
         lookat=(0.0, 0.0, 0.0),
         origin_type="env",
         env_index=0,
+        resolution=(2560, 1440),
     )
 
     def __post_init__(self) -> None:
