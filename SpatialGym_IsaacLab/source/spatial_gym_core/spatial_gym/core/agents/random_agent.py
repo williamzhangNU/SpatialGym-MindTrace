@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
+
+from isaaclab.utils import configclass
 
 from .vlm_agent import Conversation
 
@@ -11,7 +12,7 @@ if TYPE_CHECKING:
     from ..vlm_env import BaseVLMEnv
 
 
-@dataclass
+@configclass
 class RandomAgentCfg:
     """Configuration for RandomProxyAgent."""
 

@@ -54,7 +54,12 @@ class BaseSpatialEnv(DirectRLEnv):
     # -- DirectRLEnv hooks (subclass must implement) --
 
     def _setup_scene(self) -> None:
-        raise NotImplementedError
+        """Clone per-env prims and set up collision filtering.
+
+        Override and call ``super()._setup_scene()`` for task-specific setup.
+        """
+        self.scene.clone_environments(copy_from_source=False)
+        self.scene.filter_collisions(global_prim_paths=[])
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         raise NotImplementedError

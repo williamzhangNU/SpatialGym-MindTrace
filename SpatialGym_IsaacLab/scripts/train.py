@@ -12,7 +12,6 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser(description="SpatialGym GRPO Training")
 parser.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-v0).")
 parser.add_argument("--max_turns", type=int, default=10, help="Max interaction turns.")
-parser.add_argument("--headless", action="store_true", default=True, help="Run headless.")
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 sys.argv = [sys.argv[0]] + hydra_args

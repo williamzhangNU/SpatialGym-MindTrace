@@ -1,150 +1,277 @@
-"""MentalRotation task — Env and VLM Env."""
+"""MentalRotation task — Env and VLM Env (multi-turn sequential rotation)."""
 
 from __future__ import annotations
 
 import math
 import random
+import re
 from collections.abc import Sequence
 from pathlib import Path
 
 import isaaclab.sim as sim_utils
 import torch
+from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
 
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
 from spatial_gym.core.assets import load_manifest
+from spatial_gym.core.utils.rotation import quat_normalize, random_quaternions
 from spatial_gym.core.utils.seed import derive_seed
-
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
+
+# Batch-friendly lookup tables mapping action index → rotation axis and direction.
+# Indices match action_set: ["noop", "+x", "-x", "+y", "-y", "+z", "-z"]
+# For index i: axis = _AXES[i], angle = _SIGNS[i] * multiplier * step_deg.
+# Noop uses zero axis + zero sign → identity quaternion.
+_AXES = torch.tensor([
+    [1, 0, 0],  # 0: noop — unit vector required by quat_from_angle_axis; sign=0 → identity
+    [1, 0, 0], [1, 0, 0],  # 1: +x, 2: -x
+    [0, 1, 0], [0, 1, 0],  # 3: +y, 4: -y
+    [0, 0, 1], [0, 0, 1],  # 5: +z, 6: -z
+], dtype=torch.float32)
+
+_SIGNS = torch.tensor([0, 1, -1, 1, -1, 1, -1], dtype=torch.float32)
 
 
 class MentalRotationEnv(BaseSpatialEnv):
-    """Mental Rotation environment.
+    """Multi-turn Mental Rotation environment.
 
-    Presents a reference 3D object and rotated candidates; agent picks the match.
-    Single-step discrete task.
+    Agent sees goal + current orientation images, issues rotation commands to align.
+    Single kinematic object, render-twice at reset (goal then initial pose).
     """
 
     cfg: MentalRotationEnvCfg
 
     def __init__(self, cfg: MentalRotationEnvCfg, render_mode: str | None = None, **kwargs) -> None:
-        # -- Asset selection (before super().__init__) --
-        assets_dir = Path(cfg.assets_dir) if cfg.assets_dir else None
-        manifest = load_manifest(cfg.assets.manifest, assets_dir=assets_dir)
-        all_objects = manifest["objects"]
+        # -- Asset setup (before super().__init__) --
+        if cfg.assets.manifest:
+            assets_dir = Path(cfg.assets_dir) if cfg.assets_dir else None
+            manifest = load_manifest(cfg.assets.manifest, assets_dir=assets_dir)
+            all_objects = manifest["objects"]
 
-        # Deterministic sample: pick K variations from the catalog
-        rng = random.Random(derive_seed(cfg.seed, "asset"))
-        k = cfg.num_variations
-        self._selected_assets = rng.sample(all_objects, min(k, len(all_objects)))
+            rng = random.Random(derive_seed(cfg.seed, "asset"))
+            k = cfg.num_variations
+            selected = rng.sample(all_objects, min(k, len(all_objects)))
 
-        # Expand K assets -> K*B USD paths (one per env)
-        usd_paths = []
-        for entry in self._selected_assets:
-            usd_paths.extend([entry.usd] * cfg.num_repeats)
+            usd_paths = []
+            for entry in selected:
+                usd_paths.extend([entry.usd] * cfg.num_repeats)
 
-        # Inject MultiUsdFileCfg into scene config
-        cfg.scene.target_object.spawn = sim_utils.MultiUsdFileCfg(
-            usd_path=usd_paths,
-            random_choice=False,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(
-                kinematic_enabled=True,
-            ),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
-            collision_props=sim_utils.CollisionPropertiesCfg(),
-        )
+            cfg.scene.target_object.spawn = sim_utils.MultiUsdFileCfg(
+                usd_path=usd_paths,
+                random_choice=False,
+                rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True, disable_gravity=True),
+            )
 
-        # Camera resolution from shared config
+        # Sync camera resolution (must be before super().__init__ which builds the scene;
+        # placed here so Hydra overrides like env.camera_width=512 take effect)
         cfg.scene.camera.width = cfg.camera_width
         cfg.scene.camera.height = cfg.camera_height
 
         super().__init__(cfg, render_mode, **kwargs)
 
-        self._correct_answers = torch.zeros(self.num_envs, device=self.device, dtype=torch.long)
+        # Point camera at object center using Isaac Lab's built-in look-at
+        eye = self.scene.env_origins + torch.tensor(cfg.scene.camera.offset.pos, device=self.device)
+        target = self.scene.env_origins + torch.tensor(cfg.scene.target_object.init_state.pos, device=self.device)
+        self.scene["camera"].set_world_poses_from_view(eye, target)
 
-        # Pre-generate per-env pose RNGs — each reset advances the generator,
-        # producing different (but deterministic) poses across episodes.
+        # State buffers
+        n = self.num_envs
+        self._current_quat = torch.zeros(n, 4, device=self.device)
+        self._current_quat[:, 0] = 1.0  # identity wxyz
+        self._target_quat = self._current_quat.clone()
+        self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device)
+        self._is_reset = torch.zeros(n, device=self.device, dtype=torch.bool)
+
+        # Axis/sign lookup on device
+        self._axes = _AXES.to(self.device)
+        self._signs = _SIGNS.to(self.device)
+
+        # Per-env pose RNGs for reproducibility
         self._pose_gens = [
             torch.Generator(device=self.device).manual_seed(derive_seed(cfg.seed, "pose", i))
-            for i in range(self.num_envs)
+            for i in range(n)
         ]
 
     def create_vlm_env(self) -> MentalRotationVLMEnv:
         """Factory: return the Mental Rotation VLM env."""
         return MentalRotationVLMEnv(self, MentalRotationVLMEnvCfg())
 
-    def _setup_scene(self) -> None:
-        self.scene.clone_environments(copy_from_source=False)
-        self.scene.filter_collisions(global_prim_paths=[])
+    # -- Step hooks --
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
+        """Apply rotation: actions is (N, 2) — [direction_index, multiplier]."""
         self.actions = actions.clone()
 
+        dir_idx = actions[:, 0].long()
+        multiplier = actions[:, 1]
+
+        axis = self._axes[dir_idx]        # (N, 3)
+        sign = self._signs[dir_idx]       # (N,)
+        angle = sign * multiplier * math.radians(self.cfg.rotation_step_deg)
+
+        delta_quat = quat_from_angle_axis(angle, axis)
+        # World-frame rotation: delta applied in world frame
+        self._current_quat = quat_normalize(quat_mul(delta_quat, self._current_quat))
+
+        self._write_poses(self._current_quat)
+
     def _apply_action(self) -> None:
-        pass  # discrete task — no physics actuation
+        pass  # kinematics only — poses written in _pre_physics_step
 
     def _get_observations(self) -> dict:
-        """Extract camera RGB as observation."""
-        image = self.scene["camera"].data.output["rgb"][..., :3]  # (N, H, W, 3)
+        """Return variable-length image list: 2 images on reset turn, 1 otherwise."""
+        camera_rgb = self.scene["camera"].data.output["rgb"][..., :3]  # (N, H, W, 3)
+
+        images: list[list[torch.Tensor]] = []
+        for i in range(self.num_envs):
+            if self._is_reset[i]:
+                images.append([self._goal_images[i], camera_rgb[i]])
+                self._is_reset[i] = False
+            else:
+                images.append([camera_rgb[i]])
+
         obs = torch.zeros(self.num_envs, 1, device=self.device)
-        return {"policy": obs, "image": image}
+        return {"policy": obs, "image": images}
 
     def _get_rewards(self) -> torch.Tensor:
-        chosen = self.actions.squeeze(-1).long()
-        return (chosen == self._correct_answers).float()
+        """Placeholder reward (0)."""
+        return torch.zeros(self.num_envs, device=self.device)
 
     def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
-        terminated = torch.ones(self.num_envs, device=self.device, dtype=torch.bool)
-        truncated = torch.zeros(self.num_envs, device=self.device, dtype=torch.bool)
+        """Terminated if angular distance < threshold; truncated by episode length."""
+        ang_dist = quat_error_magnitude(self._current_quat, self._target_quat)
+        threshold = math.radians(self.cfg.success_threshold_deg)
+        terminated = ang_dist < threshold
+        truncated = self.episode_length_buf >= self.max_episode_length
         return terminated, truncated
 
+    # -- Reset --
+
     def _reset_idx(self, env_ids: Sequence[int] | None) -> None:
+        """Render-twice reset: capture goal image, then set initial pose."""
         super()._reset_idx(env_ids)
-        if env_ids is None:
-            env_ids = range(self.num_envs)
+        env_ids = list(range(self.num_envs)) if env_ids is None else list(env_ids)
+        if not env_ids:
+            return
 
-        target = self.scene["target_object"]
-        root_state = target.data.default_root_state.clone()
+        env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
 
-        lo, hi = self.cfg.rotation_range
+        # 1. Sample goal quats, render, capture goal images
         for idx in env_ids:
-            # Random rotation around Z axis (yaw)
-            angle_deg = torch.empty(1, device=self.device).uniform_(lo, hi, generator=self._pose_gens[idx]).item()
-            angle_rad = math.radians(angle_deg)
-            half = angle_rad / 2.0
-            # Quaternion for Z rotation: (w, x, y, z) = (cos(a/2), 0, 0, sin(a/2))
-            root_state[idx, 3] = math.cos(half)  # w
-            root_state[idx, 4] = 0.0  # x
-            root_state[idx, 5] = 0.0  # y
-            root_state[idx, 6] = math.sin(half)  # z
+            self._target_quat[idx] = random_quaternions(
+                1, self.device, self._pose_gens[idx],
+            )[0]
 
-            self._correct_answers[idx] = 0  # placeholder — correct answer logic TBD
+        self._write_poses(self._target_quat, env_ids_t)
+        self.sim.step(render=True)
+        self.scene.update(self.cfg.sim.dt)
 
-        # Offset by env origins (world frame)
-        root_state[:, :3] += self.scene.env_origins
+        goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
+        self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
 
-        target.write_root_pose_to_sim(root_state[:, :7])
-        target.write_root_velocity_to_sim(root_state[:, 7:])
-        target.reset()
+        # 2. Sample initial quats, render
+        for idx in env_ids:
+            self._current_quat[idx] = random_quaternions(
+                1, self.device, self._pose_gens[idx],
+            )[0]
 
+        self._write_poses(self._current_quat, env_ids_t)
+        self.sim.step(render=True)
+        self.scene.update(self.cfg.sim.dt)
+
+        # 3. Mark as reset (so _get_observations returns 2 images)
+        self._is_reset[env_ids_t] = True
+
+    # -- Helpers --
+
+    def _write_poses(
+        self, quats: torch.Tensor, env_ids: torch.Tensor | None = None,
+    ) -> None:
+        """Write quaternion poses to sim for given env_ids (or all envs)."""
+        target = self.scene["target_object"]
+
+        if env_ids is None:
+            ids = torch.arange(self.num_envs, device=self.device)
+        else:
+            ids = env_ids
+
+        n = len(ids)
+        pose = torch.zeros(n, 7, device=self.device)
+        pose[:, :3] = target.data.default_root_state[ids, :3] + self.scene.env_origins[ids]
+        pose[:, 3:7] = quats[ids]
+
+        vel = torch.zeros(n, 6, device=self.device)
+        target.write_root_pose_to_sim(pose, env_ids=ids)
+        target.write_root_velocity_to_sim(vel, env_ids=ids)
+        target.reset(env_ids=ids)
+
+
+# ---------------------------------------------------------------------------
+# VLM Env
+# ---------------------------------------------------------------------------
 
 class MentalRotationVLMEnv(BaseVLMEnv):
-    """VLM env for Mental Rotation — translates text actions to tensor indices."""
+    """VLM env for multi-turn Mental Rotation — parses rotation commands."""
 
     cfg: MentalRotationVLMEnvCfg
 
+    _ACTION_RE = re.compile(r'([+-][xyz])\s*(\d+)?', re.IGNORECASE)
+
     def parse_action(self, text: str) -> dict:
-        """Parse letter choice (A/B/C/D) from VLM response."""
-        text = text.strip().upper()
-        action = text[0] if text and text[0] in self.cfg.action_set else self.cfg.action_set[0]
-        return {"action": action}
+        """Parse ``{direction} [N]`` or ``noop`` from VLM response.
+
+        Example: ``"+x 3"`` → ``{"action": "+x", "multiplier": 3}``,
+        ``"noop"`` → ``{"action": "noop", "multiplier": 1}``.
+
+        Args:
+            text: Raw VLM output.
+
+        Returns:
+            Dict with ``"action"`` (str) and ``"multiplier"`` (int).
+        """
+        text = text.strip().lower()
+        match = self._ACTION_RE.search(text)
+        if match:
+            direction = match.group(1)
+            multiplier = int(match.group(2)) if match.group(2) else 1
+            return {"action": direction, "multiplier": multiplier}
+        return {"action": "noop", "multiplier": 1}
 
     def format_observation(self, env_idx: int, info: dict) -> str:
-        """Format observation as a text prompt."""
-        return (
-            "Observe the reference object and the rotated candidates. "
-            "Which candidate (A, B, C, or D) matches the reference object?"
-        )
+        """Format text prompt for the VLM alongside observation images.
+
+        Example: step 0 → ``"Image 1 is the GOAL orientation. ..."``
+        step 3 → ``"Step 3: current orientation after your last action."``.
+        """
+        step = self.env.episode_length_buf[env_idx].item()
+        if step == 0:
+            return (
+                "Image 1 is the GOAL orientation. "
+                "Image 2 is your CURRENT orientation. Rotate to match."
+            )
+        return f"Step {step}: current orientation after your last action."
 
     def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random choice."""
-        return random.choice(self.cfg.action_set)
+        """Sample a random rotation action (excludes noop).
+
+        Example: ``"+y"`` or ``"-z 2"``.
+        """
+        direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
+        multiplier = random.randint(1, 3)
+        return direction if multiplier == 1 else f"{direction} {multiplier}"
+
+    def _text_to_tensor(self, text_actions: list[str]) -> torch.Tensor:
+        """Convert text actions to (N, 2) tensor of [direction_index, multiplier].
+
+        Example: ``["+x 2", "noop"]`` → ``tensor([[1.0, 2.0], [0.0, 1.0]])``.
+        """
+        action_set = self.cfg.action_set
+        max_mult = self.env.cfg.max_multiplier
+        rows: list[list[float]] = []
+        for t in text_actions:
+            parsed = self.parse_action(t)
+            action = parsed["action"]
+            multiplier = min(parsed["multiplier"], max_mult)
+            idx = action_set.index(action) if action in action_set else 0
+            rows.append([float(idx), float(multiplier)])
+        return torch.tensor(rows, device=self.env.device, dtype=torch.float32)

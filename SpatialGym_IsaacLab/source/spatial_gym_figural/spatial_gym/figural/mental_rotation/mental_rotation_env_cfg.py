@@ -1,43 +1,81 @@
-"""MentalRotation task — SceneCfg, EnvCfg, and VLMEnvCfg."""
+"""MentalRotation task — SceneCfg, EnvCfg, and VLMEnvCfg for multi-turn rotation."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
 import isaaclab.sim as sim_utils
-from isaaclab.assets import RigidObjectCfg
-from isaaclab.scene import InteractiveSceneCfg
+from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
+from isaaclab.envs import ViewerCfg  # for override
 from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
+from spatial_gym.core.utils.visualization import make_axis_bar_cfg
+
+# Scene geometry — shared between SceneCfg defaults and EnvCfg viewer
+_OBJECT_CENTER = (0.0, 0.0, 0.0)  # target object spawn position (per-env local)
+_CAMERA_EYE = (0.8, -1.6, 0.8)    # sensor camera position (per-env local)
 
 
 @dataclass
 class MentalRotationAssetCfg:
-    """Asset selection config for Mental Rotation."""
+    """Asset selection config. Empty manifest = use default shapes."""
 
-    manifest: str = "figural/objaverse_test/manifest.json"
+    manifest: str = ""
 
 
 @configclass
 class MentalRotationSceneCfg(BaseSpatialSceneCfg):
-    """Mental Rotation scene. Objects assumed within a consistent scale range,
-    so ground, light, and camera are fixed — only the target USD varies per env."""
+    """Mental Rotation scene — kinematic object, axis markers, and a fixed camera.
+
+    No ground plane (studio-like void). Target at origin with bbox <= 1.
+    Camera pose is set at runtime via ``set_world_poses_from_view``.
+    """
+
+    # Disable inherited ground plane
+    ground = None
+
+    # Studio lighting
+    dome_light = AssetBaseCfg(
+        prim_path="/World/Light",
+        spawn=sim_utils.DomeLightCfg(intensity=1500.0, color=(0.85, 0.85, 0.85)),
+    )
+    key_light = AssetBaseCfg(
+        prim_path="/World/KeyLight",
+        spawn=sim_utils.SphereLightCfg(
+            intensity=8000.0,
+            color=(1.0, 0.98, 0.95),
+            radius=0.5,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(1.5, -1.5, 2.5)),
+    )
 
     target_object: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/target_object",
-        spawn=sim_utils.UsdFileCfg(usd_path="placeholder.usd"),
-        init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, 0.0, 0.5)),
+        spawn=sim_utils.MultiAssetSpawnerCfg(
+            assets_cfg=[
+                sim_utils.ConeCfg(radius=0.3, height=0.8),
+                sim_utils.CuboidCfg(size=(0.6, 0.6, 0.6)),
+                sim_utils.CylinderCfg(radius=0.25, height=0.8),
+                sim_utils.CapsuleCfg(radius=0.2, height=0.8),
+                sim_utils.SphereCfg(radius=0.4),
+            ],
+            random_choice=False,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True, disable_gravity=True),
+        ),
+        init_state=RigidObjectCfg.InitialStateCfg(pos=_OBJECT_CENTER),
     )
 
+    # Axis reference bars (static colored cuboids — visual prompt for VLM)
+    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", center=_OBJECT_CENTER)
+    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=_OBJECT_CENTER)
+    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=_OBJECT_CENTER)
+
+    # Camera — position only; orientation set via set_world_poses_from_view in env
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
-        offset=TiledCameraCfg.OffsetCfg(
-            pos=(0.0, -1.5, 1.0),
-            rot=(0.8660254, 0.5, 0.0, 0.0),
-            convention="world",
-        ),
+        offset=TiledCameraCfg.OffsetCfg(pos=_CAMERA_EYE, convention="world"),
         spawn=sim_utils.PinholeCameraCfg(
             focal_length=24.0,
             horizontal_aperture=20.955,
@@ -50,9 +88,9 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
 
 @configclass
 class MentalRotationEnvCfg(BaseSpatialEnvCfg):
-    """Configuration for the Mental Rotation environment."""
+    """Configuration for the multi-turn Mental Rotation environment."""
 
-    action_space = 1
+    action_space = 2  # (direction_index, multiplier) — see MentalRotationVLMEnv._text_to_tensor
     observation_space = 1
     state_space = 0
 
@@ -61,17 +99,45 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     )
 
     assets: MentalRotationAssetCfg = MentalRotationAssetCfg()
-    rotation_range: tuple[float, float] = (-180.0, 180.0)  # degrees
+
+    rotation_step_deg: float = 30.0
+    success_threshold_deg: float = 15.0
+    max_episode_steps: int = 20
+
+    # Kinematics only
+    decimation: int = 1
+    sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
+        dt=0.1, render_interval=1, gravity=(0.0, 0.0, 0.0),
+    )
+
+    # Viewport camera (debug): looks at env 0's object center
+    viewer: ViewerCfg = ViewerCfg(
+        eye=(2.0, -3.0, 2.0),
+        lookat=_OBJECT_CENTER,
+        origin_type="env",
+        env_index=0,
+    )
+
+    @property
+    def max_multiplier(self) -> int:
+        """Max rotation multiplier so a single step never exceeds 180 deg."""
+        return int(180.0 / self.rotation_step_deg)
 
 
 @dataclass
 class MentalRotationVLMEnvCfg(VLMEnvCfg):
-    """VLM env config for Mental Rotation task."""
+    """VLM env config for multi-turn Mental Rotation task."""
 
-    action_set: list[str] = field(default_factory=lambda: ["A", "B", "C", "D"])
+    action_set: list[str] = field(
+        default_factory=lambda: ["noop", "+x", "-x", "+y", "-y", "+z", "-z"]
+    )
     system_prompt_template: str = (
-        "You are evaluating a mental rotation task. "
-        "Given a reference 3D object and rotated candidates, "
-        "identify which candidate matches the reference. "
-        "Reply with a single letter: A, B, C, or D."
+        "Rotate a 3D object to match a goal orientation.\n"
+        "Turn 1: two images — GOAL (1st) and CURRENT (2nd).\n"
+        "Later turns: one image — CURRENT after your last action.\n\n"
+        "Actions: {axis} [N] — rotate N*30deg around axis (N defaults to 1).\n"
+        "Axes: +x, -x, +y, -y, +z, -z, noop\n"
+        "Axis colors in image: RED = X, BLUE = Y, YELLOW = Z.\n"
+        "Examples: +x (30deg), -z 3 (-90deg), noop\n\n"
+        "Reply with exactly one action."
     )

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from isaaclab.utils import configclass
 
 from .providers import Provider, build_provider
 from .vlm_agent import Conversation
@@ -13,7 +13,7 @@ from .vlm_agent import Conversation
 logger = logging.getLogger(__name__)
 
 
-@dataclass
+@configclass
 class APIAgentCfg:
     """Configuration for APIAgent.
 

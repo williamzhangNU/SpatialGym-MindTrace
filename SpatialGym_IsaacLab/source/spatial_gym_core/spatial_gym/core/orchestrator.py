@@ -1,7 +1,7 @@
 """MultiTurnOrchestrator — drives the observe -> act -> step loop."""
 
 from __future__ import annotations
-
+from time import sleep
 from typing import TYPE_CHECKING
 
 from .agents.vlm_agent import Conversation, Message, MessageContent
@@ -34,12 +34,14 @@ class MultiTurnOrchestrator:
         # Init per-env conversations
         conversations: list[Conversation] = []
         for i in range(num_envs):
+            user_content: list[MessageContent] = []
+            for img in obs["image"][i]:
+                user_content.append(MessageContent(type="image", image=img))
+            user_content.append(MessageContent(type="text", text=obs["text"][i]))
+
             conv: Conversation = [
                 Message(role="system", content=[MessageContent(type="text", text=system_prompt)]),
-                Message(role="user", content=[
-                    MessageContent(type="image", image=obs["image"][i]),
-                    MessageContent(type="text", text=obs["text"][i]),
-                ]),
+                Message(role="user", content=user_content),
             ]
             conversations.append(conv)
 
@@ -81,12 +83,11 @@ class MultiTurnOrchestrator:
                 if terminated[i] or truncated[i]:
                     active[i] = False
                 else:
-                    conversations[i].append(
-                        Message(role="user", content=[
-                            MessageContent(type="image", image=obs["image"][i]),
-                            MessageContent(type="text", text=obs["text"][i]),
-                        ])
-                    )
+                    user_content: list[MessageContent] = []
+                    for img in obs["image"][i]:
+                        user_content.append(MessageContent(type="image", image=img))
+                    user_content.append(MessageContent(type="text", text=obs["text"][i]))
+                    conversations[i].append(Message(role="user", content=user_content))
 
         # 3. Aggregate
         from .metrics import compute_epistemic_ratio, compute_sgs_score

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import isaaclab.sim as sim_utils
 from isaaclab.assets import AssetBaseCfg
-from isaaclab.envs import DirectRLEnvCfg
+from isaaclab.envs import DirectRLEnvCfg, ViewerCfg
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 
@@ -57,6 +57,14 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     decimation = 1
     sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(dt=1 / 60, render_interval=1)
     scene: BaseSpatialSceneCfg = BaseSpatialSceneCfg(num_envs=1, env_spacing=4.0, replicate_physics=True)
+
+    # Viewport camera (debug): tasks override eye/lookat
+    viewer: ViewerCfg = ViewerCfg(
+        eye=(3.0, -3.0, 3.0),
+        lookat=(0.0, 0.0, 0.0),
+        origin_type="env",
+        env_index=0,
+    )
 
     def __post_init__(self) -> None:
         """Derive num_envs from K × B, and episode_length_s from max_episode_steps."""
