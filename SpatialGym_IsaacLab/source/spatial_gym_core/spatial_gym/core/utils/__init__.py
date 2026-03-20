@@ -1,4 +1,4 @@
-"""Utilities — visualization helpers, seed derivation, and custom rotation ops."""
+"""Utilities — visualization helpers, seed derivation, rotation ops."""
 
 from .rotation import quat_normalize, random_quaternions
 from .seed import derive_seed

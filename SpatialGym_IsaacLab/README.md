@@ -72,6 +72,16 @@ python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --headless \
     env.num_variations=4 env.num_repeats=8
 ```
 
+### Analyze Runs
+
+No Isaac Lab dependency — works standalone:
+
+```bash
+python scripts/analyze.py summarize logs/SpatialGym-MentalRotation-v0/random/run_20260320_143025
+python scripts/analyze.py report logs/.../run_20260320_143025
+python scripts/analyze.py compare logs/.../run_1 logs/.../run_2
+```
+
 ### Asset Path Configuration
 
 Assets are auto-detected at `SpatialGym_IsaacLab/assets/data/`. Override via env var or Hydra-style CLI:
@@ -176,6 +186,7 @@ SpatialGym_IsaacLab/
 ├── scripts/
 │   ├── evaluate.py                         # Evaluation entry (Hydra-style config)
 │   ├── train.py                            # Training entry (skeleton)
+│   ├── analyze.py                          # Run analysis (no Isaac Lab dependency)
 │   └── list_envs.py                        # List registered environments
 └── source/
     ├── spatial_gym_core/                   # Core framework
@@ -187,7 +198,7 @@ SpatialGym_IsaacLab/
     │       ├── assets.py                   # AssetEntry, load_manifest
     │       ├── orchestrator.py             # MultiTurnOrchestrator
     │       ├── orchestrator_cfg.py         # OrchestratorCfg
-    │       ├── metrics.py                  # SGS score, epistemic ratio
+    │       ├── metrics.py                  # Reward/success metrics
     │       ├── utils/                      # seed derivation, visualization
     │       └── agents/
     │           ├── vlm_agent.py            # VLMAgent protocol, Conversation types

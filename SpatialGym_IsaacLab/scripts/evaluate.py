@@ -15,6 +15,8 @@ parser = argparse.ArgumentParser(description="SpatialGym Evaluation")
 parser.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-v0).")
 parser.add_argument("--agent", type=str, default="random", choices=["random", "api"], help="Agent type.")
 parser.add_argument("--max_turns", type=int, default=10, help="Max interaction turns.")
+parser.add_argument("--save_trajectories", action="store_true", default=False, help="Save interaction logs.")
+parser.add_argument("--log_dir", type=str, default="logs/", help="Directory for trajectory logs.")
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 sys.argv = [sys.argv[0]] + hydra_args
@@ -44,11 +46,18 @@ def main(env_cfg, agent_cfg) -> None:
     else:
         agent = APIAgent(agent_cfg)
 
-    orch_cfg = OrchestratorCfg(mode="eval", max_turns=args_cli.max_turns)
+    orch_cfg = OrchestratorCfg(
+        mode="eval",
+        max_turns=args_cli.max_turns,
+        save_trajectories=args_cli.save_trajectories,
+        log_dir=args_cli.log_dir,
+    )
     results = MultiTurnOrchestrator(orch_cfg, vlm_env, agent).run()
 
-    print(f"[RESULTS] SGS Score: {results['sgs_score']:.4f}")
-    print(f"[RESULTS] Epistemic Ratio: {results['epistemic_ratio']:.4f}")
+    print(f"[RESULTS] Avg Reward: {results['avg_reward']:.4f}")
+    print(f"[RESULTS] Success Rate: {results['success_rate']:.4f}")
+    if "run_dir" in results:
+        print(f"[RESULTS] Trajectories saved to: {results['run_dir']}")
     env.close()
 
 

@@ -1,15 +1,47 @@
 """MultiTurnOrchestrator — drives the observe -> act -> step loop."""
 
 from __future__ import annotations
+
+import time as _time
+from datetime import datetime
 from time import sleep
 from typing import TYPE_CHECKING
 
+import numpy as np
+
 from .agents.vlm_agent import Conversation, Message, MessageContent
+from .metrics import compute_avg_reward, compute_success_rate
 from .orchestrator_cfg import OrchestratorCfg
+from .trajectory_logging import save_run
+from .vlm_env import IMAGE_PLACEHOLDER
 
 if TYPE_CHECKING:
     from .agents.vlm_agent import VLMAgent
     from .vlm_env import BaseVLMEnv
+
+
+def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageContent]:
+    """Split text on ``<IMAGE>`` placeholders and interleave with images.
+
+    If text contains no placeholders, all images are appended before the text.
+    """
+    num_placeholders = text.count(IMAGE_PLACEHOLDER)
+    if num_placeholders == 0:
+        content = [MessageContent(type="image", image=img) for img in images]
+        if text.strip():
+            content.append(MessageContent(type="text", text=text.strip()))
+        return content
+
+    assert num_placeholders == len(images), (
+        f"Expected {num_placeholders} images for {num_placeholders} placeholders, got {len(images)}"
+    )
+    content: list[MessageContent] = []
+    for i, part in enumerate(text.split(IMAGE_PLACEHOLDER)):
+        if part.strip():
+            content.append(MessageContent(type="text", text=part.strip()))
+        if i < num_placeholders:
+            content.append(MessageContent(type="image", image=images[i]))
+    return content
 
 
 class MultiTurnOrchestrator:
@@ -27,6 +59,10 @@ class MultiTurnOrchestrator:
             Dict with trajectories, metrics, and optionally rollout data.
         """
         # 1. Reset
+        # Record start time for metadata
+        started_at = datetime.now()
+        wall_start = _time.monotonic()
+        
         obs, info = self.vlm_env.reset()
         num_envs = self.vlm_env.num_envs
         system_prompt = self.vlm_env.get_system_prompt()
@@ -34,14 +70,9 @@ class MultiTurnOrchestrator:
         # Init per-env conversations
         conversations: list[Conversation] = []
         for i in range(num_envs):
-            user_content: list[MessageContent] = []
-            for img in obs["image"][i]:
-                user_content.append(MessageContent(type="image", image=img))
-            user_content.append(MessageContent(type="text", text=obs["text"][i]))
-
             conv: Conversation = [
                 Message(role="system", content=[MessageContent(type="text", text=system_prompt)]),
-                Message(role="user", content=user_content),
+                Message(role="user", content=_build_user_content(obs["text"][i], obs["image"][i])),
             ]
             conversations.append(conv)
 
@@ -68,6 +99,7 @@ class MultiTurnOrchestrator:
             obs, rewards, terminated, truncated, info = self.vlm_env.step(text_actions)
 
             # Per-env update (only record active envs)
+            parsed_actions = info.get("parsed_actions", text_actions)
             for i in active_indices:
                 conversations[i].append(
                     Message(role="assistant", content=[MessageContent(type="text", text=text_actions[i])])
@@ -75,7 +107,8 @@ class MultiTurnOrchestrator:
 
                 trajectories[i].append({
                     "turn": turn,
-                    "action": text_actions[i],
+                    "raw_text": text_actions[i],
+                    "parsed_action": parsed_actions[i],
                     "reward": rewards[i].item(),
                     "terminated": terminated[i].item(),
                     "truncated": truncated[i].item(),
@@ -84,20 +117,42 @@ class MultiTurnOrchestrator:
                 if terminated[i] or truncated[i]:
                     active[i] = False
                 else:
-                    user_content: list[MessageContent] = []
-                    for img in obs["image"][i]:
-                        user_content.append(MessageContent(type="image", image=img))
-                    user_content.append(MessageContent(type="text", text=obs["text"][i]))
-                    conversations[i].append(Message(role="user", content=user_content))
+                    content = _build_user_content(obs["text"][i], obs["image"][i])
+                    conversations[i].append(Message(role="user", content=content))
 
         # 3. Aggregate
-        from .metrics import compute_epistemic_ratio, compute_sgs_score
+        finished_at = datetime.now()
+        wall_time_s = _time.monotonic() - wall_start
 
-        results = {
-            "trajectories": trajectories,
-            "sgs_score": compute_sgs_score(trajectories),
-            "epistemic_ratio": compute_epistemic_ratio(trajectories),
+        metrics = {
+            "avg_reward": compute_avg_reward(trajectories),
+            "success_rate": compute_success_rate(trajectories),
         }
+        results: dict = {"trajectories": trajectories, **metrics}
+
+        # 4. Save trajectories
+        if self.cfg.save_trajectories:
+            metadata = {
+                "task": self.vlm_env.task_name,
+                "model": self.agent.cfg.model,
+                "agent_class": self.agent.__class__.__name__,
+                "mode": self.cfg.mode,
+                "max_turns": self.cfg.max_turns,
+                "num_envs": num_envs,
+                "started_at": started_at.isoformat(),
+                "finished_at": finished_at.isoformat(),
+                "wall_time_s": round(wall_time_s, 1),
+            }
+            run_dir = save_run(
+                log_dir=self.cfg.log_dir,
+                task_name=self.vlm_env.task_name,
+                agent_model=self.agent.cfg.model,
+                trajectories=trajectories,
+                conversations=conversations,
+                metadata=metadata,
+                metrics=metrics,
+            )
+            results["run_dir"] = str(run_dir)
 
         if self.cfg.mode == "train":
             results["rollout_data"] = self._pack_grpo_rollout(conversations, trajectories)

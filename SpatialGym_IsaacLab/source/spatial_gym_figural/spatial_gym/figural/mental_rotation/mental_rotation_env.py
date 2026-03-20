@@ -13,6 +13,7 @@ import torch
 from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
 
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 from spatial_gym.core.assets import load_manifest
 from spatial_gym.core.utils.rotation import quat_normalize, random_quaternions
 from spatial_gym.core.utils.seed import derive_seed
@@ -240,18 +241,19 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         return {"action": "noop", "multiplier": 1}
 
     def format_observation(self, env_idx: int, info: dict) -> str:
-        """Format text prompt for the VLM alongside observation images.
+        """Format text prompt with ``<IMAGE>`` placeholders for image positions.
 
-        Example: step 0 → ``"Image 1 is the GOAL orientation. ..."``
-        step 3 → ``"Step 3: current orientation after your last action."``.
+        Step 0 (2 images): goal + current with placeholders.
+        Step N (1 image): current orientation only.
         """
         step = self.env.episode_length_buf[env_idx].item()
         if step == 0:
             return (
-                "Image 1 is the GOAL orientation. "
-                "Image 2 is your CURRENT orientation. Rotate to match."
+                f"GOAL orientation: {IMAGE_PLACEHOLDER} "
+                f"Your CURRENT orientation: {IMAGE_PLACEHOLDER} "
+                "Rotate to match the goal."
             )
-        return f"Step {step}: current orientation after your last action."
+        return f"Step {step} — current orientation: {IMAGE_PLACEHOLDER}"
 
     def sample_random_action(self, env_idx: int) -> str:
         """Sample a random rotation action (excludes noop).
@@ -264,18 +266,21 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         multiplier = 3
         return direction if multiplier == 1 else f"{direction} {multiplier}"
 
-    def _text_to_tensor(self, text_actions: list[str]) -> torch.Tensor:
-        """Convert text actions to (N, 2) tensor of [direction_index, multiplier].
+    def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
+        """Convert text actions to ``((N, 2) tensor, parsed_actions)``.
 
-        Example: ``["+x 2", "noop"]`` → ``tensor([[1.0, 2.0], [0.0, 1.0]])``.
+        Example: ``["+x 2", "noop"]`` → ``(tensor([[1, 2], [0, 1]]), ["+x", "noop"])``.
         """
         action_set = self.cfg.action_set
         max_mult = self.env.cfg.max_multiplier
         rows: list[list[float]] = []
+        parsed_actions: list[str] = []
         for t in text_actions:
             parsed = self.parse_action(t)
             action = parsed["action"]
             multiplier = min(parsed["multiplier"], max_mult)
             idx = action_set.index(action) if action in action_set else 0
             rows.append([float(idx), float(multiplier)])
-        return torch.tensor(rows, device=self.env.device, dtype=torch.float32)
+            parsed_actions.append(action_set[idx])
+        tensor = torch.tensor(rows, device=self.env.device, dtype=torch.float32)
+        return tensor, parsed_actions

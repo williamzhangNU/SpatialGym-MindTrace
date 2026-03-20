@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 class RandomAgentCfg:
     """Configuration for RandomProxyAgent."""
 
+    model: str = "random"
     seed: int = 42
 
 

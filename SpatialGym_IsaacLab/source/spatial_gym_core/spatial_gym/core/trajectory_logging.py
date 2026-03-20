@@ -1,0 +1,109 @@
+"""Trajectory logging — save multi-turn VLM interaction histories to disk."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from PIL import Image
+
+if TYPE_CHECKING:
+    from .agents.vlm_agent import Conversation
+
+
+def save_run(
+    log_dir: str,
+    task_name: str,
+    agent_model: str,
+    trajectories: list[list[dict]],
+    conversations: list[Conversation],
+    metadata: dict,
+    metrics: dict,
+) -> Path:
+    """Save a complete run to disk.
+
+    Creates ``{log_dir}/{task_name}/{agent_model}/run_{timestamp}/``
+    with metadata.json, trajectories.jsonl, conversations.jsonl,
+    summary.json, and images/.
+
+    Args:
+        log_dir: Root logging directory.
+        task_name: Task identifier (e.g. "SpatialGym-MentalRotation-v0").
+        agent_model: Agent model name (e.g. "gpt-5-mini" or "random").
+        trajectories: Per-env trajectory records.
+        conversations: Per-env conversation histories.
+        metadata: Run metadata dict.
+        metrics: Computed metrics dict.
+
+    Returns:
+        Path to the created run directory.
+    """
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    # Sanitize names for filesystem
+    safe_task = task_name.replace("/", "_")
+    safe_model = agent_model.replace("/", "_")
+    run_dir = Path(log_dir).resolve() / safe_task / safe_model / f"run_{timestamp}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    # Save images and get serializable conversations
+    serialized_convs = _save_images(run_dir, conversations)
+
+    # Write files
+    _write_json(run_dir / "metadata.json", metadata)
+    _write_jsonl(run_dir / "trajectories.jsonl", trajectories)
+    _write_jsonl(run_dir / "conversations.jsonl", serialized_convs)
+    _write_json(run_dir / "summary.json", metrics)
+
+    return run_dir
+
+
+def _save_images(run_dir: Path, conversations: list[Conversation]) -> list[dict]:
+    """Save images from conversations as PNGs, return serializable dicts.
+
+    Each image is saved as ``images/env{env_id}_t{turn}_i{idx}.png``.
+    The returned list mirrors the conversation structure with image arrays
+    replaced by file paths.
+    """
+    img_dir = run_dir / "images"
+    img_dir.mkdir(exist_ok=True)
+
+    serialized = []
+    for env_id, conv in enumerate(conversations):
+        turn_counter = 0
+        conv_dict: dict = {"env_id": env_id, "messages": []}
+        for msg in conv:
+            msg_dict: dict = {"role": msg.role, "content": []}
+            for content in msg.content:
+                if content.type == "image" and content.image is not None:
+                    filename = f"env{env_id}_t{turn_counter}_{len(msg_dict['content'])}.png"
+                    filepath = img_dir / filename
+                    Image.fromarray(content.image).save(filepath)
+                    msg_dict["content"].append({
+                        "type": "image",
+                        "path": f"images/{filename}",
+                    })
+                else:
+                    msg_dict["content"].append({
+                        "type": "text",
+                        "text": content.text or "",
+                    })
+            conv_dict["messages"].append(msg_dict)
+            if msg.role == "user":
+                turn_counter += 1
+        serialized.append(conv_dict)
+    return serialized
+
+
+def _write_json(path: Path, data: dict) -> None:
+    """Write a JSON file."""
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2, default=str)
+
+
+def _write_jsonl(path: Path, records: list) -> None:
+    """Write a JSONL file (one JSON object per line)."""
+    with open(path, "w") as f:
+        for record in records:
+            f.write(json.dumps(record, default=str) + "\n")

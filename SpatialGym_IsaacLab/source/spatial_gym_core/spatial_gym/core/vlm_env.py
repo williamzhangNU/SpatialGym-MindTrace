@@ -11,6 +11,8 @@ if TYPE_CHECKING:
     from .base_env import BaseSpatialEnv
     from .vlm_env_cfg import VLMEnvCfg
 
+IMAGE_PLACEHOLDER = "<IMAGE>"
+
 
 class BaseVLMEnv:
     """Wrapper: text/image VLM interface around a tensor-based ``BaseSpatialEnv``.
@@ -27,6 +29,14 @@ class BaseVLMEnv:
     def num_envs(self) -> int:
         """Number of parallel environments."""
         return self.env.num_envs
+
+    @property
+    def task_name(self) -> str:
+        """Task name derived from the gym env spec."""
+        spec = getattr(self.env, "spec", None)
+        if spec is not None and spec.id:
+            return spec.id
+        return self.env.__class__.__name__
 
     @property
     def null_action(self) -> str:
@@ -48,8 +58,9 @@ class BaseVLMEnv:
 
     def step(self, text_actions: list[str]) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
         """Step env. Returns ``(obs, rewards, terminated, truncated, info)``."""
-        tensor_actions = self._text_to_tensor(text_actions)
+        tensor_actions, parsed_actions = self._text_to_tensor(text_actions)
         obs, rewards, terminated, truncated, info = self.env.step(tensor_actions)
+        info["parsed_actions"] = parsed_actions
         vlm_obs = {
             "image": self._extract_images(obs),
             "text": [self.format_observation(i, info) for i in range(self.num_envs)],
@@ -102,15 +113,24 @@ class BaseVLMEnv:
             return img.cpu().numpy()
         return img
 
-    def _text_to_tensor(self, text_actions: list[str]) -> torch.Tensor:
-        """Convert text actions to action index tensor (num_envs, 1)."""
+    def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
+        """Convert text actions to ``(tensor, parsed_actions)``.
+
+        Returns:
+            Tuple of action index tensor ``(num_envs, 1)`` and list of
+            parsed action strings (one per env).
+        """
         action_set = self.cfg.action_set
-        indices = []
+        indices: list[int] = []
+        parsed_actions: list[str] = []
         for t in text_actions:
             parsed = self.parse_action(t)
             action = parsed.get("action", "")
-            indices.append(action_set.index(action) if action in action_set else 0)
-        return torch.tensor(indices, device=self.env.device, dtype=torch.float32).unsqueeze(-1)
+            idx = action_set.index(action) if action in action_set else 0
+            indices.append(idx)
+            parsed_actions.append(action_set[idx])
+        tensor = torch.tensor(indices, device=self.env.device, dtype=torch.float32).unsqueeze(-1)
+        return tensor, parsed_actions
 
     # -- Subclass hooks --
 

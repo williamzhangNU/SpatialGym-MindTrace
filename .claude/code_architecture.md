@@ -48,6 +48,7 @@ SpatialGym_IsaacLab/
 ├── scripts/
 │   ├── evaluate.py                     # Evaluation 入口（Hydra 风格 config）
 │   ├── train.py                        # Training 入口
+│   ├── analyze.py                      # 运行分析（无 Isaac Lab 依赖）
 │   └── list_envs.py                    # 列出已注册环境
 │
 ├── source/
@@ -67,8 +68,8 @@ SpatialGym_IsaacLab/
 │   │       │   ├── vlm_agent.py         # VLMAgent Protocol, Conversation/Message
 │   │       │   ├── random_agent.py      # RandomProxyAgent
 │   │       │   └── api_agent.py         # APIAgent
-│   │       ├── metrics.py               # SGS score, epistemic ratio
-│   │       └── utils.py                 # image encoding helpers
+│   │       ├── metrics.py               # Reward/success metrics
+│   │       └── utils/                   # seed, visualization, rotation
 │   │
 │   ├── spatial_gym_figural/             # T1–T5, C1, C3, C4
 │   │   ├── pyproject.toml
