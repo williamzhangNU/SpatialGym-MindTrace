@@ -17,6 +17,15 @@ from spatial_gym.core.utils.visualization import make_axis_bar_cfg
 _OBJECT_CENTER = (0.0, 0.0, 0.5)  # target floats above ground
 _CAMERA_EYE = (3.0, 3.0, 3.0)    # sensor camera position (per-env local)
 
+# Dark booth wall material — matte, light-absorbing
+_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.06, 0.08, 0.11), roughness=0.95, metallic=0.0,
+)
+# Object material — neutral gray, matte
+_OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0,
+)
+
 
 @dataclass
 class MentalRotationAssetCfg:
@@ -27,45 +36,82 @@ class MentalRotationAssetCfg:
 
 @configclass
 class MentalRotationSceneCfg(BaseSpatialSceneCfg):
-    """Mental Rotation scene — kinematic object, axis markers, and a fixed camera.
+    """Mental Rotation scene — dark booth per env with 3-point lighting.
 
-    No ground plane (studio-like void). Target at origin with bbox <= 1.
+    Each env is an isolated dark booth with a floating object,
+    three-point lighting, and a dark blue-gray ground plane.
     Camera pose is set at runtime via ``set_world_poses_from_view``.
     """
 
-    # Disable inherited ground plane
+    # Override inherited ground — use per-env dark ground instead
     ground = None
 
-    # Studio lighting
+    # ── Global ambient: very weak dome fill ──
     dome_light = AssetBaseCfg(
-        prim_path="/World/Light",
-        spawn=sim_utils.DomeLightCfg(intensity=1500.0, color=(0.85, 0.85, 0.85)),
-    )
-    key_light = AssetBaseCfg(
-        prim_path="/World/KeyLight",
-        spawn=sim_utils.SphereLightCfg(
-            intensity=8000.0,
-            color=(1.0, 0.98, 0.95),
-            radius=0.5,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(1.5, -1.5, 2.5)),
+        prim_path="/World/AmbientLight",
+        spawn=sim_utils.DomeLightCfg(intensity=80.0, color=(0.22, 0.24, 0.28)),
     )
 
-    # Target object — floating above ground, no gravity
+    # ── Per-env dark booth ──
+    booth_ground = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Ground",
+        spawn=sim_utils.CuboidCfg(
+            size=(4.0, 4.0, 0.02),
+            visual_material=sim_utils.PreviewSurfaceCfg(
+                diffuse_color=(0.10, 0.13, 0.18), roughness=0.40, metallic=0.0,
+            ),
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    left_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/LeftWall",
+        spawn=sim_utils.CuboidCfg(size=(0.03, 4.0, 3.0), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-2.0, 0.0, 1.5)),
+    )
+    back_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/BackWall",
+        spawn=sim_utils.CuboidCfg(size=(4.0, 0.03, 3.0), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -2.0, 1.5)),
+    )
+    ceiling = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Ceiling",
+        spawn=sim_utils.CuboidCfg(size=(4.0, 4.0, 0.03), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 3.0)),
+    )
+
+    # ── Per-env 3-point lighting ──
+    key_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/KeyLight",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=7000.0, color=(1.00, 0.97, 0.94), radius=0.6,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(1.6, -1.2, 2.3)),
+    )
+    fill_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/FillLight",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=2200.0, color=(0.85, 0.90, 1.00), radius=0.5,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-1.4, 0.9, 1.8)),
+    )
+    rim_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/RimLight",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=3200.0, color=(0.95, 0.97, 1.00), radius=0.4,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-1.0, -1.6, 2.6)),
+    )
+
+    # ── Target object — floating above ground, no gravity ──
     target_object: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/target_object",
         spawn=sim_utils.MultiAssetSpawnerCfg(
             assets_cfg=[
-                sim_utils.ConeCfg(radius=0.3, height=0.8,
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
-                sim_utils.CuboidCfg(size=(0.6, 0.6, 0.6),
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
-                sim_utils.CylinderCfg(radius=0.25, height=0.8,
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
-                sim_utils.CapsuleCfg(radius=0.2, height=0.8,
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
-                sim_utils.SphereCfg(radius=0.4,
-                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
+                sim_utils.ConeCfg(radius=0.3, height=0.8, visual_material=_OBJECT_MATERIAL),
+                sim_utils.CuboidCfg(size=(0.6, 0.6, 0.6), visual_material=_OBJECT_MATERIAL),
+                sim_utils.CylinderCfg(radius=0.25, height=0.8, visual_material=_OBJECT_MATERIAL),
+                sim_utils.CapsuleCfg(radius=0.2, height=0.8, visual_material=_OBJECT_MATERIAL),
+                sim_utils.SphereCfg(radius=0.4, visual_material=_OBJECT_MATERIAL),
             ],
             rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
             random_choice=False,
@@ -78,7 +124,6 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
     axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=_OBJECT_CENTER, bar_length=1.5)
     axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=_OBJECT_CENTER, bar_length=1.5)
 
-
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
@@ -86,8 +131,8 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
             focal_length=24.0,
             horizontal_aperture=20.955,
         ),
-        width=512,
-        height=512,
+        width=1024,
+        height=1024,
         data_types=["rgb"],
     )
 
@@ -101,7 +146,7 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: MentalRotationSceneCfg = MentalRotationSceneCfg(
-        num_envs=1, env_spacing=4, replicate_physics=False,
+        num_envs=1, env_spacing=6.0, replicate_physics=False,
     )
 
     assets: MentalRotationAssetCfg = MentalRotationAssetCfg()

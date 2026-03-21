@@ -7,6 +7,6 @@ from .metrics import compute_avg_reward, compute_success_rate
 from .orchestrator import MultiTurnOrchestrator
 from .orchestrator_cfg import OrchestratorCfg
 from .vlm_env import BaseVLMEnv
-from .vlm_env_cfg import VLMEnvCfg, VLMImageCfg
+from .vlm_env_cfg import VLMEnvCfg
 
 from .utils import compute_axes_poses, create_axes_markers, derive_seed

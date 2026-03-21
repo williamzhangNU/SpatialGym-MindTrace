@@ -3,6 +3,7 @@
 Usage:
     python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless
     python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api env.num_variations=4 agent.model=gpt-4o
+    python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless env.camera_width=1024 env.camera_height=1024
 """
 
 import argparse

@@ -82,7 +82,7 @@ class BaseVLMEnv:
             ``list[list[np.ndarray]]`` — outer=env, inner=images (H, W, 3) uint8.
         """
         if "image" not in obs:
-            h, w = self.cfg.vlm_image.image_height, self.cfg.vlm_image.image_width
+            h, w = self.env.cfg.camera_height, self.env.cfg.camera_width
             return [[np.zeros((h, w, 3), dtype=np.uint8)] for _ in range(self.num_envs)]
 
         raw = obs["image"]
