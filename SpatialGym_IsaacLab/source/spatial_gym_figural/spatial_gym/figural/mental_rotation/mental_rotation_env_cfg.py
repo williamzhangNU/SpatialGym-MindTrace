@@ -14,8 +14,8 @@ from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 from spatial_gym.core.utils.visualization import make_axis_bar_cfg
 
 # Scene geometry — shared between SceneCfg defaults and EnvCfg viewer
-_OBJECT_CENTER = (0.0, 0.0, 0.0)  # target object spawn position (per-env local)
-_CAMERA_EYE = (0.8, -1.6, 0.8)    # sensor camera position (per-env local)
+_OBJECT_CENTER = (0.0, 0.0, 0.5)  # target floats above ground
+_CAMERA_EYE = (3.0, 3.0, 3.0)    # sensor camera position (per-env local)
 
 
 @dataclass
@@ -51,15 +51,21 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
         init_state=AssetBaseCfg.InitialStateCfg(pos=(1.5, -1.5, 2.5)),
     )
 
+    # Target object — floating above ground, no gravity
     target_object: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/target_object",
         spawn=sim_utils.MultiAssetSpawnerCfg(
             assets_cfg=[
-                sim_utils.ConeCfg(radius=0.3, height=0.8),
-                sim_utils.CuboidCfg(size=(0.6, 0.6, 0.6)),
-                sim_utils.CylinderCfg(radius=0.25, height=0.8),
-                sim_utils.CapsuleCfg(radius=0.2, height=0.8),
-                sim_utils.SphereCfg(radius=0.4),
+                sim_utils.ConeCfg(radius=0.3, height=0.8,
+                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
+                sim_utils.CuboidCfg(size=(0.6, 0.6, 0.6),
+                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
+                sim_utils.CylinderCfg(radius=0.25, height=0.8,
+                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
+                sim_utils.CapsuleCfg(radius=0.2, height=0.8,
+                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
+                sim_utils.SphereCfg(radius=0.4,
+                    visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0)),
             ],
             rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
             random_choice=False,
@@ -67,21 +73,21 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
         init_state=RigidObjectCfg.InitialStateCfg(pos=_OBJECT_CENTER),
     )
 
-    # Axis reference bars (USD arrows preferred, cuboid fallback)
-    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", bar_length=1.5)
-    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", bar_length=1.5)
-    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", bar_length=1.5)
+    # Axis reference bars
+    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", center=_OBJECT_CENTER, bar_length=1.5)
+    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=_OBJECT_CENTER, bar_length=1.5)
+    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=_OBJECT_CENTER, bar_length=1.5)
 
-    # Camera — position only; orientation set via set_world_poses_from_view in env
+
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
-        offset=TiledCameraCfg.OffsetCfg(pos=_CAMERA_EYE, convention="world"),
+        offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
         spawn=sim_utils.PinholeCameraCfg(
             focal_length=24.0,
             horizontal_aperture=20.955,
         ),
-        width=256,
-        height=256,
+        width=512,
+        height=512,
         data_types=["rgb"],
     )
 
@@ -110,9 +116,9 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
         dt=0.1, render_interval=1, gravity=(0.0, 0.0, 0.0),
     )
 
-    # Viewport camera (debug): looks at env 0's object center
+    # Viewport camera (debug): looks at env 0's floating object
     viewer: ViewerCfg = ViewerCfg(
-        eye=(3.0, 3.0, 3.0),
+        eye=_CAMERA_EYE,
         lookat=_OBJECT_CENTER,
         origin_type="env",
         env_index=0,

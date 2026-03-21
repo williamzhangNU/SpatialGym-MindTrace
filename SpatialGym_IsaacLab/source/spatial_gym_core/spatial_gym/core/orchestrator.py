@@ -81,7 +81,7 @@ class MultiTurnOrchestrator:
 
         # 2. Multi-turn loop
         for turn in range(self.cfg.max_turns):
-            sleep(1)  # avoid busy-looping if agent is fast or env is slow
+            sleep(0.1)  # avoid busy-looping if agent is fast or env is slow
             if not any(active):
                 break
 

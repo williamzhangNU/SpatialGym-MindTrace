@@ -19,6 +19,8 @@ parser.add_argument("--save_trajectories", action="store_true", default=False, h
 parser.add_argument("--log_dir", type=str, default="logs/", help="Directory for trajectory logs.")
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
+# Cameras are needed for rendering observations for VLM agents
+args_cli.enable_cameras = True
 sys.argv = [sys.argv[0]] + hydra_args
 
 app_launcher = AppLauncher(args_cli)

@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from isaaclab.envs import DirectRLEnv
+from isaaclab.sensors.camera import TiledCamera
 
 if TYPE_CHECKING:
     from .base_env_cfg import BaseSpatialEnvCfg
@@ -35,6 +36,11 @@ class BaseSpatialEnv(DirectRLEnv):
         # Variation assignment: env_id // B
         num_envs = cfg.num_variations * cfg.num_repeats
         self._variation_ids = torch.arange(num_envs, device=self.device) // cfg.num_repeats
+
+        # Potential Bugs in Isaac Lab: need to sync TiledCamera Fabric writes to USD.
+        for sensor in self.scene._sensors.values():
+            if isinstance(sensor, TiledCamera):
+                sensor._view._sync_usd_on_fabric_write = True
 
     @property
     def variation_ids(self) -> torch.Tensor:

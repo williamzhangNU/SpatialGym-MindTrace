@@ -18,6 +18,7 @@ from spatial_gym.core.assets import load_manifest
 from spatial_gym.core.utils.rotation import quat_normalize, random_quaternions
 from spatial_gym.core.utils.seed import derive_seed
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
+from .mental_rotation_env_cfg import _CAMERA_EYE, _OBJECT_CENTER
 
 # Batch-friendly lookup tables mapping action index → rotation axis and direction.
 # Indices match action_set: ["noop", "+x", "-x", "+y", "-y", "+z", "-z"]
@@ -70,9 +71,9 @@ class MentalRotationEnv(BaseSpatialEnv):
 
         super().__init__(cfg, render_mode, **kwargs)
 
-        # Point camera at object center using Isaac Lab's built-in look-at
-        eye = self.scene.env_origins + torch.tensor(cfg.scene.camera.offset.pos, device=self.device)
-        target = self.scene.env_origins + torch.tensor(cfg.scene.target_object.init_state.pos, device=self.device)
+        # Point each camera at the object center
+        eye = self.scene.env_origins + torch.tensor(_CAMERA_EYE, device=self.device)
+        target = self.scene.env_origins + torch.tensor(_OBJECT_CENTER, device=self.device)
         self.scene["camera"].set_world_poses_from_view(eye, target)
 
         # State buffers
@@ -253,12 +254,12 @@ class MentalRotationVLMEnv(BaseVLMEnv):
                 f"Your CURRENT orientation: {IMAGE_PLACEHOLDER} "
                 "Rotate to match the goal."
             )
-        return f"Step {step} — current orientation: {IMAGE_PLACEHOLDER}"
+        return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
     def sample_random_action(self, env_idx: int) -> str:
         """Sample a random rotation action (excludes noop).
 
-        Example: ``"+y"`` or ``"-z 2"``.
+        Example: ``"+y 1"`` or ``"-z 2"``.
         """
         # direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
         # multiplier = random.randint(1, 3)

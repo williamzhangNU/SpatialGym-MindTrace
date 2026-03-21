@@ -236,11 +236,14 @@ def generate_report(data: RunData, output_path: str | None = None) -> Path:
         for msg in conv.get("messages", []):
             role = msg.get("role", "?")
             lines.append(f"**{role}:**")
+            lines.append("")
             for content in msg.get("content", []):
                 if content.get("type") == "image":
                     lines.append(f"![env{env_id}]({content.get('path', '')})")
                 else:
-                    lines.append(f"> {content.get('text', '')}")
+                    lines.append(content.get("text", ""))
+            lines.append("")
+            lines.append("---")
             lines.append("")
 
     out.write_text("\n".join(lines))
