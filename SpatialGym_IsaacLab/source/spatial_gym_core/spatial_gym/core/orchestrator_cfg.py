@@ -13,3 +13,4 @@ class OrchestratorCfg:
     max_turns: int = 10
     log_dir: str = "logs/"
     save_trajectories: bool = True
+    log_image_envs: int | None = None  # save images for first N envs; None = all

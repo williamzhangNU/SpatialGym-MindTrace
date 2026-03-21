@@ -21,6 +21,7 @@ def save_run(
     conversations: list[Conversation],
     metadata: dict,
     metrics: dict,
+    log_image_envs: int | None = None,
 ) -> Path:
     """Save a complete run to disk.
 
@@ -36,6 +37,7 @@ def save_run(
         conversations: Per-env conversation histories.
         metadata: Run metadata dict.
         metrics: Computed metrics dict.
+        log_image_envs: Save images for the first N envs only. None = all.
 
     Returns:
         Path to the created run directory.
@@ -48,7 +50,7 @@ def save_run(
     run_dir.mkdir(parents=True, exist_ok=True)
 
     # Save images and get serializable conversations
-    serialized_convs = _save_images(run_dir, conversations)
+    serialized_convs = _save_images(run_dir, conversations, log_image_envs)
 
     # Write files
     _write_json(run_dir / "metadata.json", metadata)
@@ -59,31 +61,47 @@ def save_run(
     return run_dir
 
 
-def _save_images(run_dir: Path, conversations: list[Conversation]) -> list[dict]:
+def _save_images(
+    run_dir: Path,
+    conversations: list[Conversation],
+    log_image_envs: int | None = None,
+) -> list[dict]:
     """Save images from conversations as PNGs, return serializable dicts.
 
     Each image is saved as ``images/env{env_id}_t{turn}_i{idx}.png``.
     The returned list mirrors the conversation structure with image arrays
-    replaced by file paths.
+    replaced by file paths (or ``"[image omitted]"`` for filtered envs).
+
+    Args:
+        run_dir: Run directory to save images in.
+        conversations: Per-env conversation histories.
+        log_image_envs: Save images for the first N envs only. None = all.
     """
     img_dir = run_dir / "images"
     img_dir.mkdir(exist_ok=True)
 
     serialized = []
     for env_id, conv in enumerate(conversations):
+        save_img = log_image_envs is None or env_id < log_image_envs
         turn_counter = 0
         conv_dict: dict = {"env_id": env_id, "messages": []}
         for msg in conv:
             msg_dict: dict = {"role": msg.role, "content": []}
             for content in msg.content:
                 if content.type == "image" and content.image is not None:
-                    filename = f"env{env_id}_t{turn_counter}_{len(msg_dict['content'])}.png"
-                    filepath = img_dir / filename
-                    Image.fromarray(content.image).save(filepath)
-                    msg_dict["content"].append({
-                        "type": "image",
-                        "path": f"images/{filename}",
-                    })
+                    if save_img:
+                        filename = f"env{env_id}_t{turn_counter}_{len(msg_dict['content'])}.png"
+                        filepath = img_dir / filename
+                        Image.fromarray(content.image).save(filepath)
+                        msg_dict["content"].append({
+                            "type": "image",
+                            "path": f"images/{filename}",
+                        })
+                    else:
+                        msg_dict["content"].append({
+                            "type": "image",
+                            "path": "[image omitted]",
+                        })
                 else:
                     msg_dict["content"].append({
                         "type": "text",

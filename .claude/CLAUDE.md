@@ -12,8 +12,6 @@ Each task = 3 files: `__init__.py` (gym register), `{task}_env_cfg.py` (SceneCfg
 
 ## Code Standards
 
-## Code Standards
-
 - **Simple, short, clear, concise** — prefer the minimal implementation that solves the problem well; avoid redundancy, unnecessary abstraction, and overly large files
 - **Modular over monolithic** — split code by responsibility; if a piece of code is likely to be reused across modules, place it under `spatial_gym_core/` instead of keeping it local to a single feature
 - **All config/data structures are dataclasses** — use `@configclass` for env configs, and `@dataclass` for wrapper/agent/orchestrator configs

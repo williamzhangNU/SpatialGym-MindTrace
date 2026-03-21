@@ -151,6 +151,7 @@ class MultiTurnOrchestrator:
                 conversations=conversations,
                 metadata=metadata,
                 metrics=metrics,
+                log_image_envs=self.cfg.log_image_envs,
             )
             results["run_dir"] = str(run_dir)
 

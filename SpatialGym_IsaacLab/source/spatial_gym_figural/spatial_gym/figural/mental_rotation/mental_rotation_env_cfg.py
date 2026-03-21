@@ -155,6 +155,14 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     success_threshold_deg: float = 15.0
     max_episode_steps: int = 20
 
+    # 1=easy (1-3 unit steps), 2=medium (4-6), 3=hard (7-10)
+    difficulty: int = 1
+    # False → goal is the asset's default pose (identity quaternion)
+    random_goal: bool = True
+
+    # RTX convergence for 3-point lighting scene
+    num_render_warmup: int = 4
+
     # Kinematics only
     decimation: int = 1
     sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
@@ -181,15 +189,18 @@ class MentalRotationVLMEnvCfg(VLMEnvCfg):
     """VLM env config for multi-turn Mental Rotation task."""
 
     action_set: list[str] = field(
-        default_factory=lambda: ["noop", "+x", "-x", "+y", "-y", "+z", "-z"]
+        default_factory=lambda: ["noop", "+x", "-x", "+y", "-y", "+z", "-z", "done"]
     )
     system_prompt_template: str = (
-        "Rotate a 3D object to match a goal orientation.\n"
-        "Turn 1: two images — GOAL (1st) and CURRENT (2nd).\n"
+        "Rotate a 3D object to match a goal orientation.\n\n"
+        "First turn: two images — GOAL then CURRENT.\n"
         "Later turns: one image — CURRENT after your last action.\n\n"
-        "Actions: {axis} [N] — rotate N*30deg around axis (N defaults to 1).\n"
-        "Axes: +x, -x, +y, -y, +z, -z, noop\n"
-        "Axis colors in image: RED = X, BLUE = Y, YELLOW = Z.\n"
-        "Examples: +x (30deg), -z 3 (-90deg), noop\n\n"
+        "Actions:\n"
+        "  {axis} [N] — rotate N steps (each step = 30 deg). N defaults to 1.\n"
+        "  Axes: +x, -x, +y, -y, +z, -z\n"
+        "  done — submit when you believe the current orientation matches the goal.\n"
+        "  noop — skip this turn.\n\n"
+        "Axis colors: RED = X, BLUE = Y, YELLOW = Z.\n"
+        "Examples: +x, -z 3, done, noop\n\n"
         "Reply with exactly one action."
     )

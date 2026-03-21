@@ -10,18 +10,24 @@ from pathlib import Path
 
 import isaaclab.sim as sim_utils
 import torch
-from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
+from isaaclab.utils.math import quat_from_angle_axis, quat_mul
 
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 from spatial_gym.core.assets import load_manifest
-from spatial_gym.core.utils.rotation import quat_normalize, random_quaternions
+from spatial_gym.core.utils.rotation import quat_normalize
+from .rotation_utils import (
+    DIFFICULTY_RANGES,
+    build_reachable_map,
+    random_grid_quaternion,
+)
 from spatial_gym.core.utils.seed import derive_seed
-from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
-from .mental_rotation_env_cfg import _CAMERA_EYE, _OBJECT_CENTER
+from .mental_rotation_env_cfg import (
+    MentalRotationEnvCfg, MentalRotationVLMEnvCfg, _CAMERA_EYE, _OBJECT_CENTER,
+)
 
 # Batch-friendly lookup tables mapping action index → rotation axis and direction.
-# Indices match action_set: ["noop", "+x", "-x", "+y", "-y", "+z", "-z"]
+# Indices match action_set: ["noop", "+x", "-x", "+y", "-y", "+z", "-z", "done"]
 # For index i: axis = _AXES[i], angle = _SIGNS[i] * multiplier * step_deg.
 # Noop uses zero axis + zero sign → identity quaternion.
 _AXES = torch.tensor([
@@ -29,9 +35,12 @@ _AXES = torch.tensor([
     [1, 0, 0], [1, 0, 0],  # 1: +x, 2: -x
     [0, 1, 0], [0, 1, 0],  # 3: +y, 4: -y
     [0, 0, 1], [0, 0, 1],  # 5: +z, 6: -z
+    [1, 0, 0],  # 7: done — no rotation (sign=0 → identity)
 ], dtype=torch.float32)
 
-_SIGNS = torch.tensor([0, 1, -1, 1, -1, 1, -1], dtype=torch.float32)
+_SIGNS = torch.tensor([0, 1, -1, 1, -1, 1, -1, 0], dtype=torch.float32)
+
+_DONE_IDX = 7
 
 
 class MentalRotationEnv(BaseSpatialEnv):
@@ -64,8 +73,7 @@ class MentalRotationEnv(BaseSpatialEnv):
                 rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True, disable_gravity=True),
             )
 
-        # Sync camera resolution (must be before super().__init__ which builds the scene;
-        # placed here so Hydra overrides like env.camera_width=512 take effect)
+        # Sync camera resolution before scene construction
         cfg.scene.camera.width = cfg.camera_width
         cfg.scene.camera.height = cfg.camera_height
 
@@ -83,6 +91,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._target_quat = self._current_quat.clone()
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
         self._is_reset = torch.zeros(n, device=self.device, dtype=torch.bool)
+        self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
         # Axis/sign lookup on device
         self._axes = _AXES.to(self.device)
@@ -106,6 +115,8 @@ class MentalRotationEnv(BaseSpatialEnv):
 
         dir_idx = actions[:, 0].long()
         multiplier = actions[:, 1]
+
+        self._done_requested = dir_idx == _DONE_IDX
 
         axis = self._axes[dir_idx]        # (N, 3)
         sign = self._signs[dir_idx]       # (N,)
@@ -140,50 +151,62 @@ class MentalRotationEnv(BaseSpatialEnv):
         return torch.zeros(self.num_envs, device=self.device)
 
     def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
-        """Terminated if angular distance < threshold; truncated by episode length."""
-        ang_dist = quat_error_magnitude(self._current_quat, self._target_quat)
-        threshold = math.radians(self.cfg.success_threshold_deg)
-        terminated = ang_dist < threshold
+        """Terminated only when agent issues 'done'; truncated by episode length."""
+        terminated = self._done_requested
         truncated = self.episode_length_buf >= self.max_episode_length
         return terminated, truncated
 
     # -- Reset --
 
     def _reset_idx(self, env_ids: Sequence[int] | None) -> None:
-        """Render-twice reset: capture goal image, then set initial pose."""
+        """Render-twice reset: capture goal image, then set grid-aligned initial pose."""
         super()._reset_idx(env_ids)
         env_ids = list(range(self.num_envs)) if env_ids is None else list(env_ids)
         if not env_ids:
             return
 
         env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
+        step_deg = self.cfg.rotation_step_deg
+        min_s, max_s = DIFFICULTY_RANGES[self.cfg.difficulty]
 
-        # 1. Sample goal quats, render, capture goal images
-        for idx in env_ids:
-            self._target_quat[idx] = random_quaternions(
-                1, self.device, self._pose_gens[idx],
-            )[0]
+        # 1. Set goal quats (random grid-aligned or identity), render, capture
+        if self.cfg.random_goal:
+            for idx in env_ids:
+                self._target_quat[idx] = random_grid_quaternion(
+                    step_deg, self.device, self._pose_gens[idx],
+                )
+        else:
+            self._target_quat[env_ids_t] = torch.tensor([1.0, 0.0, 0.0, 0.0], device=self.device)
 
         self._write_poses(self._target_quat, env_ids_t)
         self.scene.write_data_to_sim()
         self.sim.step(render=True)
-        self.scene.update(self.cfg.sim.dt)
+        self.scene.update(self.physics_dt)
+        self._render_warmup()
 
         goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
         self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
 
-        # 2. Sample initial quats, render
+        # 2. Pick initial pose from reachable map at the requested difficulty
         for idx in env_ids:
-            self._current_quat[idx] = random_quaternions(
-                1, self.device, self._pose_gens[idx],
-            )[0]
+            reachable = build_reachable_map(self._target_quat[idx], step_deg, max_s)
+            candidates = []
+            for d in range(min_s, max_s + 1):
+                candidates.extend(reachable.get(d, []))
+            assert candidates, f"No reachable poses found for difficulty {self.cfg.difficulty}"
+            pick = torch.randint(
+                0, len(candidates), (1,),
+                device=self.device, generator=self._pose_gens[idx],
+            ).item()
+            self._current_quat[idx] = candidates[pick][0]
 
         self._write_poses(self._current_quat, env_ids_t)
         self.scene.write_data_to_sim()
         self.sim.step(render=True)
-        self.scene.update(self.cfg.sim.dt)
+        self.scene.update(self.physics_dt)
 
-        # 3. Mark as reset (so _get_observations returns 2 images)
+        # 3. Clear done flag and mark as reset (so _get_observations returns 2 images)
+        self._done_requested[env_ids_t] = False
         self._is_reset[env_ids_t] = True
 
     # -- Helpers --
@@ -234,6 +257,8 @@ class MentalRotationVLMEnv(BaseVLMEnv):
             Dict with ``"action"`` (str) and ``"multiplier"`` (int).
         """
         text = text.strip().lower()
+        if "done" in text:
+            return {"action": "done", "multiplier": 1}
         match = self._ACTION_RE.search(text)
         if match:
             direction = match.group(1)
@@ -261,10 +286,8 @@ class MentalRotationVLMEnv(BaseVLMEnv):
 
         Example: ``"+y 1"`` or ``"-z 2"``.
         """
-        # direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
-        # multiplier = random.randint(1, 3)
-        direction = "+z"
-        multiplier = 3
+        direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
+        multiplier = random.randint(1, 3)
         return direction if multiplier == 1 else f"{direction} {multiplier}"
 
     def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:

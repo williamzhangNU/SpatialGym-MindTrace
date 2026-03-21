@@ -25,9 +25,9 @@ class APIAgentCfg:
       - ``thinking_budget_tokens``: Anthropic extended thinking (0 = off)
     """
 
-    model: str = "gpt-5-mini-2025-08-07"
+    model: str = "gpt-5.4-mini"
     temperature: float = 1.0
-    max_tokens: int = 1024 # Anthropic max_tokens / OpenAI max_completion_tokens
+    max_tokens: int = 32768 # Anthropic max_tokens / OpenAI max_completion_tokens
     max_workers: int = 16
     max_retries: int = 3
     retry_delay: float = 1.0

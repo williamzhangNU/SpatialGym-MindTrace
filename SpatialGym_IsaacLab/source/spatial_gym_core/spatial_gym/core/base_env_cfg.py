@@ -50,6 +50,9 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     # Asset directory override (empty = auto-detect)
     assets_dir: str = ""
 
+    # Extra render steps for in-reset image captures (RTX path tracing convergence)
+    num_render_warmup: int = 0
+
     # Debug
     debug_viz: bool = False
 

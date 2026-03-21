@@ -32,6 +32,8 @@ class BaseSpatialEnv(DirectRLEnv):
     cfg: BaseSpatialEnvCfg
 
     def __init__(self, cfg: BaseSpatialEnvCfg, render_mode: str | None = None, **kwargs) -> None:
+        # Re-derive num_envs from K×B — needed because Hydra overrides
+        cfg.scene.num_envs = cfg.num_variations * cfg.num_repeats
         super().__init__(cfg, render_mode, **kwargs)
         # Variation assignment: env_id // B
         num_envs = cfg.num_variations * cfg.num_repeats
@@ -41,6 +43,12 @@ class BaseSpatialEnv(DirectRLEnv):
         for sensor in self.scene._sensors.values():
             if isinstance(sensor, TiledCamera):
                 sensor._view._sync_usd_on_fabric_write = True
+
+    def _render_warmup(self) -> None:
+        """Extra render steps for RTX path tracing convergence after pose changes."""
+        for _ in range(self.cfg.num_render_warmup):
+            self.sim.render()
+            self.scene.update(self.physics_dt)
 
     @property
     def variation_ids(self) -> torch.Tensor:

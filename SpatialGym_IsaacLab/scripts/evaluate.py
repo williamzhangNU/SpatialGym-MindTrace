@@ -3,7 +3,7 @@
 Usage:
     python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless
     python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api env.num_variations=4 agent.model=gpt-4o
-    python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless env.camera_width=1024 env.camera_height=1024
+    python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless --save_trajectories --log_image_envs 2
 """
 
 import argparse
@@ -13,11 +13,19 @@ from isaaclab.app import AppLauncher
 
 # -- CLI (before any omni.* imports) --
 parser = argparse.ArgumentParser(description="SpatialGym Evaluation")
-parser.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-v0).")
-parser.add_argument("--agent", type=str, default="random", choices=["random", "api"], help="Agent type.")
-parser.add_argument("--max_turns", type=int, default=10, help="Max interaction turns.")
-parser.add_argument("--save_trajectories", action="store_true", default=False, help="Save interaction logs.")
-parser.add_argument("--log_dir", type=str, default="logs/", help="Directory for trajectory logs.")
+
+# Task & agent
+task_group = parser.add_argument_group("Task")
+task_group.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-v0).")
+task_group.add_argument("--agent", type=str, default="random", choices=["random", "api"], help="Agent type.")
+task_group.add_argument("--max_turns", type=int, default=10, help="Max interaction turns.")
+
+# Logging
+log_group = parser.add_argument_group("Logging")
+log_group.add_argument("--save_trajectories", action="store_true", default=False, help="Save interaction logs.")
+log_group.add_argument("--log_dir", type=str, default="logs/", help="Directory for trajectory logs.")
+log_group.add_argument("--log_image_envs", type=int, default=None, help="Save images for first N envs only (default: all).")
+
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 # Cameras are needed for rendering observations for VLM agents
@@ -54,6 +62,7 @@ def main(env_cfg, agent_cfg) -> None:
         max_turns=args_cli.max_turns,
         save_trajectories=args_cli.save_trajectories,
         log_dir=args_cli.log_dir,
+        log_image_envs=args_cli.log_image_envs,
     )
     results = MultiTurnOrchestrator(orch_cfg, vlm_env, agent).run()
 
@@ -61,6 +70,11 @@ def main(env_cfg, agent_cfg) -> None:
     print(f"[RESULTS] Success Rate: {results['success_rate']:.4f}")
     if "run_dir" in results:
         print(f"[RESULTS] Trajectories saved to: {results['run_dir']}")
+
+    if not args_cli.headless:
+        print("[INFO] GUI interactive mode. Close window to exit.")
+        while simulation_app.is_running():
+            simulation_app.update()
     env.close()
 
 
