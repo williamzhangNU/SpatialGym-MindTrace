@@ -19,6 +19,36 @@ import math
 import torch
 
 
+def look_at_quat(
+    eye: tuple[float, float, float],
+    target: tuple[float, float, float],
+) -> tuple[float, float, float, float]:
+    """Quaternion (wxyz) orienting a -Z-forward frame to look from *eye* toward *target*.
+
+    USD lights (DiskLight, etc.) emit along local -Z, so this gives the
+    rotation that aims a light at the target point.
+
+    Args:
+        eye: Light position (x, y, z).
+        target: Point the light should face (x, y, z).
+
+    Returns:
+        Unit quaternion (w, x, y, z).
+    """
+    dx = target[0] - eye[0]
+    dy = target[1] - eye[1]
+    dz = target[2] - eye[2]
+    inv_len = 1.0 / math.sqrt(dx * dx + dy * dy + dz * dz)
+    fx, fy, fz = dx * inv_len, dy * inv_len, dz * inv_len
+
+    # Quaternion rotating (0,0,-1) → (fx,fy,fz):
+    #   dot = -fz,  cross = (fy, -fx, 0)
+    w = 1.0 - fz
+    qx, qy, qz = fy, -fx, 0.0
+    inv_norm = 1.0 / math.sqrt(w * w + qx * qx + qy * qy + qz * qz)
+    return (w * inv_norm, qx * inv_norm, qy * inv_norm, qz * inv_norm)
+
+
 def quat_normalize(q: torch.Tensor) -> torch.Tensor:
     """Normalize quaternions to unit length (fix drift after repeated multiplications).
 

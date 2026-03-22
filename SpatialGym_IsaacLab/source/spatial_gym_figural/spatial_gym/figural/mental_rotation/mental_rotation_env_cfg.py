@@ -11,16 +11,28 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
+from spatial_gym.core.utils import look_at_quat
 from spatial_gym.core.utils.visualization import make_axis_bar_cfg
 
 # Scene geometry — shared between SceneCfg defaults and EnvCfg viewer
 _OBJECT_CENTER = (0.0, 0.0, 0.5)  # target floats above ground
-_CAMERA_EYE = (3.0, 3.0, 3.0)    # sensor camera position (per-env local)
+_CAMERA_EYE = (3.0, 3.0, 3.5)    # sensor camera position (per-env local)
 
-# Dark booth wall material — matte, light-absorbing
-_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.06, 0.08, 0.11), roughness=0.95, metallic=0.0,
+# Mid-gray studio — floor slightly darker than walls for natural bounce
+_FLOOR_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.22, 0.23, 0.25), roughness=0.65, metallic=0.0,
 )
+_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.30, 0.31, 0.33), roughness=0.80, metallic=0.0,
+)
+
+# Pre-compute light orientations (DiskLight emits along local -Z)
+_KEY_POS = (1.8, -1.4, 2.4)
+_FILL_POS = (-1.6, 1.1, 1.9)
+_RIM_POS = (-1.1, -1.8, 2.8)
+_KEY_ROT = look_at_quat(_KEY_POS, _OBJECT_CENTER)
+_FILL_ROT = look_at_quat(_FILL_POS, _OBJECT_CENTER)
+_RIM_ROT = look_at_quat(_RIM_POS, _OBJECT_CENTER)
 # Object material — neutral gray, matte
 _OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.6, 0.6, 0.6), roughness=0.85, metallic=0.0,
@@ -36,73 +48,63 @@ class MentalRotationAssetCfg:
 
 @configclass
 class MentalRotationSceneCfg(BaseSpatialSceneCfg):
-    """Mental Rotation scene — dark booth per env with 3-point lighting.
+    """Mental Rotation scene — mid-gray studio per env with soft 3-point lighting.
 
-    Each env is an isolated dark booth with a floating object,
-    three-point lighting, and a dark blue-gray ground plane.
+    Each env is an isolated studio booth with a floating object,
+    large-radius soft three-point lighting, and neutral gray walls/floor.
     Camera pose is set at runtime via ``set_world_poses_from_view``.
     """
 
-    # Override inherited ground — use per-env dark ground instead
+    # Override inherited ground — use per-env studio ground instead
     ground = None
 
-    # ── Global ambient: very weak dome fill ──
+    # Global ambient: weak dome fill (prevents pure-black shadows) 
     dome_light = AssetBaseCfg(
         prim_path="/World/AmbientLight",
-        spawn=sim_utils.DomeLightCfg(intensity=80.0, color=(0.22, 0.24, 0.28)),
+        spawn=sim_utils.DomeLightCfg(intensity=350.0, color=(0.95, 0.96, 1.00)),
     )
 
-    # ── Per-env dark booth ──
+    # Per-env mid-gray studio booth
     booth_ground = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Ground",
-        spawn=sim_utils.CuboidCfg(
-            size=(4.0, 4.0, 0.02),
-            visual_material=sim_utils.PreviewSurfaceCfg(
-                diffuse_color=(0.10, 0.13, 0.18), roughness=0.40, metallic=0.0,
-            ),
-        ),
+        spawn=sim_utils.CuboidCfg(size=(4.0, 4.0, 0.02), visual_material=_FLOOR_MATERIAL),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
     left_wall = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/LeftWall",
-        spawn=sim_utils.CuboidCfg(size=(0.03, 4.0, 3.0), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(-2.0, 0.0, 1.5)),
+        spawn=sim_utils.CuboidCfg(size=(0.03, 4.0, 5.0), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-2.0, 0.0, 2.5)),
     )
     back_wall = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/BackWall",
-        spawn=sim_utils.CuboidCfg(size=(4.0, 0.03, 3.0), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -2.0, 1.5)),
-    )
-    ceiling = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Ceiling",
-        spawn=sim_utils.CuboidCfg(size=(4.0, 4.0, 0.03), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 3.0)),
+        spawn=sim_utils.CuboidCfg(size=(4.0, 0.03, 5.0), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -2.0, 2.5)),
     )
 
-    # ── Per-env 3-point lighting ──
+    # Per-env soft 3-point lighting
     key_light = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/KeyLight",
         spawn=sim_utils.DiskLightCfg(
-            intensity=7000.0, color=(1.00, 0.97, 0.94), radius=0.6,
+            intensity=12000.0, color=(1.00, 0.98, 0.96), radius=0.28,
         ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(1.6, -1.2, 2.3)),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_KEY_POS, rot=_KEY_ROT),
     )
     fill_light = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/FillLight",
         spawn=sim_utils.DiskLightCfg(
-            intensity=2200.0, color=(0.85, 0.90, 1.00), radius=0.5,
+            intensity=4200.0, color=(0.92, 0.95, 1.00), radius=0.35,
         ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(-1.4, 0.9, 1.8)),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_FILL_POS, rot=_FILL_ROT),
     )
     rim_light = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/RimLight",
         spawn=sim_utils.DiskLightCfg(
-            intensity=3200.0, color=(0.95, 0.97, 1.00), radius=0.4,
+            intensity=6500.0, color=(0.97, 0.98, 1.00), radius=0.18,
         ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(-1.0, -1.6, 2.6)),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_RIM_POS, rot=_RIM_ROT),
     )
 
-    # ── Target object — floating above ground, no gravity ──
+    # Target object: floating above ground, no gravity
     target_object: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/target_object",
         spawn=sim_utils.MultiAssetSpawnerCfg(
@@ -119,10 +121,10 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
         init_state=RigidObjectCfg.InitialStateCfg(pos=_OBJECT_CENTER),
     )
 
-    # Axis reference bars
-    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", center=_OBJECT_CENTER, bar_length=1.5)
-    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=_OBJECT_CENTER, bar_length=1.5)
-    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=_OBJECT_CENTER, bar_length=1.5)
+    # Axis reference bars with rotation arcs
+    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", center=_OBJECT_CENTER, bar_length=1.5, show_rotation_arc=True)
+    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=_OBJECT_CENTER, bar_length=1.5, show_rotation_arc=True)
+    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=_OBJECT_CENTER, bar_length=1.5, show_rotation_arc=True)
 
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
@@ -178,10 +180,6 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
             "max_episode_steps": self.max_episode_steps,
         }
 
-    @property
-    def max_multiplier(self) -> int:
-        """Max rotation multiplier so a single step never exceeds 180 deg."""
-        return int(180.0 / self.rotation_step_deg)
 
 
 @dataclass
@@ -196,14 +194,15 @@ class MentalRotationVLMEnvCfg(VLMEnvCfg):
         "First turn: two images — GOAL then CURRENT.\n"
         "Later turns: one image — CURRENT after your last action.\n\n"
         "Actions:\n"
-        "  {axis} [N] — rotate N steps (each step = 30 deg). N defaults to 1.\n"
+        "  {{axis}} [N] — rotate N steps (each step = {step_deg}°). N defaults to 1.\n"
         "  Axes: +x, -x, +y, -y, +z, -z\n"
         "  done — submit when current matches goal.\n"
         "  noop — skip this turn.\n\n"
-        "Rotation direction (right-hand rule):\n"
-        "  +axis = counterclockwise when looking from positive axis toward origin.\n"
-        "  -axis = clockwise from the same viewpoint.\n\n"
-        "Axis colors: RED = X, BLUE = Y, YELLOW = Z.\n\n"
+        "Rotation direction:\n"
+        "  Each axis arrow has a curved arc with an arrowhead showing the positive (+) direction.\n"
+        "  +axis = follow the arc direction (counterclockwise from positive axis toward origin).\n"
+        "  -axis = opposite to the arc (clockwise from the same viewpoint).\n\n"
+        "Axis colors: RED = X, GREEN = Y, BLUE = Z.\n\n"
         "Cost: each unit step costs 1 (e.g. +x 3 costs 3). Minimize total cost.\n\n"
         "Examples: +x, -z 3, done, noop\n"
         "Reply with exactly one action."
