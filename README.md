@@ -142,9 +142,9 @@ python scripts/list_envs.py
 # Evaluate with random agent
 python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless
 
-# Evaluate with API agent (set OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY)
+# Evaluate with API agent (set OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_API_KEY)
 python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api agent.model=gpt-4o
-#   alternatives: agent.model=claude-sonnet-4-6, gemini-2.5-pro
+#   alternatives: agent.model=claude-sonnet-4-6, gemini-3.1-pro-preview
 
 # K×B parallelism: 4 scene variations × 8 repeats = 32 envs
 python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --headless \

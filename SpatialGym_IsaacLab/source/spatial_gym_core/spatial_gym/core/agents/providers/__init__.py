@@ -38,7 +38,7 @@ _REGISTRY: dict[str, ProviderInfo] = {
     "gemini-": ProviderInfo(
         sdk="openai",
         base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-        api_key_env="GEMINI_API_KEY",
+        api_key_env="GOOGLE_API_KEY",
     ),
     "openrouter/": ProviderInfo(
         sdk="openai",

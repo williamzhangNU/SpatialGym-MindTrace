@@ -267,6 +267,12 @@ class MentalRotationVLMEnv(BaseVLMEnv):
 
     _ACTION_RE = re.compile(r'([+-][xyz])\s*(\d+)?', re.IGNORECASE)
 
+    def get_system_prompt(self) -> str:
+        """Format system prompt with task-specific values."""
+        return self.cfg.system_prompt_template.format(
+            step_deg=int(self.env.cfg.rotation_step_deg),
+        )
+
     def parse_action(self, text: str) -> dict:
         """Parse ``{direction} [N]`` or ``noop`` from VLM response.
 
@@ -319,13 +325,12 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         Example: ``["+x 2", "noop"]`` → ``(tensor([[1, 2], [0, 1]]), ["+x", "noop"])``.
         """
         action_set = self.cfg.action_set
-        max_mult = self.env.cfg.max_multiplier
         rows: list[list[float]] = []
         parsed_actions: list[str] = []
         for t in text_actions:
             parsed = self.parse_action(t)
             action = parsed["action"]
-            multiplier = min(parsed["multiplier"], max_mult)
+            multiplier = parsed["multiplier"]
             idx = action_set.index(action) if action in action_set else 0
             rows.append([float(idx), float(multiplier)])
             parsed_actions.append(action_set[idx])
