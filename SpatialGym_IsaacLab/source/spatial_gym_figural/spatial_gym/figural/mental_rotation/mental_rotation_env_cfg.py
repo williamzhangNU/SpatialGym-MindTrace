@@ -151,23 +151,13 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
 
     assets: MentalRotationAssetCfg = MentalRotationAssetCfg()
 
+    # Task settings
     rotation_step_deg: float = 30.0
     success_threshold_deg: float = 15.0
     max_episode_steps: int = 20
+    difficulty: int = 1 # 1=easy (1-3 unit steps), 2=medium (4-6), 3=hard (7-10)
+    random_goal: bool = True # False → goal is the asset's default pose (identity quaternion)
 
-    # 1=easy (1-3 unit steps), 2=medium (4-6), 3=hard (7-10)
-    difficulty: int = 1
-    # False → goal is the asset's default pose (identity quaternion)
-    random_goal: bool = True
-
-    # RTX convergence for 3-point lighting scene
-    num_render_warmup: int = 4
-
-    # Kinematics only
-    decimation: int = 1
-    sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
-        dt=0.1, render_interval=1, gravity=(0.0, 0.0, 0.0),
-    )
 
     # Viewport camera (debug): looks at env 0's floating object
     viewer: ViewerCfg = ViewerCfg(
@@ -177,6 +167,16 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
         env_index=0,
         resolution=(2560, 1440),
     )
+
+    def task_settings(self) -> dict:
+        """Mental Rotation task-specific settings for logging."""
+        return {
+            "rotation_step_deg": self.rotation_step_deg,
+            "success_threshold_deg": self.success_threshold_deg,
+            "difficulty": self.difficulty,
+            "random_goal": self.random_goal,
+            "max_episode_steps": self.max_episode_steps,
+        }
 
     @property
     def max_multiplier(self) -> int:
@@ -198,9 +198,13 @@ class MentalRotationVLMEnvCfg(VLMEnvCfg):
         "Actions:\n"
         "  {axis} [N] — rotate N steps (each step = 30 deg). N defaults to 1.\n"
         "  Axes: +x, -x, +y, -y, +z, -z\n"
-        "  done — submit when you believe the current orientation matches the goal.\n"
+        "  done — submit when current matches goal.\n"
         "  noop — skip this turn.\n\n"
-        "Axis colors: RED = X, BLUE = Y, YELLOW = Z.\n"
-        "Examples: +x, -z 3, done, noop\n\n"
+        "Rotation direction (right-hand rule):\n"
+        "  +axis = counterclockwise when looking from positive axis toward origin.\n"
+        "  -axis = clockwise from the same viewpoint.\n\n"
+        "Axis colors: RED = X, BLUE = Y, YELLOW = Z.\n\n"
+        "Cost: each unit step costs 1 (e.g. +x 3 costs 3). Minimize total cost.\n\n"
+        "Examples: +x, -z 3, done, noop\n"
         "Reply with exactly one action."
     )

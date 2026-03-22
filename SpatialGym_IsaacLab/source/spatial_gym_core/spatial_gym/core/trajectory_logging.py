@@ -9,6 +9,15 @@ from typing import TYPE_CHECKING
 
 from PIL import Image
 
+from .metrics import RunMetrics
+
+# Standard file names within a run directory (shared with analyze.py)
+METADATA_FILE = "metadata.json"
+TRAJECTORIES_FILE = "trajectories.jsonl"
+CONVERSATIONS_FILE = "conversations.jsonl"
+SUMMARY_FILE = "summary.json"
+PER_ENV_METRICS_FILE = "per_env_metrics.jsonl"
+
 if TYPE_CHECKING:
     from .agents.vlm_agent import Conversation
 
@@ -20,14 +29,14 @@ def save_run(
     trajectories: list[list[dict]],
     conversations: list[Conversation],
     metadata: dict,
-    metrics: dict,
+    metrics: RunMetrics,
     log_image_envs: int | None = None,
 ) -> Path:
     """Save a complete run to disk.
 
     Creates ``{log_dir}/{task_name}/{agent_model}/run_{timestamp}/``
     with metadata.json, trajectories.jsonl, conversations.jsonl,
-    summary.json, and images/.
+    summary.json, per_env_metrics.jsonl (if non-empty), and images/.
 
     Args:
         log_dir: Root logging directory.
@@ -36,7 +45,7 @@ def save_run(
         trajectories: Per-env trajectory records.
         conversations: Per-env conversation histories.
         metadata: Run metadata dict.
-        metrics: Computed metrics dict.
+        metrics: Structured run metrics.
         log_image_envs: Save images for the first N envs only. None = all.
 
     Returns:
@@ -53,10 +62,12 @@ def save_run(
     serialized_convs = _save_images(run_dir, conversations, log_image_envs)
 
     # Write files
-    _write_json(run_dir / "metadata.json", metadata)
-    _write_jsonl(run_dir / "trajectories.jsonl", trajectories)
-    _write_jsonl(run_dir / "conversations.jsonl", serialized_convs)
-    _write_json(run_dir / "summary.json", metrics)
+    _write_json(run_dir / METADATA_FILE, metadata)
+    _write_jsonl(run_dir / TRAJECTORIES_FILE, trajectories)
+    _write_jsonl(run_dir / CONVERSATIONS_FILE, serialized_convs)
+    _write_json(run_dir / SUMMARY_FILE, metrics.scalars)
+    if metrics.per_env:
+        _write_jsonl(run_dir / PER_ENV_METRICS_FILE, metrics.per_env)
 
     return run_dir
 

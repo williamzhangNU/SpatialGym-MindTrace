@@ -3,7 +3,7 @@
 from .assets import AssetEntry, get_default_assets_dir, load_manifest
 from .base_env import BaseSpatialEnv
 from .base_env_cfg import BaseSpatialEnvCfg, BaseSpatialSceneCfg
-from .metrics import compute_avg_reward, compute_success_rate
+from .metrics import BaseTaskMetrics, RunMetrics, TurnRecord
 from .orchestrator import MultiTurnOrchestrator
 from .orchestrator_cfg import OrchestratorCfg
 from .vlm_env import BaseVLMEnv

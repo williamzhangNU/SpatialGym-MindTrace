@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import time as _time
 from datetime import datetime
 from time import sleep
@@ -10,7 +11,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from .agents.vlm_agent import Conversation, Message, MessageContent
-from .metrics import compute_avg_reward, compute_success_rate
+from .metrics import TurnRecord
 from .orchestrator_cfg import OrchestratorCfg
 from .trajectory_logging import save_run
 from .vlm_env import IMAGE_PLACEHOLDER
@@ -51,6 +52,7 @@ class MultiTurnOrchestrator:
         self.cfg = cfg
         self.vlm_env = vlm_env
         self.agent = agent
+        self._metrics = vlm_env.env.create_metrics()
 
     def run(self) -> dict:
         """Execute the multi-turn interaction loop.
@@ -66,6 +68,8 @@ class MultiTurnOrchestrator:
         obs, info = self.vlm_env.reset()
         num_envs = self.vlm_env.num_envs
         system_prompt = self.vlm_env.get_system_prompt()
+        task_settings = self.vlm_env.env.cfg.task_settings()
+        episode_info = self.vlm_env.env.episode_info()
 
         # Init per-env conversations
         conversations: list[Conversation] = []
@@ -100,19 +104,23 @@ class MultiTurnOrchestrator:
 
             # Per-env update (only record active envs)
             parsed_actions = info.get("parsed_actions", text_actions)
+            success_flags = info.get("success", terminated)
+
+            # Update conversations, trajectories, and active status
             for i in active_indices:
                 conversations[i].append(
                     Message(role="assistant", content=[MessageContent(type="text", text=text_actions[i])])
                 )
 
-                trajectories[i].append({
-                    "turn": turn,
-                    "raw_text": text_actions[i],
-                    "parsed_action": parsed_actions[i],
-                    "reward": rewards[i].item(),
-                    "terminated": terminated[i].item(),
-                    "truncated": truncated[i].item(),
-                })
+                trajectories[i].append(dataclasses.asdict(TurnRecord(
+                    turn=turn,
+                    raw_text=text_actions[i],
+                    parsed_action=parsed_actions[i],
+                    reward=rewards[i].item(),
+                    terminated=terminated[i].item(),
+                    truncated=truncated[i].item(),
+                    success=success_flags[i].item(),
+                )))
 
                 if terminated[i] or truncated[i]:
                     active[i] = False
@@ -123,19 +131,17 @@ class MultiTurnOrchestrator:
         # 3. Aggregate
         finished_at = datetime.now()
         wall_time_s = _time.monotonic() - wall_start
-
-        metrics = {
-            "avg_reward": compute_avg_reward(trajectories),
-            "success_rate": compute_success_rate(trajectories),
-        }
-        results: dict = {"trajectories": trajectories, **metrics}
+        run_metrics = self._metrics.compute(trajectories, task_settings, episode_info)
+        results: dict = {"trajectories": trajectories, **run_metrics.scalars}
 
         # 4. Save trajectories
         if self.cfg.save_trajectories:
             metadata = {
                 "task": self.vlm_env.task_name,
-                "model": self.agent.cfg.model,
+                "agent_cfg": dataclasses.asdict(self.agent.cfg),
                 "agent_class": self.agent.__class__.__name__,
+                "task_settings": task_settings,
+                "episode_info": episode_info,
                 "mode": self.cfg.mode,
                 "max_turns": self.cfg.max_turns,
                 "num_envs": num_envs,
@@ -150,7 +156,7 @@ class MultiTurnOrchestrator:
                 trajectories=trajectories,
                 conversations=conversations,
                 metadata=metadata,
-                metrics=metrics,
+                metrics=run_metrics,
                 log_image_envs=self.cfg.log_image_envs,
             )
             results["run_dir"] = str(run_dir)

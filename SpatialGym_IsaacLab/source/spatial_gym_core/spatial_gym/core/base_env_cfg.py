@@ -51,14 +51,16 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     assets_dir: str = ""
 
     # Extra render steps for in-reset image captures (RTX path tracing convergence)
-    num_render_warmup: int = 0
+    num_render_warmup: int = 4
 
     # Debug
     debug_viz: bool = False
 
-    # Simulation defaults
+    # Simulation defaults — kinematics only (no physics integration)
     decimation = 1
-    sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(dt=1 / 60, render_interval=1)
+    sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
+        dt=0.1, render_interval=1, gravity=(0.0, 0.0, 0.0),
+    )
     scene: BaseSpatialSceneCfg = BaseSpatialSceneCfg(num_envs=1, env_spacing=4.0, replicate_physics=True)
 
     # Viewport camera (debug): tasks override eye/lookat
@@ -69,6 +71,10 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
         env_index=0,
         resolution=(2560, 1440),
     )
+
+    def task_settings(self) -> dict:
+        """Task-specific settings for logging. Override in subclasses."""
+        return {}
 
     def __post_init__(self) -> None:
         """Derive num_envs from K × B, and episode_length_s from max_episode_steps."""

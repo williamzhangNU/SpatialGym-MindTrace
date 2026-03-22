@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from typing import Any, TYPE_CHECKING
+
 import torch
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
 
 from isaaclab.envs import DirectRLEnv
 from isaaclab.sensors.camera import TiledCamera
+
+from .metrics import BaseTaskMetrics
 
 if TYPE_CHECKING:
     from .base_env_cfg import BaseSpatialEnvCfg
@@ -39,10 +42,22 @@ class BaseSpatialEnv(DirectRLEnv):
         num_envs = cfg.num_variations * cfg.num_repeats
         self._variation_ids = torch.arange(num_envs, device=self.device) // cfg.num_repeats
 
+        # Channel for subclasses to pass per-step info (e.g. success) from
+        # hooks like _get_dones() into the info dict returned by step().
+        self._step_info: dict[str, torch.Tensor] = {}
+
         # Potential Bugs in Isaac Lab: need to sync TiledCamera Fabric writes to USD.
         for sensor in self.scene._sensors.values():
             if isinstance(sensor, TiledCamera):
                 sensor._view._sync_usd_on_fabric_write = True
+
+    def step(self, action: torch.Tensor) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict[str, Any]]:
+        """Step with ``_step_info`` merge. Subclasses populate ``self._step_info`` in hooks."""
+        self._step_info = {}
+        obs, rew, terminated, truncated, info = super().step(action)
+        info.update(self._step_info)
+        info.setdefault("success", terminated)
+        return obs, rew, terminated, truncated, info
 
     def _render_warmup(self) -> None:
         """Extra render steps for RTX path tracing convergence after pose changes."""
@@ -54,6 +69,21 @@ class BaseSpatialEnv(DirectRLEnv):
     def variation_ids(self) -> torch.Tensor:
         """Per-env variation index (shape: [num_envs])."""
         return self._variation_ids
+
+    def create_metrics(self) -> BaseTaskMetrics:
+        """Factory: return task-specific metrics calculator. Override for custom metrics."""
+        return BaseTaskMetrics()
+
+    def episode_info(self) -> dict:
+        """Per-env privileged info for metrics (e.g. shortest path).
+
+        Called by the orchestrator after reset, before the first step.
+        Override in subclasses to provide task-specific ground truth.
+
+        Returns:
+            Dict mapping info keys to per-env lists (length = num_envs).
+        """
+        return {}
 
     # -- VLM env factory (subclass must override) --
 

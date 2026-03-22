@@ -10,7 +10,7 @@ from pathlib import Path
 
 import isaaclab.sim as sim_utils
 import torch
-from isaaclab.utils.math import quat_from_angle_axis, quat_mul
+from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
 
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
@@ -20,11 +20,13 @@ from .rotation_utils import (
     DIFFICULTY_RANGES,
     build_reachable_map,
     random_grid_quaternion,
+    shortest_rotation_sequence,
 )
 from spatial_gym.core.utils.seed import derive_seed
 from .mental_rotation_env_cfg import (
     MentalRotationEnvCfg, MentalRotationVLMEnvCfg, _CAMERA_EYE, _OBJECT_CENTER,
 )
+from .mental_rotation_metrics import MentalRotationMetrics
 
 # Batch-friendly lookup tables mapping action index → rotation axis and direction.
 # Indices match action_set: ["noop", "+x", "-x", "+y", "-y", "+z", "-z", "done"]
@@ -103,6 +105,21 @@ class MentalRotationEnv(BaseSpatialEnv):
             for i in range(n)
         ]
 
+    def episode_info(self) -> dict:
+        """Per-env privileged info: shortest path from current to goal."""
+        shortest_steps = []
+        for i in range(self.num_envs):
+            seq = shortest_rotation_sequence(
+                self._current_quat[i], self._target_quat[i],
+                self.cfg.rotation_step_deg, max_depth=self.cfg.max_episode_steps,
+            )
+            shortest_steps.append(len(seq))
+        return {"shortest_steps": shortest_steps}
+
+    def create_metrics(self) -> MentalRotationMetrics:
+        """Factory: return Mental Rotation metrics calculator."""
+        return MentalRotationMetrics()
+
     def create_vlm_env(self) -> MentalRotationVLMEnv:
         """Factory: return the Mental Rotation VLM env."""
         return MentalRotationVLMEnv(self, MentalRotationVLMEnvCfg())
@@ -154,6 +171,12 @@ class MentalRotationEnv(BaseSpatialEnv):
         """Terminated only when agent issues 'done'; truncated by episode length."""
         terminated = self._done_requested
         truncated = self.episode_length_buf >= self.max_episode_length
+
+        # Success = agent said "done" AND pose is aligned with goal
+        threshold = math.radians(self.cfg.rotation_step_deg) * 0.1
+        quat_err = quat_error_magnitude(self._current_quat, self._target_quat)
+        self._step_info["success"] = terminated & (quat_err < threshold)
+
         return terminated, truncated
 
     # -- Reset --

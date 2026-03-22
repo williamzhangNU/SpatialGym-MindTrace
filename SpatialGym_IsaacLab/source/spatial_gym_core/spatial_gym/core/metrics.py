@@ -1,42 +1,80 @@
-"""Metrics — average reward, success rate, and other evaluation metrics."""
+"""Metrics — structured run metrics with scalar/per-env separation."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+from typing import Any
 
-def compute_avg_reward(trajectories: list[list[dict]]) -> float:
-    """Compute average per-step reward across all envs.
 
-    Args:
-        trajectories: Per-env trajectory records (list of turn dicts).
+@dataclass
+class TurnRecord:
+    """Single turn record in a trajectory."""
 
-    Returns:
-        Average reward per step (0.0 if no steps).
+    turn: int
+    raw_text: str
+    parsed_action: str
+    reward: float
+    terminated: bool
+    truncated: bool
+    success: bool
+
+
+@dataclass
+class RunMetrics:
+    """Structured metrics for a run.
+
+    Attributes:
+        scalars: Aggregatable numeric metrics (e.g. success_rate, avg_reward).
+            These can be blindly averaged across runs by analyze.py.
+        per_env: Per-env detail dicts (e.g. action sequences, final errors).
+            Not directly aggregatable — used for detailed analysis.
     """
-    if not trajectories:
-        return 0.0
-    total = sum(
-        step["reward"] for traj in trajectories for step in traj
-    )
-    count = sum(len(traj) for traj in trajectories)
-    return total / max(count, 1)
+
+    scalars: dict[str, float] = field(default_factory=dict)
+    per_env: list[dict[str, Any]] = field(default_factory=list)
 
 
-def compute_success_rate(trajectories: list[list[dict]]) -> float:
-    """Compute fraction of envs that terminated with positive total reward.
+class BaseTaskMetrics:
+    """Base metrics calculator. Subclass per task for task-specific metrics.
 
-    Args:
-        trajectories: Per-env trajectory records (list of turn dicts).
-
-    Returns:
-        Success rate (0.0 to 1.0).
+    Computes metrics purely from trajectory data (list of turn dicts),
+    with no env or Isaac Lab dependency — usable offline by analyze.py.
     """
-    if not trajectories:
-        return 0.0
-    successes = 0
-    for traj in trajectories:
-        if not traj:
-            continue
-        total_reward = sum(step["reward"] for step in traj)
-        if traj[-1].get("terminated", False) and total_reward > 0:
-            successes += 1
-    return successes / len(trajectories)
+
+    def compute(
+        self,
+        trajectories: list[list[dict]],
+        task_settings: dict | None = None,
+        episode_info: dict | None = None,
+    ) -> RunMetrics:
+        """Compute run metrics from trajectory records.
+
+        Args:
+            trajectories: Per-env list of turn dicts. Each turn dict has
+                at minimum: reward, terminated, truncated.
+            task_settings: Static task config (e.g. rotation_step_deg).
+            episode_info: Per-env privileged info from env (e.g. shortest_steps).
+
+        Returns:
+            RunMetrics with base scalars (avg_reward, success_rate).
+        """
+        if not trajectories:
+            return RunMetrics(scalars={"avg_reward": 0.0, "success_rate": 0.0})
+
+        total_reward = 0.0
+        total_steps = 0
+        successes = 0
+        for traj in trajectories:
+            if not traj:
+                continue
+            traj_reward = sum(t.get("reward", 0.0) for t in traj)
+            total_reward += traj_reward
+            total_steps += len(traj)
+            successes += 1 if traj[-1].get("success", False) else 0
+
+        return RunMetrics(
+            scalars={
+                "avg_reward": total_reward / max(total_steps, 1),
+                "success_rate": successes / len(trajectories),
+            },
+        )
