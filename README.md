@@ -108,6 +108,18 @@ evaluate.py
 
 ## Setup
 
+### Environment Setup
+
+Three setup scripts are provided in the repo root (run in order if starting from a fresh machine):
+
+```bash
+sudo bash setup_system.sh   # NVIDIA driver + Vulkan loader
+bash setup_isaac.sh          # Miniconda, conda env, PyTorch, Isaac Sim & Lab
+sudo bash setup_display.sh   # GPU-accelerated X display + AnyDesk (for remote)
+```
+
+### Install Extensions
+
 Requires Isaac Lab (Isaac Sim 5.0.0+). Install all three extensions in editable mode:
 
 ```bash
@@ -120,6 +132,8 @@ pip install -e source/spatial_gym_environmental
 ```
 
 ## Usage
+
+All commands below run from `SpatialGym_IsaacLab/`.
 
 ```bash
 # List registered environments
@@ -196,25 +210,24 @@ Plus add `from . import my_task` to the extension's `__init__.py`.
 
 ## Project Structure
 
+Under `SpatialGym_IsaacLab/`:
+
 ```
-SpatialGym_IsaacLab/
-├── pyproject.toml
-├── README.md
-├── assets/
+assets/
 │   ├── README.md                          # Asset setup, manifest format, path resolution
 │   ├── data/                               # USD/mesh data (gitignored)
 │   │   ├── common/                         # shared (ground, light, etc.)
 │   │   ├── figural/                        # figural task assets + textures
 │   │   └── environmental/                  # environmental task assets
 │   └── utils/                              # manifest generation scripts
-├── scripts/
+scripts/
 │   ├── evaluate.py                         # Evaluation entry point
 │   ├── train.py                            # Training entry point (skeleton)
 │   ├── analyze.py                          # Offline run analysis (no Isaac Lab dep)
 │   ├── list_envs.py                        # List registered environments
 │   ├── templates/                          # Script templates
 │   └── debug/                              # Debug/visualization scripts
-└── source/
+source/
     ├── spatial_gym_core/
     │   └── spatial_gym/core/
     │       ├── base_env.py                 # BaseSpatialEnv(DirectRLEnv)
