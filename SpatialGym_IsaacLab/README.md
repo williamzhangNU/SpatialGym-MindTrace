@@ -4,34 +4,111 @@ Isaac Lab extension for VLM spatial reasoning benchmark and GRPO training.
 
 ## Overview
 
-SpatialGym provides a suite of 3D spatial reasoning tasks for evaluating and training Vision-Language Models (VLMs). Built on Isaac Lab's Direct workflow, it supports:
+SpatialGym provides 3D spatial reasoning tasks for evaluating and training Vision-Language Models (VLMs). Built on Isaac Lab's Direct workflow, it supports:
 
-- **Figural-scale tasks** (tabletop): mental rotation, mental folding, active visual closure, etc.
+- **Figural-scale tasks** (tabletop): mental rotation, mental folding, visual closure, etc.
 - **Environmental-scale tasks** (navigation): novel path discovery, dynamic replanning, etc.
 - **Two modes**: Evaluation (multi-turn VLM interaction) and Training (GRPO rollout generation)
 
-### Architecture
+## Architecture
 
 Three Isaac Lab extensions with one-way dependencies:
 
 ```
-spatial_gym.core          — base env, VLM env, orchestrator, agents, metrics
+spatial_gym.core          — base env, VLM env, orchestrator, agents, metrics, logging
 spatial_gym.figural       — figural-scale tasks (depends on core)
 spatial_gym.environmental — environmental-scale tasks (depends on core)
 ```
 
-### Data Flow
+### Module Overview
 
 ```
-DirectRLEnv (tensor actions/obs)
-    → BaseVLMEnv (text/image ↔ tensor translation)
-        → MultiTurnOrchestrator (observe → act → step loop)
-            → VLMAgent (RandomProxyAgent | APIAgent)
+┌─────────────────────────────────────────────────────────────┐
+│  scripts/evaluate.py                                        │
+│  Entry point: AppLauncher → gym.make() → Orchestrator.run() │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+   ┌──────────────┐ ┌────────────┐ ┌──────────────┐
+   │ Orchestrator  │ │  VLMAgent  │ │   Metrics    │
+   │ observe→act   │ │ Random/API │ │ compute() →  │
+   │  →step loop   │ │ (stateless)│ │ RunMetrics   │
+   └──────┬────────┘ └─────┬──────┘ └──────────────┘
+          │                │                ▲
+          │ conversations  │ text actions   │ trajectories
+          │ (text+images)  │                │
+          ▼                ▼                │
+   ┌─────────────┐      ┌──────────────────┐
+   │   VLMEnv    │─────▶│  TrajectoryLog   │
+   │ parse_action │      │  save_run()      │
+   │ format_obs   │      └──────────────────┘
+   └──────┬──────┘
+          │ tensors (actions ↓, obs+images ↑)
+          ▼
+   ┌──────────────────┐
+   │  BaseSpatialEnv  │
+   │  DirectRLEnv     │
+   │  (tensor I/O)    │
+   └──────────────────┘
+```
+
+| Module | File | Role |
+|--------|------|------|
+| **BaseSpatialEnv** | `base_env.py` | Abstract env base. K×B parallelism, DirectRLEnv workflow |
+| **BaseVLMEnv** | `vlm_env.py` | Wraps tensor env with text/image interface for LLMs |
+| **Orchestrator** | `orchestrator.py` | Multi-turn observe→act→step loop, conversation management |
+| **Metrics** | `metrics.py` | Pure-function metrics (no env dependency, offline-compatible) |
+| **TrajectoryLog** | `trajectory_logging.py` | Saves runs: conversations, images, metrics to disk |
+| **Assets** | `assets.py` | Manifest loading, USD path resolution |
+| **VLMAgent** | `agents/vlm_agent.py` | Protocol: `act(conversations) → list[str]` (stateless) |
+| **APIAgent** | `agents/api_agent.py` | LLM agent with parallel inference (OpenAI/Anthropic/Gemini) |
+| **RandomAgent** | `agents/random_agent.py` | Debug agent sampling random valid actions |
+| **Providers** | `agents/providers/` | Auto-resolved LLM SDK routing by model name prefix |
+
+### Evaluation Workflow
+
+```
+evaluate.py
+│
+├─ 1. INIT
+│  ├─ AppLauncher (before omni.* imports)
+│  ├─ gym.make(env_cfg) → BaseSpatialEnv
+│  ├─ env.create_vlm_env() → BaseVLMEnv
+│  └─ Agent + Orchestrator created
+│
+├─ 2. RESET
+│  ├─ vlm_env.reset() → env._reset_idx()
+│  ├─ Collect task_settings (env cfg) + episode_info (ground truth)
+│  ├─ Capture initial images, format text observations
+│  └─ Build conversations: [system_prompt, initial_obs]
+│
+├─ 3. MULTI-TURN LOOP (×max_turns)
+│  ├─ Filter active envs (skip done ones)
+│  ├─ agent.act(conversations) → text actions
+│  ├─ vlm_env.step(text_actions)
+│  │  ├─ parse_action(): text → tensor
+│  │  ├─ env.step(): physics + render
+│  │  └─ format_observation(): tensor → text + images
+│  ├─ Update conversations (assistant reply + new obs)
+│  └─ Record TurnRecord (action, reward, done, success)
+│
+├─ 4. METRICS
+│  └─ metrics.compute(trajectories) → RunMetrics
+│     ├─ scalars: avg_reward, success_rate, ...
+│     └─ per_env: task-specific details
+│
+└─ 5. SAVE (if enabled)
+   └─ save_run() → run_dir/
+      ├─ metadata.json, summary.json
+      ├─ trajectories.jsonl, conversations.jsonl
+      ├─ per_env_metrics.jsonl
+      └─ images/
 ```
 
 ## Setup
 
-Requires Isaac Lab (Isaac Sim 4.5+). Install all three extensions in editable mode:
+Requires Isaac Lab (Isaac Sim 5.0.0+). Install all three extensions in editable mode:
 
 ```bash
 cd SpatialGym_IsaacLab
@@ -44,170 +121,134 @@ pip install -e source/spatial_gym_environmental
 
 ## Usage
 
-### List Available Environments
-
 ```bash
+# List registered environments
 python scripts/list_envs.py
-```
 
-### Evaluate with Random Agent
-
-```bash
+# Evaluate with random agent
 python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless
-```
 
-### Evaluate with API Agent
+# Evaluate with API agent (set OPENAI_API_KEY / ANTHROPIC_API_KEY / GEMINI_API_KEY)
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api agent.model=gpt-4o
+#   alternatives: agent.model=claude-sonnet-4-6, gemini-2.5-pro
 
-```bash
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api \
-    agent.base_url=http://localhost:8000/v1 agent.model=gpt-4o
-```
-
-### K×B Parallelism
-
-Run K scene variations with B repeats each:
-
-```bash
+# K×B parallelism: 4 scene variations × 8 repeats = 32 envs
 python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --headless \
     env.num_variations=4 env.num_repeats=8
+
+# Logging: save conversations, trajectories, images to disk
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api agent.model=gpt-4o \
+    --save_trajectories --log_dir logs/ --log_image_envs 2  # save images for first 2 envs only
+
+# Override assets directory (auto-detected by default, or set SPATIAL_GYM_ASSETS_DIR env var)
+python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless \
+    env.assets_dir=/data/spatial_gym_assets
+
+# Override env/agent config via Hydra-style CLI
+#   env.xxx=val  → overrides EnvCfg fields (e.g. env.difficulty=3, env.max_episode_steps=30)
+#   agent.xxx=val → overrides AgentCfg fields (e.g. agent.temperature=0.5)
+
 ```
 
-### Analyze Runs
+### Offline Analysis
 
-No Isaac Lab dependency — works standalone:
+`scripts/analyze.py` works standalone — no Isaac Lab or `spatial_gym` imports needed.
 
 ```bash
-python scripts/analyze.py summarize logs/SpatialGym-MentalRotation-v0/random/run_20260320_143025
-python scripts/analyze.py report logs/.../run_20260320_143025
+# Print summary statistics (success rate, avg reward, turns, ...)
+python scripts/analyze.py summarize logs/.../run_20260320_143025
+
+# Generate a Markdown report (metadata, metrics, per-env results, conversations with images)
+python scripts/analyze.py report logs/.../run_20260320_143025          # → run_dir/report.md
+python scripts/analyze.py report logs/.../run_20260320_143025 -o out.md
+
+# Side-by-side comparison of multiple runs (e.g. different models)
 python scripts/analyze.py compare logs/.../run_1 logs/.../run_2
 ```
 
-### Asset Path Configuration
-
-Assets are auto-detected at `SpatialGym_IsaacLab/assets/data/`. Override via env var or Hydra-style CLI:
-
-```bash
-# Environment variable
-export SPATIAL_GYM_ASSETS_DIR=/data/spatial_gym_assets
-
-# Or per-run via CLI
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 \
-    env.assets_dir=/data/spatial_gym_assets
-```
-
-See [assets/README.md](assets/README.md) for manifest format and directory layout.
-
 ## Adding a New Task
 
-Each task requires exactly 3 files in its extension. Example for a figural task `my_task`:
+Each task needs 3 files under its extension (e.g. `spatial_gym/figural/my_task/`):
 
-### 1. Register task
+| File | Contains |
+|------|----------|
+| `__init__.py` | `gym.register(id="SpatialGym-MyTask-v0", ...)` |
+| `my_task_env_cfg.py` | `MyTaskSceneCfg`, `MyTaskEnvCfg`, `MyTaskVLMEnvCfg` |
+| `my_task_env.py` | `MyTaskEnv(BaseSpatialEnv)`, `MyTaskVLMEnv(BaseVLMEnv)` |
 
-`source/spatial_gym_figural/spatial_gym/figural/my_task/__init__.py`
-
-```python
-import gymnasium as gym
-from .my_task_env_cfg import MyTaskEnvCfg
-
-gym.register(
-    id="SpatialGym-MyTask-v0",
-    entry_point=f"{__name__}.my_task_env:MyTaskEnv",
-    kwargs={
-        "env_cfg_entry_point": f"{__name__}.my_task_env_cfg:MyTaskEnvCfg",
-        "random_cfg_entry_point": "spatial_gym.core.agents.random_agent:RandomAgentCfg",
-        "api_cfg_entry_point": "spatial_gym.core.agents.api_agent:APIAgentCfg",
-    },
-)
-```
-
-### 2. Define configs
-
-`source/spatial_gym_figural/spatial_gym/figural/my_task/my_task_env_cfg.py`
-
-```python
-@configclass
-class MyTaskSceneCfg(BaseSpatialSceneCfg):
-    """Inherits ground + light. Add task-specific assets here."""
-    # e.g. per-env rigid object: cube = RigidObjectCfg(prim_path="{ENV_REGEX_NS}/Cube", ...)
-
-@configclass
-class MyTaskEnvCfg(BaseSpatialEnvCfg):
-    """Extend with task-specific fields."""
-    action_space = ...
-    observation_space = ...
-    scene: MyTaskSceneCfg = MyTaskSceneCfg(
-        num_envs=1,
-        env_spacing=4.0,
-        replicate_physics=True,  # set False if envs have different assets
-    )
-
-@dataclass
-class MyTaskVLMEnvCfg(VLMEnvCfg):
-    """Define action_set and system_prompt_template."""
-    action_set: list[str] = field(default_factory=lambda: [...])
-    system_prompt_template: str = "..."
-```
-
-### 3. Implement env and VLM env
-
-`source/spatial_gym_figural/spatial_gym/figural/my_task/my_task_env.py`
+Plus add `from . import my_task` to the extension's `__init__.py`.
 
 **Env** (inherits `BaseSpatialEnv`) — must implement:
-- `create_vlm_env()`: factory returning `MyTaskVLMEnv`
-- `_setup_scene()`: only for late-spawned prims; scene assets go in `MyTaskSceneCfg`. Call `clone_environments()` + `filter_collisions()`
-- `_reset_idx(env_ids)`: reset by `variation_ids`, write poses to sim, call `reset()`
-- `_get_observations()`: return `{"policy": tensor}`
-- `_get_rewards()`: per-env reward tensor
-- `_get_dones()`: `(terminated, truncated)` tensors
-- `_pre_physics_step(actions)`: store actions
+- `create_vlm_env()` — factory returning `MyTaskVLMEnv`
+- `_setup_scene()` — call `clone_environments()` + `filter_collisions()`
+- `_reset_idx(env_ids)` — reset by `variation_ids`, call `reset()` after writing poses
+- `_get_observations()` — return `{"policy": tensor, "image": tensor}`
+- `_get_rewards()` — per-env reward tensor
+- `_get_dones()` — `(terminated, truncated)` tensors
+- `_pre_physics_step(actions)` — store actions
 
-**VLMEnv** (inherits `BaseVLMEnv`) — bridges the tensor env with VLM text/image I/O. Must implement:
-- `parse_action(text)`: VLM text → `{"action": ...}` dict
-- `format_observation(env_idx, info)`: env info → text prompt
-- `sample_random_action(env_idx)`: random valid action string
+**VLMEnv** (inherits `BaseVLMEnv`) — must implement:
+- `parse_action(text)` — VLM text → action dict
+- `format_observation(env_idx, info)` — env info → text prompt (with `<IMAGE>` placeholders)
+- `sample_random_action(env_idx)` — random valid action string
 
-### 4. Register in extension `__init__.py`
-
-Add `from . import my_task` to `spatial_gym/figural/__init__.py`.
+**Optionally**: subclass `BaseTaskMetrics` and override `create_metrics()` / `episode_info()` for task-specific metrics.
 
 ## Project Structure
 
 ```
 SpatialGym_IsaacLab/
-├── pyproject.toml                          # ruff/pyright config
+├── pyproject.toml
 ├── README.md
-├── assets/                                 # Asset management
-│   ├── README.md                           # Manifest format, path setup
+├── assets/
+│   ├── README.md                          # Asset setup, manifest format, path resolution
 │   ├── data/                               # USD/mesh data (gitignored)
 │   │   ├── common/                         # shared (ground, light, etc.)
-│   │   ├── figural/                        # figural task assets
+│   │   ├── figural/                        # figural task assets + textures
 │   │   └── environmental/                  # environmental task assets
-│   └── utils/                              # Manifest generation scripts
+│   └── utils/                              # manifest generation scripts
 ├── scripts/
-│   ├── evaluate.py                         # Evaluation entry (Hydra-style config)
-│   ├── train.py                            # Training entry (skeleton)
-│   ├── analyze.py                          # Run analysis (no Isaac Lab dependency)
-│   └── list_envs.py                        # List registered environments
+│   ├── evaluate.py                         # Evaluation entry point
+│   ├── train.py                            # Training entry point (skeleton)
+│   ├── analyze.py                          # Offline run analysis (no Isaac Lab dep)
+│   ├── list_envs.py                        # List registered environments
+│   ├── templates/                          # Script templates
+│   └── debug/                              # Debug/visualization scripts
 └── source/
-    ├── spatial_gym_core/                   # Core framework
+    ├── spatial_gym_core/
     │   └── spatial_gym/core/
     │       ├── base_env.py                 # BaseSpatialEnv(DirectRLEnv)
     │       ├── base_env_cfg.py             # BaseSpatialSceneCfg, BaseSpatialEnvCfg
-    │       ├── vlm_env.py                  # BaseVLMEnv — text/image wrapper
-    │       ├── vlm_env_cfg.py              # VLMImageCfg, VLMEnvCfg
-    │       ├── assets.py                   # AssetEntry, load_manifest
+    │       ├── vlm_env.py                  # BaseVLMEnv — text/image ↔ tensor
+    │       ├── vlm_env_cfg.py              # VLMEnvCfg (action_set, system_prompt)
     │       ├── orchestrator.py             # MultiTurnOrchestrator
     │       ├── orchestrator_cfg.py         # OrchestratorCfg
-    │       ├── metrics.py                  # Reward/success metrics
-    │       ├── utils/                      # seed derivation, visualization
+    │       ├── metrics.py                  # BaseTaskMetrics, RunMetrics, TurnRecord
+    │       ├── trajectory_logging.py       # save_run() — conversations, images, metrics
+    │       ├── assets.py                   # AssetEntry, load_manifest
+    │       ├── utils/
+    │       │   ├── seed.py                 # Deterministic seed derivation
+    │       │   ├── rotation.py             # Quaternion utilities
+    │       │   └── visualization.py        # Debug visualization helpers
     │       └── agents/
-    │           ├── vlm_agent.py            # VLMAgent protocol, Conversation types
-    │           ├── random_agent.py         # RandomProxyAgent (debug)
-    │           └── api_agent.py            # APIAgent (OpenAI-compatible)
-    ├── spatial_gym_figural/                # Figural tasks
+    │           ├── vlm_agent.py            # VLMAgent protocol, Message, Conversation
+    │           ├── random_agent.py         # RandomProxyAgent
+    │           ├── api_agent.py            # APIAgent (parallel LLM calls)
+    │           ├── providers/              # LLM provider registry
+    │           │   ├── openai_provider.py  # OpenAI/Gemini/OpenRouter
+    │           │   └── anthropic_provider.py
+    │           └── utils/
+    │               └── image.py            # Base64 image encoding
+    ├── spatial_gym_figural/
     │   └── spatial_gym/figural/
     │       └── mental_rotation/            # Mental rotation task
-    └── spatial_gym_environmental/          # Environmental tasks
+    │           ├── mental_rotation_env.py
+    │           ├── mental_rotation_env_cfg.py
+    │           ├── mental_rotation_metrics.py
+    │           └── rotation_utils.py       # Discrete rotation graph, BFS
+    └── spatial_gym_environmental/
         └── spatial_gym/environmental/
-            └── novel_path_discovery/       # Example task (skeleton)
+            └── novel_path_discovery/       # Novel path discovery (skeleton)
+                ├── novel_path_discovery_env.py
+                └── novel_path_discovery_env_cfg.py
 ```
