@@ -103,7 +103,7 @@ class MentalRotationSceneCfg(BaseSpatialSceneCfg):
         spawn=sim_utils.MultiAssetSpawnerCfg(
             assets_cfg=[
                 sim_utils.ConeCfg(radius=0.3, height=0.8, visual_material=_OBJECT_MATERIAL),
-                sim_utils.CuboidCfg(size=(0.6, 0.6, 0.6), visual_material=_OBJECT_MATERIAL),
+                sim_utils.CuboidCfg(size=(0.6, 0.2, 0.3), visual_material=_OBJECT_MATERIAL),
                 sim_utils.CylinderCfg(radius=0.25, height=0.8, visual_material=_OBJECT_MATERIAL),
                 sim_utils.CapsuleCfg(radius=0.2, height=0.8, visual_material=_OBJECT_MATERIAL),
                 sim_utils.SphereCfg(radius=0.4, visual_material=_OBJECT_MATERIAL),

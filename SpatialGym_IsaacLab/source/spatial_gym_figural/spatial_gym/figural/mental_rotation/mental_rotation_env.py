@@ -15,6 +15,7 @@ from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 from spatial_gym.core.assets import load_manifest
 from spatial_gym.core.utils.rotation import quat_normalize
+from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from .rotation_utils import (
     DIFFICULTY_RANGES,
     build_reachable_map,
@@ -70,7 +71,7 @@ class MentalRotationEnv(BaseSpatialEnv):
             cfg.scene.target_object.spawn = sim_utils.MultiUsdFileCfg(
                 usd_path=usd_paths,
                 random_choice=False,
-                rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True, disable_gravity=True),
+                rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
             )
 
         # Sync camera resolution before scene construction
@@ -121,6 +122,16 @@ class MentalRotationEnv(BaseSpatialEnv):
     def create_vlm_env(self) -> MentalRotationVLMEnv:
         """Factory: return the Mental Rotation VLM env."""
         return MentalRotationVLMEnv(self, MentalRotationVLMEnvCfg())
+
+    # -- Scene setup --
+
+    def _setup_scene(self) -> None:
+        """Ensure target object prims have RigidBodyAPI before sim.reset()."""
+        super()._setup_scene()
+        ensure_rigid_body_api(
+            self.cfg.scene.target_object.prim_path,
+            self.cfg.scene.target_object.spawn.rigid_props,
+        )
 
     # -- Step hooks --
 
