@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpatialGym — Multi-turn 3D Spatial Reasoning Benchmark</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (BOLD SIGNAL THEME)
+           Change these to change the whole look
+           =========================================== */
+        :root {
+            /* Colors */
+            --bg-primary: #1a1a1a;
+            --bg-gradient: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            --card-bg: #FF5722;
+            --card-bg-alt: #2979FF;
+            --card-bg-teal: #00BFA5;
+            --card-bg-amber: #FFB300;
+            --card-bg-purple: #7C4DFF;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.5);
+            --text-on-card: #1a1a1a;
+            --text-on-card-muted: rgba(26,26,26,0.6);
+
+            /* Typography — clamp() for responsive scaling */
+            --font-display: 'Archivo Black', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.5rem, 4vw, 3rem);
+            --h3-size: clamp(1rem, 2.5vw, 1.5rem);
+            --body-size: clamp(0.75rem, 1.4vw, 1.05rem);
+            --small-size: clamp(0.6rem, 1vw, 0.8rem);
+            --label-size: clamp(0.55rem, 0.9vw, 0.75rem);
+
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+            --content-gap: clamp(0.75rem, 2vw, 2rem);
+            --element-gap: clamp(0.25rem, 1vw, 1rem);
+
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.6s;
+        }
+
+        /* ===========================================
+           BASE STYLES
+           =========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           =========================================== */
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-primary);
+            font-family: var(--font-body);
+            color: var(--text-primary);
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--bg-gradient);
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+        }
+
+        /* Cards / containers */
+        .card, .container, .content-box {
+            max-width: min(90vw, 1000px);
+            max-height: min(80vh, 700px);
+        }
+
+        /* Lists */
+        .feature-list, .bullet-list { gap: clamp(0.4rem, 1vh, 1rem); }
+        .feature-list li, .bullet-list li {
+            font-size: var(--body-size);
+            line-height: 1.4;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        /* Images */
+        img, .image-container {
+            max-width: 100%;
+            max-height: min(50vh, 400px);
+            object-fit: contain;
+        }
+
+        /* ===========================================
+           RESPONSIVE BREAKPOINTS
+           =========================================== */
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 3vw, 2rem);
+                --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+                --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+                --h2-size: clamp(1rem, 3vw, 1.75rem);
+            }
+        }
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+                --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+                --title-size: clamp(1.1rem, 4vw, 2rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+            .nav-dots, .keyboard-hint, .decorative { display: none; }
+        }
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.4rem, 2vw, 1rem);
+                --title-size: clamp(1rem, 3.5vw, 1.5rem);
+                --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+                --body-size: clamp(0.65rem, 1vw, 0.85rem);
+            }
+        }
+        @media (max-width: 600px) {
+            :root { --title-size: clamp(1.25rem, 7vw, 2.5rem); }
+            .grid { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+
+        /* ===========================================
+           GRID OVERLAY (SUBTLE BACKGROUND TEXTURE)
+           =========================================== */
+        .slide::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .slide > * { position: relative; z-index: 1; }
+
+        /* ===========================================
+           SLIDE NUMBERS & NAVIGATION
+           =========================================== */
+        .slide-number {
+            position: absolute;
+            top: var(--slide-padding);
+            left: var(--slide-padding);
+            font-family: var(--font-display);
+            font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+            color: rgba(255,255,255,0.15);
+            letter-spacing: 0.05em;
+            z-index: 2;
+        }
+
+        .slide-label {
+            position: absolute;
+            top: var(--slide-padding);
+            right: var(--slide-padding);
+            font-size: var(--label-size);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        /* ===========================================
+           BOLD SIGNAL CARD COMPONENT
+           =========================================== */
+        .signal-card {
+            border-radius: clamp(12px, 2vw, 24px);
+            padding: clamp(1.5rem, 4vw, 3.5rem);
+            color: var(--text-on-card);
+            max-width: min(85vw, 750px);
+        }
+        .signal-card.orange { background: var(--card-bg); }
+        .signal-card.blue { background: var(--card-bg-alt); color: #fff; }
+        .signal-card.teal { background: var(--card-bg-teal); }
+        .signal-card.amber { background: var(--card-bg-amber); }
+        .signal-card.purple { background: var(--card-bg-purple); color: #fff; }
+        .signal-card.dark {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-primary);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .signal-card h2 {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            line-height: 1;
+            margin-bottom: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        .signal-card p {
+            font-size: var(--body-size);
+            line-height: 1.5;
+            opacity: 0.8;
+        }
+
+        /* ===========================================
+           ACCENT BARS
+           =========================================== */
+        .accent-bar {
+            position: absolute;
+            bottom: var(--slide-padding);
+            left: var(--slide-padding);
+            width: clamp(40px, 8vw, 80px);
+            height: 3px;
+            background: var(--card-bg);
+            z-index: 2;
+        }
+        .accent-bar.blue { background: var(--card-bg-alt); }
+        .accent-bar.teal { background: var(--card-bg-teal); }
+        .accent-bar.amber { background: var(--card-bg-amber); }
+        .accent-bar.purple { background: var(--card-bg-purple); }
+
+        /* ===========================================
+           REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-scale {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Stagger children */
+        .slide.visible .reveal:nth-child(1),
+        .slide.visible .reveal-scale:nth-child(1) { transition-delay: 0.1s; }
+        .slide.visible .reveal:nth-child(2),
+        .slide.visible .reveal-scale:nth-child(2) { transition-delay: 0.2s; }
+        .slide.visible .reveal:nth-child(3),
+        .slide.visible .reveal-scale:nth-child(3) { transition-delay: 0.3s; }
+        .slide.visible .reveal:nth-child(4),
+        .slide.visible .reveal-scale:nth-child(4) { transition-delay: 0.4s; }
+        .slide.visible .reveal:nth-child(5),
+        .slide.visible .reveal-scale:nth-child(5) { transition-delay: 0.5s; }
+        .slide.visible .reveal:nth-child(6),
+        .slide.visible .reveal-scale:nth-child(6) { transition-delay: 0.6s; }
+
+        /* ===========================================
+           TITLE SLIDE
+           =========================================== */
+        .title-slide .slide-content {
+            align-items: center;
+            text-align: center;
+        }
+        .title-slide .signal-card {
+            max-width: min(88vw, 780px);
+        }
+        .title-slide h1 {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            line-height: 0.95;
+            margin-bottom: clamp(0.5rem, 1.5vw, 1rem);
+        }
+        .title-slide .subtitle {
+            font-size: clamp(0.8rem, 1.6vw, 1.15rem);
+            opacity: 0.7;
+            font-weight: 500;
+        }
+        .title-slide .tagline {
+            margin-top: clamp(0.75rem, 2vw, 1.5rem);
+            font-size: var(--label-size);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 600;
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           CONTENT LAYOUTS
+           =========================================== */
+        /* Two-column layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(1rem, 3vw, 2.5rem);
+            align-items: start;
+            max-width: min(92vw, 1100px);
+        }
+        @media (max-width: 768px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+
+        /* Section header */
+        .section-header {
+            margin-bottom: clamp(0.75rem, 2vw, 1.5rem);
+        }
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            line-height: 1.05;
+        }
+        .section-header .overline {
+            font-size: var(--label-size);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--card-bg);
+            font-weight: 600;
+            margin-bottom: clamp(0.25rem, 0.5vw, 0.5rem);
+        }
+
+        /* Bullet items */
+        .bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.8vh, 0.7rem);
+        }
+        .bullets li {
+            font-size: var(--body-size);
+            line-height: 1.45;
+            color: rgba(255,255,255,0.75);
+            padding-left: clamp(0.75rem, 1.5vw, 1.25rem);
+            position: relative;
+        }
+        .bullets li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: clamp(0.4rem, 0.7vw, 0.55rem);
+            width: clamp(4px, 0.5vw, 6px);
+            height: clamp(4px, 0.5vw, 6px);
+            border-radius: 50%;
+            background: var(--card-bg);
+        }
+        .bullets.blue li::before { background: var(--card-bg-alt); }
+        .bullets.teal li::before { background: var(--card-bg-teal); }
+        .bullets.amber li::before { background: var(--card-bg-amber); }
+        .bullets.purple li::before { background: var(--card-bg-purple); }
+
+        /* Highlight text */
+        .highlight { color: var(--card-bg); font-weight: 600; }
+        .highlight-blue { color: var(--card-bg-alt); font-weight: 600; }
+        .highlight-teal { color: var(--card-bg-teal); font-weight: 600; }
+        .highlight-amber { color: var(--card-bg-amber); font-weight: 600; }
+        .highlight-purple { color: var(--card-bg-purple); font-weight: 600; }
+
+        /* Mini cards grid */
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            gap: clamp(0.5rem, 1.2vw, 1rem);
+            max-width: min(92vw, 1100px);
+        }
+        .mini-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: clamp(8px, 1.2vw, 14px);
+            padding: clamp(0.75rem, 1.8vw, 1.5rem);
+        }
+        .mini-card h3 {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            margin-bottom: clamp(0.2rem, 0.5vw, 0.4rem);
+        }
+        .mini-card p {
+            font-size: var(--small-size);
+            color: rgba(255,255,255,0.55);
+            line-height: 1.4;
+        }
+        .mini-card .tag {
+            display: inline-block;
+            font-size: clamp(0.5rem, 0.7vw, 0.65rem);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: clamp(2px, 0.3vw, 4px) clamp(6px, 0.8vw, 10px);
+            border-radius: 100px;
+            font-weight: 600;
+            margin-bottom: clamp(0.3rem, 0.6vw, 0.5rem);
+        }
+        .tag.viz { background: rgba(255,87,34,0.2); color: var(--card-bg); }
+        .tag.perc { background: rgba(41,121,255,0.2); color: var(--card-bg-alt); }
+        .tag.rel { background: rgba(0,191,165,0.2); color: var(--card-bg-teal); }
+        .tag.map { background: rgba(255,179,0,0.2); color: var(--card-bg-amber); }
+        .tag.comp { background: rgba(124,77,255,0.2); color: var(--card-bg-purple); }
+
+        /* Code block */
+        .code-block {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: clamp(6px, 1vw, 10px);
+            padding: clamp(0.75rem, 2vw, 1.5rem);
+            font-family: 'Courier New', monospace;
+            font-size: var(--small-size);
+            line-height: 1.6;
+            color: rgba(255,255,255,0.7);
+            max-width: min(90vw, 700px);
+            overflow: hidden;
+        }
+        .code-block .kw { color: var(--card-bg-alt); }
+        .code-block .fn { color: var(--card-bg-teal); }
+        .code-block .str { color: var(--card-bg-amber); }
+        .code-block .cmt { color: rgba(255,255,255,0.3); font-style: italic; }
+
+        /* Flow diagram */
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.3rem, 0.8vw, 0.6rem);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .flow-step {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: clamp(6px, 1vw, 10px);
+            padding: clamp(0.4rem, 1vw, 0.8rem) clamp(0.6rem, 1.2vw, 1rem);
+            font-size: var(--small-size);
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .flow-step.active {
+            background: var(--card-bg);
+            color: var(--text-on-card);
+            border-color: var(--card-bg);
+        }
+        .flow-arrow {
+            font-size: var(--body-size);
+            color: rgba(255,255,255,0.25);
+        }
+
+        /* Diagram: Architecture layers */
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.6vw, 0.5rem);
+            max-width: min(85vw, 600px);
+        }
+        .arch-layer {
+            border-radius: clamp(6px, 1vw, 10px);
+            padding: clamp(0.5rem, 1.2vw, 1rem) clamp(1rem, 2vw, 1.5rem);
+            font-size: var(--small-size);
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.3rem, 0.5vw, 0.5rem);
+        }
+        .arch-layer.l1 { background: rgba(255,87,34,0.15); border: 1px solid rgba(255,87,34,0.3); color: var(--card-bg); }
+        .arch-layer.l2 { background: rgba(41,121,255,0.15); border: 1px solid rgba(41,121,255,0.3); color: var(--card-bg-alt); }
+        .arch-layer.l3 { background: rgba(0,191,165,0.15); border: 1px solid rgba(0,191,165,0.3); color: var(--card-bg-teal); }
+        .arch-layer.l4 { background: rgba(255,179,0,0.15); border: 1px solid rgba(255,179,0,0.3); color: var(--card-bg-amber); }
+        .arch-layer-arrow {
+            text-align: center;
+            color: rgba(255,255,255,0.2);
+            font-size: var(--small-size);
+        }
+
+        /* Stat callouts */
+        .stats {
+            display: flex;
+            gap: clamp(1rem, 3vw, 2.5rem);
+            flex-wrap: wrap;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat .number {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            line-height: 1;
+        }
+        .stat .label {
+            font-size: var(--label-size);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-top: clamp(0.15rem, 0.3vw, 0.3rem);
+        }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: var(--card-bg);
+            z-index: 9999;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* ===========================================
+           NAVIGATION DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: clamp(0.75rem, 1.5vw, 1.25rem);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(6px, 0.8vh, 10px);
+            z-index: 9998;
+        }
+        .nav-dot {
+            width: clamp(6px, 0.6vw, 8px);
+            height: clamp(6px, 0.6vw, 8px);
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+        .nav-dot.active {
+            background: var(--card-bg);
+            transform: scale(1.4);
+        }
+
+        /* ===========================================
+           INLINE EDITING
+           =========================================== */
+        .edit-hotzone {
+            position: fixed; top: 0; left: 0;
+            width: 80px; height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed;
+            top: clamp(0.5rem, 1.5vw, 1rem);
+            left: clamp(3.5rem, 5vw, 4.5rem);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, background 0.2s ease;
+            z-index: 10001;
+            font-family: var(--font-body);
+        }
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .edit-toggle.active {
+            background: var(--card-bg);
+            color: var(--text-on-card);
+            border-color: var(--card-bg);
+        }
+        .edit-toggle:hover { background: rgba(255,255,255,0.2); }
+        .edit-toggle.active:hover { background: #E64A19; }
+
+        [contenteditable="true"] {
+            outline: 2px dashed rgba(255,87,34,0.5);
+            outline-offset: 4px;
+            border-radius: 4px;
+            cursor: text;
+        }
+
+        .save-indicator {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0,191,165,0.9);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: var(--font-body);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            z-index: 10002;
+        }
+        .save-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Navigation dots -->
+    <nav class="nav-dots" id="navDots"></nav>
+
+    <!-- Inline editing controls -->
+    <div class="edit-hotzone" id="editHotzone"></div>
+    <button class="edit-toggle" id="editToggle">Edit</button>
+    <div class="save-indicator" id="saveIndicator">Saved</div>
+
+
+    <!-- ===========================================
+         SLIDE 01: TITLE
+         =========================================== -->
+    <section class="slide title-slide" data-slide="0">
+        <span class="slide-number">01</span>
+        <span class="slide-label">Introduction</span>
+        <div class="slide-content">
+            <div class="signal-card orange reveal-scale">
+                <h1>SpatialGym</h1>
+                <p class="subtitle">Multi-turn 3D Spatial Reasoning Benchmark for Vision-Language Models</p>
+                <p class="tagline">Isaac Lab  /  GRPO Training  /  Cognitive Science</p>
+            </div>
+        </div>
+        <div class="accent-bar"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 02: THE PROBLEM
+         =========================================== -->
+    <section class="slide" data-slide="1">
+        <span class="slide-number">02</span>
+        <span class="slide-label">Motivation</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline">The Problem</p>
+                <h2>One Image In,<br>One Answer Out</h2>
+            </div>
+            <ul class="bullets reveal" style="transition-delay:0.2s">
+                <li>Most VLM spatial benchmarks use a <span class="highlight">single-step format</span></li>
+                <li>One image, one question, one answer — no interaction with the scene</li>
+                <li>Real spatial understanding develops through <span class="highlight">exploration</span></li>
+                <li>Static tests miss whether a model can build and update a mental model</li>
+            </ul>
+        </div>
+        <div class="accent-bar"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 03: OUR APPROACH
+         =========================================== -->
+    <section class="slide" data-slide="2">
+        <span class="slide-number">03</span>
+        <span class="slide-label">Approach</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-alt)">SpatialGym Approach</p>
+                <h2>Multi-Turn<br>Interaction</h2>
+            </div>
+            <div class="flow reveal" style="transition-delay:0.2s; margin-bottom: var(--content-gap);">
+                <div class="flow-step active">Act</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step">Observe</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step">Update Model</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step active">Act Again</div>
+            </div>
+            <ul class="bullets blue reveal" style="transition-delay:0.3s">
+                <li>VLMs interact with a <span class="highlight-blue">live 3D scene</span> over multiple turns</li>
+                <li>Actions gather information, not control a robot</li>
+                <li>Each action changes the scene; each observation updates the model's understanding</li>
+                <li>Grounded in <span class="highlight-blue">cognitive science theory</span> of spatial abilities</li>
+            </ul>
+        </div>
+        <div class="accent-bar blue"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 04: COGNITIVE FOUNDATION
+         =========================================== -->
+    <section class="slide" data-slide="3">
+        <span class="slide-number">04</span>
+        <span class="slide-label">Foundation</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-teal)">Cognitive Science</p>
+                <h2>Four Spatial Ability<br>Categories</h2>
+            </div>
+            <div class="mini-grid reveal" style="transition-delay:0.2s; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));">
+                <div class="mini-card">
+                    <span class="tag viz">Visualization</span>
+                    <h3 style="color: var(--card-bg)">Manipulate</h3>
+                    <p>Mentally transform and rotate objects in 3D space</p>
+                </div>
+                <div class="mini-card">
+                    <span class="tag perc">Perception</span>
+                    <h3 style="color: var(--card-bg-alt)">Perceive</h3>
+                    <p>Identify spatial patterns despite distracting information</p>
+                </div>
+                <div class="mini-card">
+                    <span class="tag rel">Relations</span>
+                    <h3 style="color: var(--card-bg-teal)">Relate</h3>
+                    <p>Reason about spatial relationships between objects</p>
+                </div>
+                <div class="mini-card">
+                    <span class="tag map">Cognitive Map</span>
+                    <h3 style="color: var(--card-bg-amber)">Navigate</h3>
+                    <p>Build and use internal representations of environments</p>
+                </div>
+            </div>
+            <div class="stats reveal" style="transition-delay:0.4s; margin-top: var(--content-gap);">
+                <div class="stat">
+                    <div class="number" style="color: var(--card-bg-teal)">11</div>
+                    <div class="label">Total Tasks</div>
+                </div>
+                <div class="stat">
+                    <div class="number" style="color: var(--card-bg-teal)">7</div>
+                    <div class="label">Core Tasks</div>
+                </div>
+                <div class="stat">
+                    <div class="number" style="color: var(--card-bg-teal)">4</div>
+                    <div class="label">Compositional</div>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar teal"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 05: TASK OVERVIEW
+         =========================================== -->
+    <section class="slide" data-slide="4">
+        <span class="slide-number">05</span>
+        <span class="slide-label">Tasks</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-purple)">Benchmark</p>
+                <h2>11 Tasks Across<br>Two Scales</h2>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.2s;">
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: var(--h3-size); margin-bottom: clamp(0.3rem, 0.8vw, 0.6rem); color: var(--card-bg);">Figural Scale</h3>
+                    <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: clamp(0.3rem, 0.6vw, 0.5rem);">Tabletop object manipulation</p>
+                    <ul class="bullets" style="gap: clamp(0.2rem, 0.5vh, 0.4rem);">
+                        <li><span class="highlight">Mental Rotation</span> (T1)</li>
+                        <li>Active Visual Closure (T2)</li>
+                        <li>Mental Folding (T3)</li>
+                        <li>Spatial Pattern Assembly (T4)</li>
+                        <li>Perspective Taking (T5)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="font-family: var(--font-display); font-size: var(--h3-size); margin-bottom: clamp(0.3rem, 0.8vw, 0.6rem); color: var(--card-bg-amber);">Environmental Scale</h3>
+                    <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: clamp(0.3rem, 0.6vw, 0.5rem);">Navigation &amp; scene understanding</p>
+                    <ul class="bullets amber" style="gap: clamp(0.2rem, 0.5vh, 0.4rem);">
+                        <li>Path Integration (T6)</li>
+                        <li>Dynamic Replanning (T7)</li>
+                        <li><span class="highlight-amber">Camera Relocalization</span> (C2)</li>
+                        <li>+ 3 more compositional tasks</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar purple"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 06: MENTAL ROTATION — WHAT
+         =========================================== -->
+    <section class="slide" data-slide="5">
+        <span class="slide-number">06</span>
+        <span class="slide-label">Mental Rotation</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline">Focus Task</p>
+                <h2>Mental Rotation</h2>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.2s;">
+                <div class="signal-card dark">
+                    <h3 style="font-family: var(--font-display); font-size: var(--h3-size); margin-bottom: clamp(0.3rem, 0.8vw, 0.5rem);">The Task</h3>
+                    <p style="font-size: var(--body-size); color: rgba(255,255,255,0.7); line-height: 1.5;">
+                        Given two 3D objects side by side, determine whether they are the <span class="highlight">same shape</span> (possibly rotated) or <span class="highlight">mirror images</span> — by actively rotating them.
+                    </p>
+                </div>
+                <div>
+                    <ul class="bullets" style="gap: clamp(0.25rem, 0.6vh, 0.5rem);">
+                        <li>Classic cognitive science task (Shepard & Metzler, 1971)</li>
+                        <li>Multi-turn: rotate objects to compare from different angles</li>
+                        <li>Action set: <span class="highlight">rotate(object, axis, angle)</span></li>
+                        <li>Requires building a 3D mental model across views</li>
+                        <li>Difficulty scales with rotation complexity</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 07: MENTAL ROTATION — HOW
+         =========================================== -->
+    <section class="slide" data-slide="6">
+        <span class="slide-number">07</span>
+        <span class="slide-label">Mental Rotation</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline">Interaction Flow</p>
+                <h2>How It Works</h2>
+            </div>
+            <div class="flow reveal" style="transition-delay:0.15s; margin-bottom: var(--content-gap); flex-wrap: wrap;">
+                <div class="flow-step" style="border-color: var(--card-bg); color: var(--card-bg);">See objects</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step active">Rotate A or B</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step" style="border-color: var(--card-bg); color: var(--card-bg);">New view</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step">Compare</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step active">Answer</div>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.3s;">
+                <div class="code-block">
+                    <span class="cmt"># VLM agent turn 1</span><br>
+                    <span class="kw">action:</span> <span class="str">"rotate(A, Y, 90)"</span><br><br>
+                    <span class="cmt"># VLM agent turn 2</span><br>
+                    <span class="kw">action:</span> <span class="str">"rotate(B, X, 45)"</span><br><br>
+                    <span class="cmt"># VLM agent turn 3</span><br>
+                    <span class="kw">action:</span> <span class="str">"answer(same)"</span>
+                </div>
+                <ul class="bullets">
+                    <li>K variations &times; B repeats run in parallel</li>
+                    <li>Each turn: <span class="highlight">action &rarr; physics &rarr; render &rarr; observe</span></li>
+                    <li>Max episode steps configurable</li>
+                    <li>Reward: correct answer = +1, wrong = -1</li>
+                </ul>
+            </div>
+        </div>
+        <div class="accent-bar"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 08: CAMERA RELOCALIZATION
+         =========================================== -->
+    <section class="slide" data-slide="7">
+        <span class="slide-number">08</span>
+        <span class="slide-label">Camera Relocalization</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-amber)">Focus Task</p>
+                <h2>Camera<br>Relocalization</h2>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.2s;">
+                <div class="signal-card dark">
+                    <h3 style="font-family: var(--font-display); font-size: var(--h3-size); margin-bottom: clamp(0.3rem, 0.8vw, 0.5rem);">The Task</h3>
+                    <p style="font-size: var(--body-size); color: rgba(255,255,255,0.7); line-height: 1.5;">
+                        Given a <span class="highlight-amber">target view</span> of a scene, navigate a camera through the environment to recreate that exact viewpoint — position and orientation.
+                    </p>
+                </div>
+                <div>
+                    <ul class="bullets amber" style="gap: clamp(0.25rem, 0.6vh, 0.5rem);">
+                        <li>Compositional task (Cognitive Map + Perception)</li>
+                        <li>Multi-turn: move camera incrementally toward target</li>
+                        <li>Action set: <span class="highlight-amber">translate &amp; rotate camera</span></li>
+                        <li>Requires spatial awareness of the full scene</li>
+                        <li>Evaluates viewpoint-invariant scene understanding</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar amber"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 09: ARCHITECTURE OVERVIEW
+         =========================================== -->
+    <section class="slide" data-slide="8">
+        <span class="slide-number">09</span>
+        <span class="slide-label">Architecture</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-alt)">System Design</p>
+                <h2>Three Extensions</h2>
+            </div>
+            <div class="mini-grid reveal" style="transition-delay:0.2s; grid-template-columns: repeat(3, 1fr); max-width: min(92vw, 900px);">
+                <div class="mini-card" style="border-color: rgba(41,121,255,0.3);">
+                    <span class="tag perc">Core</span>
+                    <h3 style="color: var(--card-bg-alt); font-size: var(--h3-size);">spatial_gym.core</h3>
+                    <p>Base env, VLM env, orchestrator, agents, metrics, logging</p>
+                </div>
+                <div class="mini-card" style="border-color: rgba(255,87,34,0.3);">
+                    <span class="tag viz">Figural</span>
+                    <h3 style="color: var(--card-bg); font-size: var(--h3-size);">spatial_gym.figural</h3>
+                    <p>Tabletop tasks: mental rotation, folding, visual closure, ...</p>
+                </div>
+                <div class="mini-card" style="border-color: rgba(255,179,0,0.3);">
+                    <span class="tag map">Environmental</span>
+                    <h3 style="color: var(--card-bg-amber); font-size: var(--h3-size);">spatial_gym.environmental</h3>
+                    <p>Navigation tasks: path integration, replanning, ...</p>
+                </div>
+            </div>
+            <ul class="bullets blue reveal" style="transition-delay:0.4s; margin-top: var(--content-gap);">
+                <li>One-way dependencies: figural &rarr; core, environmental &rarr; core</li>
+                <li>Extensions <span class="highlight-blue">never cross-depend</span> — install independently</li>
+                <li>Built on Isaac Lab <span class="highlight-blue">Direct workflow</span> (DirectRLEnv, not Manager-based)</li>
+            </ul>
+        </div>
+        <div class="accent-bar blue"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 10: LAYERED DESIGN
+         =========================================== -->
+    <section class="slide" data-slide="9">
+        <span class="slide-number">10</span>
+        <span class="slide-label">Architecture</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-teal)">Layered Abstraction</p>
+                <h2>Env &rarr; VLM Env &rarr;<br>Orchestrator &rarr; Agent</h2>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.2s;">
+                <div class="arch-layers">
+                    <div class="arch-layer l1">Orchestrator &mdash; observe &rarr; act &rarr; step loop</div>
+                    <div class="arch-layer-arrow">&darr; conversations</div>
+                    <div class="arch-layer l2">VLM Env &mdash; text/image &harr; tensor mapping</div>
+                    <div class="arch-layer-arrow">&darr; tensors</div>
+                    <div class="arch-layer l3">BaseSpatialEnv &mdash; DirectRLEnv (physics + render)</div>
+                    <div class="arch-layer-arrow">&darr; stateless calls</div>
+                    <div class="arch-layer l4">VLM Agent &mdash; act(conversations) &rarr; text actions</div>
+                </div>
+                <ul class="bullets teal">
+                    <li><span class="highlight-teal">Env</span> handles only tensors — no VLM logic inside</li>
+                    <li><span class="highlight-teal">VLM Env</span> bridges text &harr; tensor, builds prompts</li>
+                    <li><span class="highlight-teal">Orchestrator</span> manages multi-turn loop (~120 lines)</li>
+                    <li><span class="highlight-teal">Agent</span> is stateless: receives full conversation history</li>
+                </ul>
+            </div>
+        </div>
+        <div class="accent-bar teal"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 11: K×B PARALLELISM
+         =========================================== -->
+    <section class="slide" data-slide="10">
+        <span class="slide-number">11</span>
+        <span class="slide-label">Parallelism</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline">Performance</p>
+                <h2>K &times; B Parallel<br>Environments</h2>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.2s;">
+                <div>
+                    <div class="stats" style="margin-bottom: var(--content-gap);">
+                        <div class="stat">
+                            <div class="number" style="color: var(--card-bg)">K</div>
+                            <div class="label">Variations</div>
+                        </div>
+                        <div class="stat">
+                            <div class="number" style="color: var(--card-bg)">&times;</div>
+                            <div class="label">&nbsp;</div>
+                        </div>
+                        <div class="stat">
+                            <div class="number" style="color: var(--card-bg)">B</div>
+                            <div class="label">Repeats</div>
+                        </div>
+                        <div class="stat">
+                            <div class="number" style="color: var(--card-bg)">=</div>
+                            <div class="label">&nbsp;</div>
+                        </div>
+                        <div class="stat">
+                            <div class="number" style="color: var(--card-bg)">N</div>
+                            <div class="label">Total Envs</div>
+                        </div>
+                    </div>
+                    <ul class="bullets">
+                        <li>K scene configurations, each repeated B times</li>
+                        <li><code style="color: var(--card-bg); font-size: var(--small-size);">variation_id = env_id // B</code></li>
+                    </ul>
+                </div>
+                <div class="signal-card dark">
+                    <h3 style="font-family: var(--font-display); font-size: var(--h3-size); margin-bottom: clamp(0.3rem, 0.6vw, 0.5rem);">Example</h3>
+                    <p style="font-size: var(--body-size); color: rgba(255,255,255,0.7); line-height: 1.6;">
+                        <span class="highlight">4 variations &times; 8 repeats = 32 envs</span><br>
+                        All assets pre-declared before sim.reset().<br>
+                        Assigned in _reset_idx() via variation IDs.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 12: EVALUATION WORKFLOW
+         =========================================== -->
+    <section class="slide" data-slide="11">
+        <span class="slide-number">12</span>
+        <span class="slide-label">Workflow</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-alt)">Evaluation Pipeline</p>
+                <h2>From Init to Metrics</h2>
+            </div>
+            <div class="flow reveal" style="transition-delay:0.2s; margin-bottom: var(--content-gap);">
+                <div class="flow-step active">Init</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step">Reset</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step active">Multi-Turn Loop</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step">Metrics</div>
+                <span class="flow-arrow">&rarr;</span>
+                <div class="flow-step">Save</div>
+            </div>
+            <ul class="bullets blue reveal" style="transition-delay:0.3s;">
+                <li><span class="highlight-blue">Init:</span> AppLauncher &rarr; gym.make() &rarr; create_vlm_env() &rarr; build agent</li>
+                <li><span class="highlight-blue">Reset:</span> Collect task settings, capture initial images, build conversations</li>
+                <li><span class="highlight-blue">Loop:</span> Filter active envs &rarr; agent.act() &rarr; vlm_env.step() &rarr; update conversations</li>
+                <li><span class="highlight-blue">Metrics:</span> compute(trajectories) &rarr; success rate, avg reward, per-env details</li>
+                <li><span class="highlight-blue">Save:</span> metadata, trajectories, conversations, images to disk</li>
+            </ul>
+        </div>
+        <div class="accent-bar blue"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 13: ADDING NEW TASKS
+         =========================================== -->
+    <section class="slide" data-slide="12">
+        <span class="slide-number">13</span>
+        <span class="slide-label">Extensibility</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-teal)">Developer Experience</p>
+                <h2>3 Files Per Task</h2>
+            </div>
+            <div class="two-col reveal" style="transition-delay:0.2s;">
+                <div class="code-block" style="max-width: 100%;">
+                    <span class="cmt"># my_task/__init__.py</span><br>
+                    <span class="fn">gym.register</span>(<br>
+                    &nbsp;&nbsp;id=<span class="str">"SpatialGym-MyTask-v0"</span>,<br>
+                    &nbsp;&nbsp;entry_point=<span class="str">"...:MyTaskEnv"</span>,<br>
+                    )<br><br>
+                    <span class="cmt"># my_task_env_cfg.py</span><br>
+                    <span class="kw">class</span> <span class="fn">MyTaskSceneCfg</span><br>
+                    <span class="kw">class</span> <span class="fn">MyTaskEnvCfg</span><br>
+                    <span class="kw">class</span> <span class="fn">MyTaskVLMEnvCfg</span><br><br>
+                    <span class="cmt"># my_task_env.py</span><br>
+                    <span class="kw">class</span> <span class="fn">MyTaskEnv</span><br>
+                    <span class="kw">class</span> <span class="fn">MyTaskVLMEnv</span>
+                </div>
+                <ul class="bullets teal">
+                    <li><span class="highlight-teal">Zero core modifications</span> needed</li>
+                    <li>Entry scripts work via <code style="color: var(--card-bg-teal); font-size: var(--small-size);">create_vlm_env()</code> factory</li>
+                    <li>Hydra-style CLI overrides out of the box</li>
+                    <li>All configs are independent dataclasses</li>
+                    <li>Just add import to extension's __init__.py</li>
+                </ul>
+            </div>
+        </div>
+        <div class="accent-bar teal"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 14: KEY DESIGN DECISIONS
+         =========================================== -->
+    <section class="slide" data-slide="13">
+        <span class="slide-number">14</span>
+        <span class="slide-label">Design</span>
+        <div class="slide-content">
+            <div class="section-header reveal">
+                <p class="overline" style="color: var(--card-bg-purple)">Philosophy</p>
+                <h2>Design Decisions</h2>
+            </div>
+            <div class="mini-grid reveal" style="transition-delay:0.2s; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));">
+                <div class="mini-card">
+                    <h3 style="color: var(--card-bg); font-size: var(--h3-size);">Direct Workflow</h3>
+                    <p>All envs use DirectRLEnv, not Manager-based. Full control over physics step.</p>
+                </div>
+                <div class="mini-card">
+                    <h3 style="color: var(--card-bg-alt); font-size: var(--h3-size);">Dataclass Config</h3>
+                    <p>@configclass for envs, @dataclass for agents. Type-safe, IDE-friendly, CLI-compatible.</p>
+                </div>
+                <div class="mini-card">
+                    <h3 style="color: var(--card-bg-teal); font-size: var(--h3-size);">VLM Separation</h3>
+                    <p>Env = tensors only. Text/image mapping lives entirely in the VLM env layer.</p>
+                </div>
+                <div class="mini-card">
+                    <h3 style="color: var(--card-bg-amber); font-size: var(--h3-size);">Hydra CLI</h3>
+                    <p>env.xxx=val, agent.xxx=val. Config resolution after AppLauncher init.</p>
+                </div>
+                <div class="mini-card">
+                    <h3 style="color: var(--card-bg-purple); font-size: var(--h3-size);">Stateless Agents</h3>
+                    <p>Agents receive full conversation history each turn. No hidden state.</p>
+                </div>
+                <div class="mini-card">
+                    <h3 style="color: var(--card-bg); font-size: var(--h3-size);">Config Isolation</h3>
+                    <p>EnvCfg, VLMEnvCfg, AgentCfg, OrchestratorCfg never nest inside each other.</p>
+                </div>
+            </div>
+        </div>
+        <div class="accent-bar purple"></div>
+    </section>
+
+
+    <!-- ===========================================
+         SLIDE 15: CLOSING
+         =========================================== -->
+    <section class="slide title-slide" data-slide="14">
+        <span class="slide-number">15</span>
+        <span class="slide-label">Summary</span>
+        <div class="slide-content">
+            <div class="signal-card orange reveal-scale">
+                <h1 style="font-size: var(--h2-size); margin-bottom: clamp(0.5rem, 1.5vw, 1rem);">What's Next</h1>
+                <ul style="list-style: none; font-size: var(--body-size); line-height: 1.8; opacity: 0.8; text-align: left; max-width: 500px; margin: 0 auto;">
+                    <li>&#9654; GRPO training integration</li>
+                    <li>&#9654; Camera relocalization implementation</li>
+                    <li>&#9654; Remaining 9 tasks</li>
+                    <li>&#9654; Multi-model evaluation at scale</li>
+                </ul>
+                <p class="tagline" style="margin-top: clamp(1rem, 2.5vw, 2rem);">SpatialGym &mdash; How well does your VLM think in 3D?</p>
+            </div>
+        </div>
+        <div class="accent-bar"></div>
+    </section>
+
+
+    <!-- ===========================================
+       JAVASCRIPT: SLIDE CONTROLLER + EDITING
+       =========================================== -->
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.isScrolling = false;
+
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupProgressBar();
+                this.setupNavDots();
+            }
+
+            /* Intersection Observer: add .visible class for animations */
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            if (idx !== -1) {
+                                this.currentSlide = idx;
+                                this.updateNavDots();
+                                this.updateProgressBar();
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            /* Keyboard: arrows, space, page up/down */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable') === 'true') return;
+
+                    switch(e.key) {
+                        case 'ArrowDown':
+                        case 'ArrowRight':
+                        case ' ':
+                        case 'PageDown':
+                            e.preventDefault();
+                            this.goToSlide(this.currentSlide + 1);
+                            break;
+                        case 'ArrowUp':
+                        case 'ArrowLeft':
+                        case 'PageUp':
+                            e.preventDefault();
+                            this.goToSlide(this.currentSlide - 1);
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            this.goToSlide(0);
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            this.goToSlide(this.slides.length - 1);
+                            break;
+                    }
+                });
+            }
+
+            /* Touch/swipe navigation */
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+                document.addEventListener('touchend', (e) => {
+                    const diff = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diff) > 50) {
+                        this.goToSlide(this.currentSlide + (diff > 0 ? 1 : -1));
+                    }
+                }, { passive: true });
+            }
+
+            /* Progress bar */
+            setupProgressBar() {
+                this.progressBar = document.getElementById('progressBar');
+                this.updateProgressBar();
+            }
+
+            updateProgressBar() {
+                if (!this.progressBar) return;
+                const pct = ((this.currentSlide + 1) / this.slides.length) * 100;
+                this.progressBar.style.width = pct + '%';
+            }
+
+            /* Navigation dots */
+            setupNavDots() {
+                const nav = document.getElementById('navDots');
+                if (!nav) return;
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+                    dot.addEventListener('click', () => this.goToSlide(i));
+                    nav.appendChild(dot);
+                });
+            }
+
+            updateNavDots() {
+                const dots = document.querySelectorAll('.nav-dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+            }
+
+            /* Navigate to slide */
+            goToSlide(index) {
+                if (index < 0 || index >= this.slides.length || this.isScrolling) return;
+                this.isScrolling = true;
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                this.currentSlide = index;
+                this.updateNavDots();
+                this.updateProgressBar();
+                setTimeout(() => { this.isScrolling = false; }, 600);
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR (opt-in feature)
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.editableSelectors = 'h1, h2, h3, p, li, span:not(.slide-number):not(.slide-label):not(.nav-dot):not(.flow-arrow)';
+                this.storageKey = 'spatialgym-presentation-edits';
+                this.loadEdits();
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                const toggle = document.getElementById('editToggle');
+                toggle.classList.toggle('active', this.isActive);
+                toggle.textContent = this.isActive ? 'Editing' : 'Edit';
+
+                document.querySelectorAll(this.editableSelectors).forEach(el => {
+                    if (el.closest('.nav-dots') || el.closest('.edit-toggle')) return;
+                    el.contentEditable = this.isActive ? 'true' : 'false';
+                    if (!this.isActive) el.removeAttribute('contenteditable');
+                });
+
+                if (this.isActive) {
+                    document.addEventListener('input', this._onInput);
+                } else {
+                    document.removeEventListener('input', this._onInput);
+                    this.saveEdits();
+                }
+            }
+
+            _onInput = () => {
+                clearTimeout(this._saveTimer);
+                this._saveTimer = setTimeout(() => this.saveEdits(), 800);
+            }
+
+            saveEdits() {
+                const edits = {};
+                document.querySelectorAll('[data-slide]').forEach(slide => {
+                    const slideIdx = slide.dataset.slide;
+                    const elements = slide.querySelectorAll(this.editableSelectors);
+                    elements.forEach((el, i) => {
+                        const key = `${slideIdx}-${i}`;
+                        edits[key] = el.innerHTML;
+                    });
+                });
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(edits));
+                    this.showSaveIndicator();
+                } catch(e) { /* storage full or unavailable */ }
+            }
+
+            loadEdits() {
+                try {
+                    const edits = JSON.parse(localStorage.getItem(this.storageKey));
+                    if (!edits) return;
+                    document.querySelectorAll('[data-slide]').forEach(slide => {
+                        const slideIdx = slide.dataset.slide;
+                        const elements = slide.querySelectorAll(this.editableSelectors);
+                        elements.forEach((el, i) => {
+                            const key = `${slideIdx}-${i}`;
+                            if (edits[key] !== undefined) el.innerHTML = edits[key];
+                        });
+                    });
+                } catch(e) { /* parse error or unavailable */ }
+            }
+
+            showSaveIndicator() {
+                const indicator = document.getElementById('saveIndicator');
+                indicator.classList.add('show');
+                setTimeout(() => indicator.classList.remove('show'), 1500);
+            }
+        }
+
+        /* ===========================================
+           INITIALIZATION
+           =========================================== */
+        const presentation = new SlidePresentation();
+        const editor = new InlineEditor();
+
+        /* Edit toggle: hotzone hover with 400ms grace period */
+        const hotzone = document.getElementById('editHotzone');
+        const editToggle = document.getElementById('editToggle');
+        let hideTimeout = null;
+
+        hotzone.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+            editToggle.classList.add('show');
+        });
+        hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!editor.isActive) editToggle.classList.remove('show');
+            }, 400);
+        });
+        editToggle.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+        });
+        editToggle.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!editor.isActive) editToggle.classList.remove('show');
+            }, 400);
+        });
+
+        /* Click handlers */
+        editToggle.addEventListener('click', () => editor.toggleEditMode());
+        hotzone.addEventListener('click', () => editor.toggleEditMode());
+
+        /* Keyboard shortcut: E key (skip when editing text) */
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+                editor.toggleEditMode();
+            }
+        });
+    </script>
+</body>
+</html>
