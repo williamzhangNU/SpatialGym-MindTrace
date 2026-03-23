@@ -173,7 +173,43 @@ cmd_extras() {
 }
 
 ############################################################
-# 6. Verify
+# 6. Assets (download + extract + generate manifests)
+############################################################
+cmd_assets() {
+  ensure_user "assets" || return 0
+  _activate_env
+
+  local repo_root
+  repo_root="$(cd "$(dirname "$0")" && pwd)"
+  local asset_dir="${repo_root}/SpatialGym_IsaacLab/assets/data/figural"
+
+  mkdir -p "${asset_dir}"
+  cd "${asset_dir}"
+
+  log_info "Downloading figural assets from HuggingFace"
+  huggingface-cli download spatialgym/assets --repo-type dataset --local-dir .
+  [[ -d assets ]] && mv assets/* . && rmdir assets
+
+  for archive in random_shapes_usd.tar.gz select_objects.tar.gz; do
+    if [[ -f "${archive}" ]]; then
+      log_info "Extracting ${archive}"
+      tar xzf "${archive}"
+    fi
+  done
+
+  log_info "Generating manifests"
+  local gen_script="${repo_root}/SpatialGym_IsaacLab/assets/utils/generate_manifest.py"
+  local dirs=()
+  for d in "${asset_dir}"/*/; do
+    [[ -d "$d" ]] && dirs+=("$d")
+  done
+  python "${gen_script}" "${dirs[@]}" --output "${asset_dir}/manifest.json"
+
+  log_ok "Assets ready at ${asset_dir}"
+}
+
+############################################################
+# 7. Verify
 ############################################################
 cmd_verify() {
   ensure_user "verify" || return 0
@@ -195,6 +231,7 @@ Commands:
   isaacsim-pip   Conda env + Isaac Sim pip
   isaaclab       Install Isaac Lab
   extras         Install objaverse & huggingface_hub
+  assets         Download & prepare figural assets
   verify         Verify imports
   all            Full setup
 EOF
@@ -206,6 +243,7 @@ case "${1:-all}" in
   isaacsim-pip)  cmd_isaacsim_pip ;;
   isaaclab)      cmd_isaaclab ;;
   extras)        cmd_extras ;;
+  assets)        cmd_assets ;;
   verify)        cmd_verify ;;
   all)
     cmd_install_conda
@@ -213,6 +251,7 @@ case "${1:-all}" in
     cmd_isaacsim_pip
     cmd_isaaclab
     cmd_extras
+    cmd_assets
     cmd_verify
     log_ok "All steps completed!" ;;
   -h|--help|help) usage ;;

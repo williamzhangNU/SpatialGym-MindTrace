@@ -39,13 +39,6 @@ _OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
 )
 
 
-@dataclass
-class MentalRotationAssetCfg:
-    """Asset selection config. Empty manifest = use default shapes."""
-
-    manifest: str = ""
-
-
 @configclass
 class MentalRotationSceneCfg(BaseSpatialSceneCfg):
     """Mental Rotation scene — mid-gray studio per env with soft 3-point lighting.
@@ -150,8 +143,6 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     scene: MentalRotationSceneCfg = MentalRotationSceneCfg(
         num_envs=1, env_spacing=6.0, replicate_physics=False,
     )
-
-    assets: MentalRotationAssetCfg = MentalRotationAssetCfg()
 
     # Task settings
     rotation_step_deg: float = 30.0

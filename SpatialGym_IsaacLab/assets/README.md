@@ -16,21 +16,6 @@ assets/
 └── utils/                   ← manifest generators, etc.
 ```
 
-## Assets Directory Setup
-
-The data directory is resolved in this order:
-
-1. **Environment variable** `SPATIAL_GYM_ASSETS_DIR` (absolute or relative to CWD).
-2. **Auto-detect**: `SpatialGym_IsaacLab/assets/data/` based on `core/assets.py` location.
-
-```bash
-# Absolute (recommended)
-export SPATIAL_GYM_ASSETS_DIR=/data/spatial_gym_assets
-
-# Relative (resolved against CWD)
-export SPATIAL_GYM_ASSETS_DIR=./my_assets
-```
-
 ## Manifest Format
 
 Each task's assets are described by a `manifest.json` co-located with the USD files under `data/<scale>/<task>/manifest.json`.
@@ -58,14 +43,13 @@ Other group keys are free-form per task.
 
 ### Path resolution
 
-`usd` values are **relative to the manifest file's parent directory**. After `load_manifest()`, all `AssetEntry.usd` fields are absolute paths.
+`usd` values are **relative to the manifest file's parent directory**. `load_manifest()` resolves them to absolute paths.
 
 ```
-get_default_assets_dir()                             -> /data/assets/data       (absolute)
-  + manifest_path="figural/objaverse_test/manifest.json"
-  -> /data/assets/data/figural/objaverse_test/manifest.json             (absolute)
+load_manifest("assets/data/figural/objaverse_test/manifest.json")
+  manifest dir -> /repo/assets/data/figural/objaverse_test/
     + entry.usd="block_01.usd"
-    -> /data/assets/data/figural/objaverse_test/block_01.usd            (absolute)
+    -> /repo/assets/data/figural/objaverse_test/block_01.usd  (absolute)
 ```
 
 ### Fields
@@ -77,5 +61,16 @@ get_default_assets_dir()                             -> /data/assets/data       
 ## Adding New Assets
 
 1. Place USD files under `assets/data/<scale>/<task>/`.
-2. Add or update `manifest.json` in the same directory — one JSON line per asset, zero Python changes.
-3. Use scripts in `assets/utils/` to generate manifests from file listings.
+2. Generate or update `manifest.json`:
+   ```bash
+   # Co-located manifest (default: writes manifest.json in the first dir)
+   python assets/utils/generate_manifest.py assets/data/figural/random_shapes_usd
+
+   # Custom output location
+   python assets/utils/generate_manifest.py assets/data/figural/random_shapes_usd \
+       --output assets/data/figural/manifest.json
+
+   # Multiple source directories merged into one manifest
+   python assets/utils/generate_manifest.py dir1 dir2 --output out/manifest.json
+   ```
+3. Pass the manifest path to the env: `env.manifest=assets/data/figural/manifest.json`.

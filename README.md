@@ -118,6 +118,14 @@ bash setup_isaac.sh          # Miniconda, conda env, PyTorch, Isaac Sim & Lab
 sudo bash setup_display.sh   # GPU-accelerated X display + AnyDesk (for remote)
 ```
 
+### Download Assets
+
+Downloads figural USD assets from HuggingFace, extracts archives, and generates manifest files:
+
+```bash
+bash setup_isaac.sh assets
+```
+
 ### Install Extensions
 
 Requires Isaac Lab (Isaac Sim 5.0.0+). Install all three extensions in editable mode:
@@ -139,29 +147,22 @@ All commands below run from `SpatialGym_IsaacLab/`.
 # List registered environments
 python scripts/list_envs.py
 
-# Evaluate with random agent
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless
+# Evaluate (set OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_API_KEY for API agents)
+python scripts/evaluate.py \
+    --task SpatialGym-MentalRotation-v0 \
+    --agent api \                                     # random | api
+    --headless \                                      # omit for GUI display
+    --save_trajectories \                             # enable trajectory logging
+    --log_dir logs/ \                                 # output directory
+    --log_image_envs 2 \                              # save images for first N envs
+    agent.model=gpt-4o \                              # claude-sonnet-4-6 | gemini-3.1-pro-preview
+    env.num_variations=4 \                            # K in K×B parallelism (4×8 = 32 envs)
+    env.num_repeats=8 \                               # B repeats per variation
+    env.manifest=assets/data/figural/manifest.json    # path relative to CWD or absolute
 
-# Evaluate with API agent (set OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_API_KEY)
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api agent.model=gpt-4o
-#   alternatives: agent.model=claude-sonnet-4-6, gemini-3.1-pro-preview
-
-# K×B parallelism: 4 scene variations × 8 repeats = 32 envs
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --headless \
-    env.num_variations=4 env.num_repeats=8
-
-# Logging: save conversations, trajectories, images to disk
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent api agent.model=gpt-4o \
-    --save_trajectories --log_dir logs/ --log_image_envs 2  # save images for first 2 envs only
-
-# Override assets directory (auto-detected by default, or set SPATIAL_GYM_ASSETS_DIR env var)
-python scripts/evaluate.py --task SpatialGym-MentalRotation-v0 --agent random --headless \
-    env.assets_dir=/data/spatial_gym_assets
-
-# Override env/agent config via Hydra-style CLI
-#   env.xxx=val  → overrides EnvCfg fields (e.g. env.difficulty=3, env.max_episode_steps=30)
-#   agent.xxx=val → overrides AgentCfg fields (e.g. agent.temperature=0.5)
-
+# All env/agent config overridable via Hydra-style CLI:
+#   env.xxx=val  → EnvCfg fields (e.g. env.difficulty=3, env.max_episode_steps=30)
+#   agent.xxx=val → AgentCfg fields (e.g. agent.temperature=0.5)
 ```
 
 ### Offline Analysis

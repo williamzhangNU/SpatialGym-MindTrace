@@ -6,7 +6,6 @@ import math
 import random
 import re
 from collections.abc import Sequence
-from pathlib import Path
 
 import isaaclab.sim as sim_utils
 import torch
@@ -56,9 +55,8 @@ class MentalRotationEnv(BaseSpatialEnv):
 
     def __init__(self, cfg: MentalRotationEnvCfg, render_mode: str | None = None, **kwargs) -> None:
         # -- Asset setup (before super().__init__) --
-        if cfg.assets.manifest:
-            assets_dir = Path(cfg.assets_dir) if cfg.assets_dir else None
-            manifest = load_manifest(cfg.assets.manifest, assets_dir=assets_dir)
+        if cfg.manifest:
+            manifest = load_manifest(cfg.manifest)
             all_objects = manifest["objects"]
 
             rng = random.Random(derive_seed(cfg.seed, "asset"))
