@@ -72,6 +72,7 @@ class MentalRotationEnv(BaseSpatialEnv):
                 usd_path=usd_paths,
                 random_choice=False,
                 rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+                mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             )
 
         # Sync camera resolution before scene construction

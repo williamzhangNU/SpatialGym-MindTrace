@@ -9,6 +9,7 @@ from time import sleep
 from typing import TYPE_CHECKING
 
 import numpy as np
+from tqdm import tqdm
 
 from .agents.vlm_agent import Conversation, Message, MessageContent
 from .metrics import TurnRecord
@@ -84,7 +85,7 @@ class MultiTurnOrchestrator:
         trajectories: list[list[dict]] = [[] for _ in range(num_envs)]
 
         # 2. Multi-turn loop
-        for turn in range(self.cfg.max_turns):
+        for turn in tqdm(range(self.cfg.max_turns), desc="Turns", unit="turn"):
             sleep(0.1)  # avoid busy-looping if agent is fast or env is slow
             if not any(active):
                 break
@@ -131,8 +132,11 @@ class MultiTurnOrchestrator:
         # 3. Aggregate
         finished_at = datetime.now()
         wall_time_s = _time.monotonic() - wall_start
+        num_turns = max(len(t) for t in trajectories) if trajectories else 0
         run_metrics = self._metrics.compute(trajectories, task_settings, episode_info)
         results: dict = {"trajectories": trajectories, **run_metrics.scalars}
+
+        print(f"[INFO] Orchestrator finished: {num_turns} turns, {num_envs} envs, {wall_time_s:.2f}s total")
 
         # 4. Save trajectories
         if self.cfg.save_trajectories:
