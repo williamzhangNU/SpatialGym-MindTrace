@@ -1,0 +1,62 @@
+{
+  "scenesmith_root": "/home/user/jingwen/Data/test_subset/scenesmith",
+  "welded_dmd": false,
+  "scenes": [
+    {
+      "subset": "house",
+      "scene_id": "scene_047",
+      "scene_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047",
+      "dmd_file": "house.dmd.yaml",
+      "manipuland_instances": 26,
+      "distinct_sdf_uris": 24,
+      "distinct_asset_folders": 24,
+      "distinct_semantic_asset_names": 24,
+      "disk_manipuland_sdf_files": 24,
+      "dmd_disk_path_match": true,
+      "missing_sdf_on_disk": 0,
+      "next_directive_welds_model": 0
+    },
+    {
+      "subset": "house",
+      "scene_id": "scene_099",
+      "scene_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_099",
+      "dmd_file": "house.dmd.yaml",
+      "manipuland_instances": 80,
+      "distinct_sdf_uris": 46,
+      "distinct_asset_folders": 46,
+      "distinct_semantic_asset_names": 43,
+      "disk_manipuland_sdf_files": 46,
+      "dmd_disk_path_match": true,
+      "missing_sdf_on_disk": 0,
+      "next_directive_welds_model": 0
+    },
+    {
+      "subset": "room",
+      "scene_id": "scene_081",
+      "scene_path": "/home/user/jingwen/Data/test_subset/scenesmith/room/scene_081",
+      "dmd_file": "house.dmd.yaml",
+      "manipuland_instances": 49,
+      "distinct_sdf_uris": 23,
+      "distinct_asset_folders": 23,
+      "distinct_semantic_asset_names": 23,
+      "disk_manipuland_sdf_files": 23,
+      "dmd_disk_path_match": true,
+      "missing_sdf_on_disk": 0,
+      "next_directive_welds_model": 0
+    },
+    {
+      "subset": "room",
+      "scene_id": "scene_120",
+      "scene_path": "/home/user/jingwen/Data/test_subset/scenesmith/room/scene_120",
+      "dmd_file": "house.dmd.yaml",
+      "manipuland_instances": 35,
+      "distinct_sdf_uris": 13,
+      "distinct_asset_folders": 13,
+      "distinct_semantic_asset_names": 13,
+      "disk_manipuland_sdf_files": 13,
+      "dmd_disk_path_match": true,
+      "missing_sdf_on_disk": 0,
+      "next_directive_welds_model": 0
+    }
+  ]
+}

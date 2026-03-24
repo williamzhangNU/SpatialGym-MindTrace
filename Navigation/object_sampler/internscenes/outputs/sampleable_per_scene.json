@@ -1,0 +1,2495 @@
+{
+  "rules_path": "/home/user/jingwen/SpatialGym/Navigation/object_sampler/internscenes/category_sampling_rules.json",
+  "inventory_path": "/home/user/jingwen/SpatialGym/Navigation/object_sampler/internscenes/outputs/category_inventory.json",
+  "n_scenes": 120,
+  "per_scene": {
+    "bedroom/10028": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 3,
+        "desk": 1,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "bedroom/10034": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 7,
+        "cabinet": 1,
+        "shelf": 4,
+        "vase": 3
+      }
+    },
+    "bedroom/10038": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 13,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 2,
+        "shelf": 3
+      }
+    },
+    "bedroom/10043": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 3,
+        "desk": 1,
+        "shelf": 1,
+        "vase": 1
+      }
+    },
+    "bedroom/10423": {
+      "sampleable_categories": [
+        "book",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 6,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "shelf": 2,
+        "vase": 2
+      }
+    },
+    "bedroom/10825": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "cabinet": 1,
+        "shelf": 4,
+        "vase": 4
+      }
+    },
+    "bedroom/10851": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 12,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 3,
+        "desk": 1,
+        "shelf": 2,
+        "vase": 1
+      }
+    },
+    "bedroom/12017": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 13,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 1
+      }
+    },
+    "bedroom/12027": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 4,
+        "desk": 1,
+        "shelf": 1,
+        "vase": 5
+      }
+    },
+    "bedroom/12028": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 3,
+        "shelf": 2,
+        "vase": 8
+      }
+    },
+    "bedroom/12044": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "cabinet": 2,
+        "shelf": 3,
+        "vase": 3
+      }
+    },
+    "bedroom/12064": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 10,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12069": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12076": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 10,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 2,
+        "shelf": 3
+      }
+    },
+    "bedroom/12128": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 13,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 2,
+        "shelf": 3
+      }
+    },
+    "bedroom/12145": {
+      "sampleable_categories": [
+        "bottle",
+        "cabinet",
+        "desk",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 7,
+      "sampleable_counts_by_category": {
+        "bottle": 1,
+        "cabinet": 3,
+        "desk": 1,
+        "shelf": 2
+      }
+    },
+    "bedroom/12146": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 19,
+      "sampleable_counts_by_category": {
+        "book": 11,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12147": {
+      "sampleable_categories": [
+        "book",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 11,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "shelf": 5,
+        "vase": 1
+      }
+    },
+    "bedroom/12148": {
+      "sampleable_categories": [
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 6,
+      "sampleable_counts_by_category": {
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 1,
+        "vase": 3
+      }
+    },
+    "bedroom/12188": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 11,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 3,
+        "shelf": 2,
+        "vase": 1
+      }
+    },
+    "bedroom/12193": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 1,
+        "shelf": 4,
+        "vase": 4
+      }
+    },
+    "bedroom/12209": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 7,
+        "cabinet": 2,
+        "desk": 1,
+        "shelf": 3,
+        "vase": 2
+      }
+    },
+    "bedroom/12210": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 2,
+        "vase": 1
+      }
+    },
+    "bedroom/12211": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 7,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12213": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 2,
+        "shelf": 3,
+        "vase": 2
+      }
+    },
+    "bedroom/12277": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 1
+      }
+    },
+    "bedroom/12278": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 10,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4
+      }
+    },
+    "bedroom/12322": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12323": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 11,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12335": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "bedroom/12350": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 18,
+      "sampleable_counts_by_category": {
+        "book": 7,
+        "cabinet": 2,
+        "desk": 1,
+        "shelf": 3,
+        "vase": 5
+      }
+    },
+    "bedroom/12366": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 5,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 1,
+        "desk": 1,
+        "shelf": 1
+      }
+    },
+    "bedroom/12376": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "cabinet": 2,
+        "desk": 1,
+        "shelf": 3,
+        "vase": 2
+      }
+    },
+    "bedroom/5000": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "cabinet": 2,
+        "shelf": 3,
+        "vase": 3
+      }
+    },
+    "bedroom/5013": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 8,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 1,
+        "shelf": 2,
+        "vase": 1
+      }
+    },
+    "bedroom/5084": {
+      "sampleable_categories": [
+        "book",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 17,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "desk": 1,
+        "shelf": 5,
+        "vase": 3
+      }
+    },
+    "diningroom/10007": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 29,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 1,
+        "chair": 4,
+        "cup": 5,
+        "pan": 2,
+        "plate": 2,
+        "pot": 2,
+        "shelf": 6,
+        "utensil": 2,
+        "vase": 1
+      }
+    },
+    "diningroom/10020": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pot",
+        "shelf",
+        "spoon",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 31,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "bottle": 1,
+        "cabinet": 2,
+        "chair": 3,
+        "cup": 5,
+        "pot": 4,
+        "shelf": 5,
+        "spoon": 1,
+        "utensil": 2,
+        "vase": 2
+      }
+    },
+    "diningroom/10121": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 37,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "cabinet": 3,
+        "chair": 5,
+        "cup": 11,
+        "plate": 2,
+        "pot": 2,
+        "shelf": 4,
+        "vase": 4
+      }
+    },
+    "diningroom/10130": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "spoon"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 3,
+        "cabinet": 2,
+        "chair": 3,
+        "cup": 5,
+        "pan": 1,
+        "plate": 3,
+        "pot": 2,
+        "shelf": 5,
+        "spoon": 1
+      }
+    },
+    "diningroom/10149": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 31,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "bottle": 1,
+        "cabinet": 1,
+        "chair": 3,
+        "cup": 6,
+        "knife": 1,
+        "pan": 3,
+        "plate": 3,
+        "pot": 4,
+        "shelf": 6,
+        "vase": 1
+      }
+    },
+    "diningroom/10171": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 32,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "bottle": 4,
+        "cabinet": 2,
+        "chair": 4,
+        "cup": 3,
+        "knife": 1,
+        "pan": 2,
+        "plate": 1,
+        "pot": 2,
+        "shelf": 5,
+        "vase": 2
+      }
+    },
+    "diningroom/10184": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "cup",
+        "pot",
+        "shelf",
+        "spoon",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 21,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "bottle": 1,
+        "cabinet": 1,
+        "cup": 3,
+        "pot": 4,
+        "shelf": 4,
+        "spoon": 1,
+        "vase": 2
+      }
+    },
+    "diningroom/10193": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "shelf",
+        "spoon",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "bottle": 1,
+        "cabinet": 1,
+        "chair": 5,
+        "cup": 1,
+        "shelf": 1,
+        "spoon": 1,
+        "utensil": 1,
+        "vase": 2
+      }
+    },
+    "diningroom/10619": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "pot",
+        "shelf",
+        "spoon",
+        "utensil"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 1,
+        "cabinet": 2,
+        "chair": 3,
+        "cup": 2,
+        "pot": 4,
+        "shelf": 1,
+        "spoon": 1,
+        "utensil": 1
+      }
+    },
+    "diningroom/10624": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 26,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 3,
+        "chair": 3,
+        "cup": 5,
+        "knife": 1,
+        "plate": 2,
+        "pot": 1,
+        "shelf": 4,
+        "vase": 2
+      }
+    },
+    "diningroom/10631": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 34,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 2,
+        "chair": 3,
+        "cup": 4,
+        "knife": 2,
+        "plate": 6,
+        "pot": 6,
+        "shelf": 5,
+        "vase": 2
+      }
+    },
+    "diningroom/10632": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 26,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "bottle": 1,
+        "cabinet": 4,
+        "chair": 2,
+        "cup": 6,
+        "pan": 1,
+        "plate": 2,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "diningroom/10638": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 26,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "bottle": 2,
+        "cabinet": 2,
+        "chair": 5,
+        "cup": 2,
+        "pan": 1,
+        "pot": 2,
+        "shelf": 5,
+        "vase": 1
+      }
+    },
+    "diningroom/10652": {
+      "sampleable_categories": [
+        "book",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "spoon",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 22,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "chair": 5,
+        "cup": 2,
+        "pan": 1,
+        "plate": 1,
+        "pot": 2,
+        "shelf": 4,
+        "spoon": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/10657": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 33,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "bottle": 4,
+        "cabinet": 2,
+        "chair": 6,
+        "cup": 1,
+        "pan": 1,
+        "plate": 2,
+        "pot": 2,
+        "shelf": 5,
+        "utensil": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/10663": {
+      "sampleable_categories": [
+        "bottle",
+        "chair",
+        "cup",
+        "pot",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "bottle": 1,
+        "chair": 3,
+        "cup": 2,
+        "pot": 1,
+        "shelf": 2
+      }
+    },
+    "diningroom/10664": {
+      "sampleable_categories": [
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "bottle": 2,
+        "cabinet": 2,
+        "chair": 6,
+        "cup": 1,
+        "pot": 1,
+        "shelf": 1,
+        "utensil": 1,
+        "vase": 2
+      }
+    },
+    "diningroom/10673": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 32,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "bottle": 2,
+        "cabinet": 5,
+        "chair": 6,
+        "cup": 4,
+        "pan": 1,
+        "plate": 2,
+        "pot": 5,
+        "shelf": 2
+      }
+    },
+    "diningroom/10674": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 29,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "bottle": 1,
+        "cabinet": 4,
+        "chair": 3,
+        "cup": 3,
+        "plate": 1,
+        "pot": 7,
+        "shelf": 3,
+        "utensil": 1,
+        "vase": 2
+      }
+    },
+    "diningroom/10684": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "bottle": 3,
+        "cabinet": 3,
+        "chair": 4,
+        "cup": 2,
+        "pan": 1,
+        "pot": 4,
+        "shelf": 4,
+        "vase": 5
+      }
+    },
+    "diningroom/10691": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "spoon"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 30,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "bottle": 3,
+        "cabinet": 1,
+        "chair": 6,
+        "cup": 2,
+        "pan": 2,
+        "plate": 1,
+        "pot": 3,
+        "shelf": 6,
+        "spoon": 1
+      }
+    },
+    "diningroom/10692": {
+      "sampleable_categories": [
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "bottle": 5,
+        "cabinet": 3,
+        "chair": 3,
+        "cup": 4,
+        "plate": 2,
+        "pot": 6,
+        "shelf": 4,
+        "vase": 1
+      }
+    },
+    "diningroom/10693": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 25,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "bottle": 3,
+        "cabinet": 6,
+        "chair": 3,
+        "cup": 5,
+        "knife": 1,
+        "pot": 3,
+        "shelf": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/10694": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "pot",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 12,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 1,
+        "chair": 6,
+        "pot": 1,
+        "shelf": 1
+      }
+    },
+    "diningroom/10704": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 32,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "bottle": 2,
+        "cabinet": 2,
+        "chair": 6,
+        "cup": 6,
+        "plate": 1,
+        "pot": 2,
+        "shelf": 5,
+        "utensil": 2,
+        "vase": 1
+      }
+    },
+    "diningroom/10724": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 6,
+        "cabinet": 5,
+        "chair": 1,
+        "cup": 4,
+        "pan": 1,
+        "plate": 1,
+        "pot": 2,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "diningroom/10728": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 23,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 3,
+        "chair": 4,
+        "cup": 3,
+        "pan": 1,
+        "plate": 1,
+        "shelf": 4,
+        "vase": 3
+      }
+    },
+    "diningroom/10752": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 5,
+        "chair": 1,
+        "cup": 3,
+        "pan": 3,
+        "plate": 1,
+        "pot": 8,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "diningroom/10802": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 31,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 4,
+        "cabinet": 1,
+        "chair": 4,
+        "cup": 2,
+        "pan": 1,
+        "plate": 1,
+        "pot": 6,
+        "shelf": 6,
+        "utensil": 1,
+        "vase": 2
+      }
+    },
+    "diningroom/10803": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 25,
+      "sampleable_counts_by_category": {
+        "book": 6,
+        "bottle": 2,
+        "chair": 4,
+        "cup": 2,
+        "pan": 2,
+        "plate": 1,
+        "pot": 2,
+        "shelf": 5,
+        "vase": 1
+      }
+    },
+    "diningroom/12001": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 4,
+        "cabinet": 1,
+        "chair": 2,
+        "cup": 2,
+        "pan": 1,
+        "plate": 2,
+        "pot": 5,
+        "shelf": 6,
+        "vase": 2
+      }
+    },
+    "diningroom/12002": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "spoon",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 26,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 2,
+        "chair": 5,
+        "cup": 2,
+        "knife": 1,
+        "pan": 1,
+        "plate": 2,
+        "pot": 4,
+        "shelf": 3,
+        "spoon": 1,
+        "vase": 2
+      }
+    },
+    "diningroom/12022": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "spoon",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 27,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "bottle": 3,
+        "cabinet": 2,
+        "cup": 2,
+        "pan": 2,
+        "plate": 4,
+        "pot": 2,
+        "shelf": 5,
+        "spoon": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/12023": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "plate",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 27,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 4,
+        "cabinet": 4,
+        "chair": 3,
+        "cup": 4,
+        "plate": 1,
+        "pot": 3,
+        "shelf": 3,
+        "vase": 2
+      }
+    },
+    "diningroom/12041": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 23,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "bottle": 2,
+        "cabinet": 4,
+        "chair": 4,
+        "cup": 1,
+        "pot": 3,
+        "shelf": 3,
+        "utensil": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/12051": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 34,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 2,
+        "cabinet": 3,
+        "chair": 6,
+        "cup": 2,
+        "pan": 2,
+        "plate": 2,
+        "pot": 4,
+        "shelf": 4,
+        "utensil": 1,
+        "vase": 5
+      }
+    },
+    "diningroom/12063": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 33,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 1,
+        "chair": 6,
+        "cup": 1,
+        "knife": 1,
+        "plate": 5,
+        "pot": 5,
+        "shelf": 6,
+        "utensil": 1,
+        "vase": 4
+      }
+    },
+    "diningroom/12065": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 41,
+      "sampleable_counts_by_category": {
+        "book": 9,
+        "bottle": 3,
+        "cabinet": 2,
+        "chair": 6,
+        "cup": 2,
+        "plate": 4,
+        "pot": 8,
+        "shelf": 5,
+        "utensil": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/12082": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "plate",
+        "pot",
+        "shelf",
+        "utensil",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 39,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 6,
+        "cabinet": 3,
+        "chair": 6,
+        "cup": 4,
+        "knife": 1,
+        "plate": 2,
+        "pot": 8,
+        "shelf": 4,
+        "utensil": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/12094": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 26,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 1,
+        "cabinet": 2,
+        "chair": 3,
+        "cup": 6,
+        "pan": 3,
+        "plate": 1,
+        "shelf": 5,
+        "vase": 2
+      }
+    },
+    "diningroom/12102": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "knife",
+        "pan",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 34,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "bottle": 4,
+        "cabinet": 2,
+        "chair": 6,
+        "cup": 5,
+        "knife": 1,
+        "pan": 1,
+        "pot": 4,
+        "shelf": 5,
+        "vase": 2
+      }
+    },
+    "diningroom/12111": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 4,
+        "chair": 6,
+        "cup": 5,
+        "pan": 1,
+        "plate": 3,
+        "shelf": 3,
+        "vase": 1
+      }
+    },
+    "diningroom/12118": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "chair",
+        "knife",
+        "pan",
+        "pot",
+        "shelf",
+        "spoon",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 15,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "bottle": 1,
+        "chair": 3,
+        "knife": 2,
+        "pan": 1,
+        "pot": 1,
+        "shelf": 3,
+        "spoon": 1,
+        "vase": 1
+      }
+    },
+    "diningroom/12127": {
+      "sampleable_categories": [
+        "book",
+        "bottle",
+        "cabinet",
+        "chair",
+        "cup",
+        "pan",
+        "plate",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 8,
+      "sampleable_instance_total": 18,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "bottle": 2,
+        "cabinet": 2,
+        "chair": 4,
+        "cup": 1,
+        "pan": 2,
+        "plate": 2,
+        "shelf": 2
+      }
+    },
+    "diningroom/12129": {
+      "sampleable_categories": [
+        "book",
+        "chair",
+        "pan",
+        "pot",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "chair": 6,
+        "pan": 1,
+        "pot": 2,
+        "shelf": 2
+      }
+    },
+    "livingroom/10623": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 8,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 1,
+        "shelf": 1,
+        "vase": 3
+      }
+    },
+    "livingroom/10841": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 20,
+      "sampleable_counts_by_category": {
+        "book": 10,
+        "cabinet": 2,
+        "couch": 2,
+        "desk": 1,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "livingroom/12016": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 26,
+      "sampleable_counts_by_category": {
+        "book": 11,
+        "cabinet": 3,
+        "couch": 1,
+        "shelf": 3,
+        "vase": 8
+      }
+    },
+    "livingroom/12135": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "pot"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 5,
+      "sampleable_counts_by_category": {
+        "book": 1,
+        "cabinet": 2,
+        "couch": 1,
+        "pot": 1
+      }
+    },
+    "livingroom/12138": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 36,
+      "sampleable_counts_by_category": {
+        "book": 16,
+        "cabinet": 2,
+        "couch": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 12
+      }
+    },
+    "livingroom/12328": {
+      "sampleable_categories": [
+        "cabinet",
+        "couch",
+        "desk",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 5,
+      "sampleable_counts_by_category": {
+        "cabinet": 2,
+        "couch": 1,
+        "desk": 1,
+        "vase": 1
+      }
+    },
+    "livingroom/12338": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 7,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 1,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 2
+      }
+    },
+    "livingroom/5021": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 23,
+      "sampleable_counts_by_category": {
+        "book": 11,
+        "cabinet": 2,
+        "desk": 1,
+        "pot": 1,
+        "shelf": 4,
+        "vase": 4
+      }
+    },
+    "livingroom/5031": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 13,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 2,
+        "couch": 1,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "livingroom/5400": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 2,
+        "couch": 2,
+        "vase": 3
+      }
+    },
+    "livingroom/5605": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 1,
+        "shelf": 2,
+        "vase": 2
+      }
+    },
+    "livingroom/5617": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 17,
+      "sampleable_counts_by_category": {
+        "book": 9,
+        "cabinet": 2,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 4
+      }
+    },
+    "livingroom/5618": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 8,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 1,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 3
+      }
+    },
+    "livingroom/5632": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 11,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 1,
+        "couch": 1,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "livingroom/5658": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 13,
+      "sampleable_counts_by_category": {
+        "book": 5,
+        "cabinet": 2,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 4
+      }
+    },
+    "livingroom/5818": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 5,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 1,
+        "couch": 1,
+        "shelf": 1
+      }
+    },
+    "livingroom/5836": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 8,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 2,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 1
+      }
+    },
+    "livingroom/6001": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 13,
+      "sampleable_counts_by_category": {
+        "book": 7,
+        "cabinet": 1,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 3
+      }
+    },
+    "livingroom/6007": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 9,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 1,
+        "couch": 1,
+        "shelf": 2,
+        "vase": 3
+      }
+    },
+    "livingroom/6028": {
+      "sampleable_categories": [
+        "cabinet",
+        "couch",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 5,
+      "sampleable_counts_by_category": {
+        "cabinet": 2,
+        "couch": 1,
+        "vase": 2
+      }
+    },
+    "livingroom/6032": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 40,
+      "sampleable_counts_by_category": {
+        "book": 21,
+        "cabinet": 1,
+        "couch": 1,
+        "desk": 1,
+        "shelf": 5,
+        "vase": 11
+      }
+    },
+    "livingroom/6222": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 3,
+        "couch": 2,
+        "desk": 1,
+        "shelf": 1,
+        "vase": 5
+      }
+    },
+    "livingroom/6231": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 14,
+      "sampleable_counts_by_category": {
+        "book": 4,
+        "cabinet": 2,
+        "couch": 1,
+        "desk": 1,
+        "shelf": 2,
+        "vase": 4
+      }
+    },
+    "livingroom/6404": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 8,
+      "sampleable_counts_by_category": {
+        "book": 3,
+        "cabinet": 2,
+        "couch": 1,
+        "desk": 1,
+        "vase": 1
+      }
+    },
+    "livingroom/6421": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 22,
+      "sampleable_counts_by_category": {
+        "book": 12,
+        "cabinet": 3,
+        "couch": 2,
+        "shelf": 3,
+        "vase": 2
+      }
+    },
+    "livingroom/6432": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 31,
+      "sampleable_counts_by_category": {
+        "book": 13,
+        "cabinet": 2,
+        "couch": 3,
+        "shelf": 2,
+        "vase": 11
+      }
+    },
+    "livingroom/6436": {
+      "sampleable_categories": [
+        "book",
+        "cabinet"
+      ],
+      "n_distinct_sampleable_categories": 2,
+      "sampleable_instance_total": 3,
+      "sampleable_counts_by_category": {
+        "book": 1,
+        "cabinet": 2
+      }
+    },
+    "livingroom/6439": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "pot",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 20,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 2,
+        "couch": 1,
+        "pot": 1,
+        "shelf": 2,
+        "vase": 6
+      }
+    },
+    "livingroom/6831": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 6,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 1,
+        "shelf": 1,
+        "vase": 2
+      }
+    },
+    "livingroom/7209": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "shelf"
+      ],
+      "n_distinct_sampleable_categories": 3,
+      "sampleable_instance_total": 5,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 2,
+        "shelf": 1
+      }
+    },
+    "livingroom/7404": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 28,
+      "sampleable_counts_by_category": {
+        "book": 11,
+        "cabinet": 2,
+        "couch": 1,
+        "shelf": 4,
+        "vase": 10
+      }
+    },
+    "livingroom/7623": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 10,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 3,
+        "couch": 2,
+        "vase": 3
+      }
+    },
+    "livingroom/7626": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
+      "sampleable_counts_by_category": {
+        "book": 9,
+        "cabinet": 2,
+        "couch": 1,
+        "shelf": 1,
+        "vase": 3
+      }
+    },
+    "livingroom/7627": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 11,
+      "sampleable_counts_by_category": {
+        "book": 2,
+        "cabinet": 3,
+        "couch": 1,
+        "desk": 1,
+        "shelf": 1,
+        "vase": 3
+      }
+    },
+    "livingroom/7635": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 17,
+      "sampleable_counts_by_category": {
+        "book": 9,
+        "cabinet": 1,
+        "couch": 2,
+        "desk": 1,
+        "shelf": 2,
+        "vase": 2
+      }
+    },
+    "livingroom/7639": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 27,
+      "sampleable_counts_by_category": {
+        "book": 11,
+        "cabinet": 3,
+        "couch": 4,
+        "desk": 1,
+        "shelf": 3,
+        "vase": 5
+      }
+    },
+    "livingroom/7643": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 38,
+      "sampleable_counts_by_category": {
+        "book": 18,
+        "cabinet": 3,
+        "desk": 1,
+        "shelf": 3,
+        "vase": 13
+      }
+    },
+    "livingroom/7804": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "desk",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 21,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 1,
+        "couch": 1,
+        "desk": 1,
+        "shelf": 4,
+        "vase": 6
+      }
+    },
+    "livingroom/7814": {
+      "sampleable_categories": [
+        "book",
+        "cabinet",
+        "couch",
+        "shelf",
+        "vase"
+      ],
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 21,
+      "sampleable_counts_by_category": {
+        "book": 8,
+        "cabinet": 2,
+        "couch": 2,
+        "shelf": 2,
+        "vase": 7
+      }
+    }
+  },
+  "summary": {
+    "distinct_sampleable_categories_per_scene": {
+      "min": 2,
+      "max": 11,
+      "mean": 6.308333333333334,
+      "median": 5.0
+    },
+    "sampleable_instances_per_scene": {
+      "min": 3,
+      "max": 41,
+      "mean": 18.741666666666667,
+      "median": 16.0
+    }
+  }
+}

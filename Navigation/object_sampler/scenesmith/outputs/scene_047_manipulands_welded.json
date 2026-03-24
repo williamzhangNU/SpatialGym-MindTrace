@@ -1,0 +1,281 @@
+{
+  "dmd_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/combined_house/house_furniture_welded.dmd.yaml",
+  "scene_dir": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047",
+  "manipuland_instance_count": 26,
+  "distinct_sdf_uri_count": 24,
+  "distinct_asset_folder_count": 24,
+  "instances": [
+    {
+      "model_name": "hallway_potted_succulent_plant_0",
+      "file_uri": "package://scene/room_hallway/generated_assets/manipuland/sdf/potted_succulent_plant_1767836777/potted_succulent_plant.sdf",
+      "package_relative_path": "room_hallway/generated_assets/manipuland/sdf/potted_succulent_plant_1767836777/potted_succulent_plant.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_hallway/generated_assets/manipuland/sdf/potted_succulent_plant_1767836777/potted_succulent_plant.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_hallway_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "hallway_catchall_tray_0",
+      "file_uri": "package://scene/room_hallway/generated_assets/manipuland/sdf/catchall_tray_1767836892/catchall_tray.sdf",
+      "package_relative_path": "room_hallway/generated_assets/manipuland/sdf/catchall_tray_1767836892/catchall_tray.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_hallway/generated_assets/manipuland/sdf/catchall_tray_1767836892/catchall_tray.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_hallway_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "hallway_white_envelope_0",
+      "file_uri": "package://scene/room_hallway/generated_assets/manipuland/sdf/white_envelope_1767836892/white_envelope.sdf",
+      "package_relative_path": "room_hallway/generated_assets/manipuland/sdf/white_envelope_1767836892/white_envelope.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_hallway/generated_assets/manipuland/sdf/white_envelope_1767836892/white_envelope.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_hallway_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "hallway_left_loafer_0",
+      "file_uri": "package://scene/room_hallway/generated_assets/manipuland/sdf/left_loafer_1767838534/left_loafer.sdf",
+      "package_relative_path": "room_hallway/generated_assets/manipuland/sdf/left_loafer_1767838534/left_loafer.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_hallway/generated_assets/manipuland/sdf/left_loafer_1767838534/left_loafer.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_hallway_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "hallway_right_loafer_0",
+      "file_uri": "package://scene/room_hallway/generated_assets/manipuland/sdf/right_loafer_1767838534/right_loafer.sdf",
+      "package_relative_path": "room_hallway/generated_assets/manipuland/sdf/right_loafer_1767838534/right_loafer.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_hallway/generated_assets/manipuland/sdf/right_loafer_1767838534/right_loafer.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_hallway_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "walk_in_closet_clutch_purse_0",
+      "file_uri": "package://scene/room_walk_in_closet/generated_assets/manipuland/sdf/clutch_purse_1767837581/clutch_purse.sdf",
+      "package_relative_path": "room_walk_in_closet/generated_assets/manipuland/sdf/clutch_purse_1767837581/clutch_purse.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_walk_in_closet/generated_assets/manipuland/sdf/clutch_purse_1767837581/clutch_purse.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_walk_in_closet_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "walk_in_closet_cashmere_sweater_0_s0_0",
+      "file_uri": "package://scene/room_walk_in_closet/generated_assets/manipuland/sdf/cashmere_sweater_1767837581/cashmere_sweater.sdf",
+      "package_relative_path": "room_walk_in_closet/generated_assets/manipuland/sdf/cashmere_sweater_1767837581/cashmere_sweater.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_walk_in_closet/generated_assets/manipuland/sdf/cashmere_sweater_1767837581/cashmere_sweater.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_walk_in_closet_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "walk_in_closet_knit_sweater_0_s0_1",
+      "file_uri": "package://scene/room_walk_in_closet/generated_assets/manipuland/sdf/knit_sweater_1767837581/knit_sweater.sdf",
+      "package_relative_path": "room_walk_in_closet/generated_assets/manipuland/sdf/knit_sweater_1767837581/knit_sweater.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_walk_in_closet/generated_assets/manipuland/sdf/knit_sweater_1767837581/knit_sweater.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_walk_in_closet_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "walk_in_closet_left_white_sneaker_0",
+      "file_uri": "package://scene/room_walk_in_closet/generated_assets/manipuland/sdf/left_white_sneaker_1767844346/left_white_sneaker.sdf",
+      "package_relative_path": "room_walk_in_closet/generated_assets/manipuland/sdf/left_white_sneaker_1767844346/left_white_sneaker.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_walk_in_closet/generated_assets/manipuland/sdf/left_white_sneaker_1767844346/left_white_sneaker.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_walk_in_closet_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "walk_in_closet_right_white_sneaker_0",
+      "file_uri": "package://scene/room_walk_in_closet/generated_assets/manipuland/sdf/right_white_sneaker_1767844342/right_white_sneaker.sdf",
+      "package_relative_path": "room_walk_in_closet/generated_assets/manipuland/sdf/right_white_sneaker_1767844342/right_white_sneaker.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_walk_in_closet/generated_assets/manipuland/sdf/right_white_sneaker_1767844342/right_white_sneaker.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_walk_in_closet_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "walk_in_closet_duffel_bag_0",
+      "file_uri": "package://scene/room_walk_in_closet/generated_assets/manipuland/sdf/duffel_bag_1767844286/duffel_bag.sdf",
+      "package_relative_path": "room_walk_in_closet/generated_assets/manipuland/sdf/duffel_bag_1767844286/duffel_bag.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_walk_in_closet/generated_assets/manipuland/sdf/duffel_bag_1767844286/duffel_bag.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_walk_in_closet_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_laptop_computer_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/laptop_computer_1767846157/laptop_computer.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/laptop_computer_1767846157/laptop_computer.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/laptop_computer_1767846157/laptop_computer.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_lined_notebook_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/lined_notebook_1767846036/lined_notebook.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/lined_notebook_1767846036/lined_notebook.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/lined_notebook_1767846036/lined_notebook.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_coffee_mug_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/coffee_mug_1767846038/coffee_mug.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/coffee_mug_1767846038/coffee_mug.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/coffee_mug_1767846038/coffee_mug.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_ballpoint_pen_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/ballpoint_pen_1767845992/ballpoint_pen.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/ballpoint_pen_1767845992/ballpoint_pen.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/ballpoint_pen_1767845992/ballpoint_pen.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_tv_remote_control_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/tv_remote_control_1767847075/tv_remote_control.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/tv_remote_control_1767847075/tv_remote_control.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/tv_remote_control_1767847075/tv_remote_control.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_paperback_book_1_s0_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/paperback_book_1767847321/paperback_book.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/paperback_book_1767847321/paperback_book.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/paperback_book_1767847321/paperback_book.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_compact_paperback_book_0_s0_1",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/compact_paperback_book_1767847398/compact_paperback_book.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/compact_paperback_book_1767847398/compact_paperback_book.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/compact_paperback_book_1767847398/compact_paperback_book.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_bud_vase_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/bud_vase_1767848489/bud_vase.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/bud_vase_1767848489/bud_vase.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/bud_vase_1767848489/bud_vase.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_framed_photo_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/framed_photo_1767848489/framed_photo.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/framed_photo_1767848489/framed_photo.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/framed_photo_1767848489/framed_photo.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_potted_plant_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/potted_plant_1767847134/potted_plant.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/potted_plant_1767847134/potted_plant.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/potted_plant_1767847134/potted_plant.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_hardcover_book_0_s1_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/hardcover_book_1767848489/hardcover_book.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/hardcover_book_1767848489/hardcover_book.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/hardcover_book_1767848489/hardcover_book.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_compact_paperback_book_0_s1_1",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/compact_paperback_book_1767847398/compact_paperback_book.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/compact_paperback_book_1767847398/compact_paperback_book.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/compact_paperback_book_1767847398/compact_paperback_book.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_paperback_book_1_s1_2",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/paperback_book_1767847321/paperback_book.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/paperback_book_1767847321/paperback_book.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/paperback_book_1767847321/paperback_book.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_throw_blanket_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/throw_blanket_1767849533/throw_blanket.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/throw_blanket_1767849533/throw_blanket.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/throw_blanket_1767849533/throw_blanket.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    },
+    {
+      "model_name": "bedroom_glossy_magazine_0",
+      "file_uri": "package://scene/room_bedroom/generated_assets/manipuland/sdf/glossy_magazine_1767849915/glossy_magazine.sdf",
+      "package_relative_path": "room_bedroom/generated_assets/manipuland/sdf/glossy_magazine_1767849915/glossy_magazine.sdf",
+      "sdf_resolved_path": "/home/user/jingwen/Data/test_subset/scenesmith/house/scene_047/room_bedroom/generated_assets/manipuland/sdf/glossy_magazine_1767849915/glossy_magazine.sdf",
+      "sdf_exists_on_disk": true,
+      "has_default_free_body_pose": true,
+      "free_pose_base_frame": "room_bedroom_frame",
+      "next_directive_is_weld_to_this_model": false
+    }
+  ],
+  "summary": {
+    "with_free_pose": 26,
+    "followed_by_weld": 0,
+    "missing_sdf_on_disk": 0
+  },
+  "house_state_path": null,
+  "disk_compare": {
+    "sdf_packages_on_disk": 24,
+    "referenced_by_dmd": 24,
+    "in_dmd_but_not_on_disk": [],
+    "on_disk_but_not_in_dmd": []
+  }
+}

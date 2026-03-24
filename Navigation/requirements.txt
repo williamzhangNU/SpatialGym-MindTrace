@@ -1,0 +1,17 @@
+# mainly from internscenes repo
+--extra-index-url https://mirrors.aliyun.com/pypi/simple
+
+numpy==1.24.4
+scipy==1.14.1
+opencv-python==4.10.0.84
+imageio==2.36.0
+scikit-image==0.24.0
+trimesh==4.4.7
+open3d==0.18.0
+usd-core==24.11
+
+# pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu118
+# pip install isaacsim==4.1.0 isaacsim-extscache-physics==4.1.0 isaacsim-extscache-kit==4.1.0 isaacsim-extscache-kit-sdk==4.1.0 --extra-index-url https://pypi.nvidia.com
+
+huggingface_hub
+pyyaml>=6.0
