@@ -1,0 +1,9 @@
+{
+  "capacity": 25,
+  "bucket_counts": {
+    "sampleable": 125
+  },
+  "max_candidates": 125,
+  "welded": false,
+  "label_mode": "semantic_asset_name"
+}
