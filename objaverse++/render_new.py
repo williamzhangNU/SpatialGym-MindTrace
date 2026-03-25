@@ -79,7 +79,7 @@ def main():
         dest_path = os.path.join(TEMP_DIR, filename)
         shutil.copy2(local_path, dest_path)
         print(f"    已复制到: {dest_path}")
-        subprocess.run(["/home/user/isaacsim/kit/python/bin/python3", "/home/user/isaacsim/SpatialGym/objaverse++/render.py", "--glb-dir", TEMP_DIR, "--out_dir", RENDER_DIR])
+        subprocess.run(["/home/user/isaacsim/kit/python/bin/python3", "/home/user/isaacsim/SpatialGym/objaverse++/render_convert.py", "--glb-dir", TEMP_DIR, "--out_dir", RENDER_DIR])
         os.remove(dest_path)
 
 if __name__ == "__main__":

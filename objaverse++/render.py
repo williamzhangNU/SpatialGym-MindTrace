@@ -8,6 +8,7 @@ import argparse
 import numpy as np
 import carb.settings
 from isaacsim import SimulationApp
+import json
 
 
 def _parse_args():
@@ -82,13 +83,15 @@ parent_dir = os.path.dirname(script_dir)
 GLB_DIR = os.path.abspath(ARGS.glb_dir or os.path.join(script_dir, "downloaded_glbs"))
 OUT_DIR = os.path.abspath(ARGS.out_dir or os.path.join(script_dir, "render_images"))
 os.makedirs(OUT_DIR, exist_ok=True)
+NORMALIZED_META_DIR = os.path.join(script_dir, "normalized_meta_")
+os.makedirs(NORMALIZED_META_DIR, exist_ok=True)
 
 # 添加 SpatialGym 到 path，以便 from Mental_Rotation.create_objects 能找到包
 spatial_gym_dir = parent_dir  # SpatialGym
 if spatial_gym_dir not in sys.path:
     sys.path.insert(0, spatial_gym_dir)
 
-BASE_HEIGHT = 1.0
+BASE_HEIGHT = 0.0
 PRIM_PATH = "/World/ObjaverseObject_0"
 
 def _add_overlay_ground_plane_no_grid():
@@ -156,15 +159,33 @@ def _quat_rotate_vector(q, v):
     ], dtype=np.float64)
 
 
-def _list_assets(dir_path):
-    """列出目录下所有 .glb / .usd / .usda / .usdc 文件路径。"""
+def _load_selected_ids() -> set:
+    """从 select_object_results.json 读取 pass=true 的 image_id 集合。"""
+    json_path = os.path.join(script_dir, "select_object_results.json")
+    if not os.path.isfile(json_path):
+        print(f"[warn] 未找到 {json_path}，将渲染全部资产")
+        return None  # None 表示不过滤
+    with open(json_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    selected = {entry["image_id"] for entry in data.get("results", []) if entry.get("pass")}
+    print(f"  select_object_results.json: 共 {data.get('total', '?')} 条，pass=true {len(selected)} 条")
+    return selected
+
+
+def _list_assets(dir_path, selected_ids=None):
+    """列出目录下符合筛选条件的 .glb / .usd / .usda / .usdc 文件路径。
+    selected_ids 为 None 时不过滤；否则只返回 stem 在集合中的文件。"""
     if not os.path.isdir(dir_path):
         return []
     out = []
     for fn in os.listdir(dir_path):
         low = fn.lower()
-        if low.endswith((".glb", ".usd", ".usda", ".usdc")):
-            out.append(os.path.join(dir_path, fn))
+        if not low.endswith((".glb", ".usd", ".usda", ".usdc")):
+            continue
+        stem = os.path.splitext(fn)[0]
+        if selected_ids is not None and stem not in selected_ids:
+            continue
+        out.append(os.path.join(dir_path, fn))
     return sorted(out)
 
 
@@ -175,12 +196,27 @@ def _load_one_object(world, asset_path):
     _wait_for_stage_loaded()
     uniform_scale, bbox_center = _compute_bbox_scale_and_center(PRIM_PATH)
     scale = np.array([uniform_scale, uniform_scale, uniform_scale], dtype=np.float64)
+    print(scale)
     # 缩放后几何中心在局部空间为 scale * bbox_center，再经朝向旋转到世界空间
     scaled_center = scale * bbox_center
     rotated_center = _quat_rotate_vector(_DEFAULT_ORIENTATION, scaled_center)
     # 使物体几何中心落在 (0, 0, BASE_HEIGHT)
     target_center = np.array([0.0, 0.0, BASE_HEIGHT], dtype=np.float64)
     position = target_center - rotated_center
+
+    # 保存 meta 信息到 normalized_meta（与 render_convert.py 格式一致）
+    stem = os.path.splitext(os.path.basename(asset_path))[0]
+    meta_json = os.path.join(NORMALIZED_META_DIR, f"{stem}.json")
+    if not os.path.isfile(meta_json):
+        meta = {
+            "source_asset": asset_path,
+            "scale": float(uniform_scale),
+            "position": [float(position[0]), float(position[1]), float(position[2])],
+            "orientation_wxyz": [float(v) for v in _DEFAULT_ORIENTATION],
+        }
+        with open(meta_json, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+
     xform = SingleXFormPrim(
         prim_path=PRIM_PATH,
         name=f"objaverse_object_{asset_path.split('/')[-1].split('.')[0]}",
@@ -206,7 +242,8 @@ def _remove_object(world, xform):
 
 
 def main():
-    assets = _list_assets(GLB_DIR)
+    selected_ids = _load_selected_ids()
+    assets = _list_assets(GLB_DIR, selected_ids)
     if not assets:
         print(f"未在 {GLB_DIR} 中找到 .glb/.usd 文件，退出。")
         simulation_app.close()
