@@ -1,0 +1,132 @@
+{
+  "data_root": "/home/user/jingwen/Data/test_subset/interioragent",
+  "selected_bucket_mode": "all",
+  "buckets": {
+    "static": {
+      "num_types": 34,
+      "num_meshes": 340,
+      "top_types_by_count": [
+        [
+          "wall",
+          48
+        ],
+        [
+          "ceiling",
+          30
+        ],
+        [
+          "ornament",
+          29
+        ],
+        [
+          "daily_equipment",
+          27
+        ],
+        [
+          "floor",
+          20
+        ],
+        [
+          "pillow",
+          20
+        ],
+        [
+          "window",
+          18
+        ],
+        [
+          "door",
+          17
+        ],
+        [
+          "doorsill",
+          17
+        ],
+        [
+          "door_handle",
+          15
+        ]
+      ]
+    },
+    "movable_small": {
+      "num_types": 12,
+      "num_meshes": 105,
+      "top_types_by_count": [
+        [
+          "book",
+          50
+        ],
+        [
+          "chair",
+          11
+        ],
+        [
+          "plate",
+          10
+        ],
+        [
+          "chopstick",
+          8
+        ],
+        [
+          "table_lamp",
+          6
+        ],
+        [
+          "tray",
+          5
+        ],
+        [
+          "bowl",
+          4
+        ],
+        [
+          "vase",
+          4
+        ],
+        [
+          "cosmetic",
+          3
+        ],
+        [
+          "kettle",
+          2
+        ]
+      ]
+    },
+    "movable_large": {
+      "num_types": 7,
+      "num_meshes": 49,
+      "top_types_by_count": [
+        [
+          "cabinet",
+          22
+        ],
+        [
+          "table",
+          13
+        ],
+        [
+          "storage",
+          6
+        ],
+        [
+          "sofa",
+          4
+        ],
+        [
+          "dining_table",
+          2
+        ],
+        [
+          "desk",
+          1
+        ],
+        [
+          "stool",
+          1
+        ]
+      ]
+    }
+  }
+}

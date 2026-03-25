@@ -18,7 +18,15 @@ hf download bibabooo/SpatialGym-Nav \
   --repo-type dataset \
   --local-dir . \
   --include "test_subset.tar.gz"
-  
+
+cd /home/user/jingwen/Data
+mkdir test_subset
+tar -xzf test_subset.tar.gz --strip-components=1 -C test_subset
+
 # pack tar.gz and upload test_subset.tar.gz
 tar -czf test_subset.tar.gz test_subset/
 hf upload bibabooo/SpatialGym-Nav test_subset.tar.gz --repo-type dataset
+
+# check disk space
+du -h --max-depth=1 /home/user | sort -hr  # user
+du -h --max-depth=1 /root | sort -hr  # root

@@ -55,6 +55,7 @@ htmlcov/
 # **/*output*/**/*.json
 
 .env.example
-# vlm_scores/
+vlm_scores/
 
 __pycache__/
+init.md
