@@ -5,5 +5,7 @@
   },
   "max_candidates": 125,
   "welded": false,
-  "label_mode": "semantic_asset_name"
+  "label_mode": "semantic_asset_name",
+  "composed_scene_paths": "composed_scene.usd,combined_house/composed_scene.usd",
+  "force_isolated_gltf": false
 }

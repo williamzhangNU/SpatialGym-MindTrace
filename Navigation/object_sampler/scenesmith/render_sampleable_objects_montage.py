@@ -3,20 +3,25 @@
 Render SceneSmith manipuland thumbnails for PPT usage.
 
 Compared to interioragent/internscenes:
-- We use SceneSmith DMD parsing (same logic as list_manipulands_from_dmd.py) to
-  select manipulands (movable objects) from house/room scenes.
-- For each selected instance, we render a single object as an isolated USD
-  reference (we reference the instance's local .gltf with `file://...`).
-- We stitch per-bucket montages with the same style/parameters as interioragent.
+- We use SceneSmith DMD parsing (list_manipulands_from_dmd.py) for instances,
+  including each model's `model_name` and package path (same as simulation).
+- **Preferred (internscenes-style):** reference the house `composed_scene.usd`
+  under `/World/ObjSampler/scene`, find the object prim by `model_name` / SDF
+  folder / package path, hide the rest of the scene subtree, then scale + render
+  like internscenes (`ObjSamplerScale` on the target prim, `target_max_extent`).
+- **Fallback (interioragent-style):** if no composed USD is present, reference
+  the SDF-declared visual mesh file with `file://` and use uniform bbox scaling
+  on `/World/ObjSampler/obj` exactly like interioragent (no extra SDF mesh scale).
+- We stitch montages with the same style/parameters as interioragent.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import re
 import sys
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
@@ -111,6 +116,20 @@ parser.add_argument(
     action="store_true",
     help="Run Isaac Sim in headless mode.",
 )
+parser.add_argument(
+    "--composed-scene-paths",
+    type=str,
+    default="composed_scene.usd,combined_house/composed_scene.usd",
+    help=(
+        "Comma-separated relative paths under each scene_dir; first existing file "
+        "is referenced at /World/ObjSampler/scene (internscenes-style)."
+    ),
+)
+parser.add_argument(
+    "--force-isolated-gltf",
+    action="store_true",
+    help="Ignore composed_scene.usd and always use interioragent-style glTF reference.",
+)
 
 args, _unknown = parser.parse_known_args()
 
@@ -176,6 +195,52 @@ def _iter_scenes(data_root: Path) -> Iterable[tuple[str, Path]]:
 def _semantic_asset_name_from_folder(folder: str) -> str:
     # Mirrors list_manipulands_from_dmd.py: strip trailing _<digits>.
     return re.sub(r"_\d{6,}$", "", folder) or folder
+
+
+def _local_xml_tag(tag: str) -> str:
+    if tag.startswith("{"):
+        return tag.split("}", 1)[1]
+    return tag
+
+
+def _first_visual_mesh_from_sdf(sdf_path: Path) -> tuple[Path, np.ndarray]:
+    """
+    First model `<visual>` with `<geometry><mesh>`: resolve `<uri>` against the
+    SDF directory and parse `<scale>` (defaults to 1,1,1). Non-uniform scale
+    changes silhouette and must match the SDF to align with simulation.
+    """
+
+    tree = ET.parse(sdf_path)
+    root = tree.getroot()
+    for visual in root.iter():
+        if _local_xml_tag(visual.tag) != "visual":
+            continue
+        mesh_el = None
+        for geom in visual:
+            if _local_xml_tag(geom.tag) != "geometry":
+                continue
+            for child in geom:
+                if _local_xml_tag(child.tag) == "mesh":
+                    mesh_el = child
+                    break
+            if mesh_el is not None:
+                break
+        if mesh_el is None:
+            continue
+        uri_text: str | None = None
+        scale_vec = np.array([1.0, 1.0, 1.0], dtype=np.float64)
+        for child in mesh_el:
+            t = _local_xml_tag(child.tag)
+            if t == "uri" and (child.text or "").strip():
+                uri_text = child.text.strip()
+            elif t == "scale" and (child.text or "").strip():
+                parts = child.text.split()
+                if len(parts) >= 3:
+                    scale_vec = np.array([float(parts[0]), float(parts[1]), float(parts[2])], dtype=np.float64)
+        if uri_text:
+            resolved = (sdf_path.parent / uri_text).resolve()
+            return resolved, scale_vec
+    raise ValueError(f"No visual mesh uri in {sdf_path}")
 
 
 def _semantic_from_sdf_path(sdf_resolved_path: str) -> str:
@@ -251,12 +316,17 @@ def _list_manipulands_for_scene(scene_dir: Path, welded: bool) -> list[dict[str,
 
 @dataclass(frozen=True)
 class CandidateObject:
-    scene_id: str
+    """One manipuland instance from DMD (matches list_manipulands_from_dmd row)."""
+
+    scene_key: str  # e.g. house/scene_047 (subset + scene folder)
+    scene_dir: str  # absolute path to scene root (parent of combined_house)
     obj_uid: int
+    model_name: str  # DMD add_model name, e.g. bedroom_potted_plant_0
     category_type: str
     bucket: str
     sdf_resolved_path: str
     semantic_asset_name: str
+    package_relative_path: str | None
 
 
 def _compute_bbox(stage: Any, prim: Usd.Prim) -> tuple[list[float], list[float], list[float]]:
@@ -280,6 +350,286 @@ def _max_extent_from_bounds(bounds_min: list[float], bounds_max: list[float]) ->
         float(bounds_max[2] - bounds_min[2]),
     ]
     return float(max(abs(size[0]), abs(size[1]), abs(size[2])))
+
+
+def _wait_for_bbox_stability(
+    stage: Any,
+    prim: Usd.Prim,
+    *,
+    min_frames: int = 6,
+    max_frames: int = 30,
+    rel_tol: float = 0.03,
+    stable_required: int = 3,
+) -> float:
+    """
+    GLTF reference loading can be asynchronous. Wait until bbox(max) stabilizes
+    (within rel_tol) before we measure scale/camera.
+    """
+
+    last_max_extent: float | None = None
+    stable_count = 0
+    last_seen = 0.0
+
+    for i in range(max_frames):
+        simulation_app.update()
+        bbox_min, bbox_max, _center = _compute_bbox(stage, prim)
+        max_extent = _max_extent_from_bounds(bbox_min, bbox_max)
+        last_seen = float(max_extent)
+
+        if last_max_extent is None:
+            last_max_extent = last_seen
+            stable_count = 0
+            continue
+
+        denom = max(last_max_extent, 1e-6)
+        rel_change = abs(last_seen - last_max_extent) / denom
+        if rel_change <= rel_tol:
+            stable_count += 1
+        else:
+            stable_count = 0
+
+        last_max_extent = last_seen
+
+        # Warm-up so we don't prematurely accept transient empty bbox.
+        if i + 1 >= min_frames and stable_count >= stable_required:
+            break
+
+    return float(last_seen)
+
+
+def _collect_prims_subtree(stage: Usd.Stage, root_prim: Usd.Prim) -> list[Usd.Prim]:
+    root_path = root_prim.GetPath().pathString
+    out: list[Usd.Prim] = []
+    for prim in stage.Traverse():
+        if prim is None or not prim.IsValid():
+            continue
+        p = prim.GetPath().pathString
+        if p == root_path or p.startswith(root_path + "/"):
+            out.append(prim)
+    return out
+
+
+def _set_visibility_only(target_prim: Usd.Prim | None, prims_in_subtree: list[Usd.Prim], subtree_root_path: str) -> None:
+    """Same logic as internscenes: hide everything under subtree root except target + ancestors/descendants."""
+
+    if target_prim is None:
+        return
+    target_path = target_prim.GetPath().pathString
+
+    for p in prims_in_subtree:
+        prim_path = p.GetPath().pathString
+        show = (
+            prim_path == target_path
+            or prim_path.startswith(target_path + "/")
+            or target_path.startswith(prim_path + "/")
+            or prim_path == subtree_root_path
+        )
+        try:
+            img = UsdGeom.Imageable(p)
+            attr = img.GetVisibilityAttr()
+            attr.Set("inherited" if show else "invisible")
+        except Exception:
+            continue
+
+
+def _usd_file_to_reference_uri(abs_path: str) -> str:
+    if abs_path.startswith("file://"):
+        return abs_path
+    if abs_path.startswith("/"):
+        return f"file://{abs_path}"
+    return abs_path
+
+
+def _resolve_composed_usd(scene_dir: Path) -> Path | None:
+    for raw in str(args.composed_scene_paths).split(","):
+        rel = raw.strip()
+        if not rel:
+            continue
+        cand = (scene_dir / rel).resolve()
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _remove_prim_if_valid(stage: Usd.Stage, path: str) -> None:
+    p = stage.GetPrimAtPath(path)
+    if p and p.IsValid():
+        stage.RemovePrim(path)
+
+
+def _find_scene_visibility_root(stage: Usd.Stage, scene_ref_path: str) -> Usd.Prim:
+    """Prefer internscenes-style /root/world or /world; else use scene ref."""
+
+    candidates = [
+        f"{scene_ref_path}/root/world",
+        f"{scene_ref_path}/world",
+        scene_ref_path,
+    ]
+    for cp in candidates:
+        pr = stage.GetPrimAtPath(cp)
+        if pr and pr.IsValid() and pr.GetChildren():
+            return pr
+    pr = stage.GetPrimAtPath(scene_ref_path)
+    if pr and pr.IsValid():
+        return pr
+    raise RuntimeError(f"Invalid scene reference prim: {scene_ref_path}")
+
+
+def _scenesmith_target_match_needles(cand: CandidateObject) -> list[str]:
+    needles: list[str] = []
+    if cand.model_name:
+        needles.append(cand.model_name)
+        needles.append(cand.model_name.replace("::", "_"))
+    sdf_parent = Path(cand.sdf_resolved_path).parent.name
+    if sdf_parent:
+        needles.append(sdf_parent)
+    pr = cand.package_relative_path or ""
+    if pr:
+        needles.append(pr)
+        if "manipuland/sdf/" in pr:
+            needles.append(pr.split("manipuland/sdf/", 1)[-1])
+    # de-dupe, longest first for scoring
+    seen: set[str] = set()
+    out: list[str] = []
+    for n in sorted({x for x in needles if x}, key=lambda s: -len(s)):
+        if n not in seen:
+            seen.add(n)
+            out.append(n)
+    return out
+
+
+def _find_scenesmith_target_prim(stage: Usd.Stage, scene_ref_path: str, cand: CandidateObject) -> Usd.Prim | None:
+    needles = _scenesmith_target_match_needles(cand)
+    if not needles:
+        return None
+    best_score = 0
+    candidates: list[Usd.Prim] = []
+    prefix = scene_ref_path if scene_ref_path.endswith("/") else scene_ref_path + "/"
+    for prim in stage.Traverse():
+        if prim is None or not prim.IsValid():
+            continue
+        ps = prim.GetPath().pathString
+        if ps != scene_ref_path and not ps.startswith(prefix):
+            continue
+        score = max((len(n) for n in needles if n in ps), default=0)
+        if score <= 0:
+            continue
+        if score > best_score:
+            best_score = score
+            candidates = [prim]
+        elif score == best_score:
+            candidates.append(prim)
+    if not candidates:
+        return None
+    return min(candidates, key=lambda pr: len(pr.GetPath().pathString.split("/")))
+
+
+def make_camera_and_render_scene_object(stage: Any, world: World, target_prim: Usd.Prim, out_path: Path) -> None:
+    """internscenes-style: temporary ObjSamplerScale on target, same camera math as interioragent."""
+
+    op_suffix = "ObjSamplerScale"
+    scale_attr_name = f"xformOp:scale:{op_suffix}"
+    try:
+        bounds_min, bounds_max, center = _compute_bbox(stage, target_prim)
+        max_extent = _max_extent_from_bounds(bounds_min, bounds_max)
+        if max_extent <= 0:
+            max_extent = 1e-6
+
+        uniform_scale = float(args.target_max_extent) / float(max_extent)
+
+        xformable = UsdGeom.Xformable(target_prim)
+        prev_attr = target_prim.GetAttribute(scale_attr_name)
+        op_order_attr = target_prim.GetAttribute("xformOpOrder")
+        op_order = op_order_attr.Get() if op_order_attr and op_order_attr.IsValid() else []
+        op_exists = (scale_attr_name in (op_order or [])) or bool(prev_attr and prev_attr.IsValid())
+        prev_val = prev_attr.Get() if op_exists and prev_attr and prev_attr.IsValid() else None
+        prev_existed = op_exists
+
+        try:
+            if not op_exists:
+                xformable.AddScaleOp(opSuffix=op_suffix).Set(
+                    Gf.Vec3f(uniform_scale, uniform_scale, uniform_scale)
+                )
+            else:
+                if prev_attr and prev_attr.IsValid():
+                    prev_attr.Set(Gf.Vec3f(uniform_scale, uniform_scale, uniform_scale))
+                else:
+                    try:
+                        xformable.AddScaleOp(opSuffix=op_suffix).Set(
+                            Gf.Vec3f(uniform_scale, uniform_scale, uniform_scale)
+                        )
+                    except Exception:
+                        pass
+
+            bounds_min2, bounds_max2, center2 = _compute_bbox(stage, target_prim)
+            max_extent2 = _max_extent_from_bounds(bounds_min2, bounds_max2)
+            if max_extent2 <= 0:
+                max_extent2 = 1e-6
+
+            if max_extent2 < 0.3:
+                prefer_distance = 1.5 + max_extent2 * 1.5
+            elif max_extent2 < 1.0:
+                prefer_distance = 2.0 + max_extent2 * 1.5
+            else:
+                prefer_distance = 3.5 + max_extent2 * 0.5
+
+            d = float(prefer_distance) * float(args.camera_distance_multiplier)
+            center_np = np.array(center2, dtype=np.float64)
+            cam_pos = (center_np + np.array([d, d, d * 0.8], dtype=np.float64)).tolist()
+
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+
+            print(
+                f"[scenesmith]   scene bbox(max) before={max_extent:.4f} after={max_extent2:.4f} "
+                f"scale={uniform_scale:.3f} cam_dist={d:.4f} -> {out_path.name}",
+                flush=True,
+            )
+
+            rep.orchestrator.set_capture_on_play(False)
+            with rep.new_layer():
+                cam = rep.create.camera(position=cam_pos, look_at=center2)
+                render_product = rep.create.render_product(
+                    cam, resolution=(args.render_width, args.render_height)
+                )
+                rgb_annot = rep.AnnotatorRegistry.get_annotator("rgb")
+                rgb_annot.attach(render_product)
+
+                for _ in range(8):
+                    simulation_app.update()
+
+                rep.orchestrator.step(rt_subframes=4)
+                rgb_data = rgb_annot.get_data()
+                rgb_annot.detach()
+
+            if isinstance(rgb_data, np.ndarray):
+                img_array = rgb_data
+            else:
+                img_array = (
+                    rgb_data.cpu().numpy() if hasattr(rgb_data, "cpu") else np.array(rgb_data)
+                )
+
+            if img_array.dtype != np.uint8:
+                max_val = float(img_array.max()) if img_array.size > 0 else 1.0
+                img_array = (
+                    (img_array * 255.0).astype(np.uint8) if max_val <= 1.0 else img_array.astype(np.uint8)
+                )
+
+            Image.fromarray(img_array).save(out_path)
+        finally:
+            cur_attr = target_prim.GetAttribute(scale_attr_name)
+            if prev_existed and prev_attr and prev_attr.IsValid() and prev_val is not None:
+                try:
+                    prev_attr.Set(prev_val)
+                except Exception:
+                    pass
+            elif cur_attr and cur_attr.IsValid():
+                try:
+                    cur_attr.Set(Gf.Vec3f(1.0, 1.0, 1.0))
+                except Exception:
+                    pass
+    except Exception as e:
+        print(f"[scenesmith] ERROR make_camera_and_render_scene_object: {e}", flush=True)
+        raise
 
 
 def ensure_lights() -> None:
@@ -389,7 +739,8 @@ def select_candidates() -> tuple[dict[str, list[CandidateObject]], dict[str, Any
         if scene_index >= args.max_scenes:
             break
 
-        scene_id = scene_dir.name
+        subset = scene_dir.parent.name
+        scene_key = f"{subset}/{scene_dir.name}"
         instances = _list_manipulands_for_scene(scene_dir=scene_dir, welded=bool(args.welded))
         for obj_uid, inst in enumerate(instances):
             sdf_resolved_path = inst.get("sdf_resolved_path")
@@ -399,14 +750,20 @@ def select_candidates() -> tuple[dict[str, list[CandidateObject]], dict[str, Any
             # label == semantic, so it always matches the underlying asset.
             category_type = semantic
             bucket = "sampleable"
+            model_name = str(inst.get("model_name") or "").strip()
+            pkg_rel = inst.get("package_relative_path")
+            pkg_s = str(pkg_rel).replace("\\", "/") if pkg_rel else None
             per_bucket_cat[bucket].setdefault(category_type, []).append(
                 CandidateObject(
-                    scene_id=scene_id,
+                    scene_key=scene_key,
+                    scene_dir=str(scene_dir.resolve()),
                     obj_uid=obj_uid,
+                    model_name=model_name,
                     category_type=category_type,
                     bucket=bucket,
                     sdf_resolved_path=str(sdf_resolved_path),
                     semantic_asset_name=semantic,
+                    package_relative_path=pkg_s,
                 )
             )
 
@@ -445,30 +802,52 @@ def select_candidates() -> tuple[dict[str, list[CandidateObject]], dict[str, Any
         "max_candidates": max_candidates,
         "welded": bool(args.welded),
         "label_mode": "semantic_asset_name",
+        "composed_scene_paths": str(args.composed_scene_paths),
+        "force_isolated_gltf": bool(args.force_isolated_gltf),
     }
     return per_bucket_ordered, debug
 
 
-def render_one_object(stage: Any, world: World, cand: CandidateObject, out_tile: Path) -> None:
-    # Use a fixed prim path for easier scene cleanup.
-    prim_path = "/World/ObjSampler/obj"
-    if stage.GetPrimAtPath(prim_path).IsValid():
-        stage.RemovePrim(prim_path)
-    xform_parent = "/World/ObjSampler"
-    if stage.GetPrimAtPath(xform_parent).IsValid():
-        # Keep /World/ObjSampler as container; but removing child prim is enough.
-        pass
+def render_one_object_gltf_interioragent(
+    stage: Any, world: World, cand: CandidateObject, out_tile: Path, prim_idx: int = 0
+) -> None:
+    """
+    interioragent-style: reference visual mesh at a unique prim path, uniform bbox scale only.
+    Uses SDF first <visual> <mesh> <uri> when parseable (same file SDF names).
 
-    sdf_path = Path(cand.sdf_resolved_path)
-    gltf_path = sdf_path.with_suffix(".gltf")
-    if not gltf_path.is_file():
-        raise FileNotFoundError(f"Missing gltf for {sdf_path}: {gltf_path}")
+    prim_idx must increment with every call so that each GLTF is loaded at a fresh USD path.
+    All SceneSmith GLTFs share the same internal node name (geometry_0.001 or geometry_0.002);
+    reusing the same prim path causes Isaac Sim to reuse the previous mesh geometry while only
+    updating the material, producing wrong shape with correct texture.
+    """
 
-    gltf_uri = f"file://{str(gltf_path)}"
-    add_reference_to_stage(usd_path=gltf_uri, prim_path=prim_path)
+    prim_path = f"/World/ObjSampler/obj_{prim_idx:04d}"
+    xform_prim_parent = "/World/ObjSampler"
 
-    # Compute bbox scale.
-    bbox_min, bbox_max, _center = _compute_bbox(stage, stage.GetPrimAtPath(prim_path))
+    # Remove the immediately preceding prim (idx-1) to avoid accumulating stale prims,
+    # while keeping idx-2 and earlier already gone.
+    if prim_idx > 0:
+        _remove_prim_if_valid(stage, f"/World/ObjSampler/obj_{prim_idx - 1:04d}")
+    _remove_prim_if_valid(stage, "/World/ObjSampler/scene")
+
+    sdf_path = Path(cand.sdf_resolved_path).expanduser().resolve()
+    try:
+        mesh_path, _ = _first_visual_mesh_from_sdf(sdf_path)
+    except (ValueError, ET.ParseError):
+        mesh_path = sdf_path.with_suffix(".gltf")
+    if not mesh_path.is_file():
+        raise FileNotFoundError(f"Missing visual mesh for {sdf_path}: {mesh_path}")
+
+    mesh_uri = _usd_file_to_reference_uri(str(mesh_path))
+    add_reference_to_stage(usd_path=mesh_uri, prim_path=prim_path)
+
+    target_prim = stage.GetPrimAtPath(prim_path)
+    if not target_prim or not target_prim.IsValid():
+        raise RuntimeError(f"Target prim invalid after add_reference: {prim_path}")
+
+    _wait_for_bbox_stability(stage, target_prim, min_frames=6, max_frames=30)
+
+    bbox_min, bbox_max, _center = _compute_bbox(stage, target_prim)
     max_extent = _max_extent_from_bounds(bbox_min, bbox_max)
     if max_extent <= 0:
         uniform_scale = 1.0
@@ -484,8 +863,8 @@ def render_one_object(stage: Any, world: World, cand: CandidateObject, out_tile:
         scale=np.array([uniform_scale, uniform_scale, uniform_scale], dtype=np.float64),
     )
 
-    # Compute bbox again for camera.
-    bbox_min2, bbox_max2, center2 = _compute_bbox(stage, stage.GetPrimAtPath(prim_path))
+    simulation_app.update()
+    bbox_min2, bbox_max2, center2 = _compute_bbox(stage, target_prim)
     max_extent2 = _max_extent_from_bounds(bbox_min2, bbox_max2)
 
     if max_extent2 < 0.3:
@@ -500,6 +879,12 @@ def render_one_object(stage: Any, world: World, cand: CandidateObject, out_tile:
     cam_pos = (center_np + np.array([d, d, d * 0.8], dtype=np.float64)).tolist()
 
     out_tile.parent.mkdir(parents=True, exist_ok=True)
+
+    print(
+        f"[scenesmith]   gltf bbox(max) before={float(max_extent):.4f} after={float(max_extent2):.4f} "
+        f"scale={float(uniform_scale):.3f} cam_dist={float(d):.4f} -> {out_tile.name}",
+        flush=True,
+    )
 
     with rep.new_layer():
         cam = rep.create.camera(position=cam_pos, look_at=center2)
@@ -577,6 +962,12 @@ def main() -> int:
         tile_paths: list[Path] = []
         labels: list[str] = []
 
+        scene_ref_prim_path = "/World/ObjSampler/scene"
+        current_scene_key: str | None = None
+        cached_vis_root_path: str = ""
+        cached_subtree_prims: list[Usd.Prim] = []
+        gltf_prim_idx: int = 0  # increments each time the gltf fallback path is used
+
         # Render until we fill the grid capacity.
         for cand in candidates:
             if len(tile_paths) >= capacity:
@@ -585,15 +976,54 @@ def main() -> int:
             try:
                 print(
                     f"[scenesmith] render bucket={b} tile={len(tile_paths)+1}/{len(candidates)} "
-                    f"scene={cand.scene_id} cat={cand.category_type} semantic={cand.semantic_asset_name}",
+                    f"scene={cand.scene_key} model={cand.model_name!r} cat={cand.category_type} "
+                    f"semantic={cand.semantic_asset_name}",
                     flush=True,
                 )
-                render_one_object(stage, world, cand, out_tile)
+                scene_dir = Path(cand.scene_dir)
+                composed = None if args.force_isolated_gltf else _resolve_composed_usd(scene_dir)
+                rendered_via_scene = False
+
+                if composed is not None:
+                    need_reload = current_scene_key != cand.scene_key or not stage.GetPrimAtPath(
+                        scene_ref_prim_path
+                    ).IsValid()
+                    if need_reload:
+                        _remove_prim_if_valid(stage, "/World/ObjSampler/obj")
+                        _remove_prim_if_valid(stage, scene_ref_prim_path)
+                        add_reference_to_stage(
+                            usd_path=_usd_file_to_reference_uri(str(composed.resolve())),
+                            prim_path=scene_ref_prim_path,
+                        )
+                        for _ in range(10):
+                            simulation_app.update()
+                        vis_root = _find_scene_visibility_root(stage, scene_ref_prim_path)
+                        cached_vis_root_path = vis_root.GetPath().pathString
+                        cached_subtree_prims = _collect_prims_subtree(stage, vis_root)
+                        current_scene_key = cand.scene_key
+                        print(f"[scenesmith] composed_scene -> {composed}", flush=True)
+
+                    target_prim = _find_scenesmith_target_prim(stage, scene_ref_prim_path, cand)
+                    if target_prim is not None and target_prim.IsValid():
+                        _set_visibility_only(target_prim, cached_subtree_prims, cached_vis_root_path)
+                        make_camera_and_render_scene_object(stage, world, target_prim, out_tile)
+                        rendered_via_scene = True
+                    else:
+                        print(
+                            f"[scenesmith] WARN no USD prim matched model={cand.model_name!r} "
+                            f"under {scene_ref_prim_path}; fallback glTF",
+                            flush=True,
+                        )
+
+                if not rendered_via_scene:
+                    render_one_object_gltf_interioragent(stage, world, cand, out_tile, prim_idx=gltf_prim_idx)
+                    gltf_prim_idx += 1
+
                 tile_paths.append(out_tile)
                 labels.append(cand.category_type)
             except Exception as e:
                 print(
-                    f"[scenesmith] WARN failed render scene={cand.scene_id} cat={cand.category_type} "
+                    f"[scenesmith] WARN failed render scene={cand.scene_key} cat={cand.category_type} "
                     f"semantic={cand.semantic_asset_name}: {type(e).__name__}: {e}",
                     flush=True,
                 )
