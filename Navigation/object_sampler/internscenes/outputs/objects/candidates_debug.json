@@ -1,0 +1,9 @@
+{
+  "capacity": 9,
+  "bucket_counts": {
+    "static": 45,
+    "movable_small": 0,
+    "movable_large": 0
+  },
+  "max_scenes_scanned": 9
+}

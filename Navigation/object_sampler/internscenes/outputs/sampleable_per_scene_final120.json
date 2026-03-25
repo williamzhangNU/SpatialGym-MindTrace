@@ -28,16 +28,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 15,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 10,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 7,
         "cabinet": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 3
       }
     },
@@ -45,16 +47,18 @@
       "sampleable_categories": [
         "book",
         "cabinet",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 3,
-      "sampleable_instance_total": 13,
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 14,
       "sampleable_movable_small_instances": 8,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 8,
         "cabinet": 2,
-        "shelf": 3
+        "shelf": 3,
+        "table": 1
       }
     },
     "bedroom/10043": {
@@ -81,15 +85,17 @@
       "sampleable_categories": [
         "book",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 3,
-      "sampleable_instance_total": 6,
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 7,
       "sampleable_movable_small_instances": 4,
-      "sampleable_movable_large_instances": 2,
+      "sampleable_movable_large_instances": 3,
       "sampleable_counts_by_category": {
         "book": 2,
         "shelf": 2,
+        "table": 1,
         "vase": 2
       }
     },
@@ -98,16 +104,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 15,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 10,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 6,
         "cabinet": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 4
       }
     },
@@ -176,16 +184,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 16,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 17,
       "sampleable_movable_small_instances": 11,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 3,
         "cabinet": 3,
         "shelf": 2,
+        "table": 1,
         "vase": 8
       }
     },
@@ -194,16 +204,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 14,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 9,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 7,
       "sampleable_counts_by_category": {
         "book": 6,
         "cabinet": 2,
         "shelf": 3,
+        "table": 2,
         "vase": 3
       }
     },
@@ -212,16 +224,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 10,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 11,
       "sampleable_movable_small_instances": 5,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 3,
         "cabinet": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 2
       }
     },
@@ -231,17 +245,19 @@
         "cabinet",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 16,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 17,
       "sampleable_movable_small_instances": 10,
-      "sampleable_movable_large_instances": 6,
+      "sampleable_movable_large_instances": 7,
       "sampleable_counts_by_category": {
         "book": 8,
         "cabinet": 1,
         "desk": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 2
       }
     },
@@ -249,32 +265,36 @@
       "sampleable_categories": [
         "book",
         "cabinet",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 3,
-      "sampleable_instance_total": 10,
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 11,
       "sampleable_movable_small_instances": 5,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 2,
-        "shelf": 3
+        "shelf": 3,
+        "table": 1
       }
     },
     "bedroom/12128": {
       "sampleable_categories": [
         "book",
         "cabinet",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 3,
-      "sampleable_instance_total": 13,
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 14,
       "sampleable_movable_small_instances": 8,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 8,
         "cabinet": 2,
-        "shelf": 3
+        "shelf": 3,
+        "table": 1
       }
     },
     "bedroom/12145": {
@@ -319,15 +339,17 @@
       "sampleable_categories": [
         "book",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 3,
-      "sampleable_instance_total": 11,
+      "n_distinct_sampleable_categories": 4,
+      "sampleable_instance_total": 12,
       "sampleable_movable_small_instances": 6,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 5,
         "shelf": 5,
+        "table": 1,
         "vase": 1
       }
     },
@@ -354,16 +376,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 11,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 12,
       "sampleable_movable_small_instances": 6,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 3,
         "shelf": 2,
+        "table": 1,
         "vase": 1
       }
     },
@@ -372,16 +396,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 14,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 15,
       "sampleable_movable_small_instances": 9,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 4
       }
     },
@@ -450,16 +476,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 9,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 12,
       "sampleable_movable_small_instances": 4,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 2,
         "cabinet": 2,
         "shelf": 3,
+        "table": 3,
         "vase": 2
       }
     },
@@ -605,17 +633,19 @@
         "cabinet",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 14,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 15,
       "sampleable_movable_small_instances": 8,
-      "sampleable_movable_large_instances": 6,
+      "sampleable_movable_large_instances": 7,
       "sampleable_counts_by_category": {
         "book": 6,
         "cabinet": 2,
         "desk": 1,
         "shelf": 3,
+        "table": 1,
         "vase": 2
       }
     },
@@ -624,16 +654,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 14,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 15,
       "sampleable_movable_small_instances": 9,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 6,
         "cabinet": 2,
         "shelf": 3,
+        "table": 1,
         "vase": 3
       }
     },
@@ -642,16 +674,18 @@
         "book",
         "cabinet",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 8,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 9,
       "sampleable_movable_small_instances": 5,
-      "sampleable_movable_large_instances": 3,
+      "sampleable_movable_large_instances": 4,
       "sampleable_counts_by_category": {
         "book": 4,
         "cabinet": 1,
         "shelf": 2,
+        "table": 1,
         "vase": 1
       }
     },
@@ -660,16 +694,18 @@
         "book",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 17,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 19,
       "sampleable_movable_small_instances": 11,
-      "sampleable_movable_large_instances": 6,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 8,
         "desk": 1,
         "shelf": 5,
+        "table": 2,
         "vase": 3
       }
     },
@@ -683,13 +719,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 29,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 30,
       "sampleable_movable_small_instances": 22,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "cabinet": 1,
@@ -699,6 +736,7 @@
         "plate": 2,
         "pot": 2,
         "shelf": 6,
+        "table": 1,
         "utensil": 2,
         "vase": 1
       }
@@ -713,13 +751,14 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 31,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 32,
       "sampleable_movable_small_instances": 24,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 6,
         "bottle": 1,
@@ -729,6 +768,7 @@
         "pot": 4,
         "shelf": 5,
         "spoon": 1,
+        "table": 1,
         "utensil": 2,
         "vase": 2
       }
@@ -742,12 +782,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 37,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 38,
       "sampleable_movable_small_instances": 30,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 6,
         "cabinet": 3,
@@ -756,6 +797,7 @@
         "plate": 2,
         "pot": 2,
         "shelf": 4,
+        "table": 1,
         "vase": 4
       }
     },
@@ -770,12 +812,13 @@
         "plate",
         "pot",
         "shelf",
-        "spoon"
+        "spoon",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 3,
@@ -786,7 +829,8 @@
         "plate": 3,
         "pot": 2,
         "shelf": 5,
-        "spoon": 1
+        "spoon": 1,
+        "table": 1
       }
     },
     "diningroom/10149": {
@@ -801,12 +845,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 31,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 32,
       "sampleable_movable_small_instances": 24,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 2,
         "bottle": 1,
@@ -818,6 +863,7 @@
         "plate": 3,
         "pot": 4,
         "shelf": 6,
+        "table": 1,
         "vase": 1
       }
     },
@@ -833,12 +879,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 32,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 33,
       "sampleable_movable_small_instances": 25,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 6,
         "bottle": 4,
@@ -850,6 +897,7 @@
         "plate": 1,
         "pot": 2,
         "shelf": 5,
+        "table": 1,
         "vase": 2
       }
     },
@@ -862,12 +910,13 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 21,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 22,
       "sampleable_movable_small_instances": 16,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 5,
         "bottle": 1,
@@ -876,6 +925,7 @@
         "pot": 4,
         "shelf": 4,
         "spoon": 1,
+        "table": 1,
         "vase": 2
       }
     },
@@ -888,13 +938,14 @@
         "cup",
         "shelf",
         "spoon",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 15,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 13,
-      "sampleable_movable_large_instances": 2,
+      "sampleable_movable_large_instances": 3,
       "sampleable_counts_by_category": {
         "book": 2,
         "bottle": 1,
@@ -903,6 +954,7 @@
         "cup": 1,
         "shelf": 1,
         "spoon": 1,
+        "table": 1,
         "utensil": 1,
         "vase": 2
       }
@@ -916,12 +968,13 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "utensil"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 15,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 12,
-      "sampleable_movable_large_instances": 3,
+      "sampleable_movable_large_instances": 4,
       "sampleable_counts_by_category": {
         "book": 1,
         "cabinet": 2,
@@ -930,6 +983,7 @@
         "pot": 4,
         "shelf": 1,
         "spoon": 1,
+        "table": 1,
         "utensil": 1
       }
     },
@@ -943,12 +997,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 26,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 27,
       "sampleable_movable_small_instances": 19,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 3,
@@ -958,6 +1013,7 @@
         "plate": 2,
         "pot": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 2
       }
     },
@@ -971,12 +1027,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 34,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 35,
       "sampleable_movable_small_instances": 27,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "cabinet": 2,
@@ -986,6 +1043,7 @@
         "plate": 6,
         "pot": 6,
         "shelf": 5,
+        "table": 1,
         "vase": 2
       }
     },
@@ -999,12 +1057,13 @@
         "pan",
         "plate",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 26,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 27,
       "sampleable_movable_small_instances": 20,
-      "sampleable_movable_large_instances": 6,
+      "sampleable_movable_large_instances": 7,
       "sampleable_counts_by_category": {
         "book": 5,
         "bottle": 1,
@@ -1014,6 +1073,7 @@
         "pan": 1,
         "plate": 2,
         "shelf": 2,
+        "table": 1,
         "vase": 3
       }
     },
@@ -1027,12 +1087,13 @@
         "pan",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 26,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 27,
       "sampleable_movable_small_instances": 19,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 6,
         "bottle": 2,
@@ -1042,6 +1103,7 @@
         "pan": 1,
         "pot": 2,
         "shelf": 5,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1055,12 +1117,13 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 22,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 23,
       "sampleable_movable_small_instances": 18,
-      "sampleable_movable_large_instances": 4,
+      "sampleable_movable_large_instances": 5,
       "sampleable_counts_by_category": {
         "book": 5,
         "chair": 5,
@@ -1070,6 +1133,7 @@
         "pot": 2,
         "shelf": 4,
         "spoon": 1,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1084,13 +1148,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 33,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 34,
       "sampleable_movable_small_instances": 26,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 8,
         "bottle": 4,
@@ -1101,6 +1166,7 @@
         "plate": 2,
         "pot": 2,
         "shelf": 5,
+        "table": 1,
         "utensil": 1,
         "vase": 1
       }
@@ -1111,18 +1177,20 @@
         "chair",
         "cup",
         "pot",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 9,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 10,
       "sampleable_movable_small_instances": 7,
-      "sampleable_movable_large_instances": 2,
+      "sampleable_movable_large_instances": 3,
       "sampleable_counts_by_category": {
         "bottle": 1,
         "chair": 3,
         "cup": 2,
         "pot": 1,
-        "shelf": 2
+        "shelf": 2,
+        "table": 1
       }
     },
     "diningroom/10664": {
@@ -1133,13 +1201,14 @@
         "cup",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 16,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 17,
       "sampleable_movable_small_instances": 13,
-      "sampleable_movable_large_instances": 3,
+      "sampleable_movable_large_instances": 4,
       "sampleable_counts_by_category": {
         "bottle": 2,
         "cabinet": 2,
@@ -1147,6 +1216,7 @@
         "cup": 1,
         "pot": 1,
         "shelf": 1,
+        "table": 1,
         "utensil": 1,
         "vase": 2
       }
@@ -1161,12 +1231,13 @@
         "pan",
         "plate",
         "pot",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 32,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 33,
       "sampleable_movable_small_instances": 25,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 5,
         "bottle": 2,
@@ -1176,7 +1247,8 @@
         "pan": 1,
         "plate": 2,
         "pot": 5,
-        "shelf": 2
+        "shelf": 2,
+        "table": 1
       }
     },
     "diningroom/10674": {
@@ -1189,13 +1261,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 29,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 30,
       "sampleable_movable_small_instances": 22,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "bottle": 1,
@@ -1205,6 +1278,7 @@
         "plate": 1,
         "pot": 7,
         "shelf": 3,
+        "table": 1,
         "utensil": 1,
         "vase": 2
       }
@@ -1219,12 +1293,13 @@
         "pan",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 2,
         "bottle": 3,
@@ -1234,6 +1309,7 @@
         "pan": 1,
         "pot": 4,
         "shelf": 4,
+        "table": 1,
         "vase": 5
       }
     },
@@ -1248,12 +1324,13 @@
         "plate",
         "pot",
         "shelf",
-        "spoon"
+        "spoon",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 30,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 31,
       "sampleable_movable_small_instances": 23,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 5,
         "bottle": 3,
@@ -1264,7 +1341,8 @@
         "plate": 1,
         "pot": 3,
         "shelf": 6,
-        "spoon": 1
+        "spoon": 1,
+        "table": 1
       }
     },
     "diningroom/10692": {
@@ -1276,12 +1354,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "bottle": 5,
         "cabinet": 3,
@@ -1290,6 +1369,7 @@
         "plate": 2,
         "pot": 6,
         "shelf": 4,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1303,12 +1383,13 @@
         "knife",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 25,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 26,
       "sampleable_movable_small_instances": 18,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 2,
         "bottle": 3,
@@ -1318,6 +1399,7 @@
         "knife": 1,
         "pot": 3,
         "shelf": 1,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1327,18 +1409,20 @@
         "cabinet",
         "chair",
         "pot",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 12,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 13,
       "sampleable_movable_small_instances": 10,
-      "sampleable_movable_large_instances": 2,
+      "sampleable_movable_large_instances": 3,
       "sampleable_counts_by_category": {
         "book": 3,
         "cabinet": 1,
         "chair": 6,
         "pot": 1,
-        "shelf": 1
+        "shelf": 1,
+        "table": 1
       }
     },
     "diningroom/10704": {
@@ -1351,13 +1435,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 32,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 33,
       "sampleable_movable_small_instances": 25,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 5,
         "bottle": 2,
@@ -1367,6 +1452,7 @@
         "plate": 1,
         "pot": 2,
         "shelf": 5,
+        "table": 1,
         "utensil": 2,
         "vase": 1
       }
@@ -1382,12 +1468,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 6,
@@ -1398,6 +1485,7 @@
         "plate": 1,
         "pot": 2,
         "shelf": 2,
+        "table": 1,
         "vase": 3
       }
     },
@@ -1410,12 +1498,13 @@
         "pan",
         "plate",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 23,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 24,
       "sampleable_movable_small_instances": 16,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "cabinet": 3,
@@ -1424,6 +1513,7 @@
         "pan": 1,
         "plate": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 3
       }
     },
@@ -1437,12 +1527,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 2,
         "cabinet": 5,
@@ -1452,6 +1543,7 @@
         "plate": 1,
         "pot": 8,
         "shelf": 2,
+        "table": 1,
         "vase": 3
       }
     },
@@ -1466,13 +1558,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 31,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 32,
       "sampleable_movable_small_instances": 24,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 4,
@@ -1483,6 +1576,7 @@
         "plate": 1,
         "pot": 6,
         "shelf": 6,
+        "table": 1,
         "utensil": 1,
         "vase": 2
       }
@@ -1497,12 +1591,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 25,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 26,
       "sampleable_movable_small_instances": 20,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 6,
         "bottle": 2,
@@ -1512,6 +1607,7 @@
         "plate": 1,
         "pot": 2,
         "shelf": 5,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1526,12 +1622,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 4,
@@ -1542,6 +1639,7 @@
         "plate": 2,
         "pot": 5,
         "shelf": 6,
+        "table": 1,
         "vase": 2
       }
     },
@@ -1557,12 +1655,13 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 26,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 27,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 6,
       "sampleable_counts_by_category": {
         "book": 3,
         "cabinet": 2,
@@ -1574,6 +1673,7 @@
         "pot": 4,
         "shelf": 3,
         "spoon": 1,
+        "table": 1,
         "vase": 2
       }
     },
@@ -1588,12 +1688,13 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 27,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 28,
       "sampleable_movable_small_instances": 20,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 5,
         "bottle": 3,
@@ -1604,6 +1705,7 @@
         "pot": 2,
         "shelf": 5,
         "spoon": 1,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1617,12 +1719,13 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 27,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 28,
       "sampleable_movable_small_instances": 20,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 4,
@@ -1632,6 +1735,7 @@
         "plate": 1,
         "pot": 3,
         "shelf": 3,
+        "table": 1,
         "vase": 2
       }
     },
@@ -1644,13 +1748,14 @@
         "cup",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 23,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 24,
       "sampleable_movable_small_instances": 16,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "bottle": 2,
@@ -1659,6 +1764,7 @@
         "cup": 1,
         "pot": 3,
         "shelf": 3,
+        "table": 1,
         "utensil": 1,
         "vase": 1
       }
@@ -1674,13 +1780,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 34,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 35,
       "sampleable_movable_small_instances": 27,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 2,
@@ -1691,6 +1798,7 @@
         "plate": 2,
         "pot": 4,
         "shelf": 4,
+        "table": 1,
         "utensil": 1,
         "vase": 5
       }
@@ -1705,13 +1813,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 33,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 34,
       "sampleable_movable_small_instances": 26,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "cabinet": 1,
@@ -1721,6 +1830,7 @@
         "plate": 5,
         "pot": 5,
         "shelf": 6,
+        "table": 1,
         "utensil": 1,
         "vase": 4
       }
@@ -1735,13 +1845,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 41,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 42,
       "sampleable_movable_small_instances": 34,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 9,
         "bottle": 3,
@@ -1751,6 +1862,7 @@
         "plate": 4,
         "pot": 8,
         "shelf": 5,
+        "table": 1,
         "utensil": 1,
         "vase": 1
       }
@@ -1766,13 +1878,14 @@
         "plate",
         "pot",
         "shelf",
+        "table",
         "utensil",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 11,
-      "sampleable_instance_total": 39,
+      "n_distinct_sampleable_categories": 12,
+      "sampleable_instance_total": 40,
       "sampleable_movable_small_instances": 32,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 6,
@@ -1783,6 +1896,7 @@
         "plate": 2,
         "pot": 8,
         "shelf": 4,
+        "table": 1,
         "utensil": 1,
         "vase": 1
       }
@@ -1797,12 +1911,13 @@
         "pan",
         "plate",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 26,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 27,
       "sampleable_movable_small_instances": 19,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 1,
@@ -1812,6 +1927,7 @@
         "pan": 3,
         "plate": 1,
         "shelf": 5,
+        "table": 1,
         "vase": 2
       }
     },
@@ -1826,12 +1942,13 @@
         "pan",
         "pot",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 10,
-      "sampleable_instance_total": 34,
+      "n_distinct_sampleable_categories": 11,
+      "sampleable_instance_total": 35,
       "sampleable_movable_small_instances": 27,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "bottle": 4,
@@ -1842,6 +1959,7 @@
         "pan": 1,
         "pot": 4,
         "shelf": 5,
+        "table": 1,
         "vase": 2
       }
     },
@@ -1854,12 +1972,13 @@
         "pan",
         "plate",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 4,
@@ -1868,6 +1987,7 @@
         "pan": 1,
         "plate": 3,
         "shelf": 3,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1881,12 +2001,13 @@
         "pot",
         "shelf",
         "spoon",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 9,
-      "sampleable_instance_total": 15,
+      "n_distinct_sampleable_categories": 10,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 12,
-      "sampleable_movable_large_instances": 3,
+      "sampleable_movable_large_instances": 4,
       "sampleable_counts_by_category": {
         "book": 2,
         "bottle": 1,
@@ -1896,6 +2017,7 @@
         "pot": 1,
         "shelf": 3,
         "spoon": 1,
+        "table": 1,
         "vase": 1
       }
     },
@@ -1908,12 +2030,13 @@
         "cup",
         "pan",
         "plate",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 8,
-      "sampleable_instance_total": 18,
+      "n_distinct_sampleable_categories": 9,
+      "sampleable_instance_total": 19,
       "sampleable_movable_small_instances": 14,
-      "sampleable_movable_large_instances": 4,
+      "sampleable_movable_large_instances": 5,
       "sampleable_counts_by_category": {
         "book": 3,
         "bottle": 2,
@@ -1922,7 +2045,8 @@
         "cup": 1,
         "pan": 2,
         "plate": 2,
-        "shelf": 2
+        "shelf": 2,
+        "table": 1
       }
     },
     "diningroom/12129": {
@@ -1931,18 +2055,20 @@
         "chair",
         "pan",
         "pot",
-        "shelf"
+        "shelf",
+        "table"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 14,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 15,
       "sampleable_movable_small_instances": 12,
-      "sampleable_movable_large_instances": 2,
+      "sampleable_movable_large_instances": 3,
       "sampleable_counts_by_category": {
         "book": 3,
         "chair": 6,
         "pan": 1,
         "pot": 2,
-        "shelf": 2
+        "shelf": 2,
+        "table": 1
       }
     },
     "livingroom/10623": {
@@ -2030,18 +2156,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 36,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 38,
       "sampleable_movable_small_instances": 28,
-      "sampleable_movable_large_instances": 8,
+      "sampleable_movable_large_instances": 10,
       "sampleable_counts_by_category": {
         "book": 16,
         "cabinet": 2,
         "couch": 1,
         "desk": 1,
         "shelf": 4,
+        "table": 2,
         "vase": 12
       }
     },
@@ -2069,17 +2197,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 7,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 8,
       "sampleable_movable_small_instances": 4,
-      "sampleable_movable_large_instances": 3,
+      "sampleable_movable_large_instances": 4,
       "sampleable_counts_by_category": {
         "book": 2,
         "cabinet": 1,
         "couch": 1,
         "shelf": 1,
+        "table": 1,
         "vase": 2
       }
     },
@@ -2111,17 +2241,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 13,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 15,
       "sampleable_movable_small_instances": 8,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 7,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 2,
         "couch": 1,
         "shelf": 2,
+        "table": 2,
         "vase": 3
       }
     },
@@ -2130,16 +2262,18 @@
         "book",
         "cabinet",
         "couch",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 9,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 10,
       "sampleable_movable_small_instances": 5,
-      "sampleable_movable_large_instances": 4,
+      "sampleable_movable_large_instances": 5,
       "sampleable_counts_by_category": {
         "book": 2,
         "cabinet": 2,
         "couch": 2,
+        "table": 1,
         "vase": 3
       }
     },
@@ -2167,17 +2301,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 17,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 18,
       "sampleable_movable_small_instances": 13,
-      "sampleable_movable_large_instances": 4,
+      "sampleable_movable_large_instances": 5,
       "sampleable_counts_by_category": {
         "book": 9,
         "cabinet": 2,
         "couch": 1,
         "shelf": 1,
+        "table": 1,
         "vase": 4
       }
     },
@@ -2227,17 +2363,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 13,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 14,
       "sampleable_movable_small_instances": 9,
-      "sampleable_movable_large_instances": 4,
+      "sampleable_movable_large_instances": 5,
       "sampleable_counts_by_category": {
         "book": 5,
         "cabinet": 2,
         "couch": 1,
         "shelf": 1,
+        "table": 1,
         "vase": 4
       }
     },
@@ -2342,18 +2480,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 40,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 41,
       "sampleable_movable_small_instances": 32,
-      "sampleable_movable_large_instances": 8,
+      "sampleable_movable_large_instances": 9,
       "sampleable_counts_by_category": {
         "book": 21,
         "cabinet": 1,
         "couch": 1,
         "desk": 1,
         "shelf": 5,
+        "table": 1,
         "vase": 11
       }
     },
@@ -2364,18 +2504,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 16,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 17,
       "sampleable_movable_small_instances": 9,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "cabinet": 3,
         "couch": 2,
         "desk": 1,
         "shelf": 1,
+        "table": 1,
         "vase": 5
       }
     },
@@ -2386,18 +2528,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 14,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 16,
       "sampleable_movable_small_instances": 8,
-      "sampleable_movable_large_instances": 6,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 4,
         "cabinet": 2,
         "couch": 1,
         "desk": 1,
         "shelf": 2,
+        "table": 2,
         "vase": 4
       }
     },
@@ -2427,17 +2571,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 22,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 25,
       "sampleable_movable_small_instances": 14,
-      "sampleable_movable_large_instances": 8,
+      "sampleable_movable_large_instances": 11,
       "sampleable_counts_by_category": {
         "book": 12,
         "cabinet": 3,
         "couch": 2,
         "shelf": 3,
+        "table": 3,
         "vase": 2
       }
     },
@@ -2447,17 +2593,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 31,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 32,
       "sampleable_movable_small_instances": 24,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 13,
         "cabinet": 2,
         "couch": 3,
         "shelf": 2,
+        "table": 1,
         "vase": 11
       }
     },
@@ -2537,17 +2685,19 @@
         "cabinet",
         "couch",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 5,
-      "sampleable_instance_total": 28,
+      "n_distinct_sampleable_categories": 6,
+      "sampleable_instance_total": 29,
       "sampleable_movable_small_instances": 21,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 11,
         "cabinet": 2,
         "couch": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 10
       }
     },
@@ -2556,16 +2706,18 @@
         "book",
         "cabinet",
         "couch",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 4,
-      "sampleable_instance_total": 10,
+      "n_distinct_sampleable_categories": 5,
+      "sampleable_instance_total": 12,
       "sampleable_movable_small_instances": 5,
-      "sampleable_movable_large_instances": 5,
+      "sampleable_movable_large_instances": 7,
       "sampleable_counts_by_category": {
         "book": 2,
         "cabinet": 3,
         "couch": 2,
+        "table": 2,
         "vase": 3
       }
     },
@@ -2618,18 +2770,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 17,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 19,
       "sampleable_movable_small_instances": 11,
-      "sampleable_movable_large_instances": 6,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 9,
         "cabinet": 1,
         "couch": 2,
         "desk": 1,
         "shelf": 2,
+        "table": 2,
         "vase": 2
       }
     },
@@ -2640,18 +2794,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 27,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 28,
       "sampleable_movable_small_instances": 16,
-      "sampleable_movable_large_instances": 11,
+      "sampleable_movable_large_instances": 12,
       "sampleable_counts_by_category": {
         "book": 11,
         "cabinet": 3,
         "couch": 4,
         "desk": 1,
         "shelf": 3,
+        "table": 1,
         "vase": 5
       }
     },
@@ -2682,18 +2838,20 @@
         "couch",
         "desk",
         "shelf",
+        "table",
         "vase"
       ],
-      "n_distinct_sampleable_categories": 6,
-      "sampleable_instance_total": 21,
+      "n_distinct_sampleable_categories": 7,
+      "sampleable_instance_total": 22,
       "sampleable_movable_small_instances": 14,
-      "sampleable_movable_large_instances": 7,
+      "sampleable_movable_large_instances": 8,
       "sampleable_counts_by_category": {
         "book": 8,
         "cabinet": 1,
         "couch": 1,
         "desk": 1,
         "shelf": 4,
+        "table": 1,
         "vase": 6
       }
     },
@@ -2721,15 +2879,15 @@
   "summary": {
     "distinct_sampleable_categories_per_scene": {
       "min": 2,
-      "max": 11,
-      "mean": 6.308333333333334,
-      "median": 5.0
+      "max": 12,
+      "mean": 6.966666666666667,
+      "median": 6.0
     },
     "sampleable_instances_per_scene": {
       "min": 3,
-      "max": 41,
-      "mean": 18.741666666666667,
-      "median": 16.0
+      "max": 42,
+      "mean": 19.491666666666667,
+      "median": 16.5
     },
     "movable_small_instances_per_scene": {
       "min": 1,
@@ -2739,8 +2897,8 @@
     },
     "movable_large_instances_per_scene": {
       "min": 2,
-      "max": 11,
-      "mean": 5.441666666666666,
+      "max": 12,
+      "mean": 6.191666666666666,
       "median": 6.0
     }
   }

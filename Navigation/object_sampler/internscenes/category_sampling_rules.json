@@ -13,7 +13,6 @@
       "mirror",
       "picture",
       "pillow",
-      "table",
       "towel",
       "tv",
       "window"
@@ -35,7 +34,8 @@
       "cabinet",
       "couch",
       "desk",
-      "shelf"
+      "shelf",
+      "table"
     ],
     "rules": {
       "category_contains_factory_substring_is_static": true,
@@ -91,7 +91,7 @@
     "shelf": "movable_large",
     "sidetablefactory(4824118)": "static",
     "spoon": "movable_small",
-    "table": "static",
+    "table": "movable_large",
     "towel": "static",
     "tv": "static",
     "utensil": "movable_small",
