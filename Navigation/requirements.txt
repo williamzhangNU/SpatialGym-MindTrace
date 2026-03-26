@@ -15,3 +15,4 @@ usd-core==24.11
 
 huggingface_hub
 pyyaml>=6.0
+toml
