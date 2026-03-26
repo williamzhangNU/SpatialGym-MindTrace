@@ -1,0 +1,16 @@
+{
+  "source_asset": "/home/user/isaacsim/SpatialGym/objaverse++/temp_glbs/0004615bc36e42338405db5795e0fe92.glb",
+  "cached_source_asset": "/home/user/isaacsim/SpatialGym/objaverse++/normalized_src/0004615bc36e42338405db5795e0fe92.glb",
+  "normalized_usd": "/home/user/isaacsim/SpatialGym/objaverse++/normalized_usd/0004615bc36e42338405db5795e0fe92.usda",
+  "scale": 0.03227995830168808,
+  "bbox_center": [
+    -4.840170860290527,
+    5.241281509399414,
+    2.152324676513672
+  ],
+  "translate": [
+    0.15624051354322396,
+    -0.16918834857082185,
+    -0.06947695080955561
+  ]
+}

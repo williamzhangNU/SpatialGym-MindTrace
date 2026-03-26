@@ -62,4 +62,5 @@ render_images/
 downloaded_glbs/
 objaverse++/annotated_800k.json
 objaverse++/select_objects
+objverse++/normalized*
 *.tar.gz

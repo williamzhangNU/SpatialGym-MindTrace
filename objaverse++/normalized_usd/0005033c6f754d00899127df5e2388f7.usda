@@ -1,0 +1,23 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "NormalizedObj"
+    {
+        float3 xformOp:scale = (1, 1, 1)
+        double3 xformOp:translate = (-0, -0, 1.9998282971864882e-9)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+
+        def Xform "RawObj" (
+            prepend references = @/home/user/isaacsim/SpatialGym/objaverse++/normalized_src/0005033c6f754d00899127df5e2388f7.glb@
+        )
+        {
+        }
+    }
+}
+

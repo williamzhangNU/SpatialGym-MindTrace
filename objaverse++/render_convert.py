@@ -123,7 +123,8 @@ def _compute_bbox_scale_and_center(prim_path: str) -> tuple:
 
 
 def _compute_normalize_params(asset_path: str):
-    """加载原始资产到临时 prim，计算 normalize 所需参数（仅缩放和位移，不改变朝向）。"""
+    """加载原始资产到临时 prim，计算 normalize 所需参数（仅缩放和位移，不改变朝向）。
+    返回 (uniform_scale, bbox_center)，由调用方在写 USD 时计算 translate = -scale * center。"""
     tmp_prim_path = "/World/RawObj_Tmp"
     stage = omni.usd.get_context().get_stage()
     old = stage.GetPrimAtPath(tmp_prim_path)
@@ -133,27 +134,37 @@ def _compute_normalize_params(asset_path: str):
     add_reference_to_stage(usd_path=asset_path, prim_path=tmp_prim_path)
     _wait_for_stage_loaded()
     uniform_scale, bbox_center = _compute_bbox_scale_and_center(tmp_prim_path)
-    scale = np.array([uniform_scale, uniform_scale, uniform_scale], dtype=np.float64)
-    # 使物体几何中心落在原点 (0, 0, 0)
-    target_center = np.array([0.0, 0.0, 0.0], dtype=np.float64)
-    position = target_center - scale * bbox_center
 
     # 清理临时 prim
     stage.RemovePrim(tmp_prim_path)
-    return uniform_scale, position
+    return uniform_scale, bbox_center
 
 
-def _write_normalized_usd(src_asset_path: str, dst_usd_path: str, scale: float, position):
-    """创建一个包装 USD：/World/NormalizedObj 上写入 normalize 变换（仅缩放+位移，不改变朝向），子 prim reference 原始资产。"""
+def _write_normalized_usd(src_asset_path: str, dst_usd_path: str, scale: float, center):
+    """创建一个包装 USD：/World/NormalizedObj 上写入 normalize 变换（仅缩放+位移，不改变朝向），子 prim reference 原始资产。
+
+    使用标准 TRS 顺序（Translate → Orient → Scale）：
+      1. Scale 先将物体等比例缩放
+      2. Translate 再将缩放后的几何中心平移到原点
+    position 与 scale 解耦：translate = -scale * center。
+    """
     os.makedirs(os.path.dirname(dst_usd_path), exist_ok=True)
     stage = Usd.Stage.CreateNew(dst_usd_path)
+    # 设置 stage 元数据，与 Isaac Sim 一致（Z-up、米制）
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+
     world = UsdGeom.Xform.Define(stage, "/World")
     norm = UsdGeom.Xform.Define(stage, "/World/NormalizedObj")
     raw = stage.DefinePrim("/World/NormalizedObj/RawObj", "Xform")
     raw.GetReferences().AddReference(src_asset_path)
 
+    # 标准 TRS 顺序：Translate, Orient（此处省略）, Scale
+    # USD xformOp 组合：M = T * S，即先 Scale 后 Translate
+    # translate = -scale * center，使缩放后的几何中心落在原点
+    translate = -scale * center
     xformable = UsdGeom.Xformable(norm.GetPrim())
-    xformable.AddTranslateOp().Set(Gf.Vec3d(float(position[0]), float(position[1]), float(position[2])))
+    xformable.AddTranslateOp().Set(Gf.Vec3d(float(translate[0]), float(translate[1]), float(translate[2])))
     xformable.AddScaleOp().Set(Gf.Vec3d(float(scale), float(scale), float(scale)))
 
     stage.SetDefaultPrim(world.GetPrim())
@@ -199,14 +210,16 @@ def _ensure_normalized_usd(asset_path: str):
         os.remove(norm_usd)
 
     cached_src = _cache_source_asset(asset_path)
-    uniform_scale, position = _compute_normalize_params(cached_src)
-    _write_normalized_usd(cached_src, norm_usd, uniform_scale, position)
+    uniform_scale, bbox_center = _compute_normalize_params(cached_src)
+    _write_normalized_usd(cached_src, norm_usd, uniform_scale, bbox_center)
+    translate = -uniform_scale * bbox_center
     meta = {
         "source_asset": asset_path,
         "cached_source_asset": cached_src,
         "normalized_usd": norm_usd,
         "scale": float(uniform_scale),
-        "position": [float(position[0]), float(position[1]), float(position[2])],
+        "bbox_center": [float(bbox_center[0]), float(bbox_center[1]), float(bbox_center[2])],
+        "translate": [float(translate[0]), float(translate[1]), float(translate[2])],
     }
     with open(meta_json, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
