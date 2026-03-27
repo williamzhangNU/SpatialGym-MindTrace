@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import torch
-from pxr import UsdGeom
+from pxr import Usd, UsdGeom
 
 
 def find_point_instancer(stage, root_path: str) -> str:
@@ -11,7 +11,7 @@ def find_point_instancer(stage, root_path: str) -> str:
     root_prim = stage.GetPrimAtPath(root_path)
     if not root_prim.IsValid():
         return ""
-    for prim in root_prim.GetDescendants():
+    for prim in Usd.PrimRange(root_prim):
         if prim.IsA(UsdGeom.PointInstancer):
             return str(prim.GetPath())
     return ""
