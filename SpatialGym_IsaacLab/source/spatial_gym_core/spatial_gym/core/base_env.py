@@ -37,6 +37,10 @@ class BaseSpatialEnv(DirectRLEnv):
     def __init__(self, cfg: BaseSpatialEnvCfg, render_mode: str | None = None, **kwargs) -> None:
         # Re-derive num_envs from K×B — needed because Hydra overrides
         cfg.scene.num_envs = cfg.num_variations * cfg.num_repeats
+        # Sync camera resolution from cfg to scene (all tasks use this)
+        if hasattr(cfg.scene, "camera"):
+            cfg.scene.camera.width = cfg.camera_width
+            cfg.scene.camera.height = cfg.camera_height
         super().__init__(cfg, render_mode, **kwargs)
         # Variation assignment: env_id // B
         num_envs = cfg.num_variations * cfg.num_repeats

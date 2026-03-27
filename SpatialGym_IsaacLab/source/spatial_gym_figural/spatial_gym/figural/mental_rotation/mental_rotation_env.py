@@ -12,37 +12,20 @@ import torch
 from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
 
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
-from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-from spatial_gym.core.assets import load_manifest
+from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.rotation import quat_normalize
+from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
+from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
+from .constants import AXES, CAMERA_EYE, DONE_IDX, OBJECT_CENTER, SIGNS
+from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
+from .mental_rotation_metrics import MentalRotationMetrics
 from .rotation_utils import (
     DIFFICULTY_RANGES,
     build_reachable_map,
     random_grid_quaternion,
     shortest_rotation_sequence,
 )
-from spatial_gym.core.utils.seed import derive_seed
-from .mental_rotation_env_cfg import (
-    MentalRotationEnvCfg, MentalRotationVLMEnvCfg, _CAMERA_EYE, _OBJECT_CENTER,
-)
-from .mental_rotation_metrics import MentalRotationMetrics
-
-# Batch-friendly lookup tables mapping action index → rotation axis and direction.
-# Indices match action_set: ["noop", "+x", "-x", "+y", "-y", "+z", "-z", "done"]
-# For index i: axis = _AXES[i], angle = _SIGNS[i] * multiplier * step_deg.
-# Noop uses zero axis + zero sign → identity quaternion.
-_AXES = torch.tensor([
-    [1, 0, 0],  # 0: noop — unit vector required by quat_from_angle_axis; sign=0 → identity
-    [1, 0, 0], [1, 0, 0],  # 1: +x, 2: -x
-    [0, 1, 0], [0, 1, 0],  # 3: +y, 4: -y
-    [0, 0, 1], [0, 0, 1],  # 5: +z, 6: -z
-    [1, 0, 0],  # 7: done — no rotation (sign=0 → identity)
-], dtype=torch.float32)
-
-_SIGNS = torch.tensor([0, 1, -1, 1, -1, 1, -1, 0], dtype=torch.float32)
-
-_DONE_IDX = 7
 
 
 class MentalRotationEnv(BaseSpatialEnv):
@@ -55,19 +38,12 @@ class MentalRotationEnv(BaseSpatialEnv):
     cfg: MentalRotationEnvCfg
 
     def __init__(self, cfg: MentalRotationEnvCfg, render_mode: str | None = None, **kwargs) -> None:
-        # -- Asset setup (before super().__init__) --
+        # Asset setup — build per-env flat list (repeats share the same entry)
+        self._entries_per_env: list = []
         if cfg.manifest:
-            manifest = load_manifest(cfg.manifest)
-            all_objects = manifest["objects"]
-
-            rng = random.Random(derive_seed(cfg.seed, "asset"))
-            k = cfg.num_variations
-            selected = rng.sample(all_objects, min(k, len(all_objects)))
-
-            usd_paths = []
-            for entry in selected:
-                usd_paths.extend([entry.usd] * cfg.num_repeats)
-
+            self._entries_per_env, usd_paths = select_and_flatten_assets(
+                cfg.manifest, cfg.num_variations, cfg.num_repeats, cfg.seed,
+            )
             cfg.scene.target_object.spawn = sim_utils.MultiUsdFileCfg(
                 usd_path=usd_paths,
                 random_choice=False,
@@ -75,15 +51,11 @@ class MentalRotationEnv(BaseSpatialEnv):
                 mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             )
 
-        # Sync camera resolution before scene construction
-        cfg.scene.camera.width = cfg.camera_width
-        cfg.scene.camera.height = cfg.camera_height
-
         super().__init__(cfg, render_mode, **kwargs)
 
         # Point each camera at the object center
-        eye = self.scene.env_origins + torch.tensor(_CAMERA_EYE, device=self.device)
-        target = self.scene.env_origins + torch.tensor(_OBJECT_CENTER, device=self.device)
+        eye = self.scene.env_origins + torch.tensor(CAMERA_EYE, device=self.device)
+        target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
         self.scene["camera"].set_world_poses_from_view(eye, target)
 
         # State buffers
@@ -96,12 +68,14 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
         # Axis/sign lookup on device
-        self._axes = _AXES.to(self.device)
-        self._signs = _SIGNS.to(self.device)
+        self._axes = AXES.to(self.device)
+        self._signs = SIGNS.to(self.device)
 
-        # Per-env pose RNGs for reproducibility
+        # Per-env pose RNGs — repeats of the same variation share the same seed
         self._pose_gens = [
-            torch.Generator(device=self.device).manual_seed(derive_seed(cfg.seed, "pose", i))
+            torch.Generator(device=self.device).manual_seed(
+                derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
+            )
             for i in range(n)
         ]
 
@@ -143,7 +117,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         dir_idx = actions[:, 0].long()
         multiplier = actions[:, 1]
 
-        self._done_requested = dir_idx == _DONE_IDX
+        self._done_requested = dir_idx == DONE_IDX
 
         axis = self._axes[dir_idx]        # (N, 3)
         sign = self._signs[dir_idx]       # (N,)

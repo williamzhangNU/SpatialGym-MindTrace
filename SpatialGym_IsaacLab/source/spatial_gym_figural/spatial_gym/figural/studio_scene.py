@@ -1,0 +1,107 @@
+"""Shared studio booth scene for figural tasks.
+
+Mid-gray studio with soft 3-point lighting, suitable for tabletop object tasks.
+Task-specific scenes inherit ``StudioBoothSceneCfg`` and add their own assets
+(e.g. target_object, axis bars).
+"""
+
+from __future__ import annotations
+
+import isaaclab.sim as sim_utils
+from isaaclab.assets import AssetBaseCfg
+from isaaclab.sensors import TiledCameraCfg
+from isaaclab.utils import configclass
+
+from spatial_gym.core import BaseSpatialSceneCfg
+from spatial_gym.core.utils import look_at_quat
+
+# Object center — used for computing light orientations
+_OBJECT_CENTER = (0.0, 0.0, 0.5)
+
+# Mid-gray studio materials
+_FLOOR_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.22, 0.23, 0.25), roughness=0.65, metallic=0.0,
+)
+_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.30, 0.31, 0.33), roughness=0.80, metallic=0.0,
+)
+
+# 3-point lighting positions (target: object center)
+_KEY_POS = (1.8, -1.4, 2.4)
+_FILL_POS = (-1.6, 1.1, 1.9)
+_RIM_POS = (-1.1, -1.8, 2.8)
+_KEY_ROT = look_at_quat(_KEY_POS, _OBJECT_CENTER)
+_FILL_ROT = look_at_quat(_FILL_POS, _OBJECT_CENTER)
+_RIM_ROT = look_at_quat(_RIM_POS, _OBJECT_CENTER)
+
+
+@configclass
+class StudioBoothSceneCfg(BaseSpatialSceneCfg):
+    """Mid-gray studio booth with soft 3-point lighting.
+
+    Each env is an isolated booth with neutral gray walls/floor,
+    large-radius soft three-point lighting, and a global ambient dome fill.
+    Subclasses should add their own ``target_object`` and optional decorations.
+    """
+
+    # Override inherited ground — use per-env studio ground instead
+    ground = None
+
+    # Global ambient: weak dome fill (prevents pure-black shadows)
+    dome_light = AssetBaseCfg(
+        prim_path="/World/AmbientLight",
+        spawn=sim_utils.DomeLightCfg(intensity=350.0, color=(0.95, 0.96, 1.00)),
+    )
+
+    # Per-env studio booth
+    booth_ground = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Ground",
+        spawn=sim_utils.CuboidCfg(size=(4.0, 4.0, 0.02), visual_material=_FLOOR_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    left_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/LeftWall",
+        spawn=sim_utils.CuboidCfg(size=(0.03, 4.0, 5.0), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-2.0, 0.0, 2.5)),
+    )
+    back_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/BackWall",
+        spawn=sim_utils.CuboidCfg(size=(4.0, 0.03, 5.0), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -2.0, 2.5)),
+    )
+
+    # Per-env soft 3-point lighting
+    key_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/KeyLight",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=12000.0, color=(1.00, 0.98, 0.96), radius=0.28,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_KEY_POS, rot=_KEY_ROT),
+    )
+    fill_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/FillLight",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=4200.0, color=(0.92, 0.95, 1.00), radius=0.35,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_FILL_POS, rot=_FILL_ROT),
+    )
+    rim_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/RimLight",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=6500.0, color=(0.97, 0.98, 1.00), radius=0.18,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_RIM_POS, rot=_RIM_ROT),
+    )
+
+    # Default camera — tasks may override resolution via EnvCfg
+    camera: TiledCameraCfg = TiledCameraCfg(
+        prim_path="{ENV_REGEX_NS}/camera",
+        offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
+        spawn=sim_utils.PinholeCameraCfg(
+            focal_length=24.0,
+            horizontal_aperture=20.955,
+        ),
+        width=1024,
+        height=1024,
+        data_types=["rgb"],
+    )
