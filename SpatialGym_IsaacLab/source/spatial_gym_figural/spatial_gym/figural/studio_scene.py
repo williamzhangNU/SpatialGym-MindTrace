@@ -18,6 +18,11 @@ from spatial_gym.core.utils import look_at_quat
 # Object center — used for computing light orientations
 _OBJECT_CENTER = (0.0, 0.0, 0.5)
 
+# Booth geometry — large enough for 360° viewpoints at camera_distance ≤ 4.5
+_BOOTH_HALF = 5.0   # walls at ±5 m from env origin
+_BOOTH_HEIGHT = 7.0  # ceiling height (camera top-down at ~4 m is well below)
+_BOOTH_SIZE = _BOOTH_HALF * 2  # 10 m
+
 # Mid-gray studio materials
 _FLOOR_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.22, 0.23, 0.25), roughness=0.65, metallic=0.0,
@@ -37,10 +42,12 @@ _RIM_ROT = look_at_quat(_RIM_POS, _OBJECT_CENTER)
 
 @configclass
 class StudioBoothSceneCfg(BaseSpatialSceneCfg):
-    """Mid-gray studio booth with soft 3-point lighting.
+    """Mid-gray studio booth with soft 3-point lighting and full 6-face enclosure.
 
-    Each env is an isolated booth with neutral gray walls/floor,
+    Each env is an isolated booth with neutral gray walls/floor/ceiling,
     large-radius soft three-point lighting, and a global ambient dome fill.
+    The booth is sized so that cameras at typical distances (≤ 4.5 m) from
+    the object center can orbit freely without being occluded by walls.
     Subclasses should add their own ``target_object`` and optional decorations.
     """
 
@@ -53,21 +60,48 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
         spawn=sim_utils.DomeLightCfg(intensity=350.0, color=(0.95, 0.96, 1.00)),
     )
 
-    # Per-env studio booth
+    # -- Per-env 6-face enclosure --
     booth_ground = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Ground",
-        spawn=sim_utils.CuboidCfg(size=(4.0, 4.0, 0.02), visual_material=_FLOOR_MATERIAL),
+        spawn=sim_utils.CuboidCfg(
+            size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_FLOOR_MATERIAL,
+        ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
+    )
+    ceiling = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Ceiling",
+        spawn=sim_utils.CuboidCfg(
+            size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_WALL_MATERIAL,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, _BOOTH_HEIGHT)),
     )
     left_wall = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/LeftWall",
-        spawn=sim_utils.CuboidCfg(size=(0.03, 4.0, 5.0), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(-2.0, 0.0, 2.5)),
+        spawn=sim_utils.CuboidCfg(
+            size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
+    )
+    right_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/RightWall",
+        spawn=sim_utils.CuboidCfg(
+            size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
     )
     back_wall = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/BackWall",
-        spawn=sim_utils.CuboidCfg(size=(4.0, 0.03, 5.0), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -2.0, 2.5)),
+        spawn=sim_utils.CuboidCfg(
+            size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -_BOOTH_HALF, _BOOTH_HEIGHT / 2)),
+    )
+    front_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/FrontWall",
+        spawn=sim_utils.CuboidCfg(
+            size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, _BOOTH_HALF, _BOOTH_HEIGHT / 2)),
     )
 
     # Per-env soft 3-point lighting

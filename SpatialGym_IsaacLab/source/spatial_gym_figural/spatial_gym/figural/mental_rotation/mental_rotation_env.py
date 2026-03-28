@@ -7,6 +7,7 @@ import random
 import re
 from collections.abc import Sequence
 
+import numpy as np
 import isaaclab.sim as sim_utils
 import torch
 from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
@@ -64,7 +65,6 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._current_quat[:, 0] = 1.0  # identity wxyz
         self._target_quat = self._current_quat.clone()
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
-        self._is_reset = torch.zeros(n, device=self.device, dtype=torch.bool)
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
         # Axis/sign lookup on device
@@ -128,24 +128,17 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._current_quat = quat_normalize(quat_mul(delta_quat, self._current_quat))
 
         self._write_poses(self._current_quat)
+        self._render_warmup()
 
     def _apply_action(self) -> None:
         pass  # kinematics only — poses written in _pre_physics_step
 
     def _get_observations(self) -> dict:
-        """Return variable-length image list: 2 images on reset turn, 1 otherwise."""
-        camera_rgb = self.scene["camera"].data.output["rgb"][..., :3]  # (N, H, W, 3)
-
-        images: list[list[torch.Tensor]] = []
-        for i in range(self.num_envs):
-            if self._is_reset[i]:
-                images.append([self._goal_images[i], camera_rgb[i]])
-                self._is_reset[i] = False
-            else:
-                images.append([camera_rgb[i]])
-
-        obs = torch.zeros(self.num_envs, 1, device=self.device)
-        return {"policy": obs, "image": images}
+        """Always return goal + current images: ``(N, 2, H, W, 3)``."""
+        obs = super()._get_observations()  # (N, 1, H, W, 3)
+        goal = self._goal_images.unsqueeze(1)  # (N, 1, H, W, 3)
+        obs["image"] = torch.cat([goal, obs["image"]], dim=1)  # (N, 2, H, W, 3)
+        return obs
 
     def _get_rewards(self) -> torch.Tensor:
         """Placeholder reward (0)."""
@@ -212,9 +205,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         self.sim.step(render=True)
         self.scene.update(self.physics_dt)
 
-        # 3. Clear done flag and mark as reset (so _get_observations returns 2 images)
         self._done_requested[env_ids_t] = False
-        self._is_reset[env_ids_t] = True
 
     # -- Helpers --
 
@@ -250,6 +241,14 @@ class MentalRotationVLMEnv(BaseVLMEnv):
     cfg: MentalRotationVLMEnvCfg
 
     _ACTION_RE = re.compile(r'([+-][xyz])\s*(\d+)?', re.IGNORECASE)
+
+    def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
+        """Step 0: both [goal, current]; step N: [current] only."""
+        all_images = super()._extract_images(obs)  # [[goal, current], ...]
+        return [
+            imgs if self.env.episode_length_buf[i].item() == 0 else imgs[-1:]
+            for i, imgs in enumerate(all_images)
+        ]
 
     def get_system_prompt(self) -> str:
         """Format system prompt with task-specific values."""

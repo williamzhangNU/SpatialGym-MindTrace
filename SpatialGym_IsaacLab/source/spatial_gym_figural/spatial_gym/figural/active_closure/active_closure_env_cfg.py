@@ -17,7 +17,12 @@ from .constants import OBJECT_CENTER
 
 @configclass
 class ActiveClosureSceneCfg(StudioBoothSceneCfg):
-    """Active Closure scene — studio booth with static voxel object (no axis bars)."""
+    """Active Closure scene — studio booth with static voxel object (no axis bars).
+
+    Ground removed so the bottom-up viewpoint is not occluded by the floor.
+    """
+
+    booth_ground = None  # bottom viewpoint needs clear line of sight
 
     # Static voxel object (no rigid body — visibility only)
     target_object: AssetBaseCfg = AssetBaseCfg(
@@ -36,13 +41,12 @@ class ActiveClosureEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: ActiveClosureSceneCfg = ActiveClosureSceneCfg(
-        num_envs=1, env_spacing=6.0, replicate_physics=False,
+        num_envs=1, env_spacing=12.0, replicate_physics=False,
     )
 
     # Task settings
     removal_rate: float = 0.4       # fraction of voxels hidden at reset
     reveal_fraction: float = 0.1    # fraction of total voxels revealed per reveal action
-    camera_distance: float = 3.5    # viewpoint distance from object center
     max_episode_steps: int = 15
     difficulty: int = 1             # 1=easy, 2=medium, 3=hard
 
@@ -59,7 +63,6 @@ class ActiveClosureEnvCfg(BaseSpatialEnvCfg):
         return {
             "removal_rate": self.removal_rate,
             "reveal_fraction": self.reveal_fraction,
-            "camera_distance": self.camera_distance,
             "difficulty": self.difficulty,
             "max_episode_steps": self.max_episode_steps,
         }

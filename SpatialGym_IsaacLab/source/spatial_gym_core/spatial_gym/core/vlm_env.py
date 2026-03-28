@@ -68,50 +68,21 @@ class BaseVLMEnv:
         return vlm_obs, rewards, terminated, truncated, info
 
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
-        """Extract per-env images from obs dict, convert to numpy uint8.
-
-        Handles three formats:
-        - Rank 4 tensor ``(N, H, W, 3)`` → 1 image per env (backward-compatible).
-        - Rank 5 tensor ``(N, M, H, W, 3)`` → M images per env.
-        - Pre-built ``list[list[...]]`` → variable image count per env (pass through).
+        """Extract per-env images from obs dict as ``(N, M, H, W, 3)`` uint8 numpy.
 
         Args:
-            obs: Observation dict with optional ``"image"`` key.
+            obs: Observation dict with ``"image"`` key — rank 5 tensor ``(N, M, H, W, 3)``.
 
         Returns:
-            ``list[list[np.ndarray]]`` — outer=env, inner=images (H, W, 3) uint8.
+            ``list[list[np.ndarray]]`` — outer=env, inner=M images ``(H, W, 3)`` uint8.
         """
-        if "image" not in obs:
-            h, w = self.env.cfg.camera_height, self.env.cfg.camera_width
-            return [[np.zeros((h, w, 3), dtype=np.uint8)] for _ in range(self.num_envs)]
-
-        raw = obs["image"]
-
-        # Pre-built list-of-lists (variable-length images per env)
-        if isinstance(raw, list):
-            return [
-                [self._to_uint8_numpy(img) for img in env_imgs]
-                for env_imgs in raw
-            ]
-
-        # Tensor path — normalize to rank 5: (N, M, H, W, 3)
-        batch = raw
+        batch = obs["image"]  # (N, M, H, W, 3)
         if batch.is_floating_point():
             batch = (batch.clamp(0, 1) * 255).to(torch.uint8)
-        batch = batch.unsqueeze(1) if batch.ndim == 4 else batch  # (N, H, W, 3) → (N, 1, H, W, 3)
         return [
             [batch[i, j].cpu().numpy() for j in range(batch.shape[1])]
             for i in range(self.num_envs)
         ]
-
-    @staticmethod
-    def _to_uint8_numpy(img: torch.Tensor | np.ndarray) -> np.ndarray:
-        """Convert a single image tensor or array to uint8 numpy."""
-        if isinstance(img, torch.Tensor):
-            if img.is_floating_point():
-                img = (img.clamp(0, 1) * 255).to(torch.uint8)
-            return img.cpu().numpy()
-        return img
 
     def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
         """Convert text actions to ``(tensor, parsed_actions)``.

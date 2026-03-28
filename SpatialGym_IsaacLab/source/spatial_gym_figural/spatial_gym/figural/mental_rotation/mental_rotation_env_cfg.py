@@ -61,7 +61,7 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: MentalRotationSceneCfg = MentalRotationSceneCfg(
-        num_envs=1, env_spacing=6.0, replicate_physics=False,
+        num_envs=1, env_spacing=12.0, replicate_physics=False,
     )
 
     # Task settings

@@ -123,7 +123,14 @@ class BaseSpatialEnv(DirectRLEnv):
         pass  # default no-op; override if needed
 
     def _get_observations(self) -> dict:
-        raise NotImplementedError
+        """Default: single RGB image per env from the scene camera.
+
+        Returns ``{"policy": zeros(N,1), "image": (N,1,H,W,3)}``.
+        Override to provide additional images (e.g. goal image).
+        """
+        camera_rgb = self.scene["camera"].data.output["rgb"][..., :3]  # (N, H, W, 3)
+        obs = torch.zeros(self.num_envs, 1, device=self.device)
+        return {"policy": obs, "image": camera_rgb.unsqueeze(1)}
 
     def _get_rewards(self) -> torch.Tensor:
         raise NotImplementedError

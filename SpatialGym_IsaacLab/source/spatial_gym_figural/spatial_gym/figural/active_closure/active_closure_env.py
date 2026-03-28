@@ -21,10 +21,11 @@ from .constants import (
     ACTION_REVEAL,
     ACTION_SUBMIT,
     ACTION_VIEW,
+    CAMERA_DIRECTIONS,
+    CAMERA_DISTANCE,
     DIFFICULTY_PRESETS,
     NUM_VIEWPOINTS,
     OBJECT_CENTER,
-    VIEW_DIRS,
 )
 from .voxel_utils import (
     apply_visibility,
@@ -66,8 +67,8 @@ class ActiveClosureEnv(BaseSpatialEnv):
 
         # Pre-compute viewpoint table: (NUM_VIEWPOINTS, 3) eye positions in local frame
         self._viewpoint_table = torch.zeros(NUM_VIEWPOINTS, 3, device=self.device)
-        for i, d in enumerate(VIEW_DIRS):
-            self._viewpoint_table[i] = torch.tensor(d, device=self.device) * cfg.camera_distance + oc
+        for i, d in enumerate(CAMERA_DIRECTIONS):
+            self._viewpoint_table[i] = torch.tensor(d, device=self.device) * CAMERA_DISTANCE + oc
 
         # State buffers
         self._current_view = torch.zeros(n, device=self.device, dtype=torch.long)
@@ -126,12 +127,6 @@ class ActiveClosureEnv(BaseSpatialEnv):
 
     def _apply_action(self) -> None:
         pass  # no physics — visibility + camera only
-
-    def _get_observations(self) -> dict:
-        """Return single image per env (current view of the object)."""
-        camera_rgb = self.scene["camera"].data.output["rgb"][..., :3]  # (N, H, W, 3)
-        obs = torch.zeros(self.num_envs, 1, device=self.device)
-        return {"policy": obs, "image": camera_rgb}
 
     def _get_rewards(self) -> torch.Tensor:
         return torch.zeros(self.num_envs, device=self.device)
@@ -199,10 +194,11 @@ class ActiveClosureEnv(BaseSpatialEnv):
     # -- Internal helpers --
 
     def _update_camera_poses(self) -> None:
-        """Update all camera poses based on current viewpoints."""
+        """Update all camera poses and warm up renderer for path tracing convergence."""
         eye = self.scene.env_origins + self._viewpoint_table[self._current_view]
         target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
         self.scene["camera"].set_world_poses_from_view(eye, target)
+        self._render_warmup()
 
     def _cache_instancers(self) -> None:
         """Cache PointInstancer prim paths and voxel counts per env.
@@ -327,10 +323,11 @@ class ActiveClosureVLMEnv(BaseVLMEnv):
 
     def sample_random_action(self, env_idx: int) -> str:
         """Sample a random valid text action."""
-        choices = ["reveal", f"view {random.randint(1, NUM_VIEWPOINTS)}"]
-        options = self.env._category_options[env_idx]
-        if options:
-            choices.append(f"submit {chr(ord('A') + random.randint(0, len(options) - 1))}")
+        choices = [
+            "reveal",
+            f"view {random.randint(1, NUM_VIEWPOINTS)}",
+            f"submit {chr(ord('A') + random.randint(0, len(self.env._category_options[env_idx]) - 1))}"
+        ]
         return random.choice(choices)
 
     def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
