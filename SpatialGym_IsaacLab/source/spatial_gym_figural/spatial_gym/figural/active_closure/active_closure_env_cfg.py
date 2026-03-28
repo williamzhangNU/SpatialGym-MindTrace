@@ -40,15 +40,15 @@ class ActiveClosureEnvCfg(BaseSpatialEnvCfg):
     )
 
     # Task settings
-    removal_rate: float = 0.5       # fraction of voxels hidden at reset
+    removal_rate: float = 0.4       # fraction of voxels hidden at reset
     reveal_fraction: float = 0.1    # fraction of total voxels revealed per reveal action
     camera_distance: float = 3.5    # viewpoint distance from object center
     max_episode_steps: int = 15
     difficulty: int = 1             # 1=easy, 2=medium, 3=hard
 
     viewer: ViewerCfg = ViewerCfg(
-        eye=(3.5, 0.0, 0.5),
-        lookat=OBJECT_CENTER,
+        eye=(2, 10.0, 10.5),
+        lookat=(-6, 0, 0),
         origin_type="env",
         env_index=0,
         resolution=(2560, 1440),

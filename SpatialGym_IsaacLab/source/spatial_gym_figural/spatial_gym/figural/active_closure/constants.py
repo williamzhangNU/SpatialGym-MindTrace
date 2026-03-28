@@ -21,5 +21,5 @@ ACTION_NOOP, ACTION_VIEW, ACTION_REVEAL, ACTION_SUBMIT = 0, 1, 2, 3
 DIFFICULTY_PRESETS: dict[int, float] = {
     1: 0.4,
     2: 0.6,
-    3: 0.75,
+    3: 0.8,
 }

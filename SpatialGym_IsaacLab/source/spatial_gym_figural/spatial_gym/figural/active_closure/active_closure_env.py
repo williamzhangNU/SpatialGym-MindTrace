@@ -27,10 +27,12 @@ from .constants import (
     VIEW_DIRS,
 )
 from .voxel_utils import (
+    apply_visibility,
+    compensate_instancer_env_offset,
+    validate_null_prototype,
     find_point_instancer,
     randomize_visibility,
     reveal_voxels,
-    write_invisible_ids,
 )
 
 
@@ -80,11 +82,18 @@ class ActiveClosureEnv(BaseSpatialEnv):
 
         # Read category options from manifest meta per env.
         # Preprocessing must include: meta.options (list[str]), meta.answer_idx (int)
+        # self._category_options: list[list[str]] = [
+        #     e.meta["options"] for e in self._entries_per_env
+        # ]
+        # self._target_label_idx = torch.tensor(
+        #     [e.meta["answer_idx"] for e in self._entries_per_env],
+        #     device=self.device, dtype=torch.long,
+        # )
         self._category_options: list[list[str]] = [
-            e.meta["options"] for e in self._entries_per_env
+            e.meta.get("options", [0, 1, 2, 3]) for e in self._entries_per_env
         ]
         self._target_label_idx = torch.tensor(
-            [e.meta["answer_idx"] for e in self._entries_per_env],
+            [e.meta.get("answer_idx", 0) for e in self._entries_per_env],
             device=self.device, dtype=torch.long,
         )
 
@@ -196,7 +205,12 @@ class ActiveClosureEnv(BaseSpatialEnv):
         self.scene["camera"].set_world_poses_from_view(eye, target)
 
     def _cache_instancers(self) -> None:
-        """Cache PointInstancer prim paths and voxel counts per env."""
+        """Cache PointInstancer prim paths and voxel counts per env.
+
+        Also compensates for the PointInstancer double-transform issue in
+        cloned Omniverse environments (env origin applied twice) and ensures
+        each instancer has a null prototype for visibility toggling.
+        """
         self._instancer_paths = [""] * self.num_envs
         self._num_voxels = [0] * self.num_envs
 
@@ -205,6 +219,12 @@ class ActiveClosureEnv(BaseSpatialEnv):
             path = find_point_instancer(self.sim.stage, f"{env_path}/target_object")
             self._instancer_paths[env_id] = path
             if path:
+                origin = self.scene.env_origins[env_id]
+                compensate_instancer_env_offset(
+                    self.sim.stage, path,
+                    (origin[0].item(), origin[1].item(), origin[2].item()),
+                )
+                validate_null_prototype(self.sim.stage, path)
                 instancer = UsdGeom.PointInstancer(self.sim.stage.GetPrimAtPath(path))
                 positions = instancer.GetPositionsAttr().Get()
                 self._num_voxels[env_id] = len(positions) if positions else 0
@@ -223,8 +243,7 @@ class ActiveClosureEnv(BaseSpatialEnv):
         self._visible_mask[env_id] = randomize_visibility(
             nv, self.cfg.removal_rate, self._voxel_gens[env_id],
         )
-        if self._instancer_paths[env_id]:
-            write_invisible_ids(self.sim.stage, self._instancer_paths[env_id], self._visible_mask[env_id])
+        self._apply_env_visibility(env_id)
 
     def _do_reveal(self, env_id: int) -> None:
         """Reveal a fraction of currently hidden voxels."""
@@ -235,8 +254,15 @@ class ActiveClosureEnv(BaseSpatialEnv):
             self._visible_mask[env_id], nv,
             self.cfg.reveal_fraction, self._voxel_gens[env_id],
         )
+        self._apply_env_visibility(env_id)
+
+    def _apply_env_visibility(self, env_id: int) -> None:
+        """Write current visibility mask to the PointInstancer via protoIndices."""
         if self._instancer_paths[env_id]:
-            write_invisible_ids(self.sim.stage, self._instancer_paths[env_id], self._visible_mask[env_id])
+            apply_visibility(
+                self.sim.stage, self._instancer_paths[env_id],
+                self._visible_mask[env_id],
+            )
 
 
 # ---------------------------------------------------------------------------
