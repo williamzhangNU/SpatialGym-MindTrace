@@ -181,16 +181,17 @@ cmd_assets() {
 
   local repo_root
   repo_root="$(cd "$(dirname "$0")" && pwd)"
-  local asset_dir="${repo_root}/SpatialGym_IsaacLab/assets/data/figural"
+  local asset_dir="${repo_root}/SpatialGym_IsaacLab/assets/data"
 
   mkdir -p "${asset_dir}"
   cd "${asset_dir}"
 
   log_info "Downloading figural assets from HuggingFace"
   huggingface-cli download spatialgym/assets --repo-type dataset --local-dir .
+  # Flatten nested assets/ prefix if present
   [[ -d assets ]] && mv assets/* . && rmdir assets
 
-  for archive in random_shapes_usd.tar.gz select_objects.tar.gz; do
+  for archive in clevr_objects.tar.gz random_shapes.tar.gz scenes.tar.gz; do
     if [[ -f "${archive}" ]]; then
       log_info "Extracting ${archive}"
       tar xzf "${archive}"
@@ -199,11 +200,9 @@ cmd_assets() {
 
   log_info "Generating manifests"
   local gen_script="${repo_root}/SpatialGym_IsaacLab/assets/utils/generate_manifest.py"
-  local dirs=()
   for d in "${asset_dir}"/*/; do
-    [[ -d "$d" ]] && dirs+=("$d")
+    [[ -d "$d" ]] && python "${gen_script}" "$d" || true
   done
-  python "${gen_script}" "${dirs[@]}" --output "${asset_dir}/manifest.json"
 
   log_ok "Assets ready at ${asset_dir}"
 }
