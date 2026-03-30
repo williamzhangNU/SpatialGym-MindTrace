@@ -97,9 +97,16 @@ class CameraRelocEnv(BaseSpatialEnv):
         )
         self._is_reset = torch.zeros(n, device=device, dtype=torch.bool)
         self._submit_requested = torch.zeros(n, device=device, dtype=torch.bool)
+        self._bfs_distance = torch.zeros(n, device=device, dtype=torch.long)
 
-        # Per-variation walkable grid: set of (ix, iy) int tuples (built lazily)
+        # Per-variation walkable grid (built lazily from walkable_cells.json)
         self._walkable_sets: dict[int, set[tuple[int, int]]] = {}
+        # Per-variation adjacency: (ix, iy) → [east, north, west, south] (0/1)
+        self._adjacency: dict[int, dict[tuple[int, int], list[int]]] = {}
+        # Per-variation room-only walkable (polygons without furniture, for yaw selection)
+        self._room_walkable: dict[int, set[tuple[int, int]]] = {}
+        # Grid cell size in metres (loaded from walkable_cells.json, typically 0.5m)
+        self._grid_step: float = 0.5
 
         # Lazy PhysX scene query interface
         self._physx_query = None
@@ -121,6 +128,7 @@ class CameraRelocEnv(BaseSpatialEnv):
 
     def _setup_scene(self) -> None:
         super()._setup_scene()
+        self._setup_lighting()
 
     # ── Step hooks ─────────────────────────────────────────────────────────────
 
@@ -136,7 +144,7 @@ class CameraRelocEnv(BaseSpatialEnv):
             yaw = int(self._yaw_idx[i].item())
 
             if a in (_FORWARD, _BACKWARD, _STRAFE_LEFT, _STRAFE_RIGHT):
-                # Compute integer grid displacement
+                # Compute unit grid displacement direction
                 if a == _FORWARD:
                     dix, diy = _FORWARD_DX[yaw], _FORWARD_DY[yaw]
                 elif a == _BACKWARD:
@@ -146,13 +154,26 @@ class CameraRelocEnv(BaseSpatialEnv):
                 else:  # STRAFE_RIGHT
                     dix, diy = _STRAFE_RIGHT_DX[yaw], _STRAFE_RIGHT_DY[yaw]
 
-                new_ix = int(self._pos_idx[i, 0].item()) + dix
-                new_iy = int(self._pos_idx[i, 1].item()) + diy
-
+                cur_ix = int(self._pos_idx[i, 0].item())
+                cur_iy = int(self._pos_idx[i, 1].item())
                 var_id = int(self._variation_ids[i].item())
-                if (new_ix, new_iy) in self._walkable_sets.get(var_id, set()):
-                    self._pos_idx[i, 0] = new_ix
-                    self._pos_idx[i, 1] = new_iy
+                var_adj = self._adjacency.get(var_id, {})
+
+                # move_step=1.0m = 2 grid cells of 0.5m each.
+                # Check both steps pass adjacency.
+                # East=(1,0)=0, North=(0,1)=1, West=(-1,0)=2, South=(0,-1)=3
+                dir_map = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
+                d_idx = dir_map.get((dix, diy))
+                if d_idx is not None:
+                    # Step 1: cur → mid
+                    mid_ix, mid_iy = cur_ix + dix, cur_iy + diy
+                    adj1 = var_adj.get((cur_ix, cur_iy))
+                    # Step 2: mid → dest
+                    adj2 = var_adj.get((mid_ix, mid_iy))
+                    if (adj1 is not None and adj1[d_idx]
+                            and adj2 is not None and adj2[d_idx]):
+                        self._pos_idx[i, 0] = mid_ix + dix
+                        self._pos_idx[i, 1] = mid_iy + diy
 
             elif a in _TURN_DELTA:
                 self._yaw_idx[i] = (yaw + _TURN_DELTA[a]) % 4
@@ -188,6 +209,13 @@ class CameraRelocEnv(BaseSpatialEnv):
         yaw_match = (self._yaw_idx == self._goal_yaw_idx)
         self._step_info["success"] = terminated & pos_match & yaw_match
 
+        # Episode info for metrics (available on terminated/truncated envs)
+        self._step_info["goal_pos"] = self._goal_pos_idx.float() * self._grid_step
+        self._step_info["final_pos"] = self._pos_idx.float() * self._grid_step
+        self._step_info["goal_yaw_idx"] = self._goal_yaw_idx
+        self._step_info["final_yaw_idx"] = self._yaw_idx
+        self._step_info["bfs_distance"] = self._bfs_distance
+
         return terminated, truncated
 
     # ── Reset ──────────────────────────────────────────────────────────────────
@@ -200,7 +228,7 @@ class CameraRelocEnv(BaseSpatialEnv):
             return
 
         env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
-        min_steps, max_steps = _DIFFICULTY_RANGES[self.cfg.difficulty]
+        min_steps, max_steps, _, _ = _DIFFICULTY_RANGES[self.cfg.difficulty]
 
         # Per-env initial state storage
         init_pos_idx = torch.zeros(len(env_ids), 2, device=self.device, dtype=torch.long)
@@ -220,47 +248,56 @@ class CameraRelocEnv(BaseSpatialEnv):
                 walkable_list = [(0, 0)]
                 walkable = {(0, 0)}
 
-            # Pre-compute: positions with at least one non-wall-facing direction.
-            # A (pos, yaw) pair is "open" iff the cell directly ahead is walkable.
-            # open_pos_yaws: dict from (ix,iy) → list of open yaw indices
-            open_pos_yaws: dict[tuple[int, int], list[int]] = {}
-            for ix, iy in walkable_list:
-                yaws = [y for y in range(4) if (ix + _FORWARD_DX[y], iy + _FORWARD_DY[y]) in walkable]
-                if yaws:
-                    open_pos_yaws[(ix, iy)] = yaws
-            # Positions that have at least one open direction
-            open_positions = list(open_pos_yaws.keys())
+            # Pre-filter to positions with enough open space (depth >= 2 = 1.0m)
+            _MIN_DEPTH = 2
+            open_positions = [
+                (ix, iy) for ix, iy in walkable_list
+                if max(self._open_depth(ix, iy, y, walkable) for y in range(4)) >= _MIN_DEPTH
+            ]
             if not open_positions:
-                open_positions = walkable_list  # degenerate fallback (all enclosed)
+                open_positions = walkable_list  # fallback
 
-            # Sample goal from open positions, then pick a non-wall-facing yaw
-            g_idx = int(torch.randint(len(open_positions), (1,), generator=gen).item())
-            goal_ix, goal_iy = open_positions[g_idx]
-            yaw_choices = open_pos_yaws.get((goal_ix, goal_iy), list(range(4)))
-            goal_yaw = yaw_choices[int(torch.randint(len(yaw_choices), (1,), generator=gen).item())]
+            # Sample goal, then find init via BFS. Retry if no candidates found.
+            _MAX_GOAL_RETRIES = 20
+            bfs_dist = 0
+            init_ix, init_iy, init_yaw = 0, 0, 0
+            for _retry in range(_MAX_GOAL_RETRIES):
+                g_idx = int(torch.randint(len(open_positions), (1,), generator=gen).item())
+                goal_ix, goal_iy = open_positions[g_idx]
+                goal_yaw = self._best_yaw(goal_ix, goal_iy, walkable, gen)
 
-            # BFS from goal to find states reachable within difficulty range
-            reachable = self._bfs_reachable(walkable, goal_ix, goal_iy, goal_yaw, max_steps)
-
-            # Collect candidates in [min_steps, max_steps] range, keeping only
-            # poses where the camera doesn't face a wall
-            candidates = []
-            for d in range(min_steps, max_steps + 1):
-                for (ix, iy, y) in reachable.get(d, []):
-                    if (ix + _FORWARD_DX[y], iy + _FORWARD_DY[y]) in walkable:
-                        candidates.append((ix, iy, y))
-
-            if not candidates:
-                # Expand: accept any BFS state (still at right distance, yaw unconstrained)
+                reachable = self._bfs_reachable(
+                    walkable, goal_ix, goal_iy, goal_yaw, max_steps,
+                    adjacency=self._adjacency.get(var_id),
+                )
+                all_candidates: list[tuple[int, int, int, int]] = []
                 for d in range(min_steps, max_steps + 1):
-                    candidates.extend(reachable.get(d, []))
+                    for state in reachable.get(d, []):
+                        all_candidates.append((d, *state))
 
-            if candidates:
-                c_idx = int(torch.randint(len(candidates), (1,), generator=gen).item())
-                init_ix, init_iy, init_yaw = candidates[c_idx]
+                if not all_candidates:
+                    continue  # retry with different goal
+
+                scored = [
+                    (self._open_depth(ix, iy, y, walkable), bfs_d, ix, iy, y)
+                    for (bfs_d, ix, iy, y) in all_candidates
+                ]
+                good = [(od, bfs_d, ix, iy, y) for od, bfs_d, ix, iy, y in scored
+                        if od >= _MIN_DEPTH]
+                if not good:
+                    good = scored
+                best_open = max(s[0] for s in good)
+                best = [(bfs_d, ix, iy, y)
+                        for (od, bfs_d, ix, iy, y) in good if od == best_open]
+                c_idx = int(torch.randint(len(best), (1,), generator=gen).item())
+                bfs_dist, init_ix, init_iy, init_yaw = best[c_idx]
+                break
             else:
-                # Fallback: start at goal (0 steps away)
+                # All retries exhausted — fallback to goal position
                 init_ix, init_iy, init_yaw = goal_ix, goal_iy, goal_yaw
+                bfs_dist = 0
+
+            self._bfs_distance[idx] = bfs_dist
 
             self._goal_pos_idx[idx, 0] = goal_ix
             self._goal_pos_idx[idx, 1] = goal_iy
@@ -295,6 +332,67 @@ class CameraRelocEnv(BaseSpatialEnv):
 
     # ── Helpers ────────────────────────────────────────────────────────────────
 
+    def _setup_lighting(self) -> None:
+        """Add dataset-specific lighting to the stage.
+
+        InteriorAgent scenes have built-in lights, so no extra lights needed.
+        InternScenes-Gen and SceneSmith scenes need manually added lights.
+        """
+        preset = self.cfg.lighting
+        if preset == "interioragent":
+            return  # scenes have their own lights
+
+        from pxr import UsdLux, UsdGeom, Sdf, Gf
+        stage = self.sim.stage
+
+        if preset == "internscenes":
+            # DomeLight: white, intensity=2.0, exposure=10.0
+            dome = UsdLux.DomeLight.Define(stage, Sdf.Path("/World/CameraReloc_DomeLight"))
+            dome.CreateIntensityAttr(2.0)
+            dome.CreateExposureAttr(10.0)
+            dome.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
+            dome.CreateDiffuseAttr(1.0)
+            dome.CreateSpecularAttr(1.0)
+
+            # DistantLight: intensity=2.5, exposure=11.0, angled for shadows
+            dist = UsdLux.DistantLight.Define(
+                stage, Sdf.Path("/World/CameraReloc_DistantLight"),
+            )
+            dist.CreateIntensityAttr(2.5)
+            dist.CreateExposureAttr(11.0)
+            dist.CreateAngleAttr(0.53)
+            dist.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
+            dist_prim = stage.GetPrimAtPath("/World/CameraReloc_DistantLight")
+            xform = UsdGeom.Xformable(dist_prim)
+            xform.AddRotateXYZOp()
+            dist_prim.GetAttribute("xformOp:rotateXYZ").Set(
+                Gf.Vec3f(25.0, 0.0, 160.0),
+            )
+
+        elif preset == "scenesmith":
+            # DomeLight: light peach ambient
+            dome = UsdLux.DomeLight.Define(stage, Sdf.Path("/World/CameraReloc_DomeLight"))
+            dome.CreateIntensityAttr(1.3)
+            dome.CreateExposureAttr(9.5)
+            dome.CreateColorAttr(Gf.Vec3f(1.0, 0.855, 0.725))
+            dome.CreateDiffuseAttr(1.0)
+            dome.CreateSpecularAttr(1.0)
+
+            # SphereLight (point): white, at (4, 1, 6)
+            light = UsdLux.SphereLight.Define(
+                stage, Sdf.Path("/World/CameraReloc_PointLight"),
+            )
+            light.CreateIntensityAttr(100000.0)
+            light.CreateColorAttr(Gf.Vec3f(1.0, 1.0, 1.0))
+            light.CreateTreatAsPointAttr(True)
+            light.CreateRadiusAttr(0.02)
+            light_prim = stage.GetPrimAtPath("/World/CameraReloc_PointLight")
+            xform = UsdGeom.Xformable(light_prim)
+            xform.AddTranslateOp()
+            light_prim.GetAttribute("xformOp:translate").Set(
+                Gf.Vec3d(4.0, 1.0, 6.0),
+            )
+
     def _write_camera_poses(self, env_ids: torch.Tensor | None = None) -> None:
         """Set TiledCamera world poses from current _pos_idx and _yaw_idx.
 
@@ -307,8 +405,8 @@ class CameraRelocEnv(BaseSpatialEnv):
             ids = env_ids.long()
 
         origins = self.scene.env_origins[ids]          # (M, 3)
-        pos_x = self._pos_idx[ids, 0].float() * self.cfg.move_step  # (M,)
-        pos_y = self._pos_idx[ids, 1].float() * self.cfg.move_step  # (M,)
+        pos_x = self._pos_idx[ids, 0].float() * self._grid_step     # (M,)
+        pos_y = self._pos_idx[ids, 1].float() * self._grid_step     # (M,)
         yaw = self._yaw_angles[self._yaw_idx[ids]]     # (M,)
 
         h = self.cfg.nav_height
@@ -351,19 +449,34 @@ class CameraRelocEnv(BaseSpatialEnv):
             walkable_json = Path(usd_path).parent / "walkable_cells.json"
             if walkable_json.exists():
                 from scene_preprocessor.common.walkable_grid import load_walkable_cells
-                file_step, scene_cells = load_walkable_cells(walkable_json)
-                if abs(file_step - step) < 1e-6:
+                file_step, scene_cells, room_ids, adjacency = load_walkable_cells(walkable_json)
+                if True:  # Accept any grid step from file
+                    self._grid_step = file_step
                     # scene_cells are absolute scene indices; convert to env-origin-relative
-                    ox_shift = round(ox / step)
-                    oy_shift = round(oy / step)
+                    ox_shift = round(ox / file_step)
+                    oy_shift = round(oy / file_step)
                     walkable: set[tuple[int, int]] = {
                         (ix - ox_shift, iy - oy_shift) for ix, iy in scene_cells
                     }
+                    # Shift adjacency keys
+                    adj_shifted: dict[tuple[int, int], list[int]] = {
+                        (ix - ox_shift, iy - oy_shift): adj
+                        for (ix, iy), adj in adjacency.items()
+                    }
+                    # Build room_only_walkable (all cells in room polygons, ignoring furniture)
+                    # For this, use all cells that have room_ids (before furniture removal)
+                    # Since we don't store pre-furniture cells, use walkable + adjacency as-is
+                    # For yaw selection, we use walkable set directly (furniture blocks view too)
+                    room_w: set[tuple[int, int]] = walkable  # TODO: separate if needed
+
                     print(
-                        f"[CameraReloc] Variation {var_id}: {len(walkable)} walkable "
+                        f"[CameraReloc] Variation {var_id}: {len(walkable)} walkable, "
+                        f"{len(adj_shifted)} adjacency entries "
                         f"(walkable_cells.json, step={file_step}m)"
                     )
                     self._walkable_sets[var_id] = walkable
+                    self._adjacency[var_id] = adj_shifted
+                    self._room_walkable[var_id] = room_w
                     return
         except Exception as exc:  # noqa: BLE001
             print(f"[CameraReloc] walkable_cells.json load failed: {exc}")
@@ -506,12 +619,38 @@ class CameraRelocEnv(BaseSpatialEnv):
             return []
 
     @staticmethod
+    def _open_depth(ix: int, iy: int, yaw: int, walkable: set[tuple[int, int]]) -> int:
+        """Count consecutive walkable cells in the forward direction from (ix, iy)."""
+        dx, dy = _FORWARD_DX[yaw], _FORWARD_DY[yaw]
+        depth = 0
+        cx, cy = ix + dx, iy + dy
+        while (cx, cy) in walkable:
+            depth += 1
+            cx += dx
+            cy += dy
+        return depth
+
+    @staticmethod
+    def _best_yaw(
+        ix: int, iy: int, walkable: set[tuple[int, int]], gen: torch.Generator,
+    ) -> int:
+        """Pick the yaw direction with the deepest open space ahead."""
+        depths = [CameraRelocEnv._open_depth(ix, iy, y, walkable) for y in range(4)]
+        max_d = max(depths)
+        if max_d == 0:
+            # Completely enclosed — pick random
+            return int(torch.randint(4, (1,), generator=gen).item())
+        best = [y for y in range(4) if depths[y] == max_d]
+        return best[int(torch.randint(len(best), (1,), generator=gen).item())]
+
+    @staticmethod
     def _bfs_reachable(
         walkable: set[tuple[int, int]],
         goal_ix: int,
         goal_iy: int,
         goal_yaw: int,
         max_depth: int,
+        adjacency: dict[tuple[int, int], list[int]] | None = None,
     ) -> dict[int, list[tuple[int, int, int]]]:
         """BFS from goal state to find all (ix, iy, yaw_idx) states by step count.
 
@@ -520,10 +659,15 @@ class CameraRelocEnv(BaseSpatialEnv):
             goal_ix, goal_iy: Goal grid position.
             goal_yaw: Goal yaw index [0–3].
             max_depth: Maximum BFS depth (= max episode steps for difficulty cap).
+            adjacency: Per-cell directional connectivity [E, N, W, S].
+                If None, falls back to walkable-set membership check.
 
         Returns:
             Dict mapping BFS depth → list of (ix, iy, yaw_idx) states.
         """
+        # Direction index: East=0, North=1, West=2, South=3
+        _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
+
         start = (goal_ix, goal_iy, goal_yaw)
         visited: dict[tuple[int, int, int], int] = {start: 0}
         queue: deque[tuple[int, int, int, int]] = deque([(goal_ix, goal_iy, goal_yaw, 0)])
@@ -535,22 +679,32 @@ class CameraRelocEnv(BaseSpatialEnv):
             if d >= max_depth:
                 continue
 
-            # All neighbors of (ix, iy, yaw)
             neighbors: list[tuple[int, int, int]] = []
 
-            # Translations: check walkable target
+            # Translations: each action moves 2 grid cells (1.0m = 2×0.5m).
+            # Check adjacency for both steps: cur→mid and mid→dest.
             for a_dx, a_dy in (
-                (_FORWARD_DX[yaw], _FORWARD_DY[yaw]),          # forward
-                (-_FORWARD_DX[yaw], -_FORWARD_DY[yaw]),        # backward
-                (_STRAFE_LEFT_DX[yaw], _STRAFE_LEFT_DY[yaw]),  # strafe_left
-                (_STRAFE_RIGHT_DX[yaw], _STRAFE_RIGHT_DY[yaw]),# strafe_right
+                (_FORWARD_DX[yaw], _FORWARD_DY[yaw]),
+                (-_FORWARD_DX[yaw], -_FORWARD_DY[yaw]),
+                (_STRAFE_LEFT_DX[yaw], _STRAFE_LEFT_DY[yaw]),
+                (_STRAFE_RIGHT_DX[yaw], _STRAFE_RIGHT_DY[yaw]),
             ):
-                nix, niy = ix + a_dx, iy + a_dy
-                if (nix, niy) in walkable:
-                    neighbors.append((nix, niy, yaw))
+                mid_ix, mid_iy = ix + a_dx, iy + a_dy
+                nix, niy = ix + 2 * a_dx, iy + 2 * a_dy
+                if adjacency is not None:
+                    d_idx = _DIR_MAP.get((a_dx, a_dy))
+                    adj1 = adjacency.get((ix, iy))
+                    adj2 = adjacency.get((mid_ix, mid_iy))
+                    if (d_idx is not None
+                            and adj1 is not None and adj1[d_idx]
+                            and adj2 is not None and adj2[d_idx]):
+                        neighbors.append((nix, niy, yaw))
+                else:
+                    if (mid_ix, mid_iy) in walkable and (nix, niy) in walkable:
+                        neighbors.append((nix, niy, yaw))
 
             # Rotations: stay at same position
-            for delta in (1, -1, 2):  # turn_left, turn_right, turnaround
+            for delta in (1, -1, 2):
                 neighbors.append((ix, iy, (yaw + delta) % 4))
 
             for state in neighbors:
@@ -567,13 +721,13 @@ class CameraRelocEnv(BaseSpatialEnv):
         """Return current (local_x, local_y) for an env."""
         ix = int(self._pos_idx[env_idx, 0].item())
         iy = int(self._pos_idx[env_idx, 1].item())
-        return ix * self.cfg.move_step, iy * self.cfg.move_step
+        return ix * self._grid_step, iy * self._grid_step
 
     def goal_pos_local(self, env_idx: int) -> tuple[float, float]:
         """Return goal (local_x, local_y) for an env."""
         gx = int(self._goal_pos_idx[env_idx, 0].item())
         gy = int(self._goal_pos_idx[env_idx, 1].item())
-        return gx * self.cfg.move_step, gy * self.cfg.move_step
+        return gx * self._grid_step, gy * self._grid_step
 
     def yaw_deg(self, env_idx: int) -> float:
         """Return current yaw in degrees."""

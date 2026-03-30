@@ -13,11 +13,12 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 
 
-# Difficulty: (min_steps, max_steps) in BFS distance from goal
-_DIFFICULTY_RANGES: dict[int, tuple[int, int]] = {
-    1: (1, 5),    # easy
-    2: (6, 10),   # medium
-    3: (11, 20),  # hard
+# Difficulty → (min_bfs_steps, max_bfs_steps, min_rooms, max_rooms)
+# BFS steps are in 1.0m action units (each action = 2 grid cells of 0.5m).
+_DIFFICULTY_RANGES: dict[int, tuple[int, int, int, int]] = {
+    1: (1, 5, 1, 1),        # easy: single room, short distance
+    2: (6, 10, 3, 6),       # medium: multi-room, medium distance
+    3: (11, 20, 7, 99),     # hard: large multi-room, long distance
 }
 
 # 4 cardinal yaw directions, 90° increments (East / North / West / South)
@@ -33,12 +34,12 @@ _FORWARD_DY = [0, 1,  0, -1]
 class CameraRelocSceneCfg(BaseSpatialSceneCfg):
     """Camera Relocalization scene — loads an indoor scene USD as static geometry.
 
-    The scene USD provides its own floor, walls, furniture and lighting.
-    The inherited ground plane and dome light are disabled.
+    The ground plane is disabled (scenes have their own floors).
+    Dome light is kept for scenes without built-in lighting (InternScenes, SceneSmith).
     """
 
     ground = None
-    dome_light = None
+    dome_light = None  # Lighting is set up per-dataset in env._setup_scene()
 
     # Placeholder — replaced at runtime with MultiUsdFileCfg(usd_path=[...])
     scene_asset: AssetBaseCfg = AssetBaseCfg(
@@ -49,9 +50,9 @@ class CameraRelocSceneCfg(BaseSpatialSceneCfg):
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
-        spawn=sim_utils.PinholeCameraCfg(focal_length=24.0, horizontal_aperture=20.955),
-        width=512,
-        height=512,
+        spawn=sim_utils.PinholeCameraCfg(focal_length=10.0, horizontal_aperture=20.955),
+        width=1024,
+        height=1024,
         data_types=["rgb"],
     )
 
@@ -81,8 +82,16 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
     # Scene USD paths — one per variation (K entries); filled before constructing env
     scene_usds: list[str] = field(default_factory=list)
 
+    camera_width: int = 1024
+    camera_height: int = 1024
+    num_render_warmup: int = 8
+
+    # Lighting preset: "interioragent" (built-in), "internscenes" (dome+distant),
+    # "scenesmith" (peach dome + point light)
+    lighting: str = "interioragent"
+
     # Navigation parameters
-    move_step: float = 0.5       # metres per translation step
+    move_step: float = 1.0       # metres per translation step (= 2 grid cells of 0.5m)
     nav_height: float = 1.6      # camera height above floor (metres)
     floor_hit_max_z: float = 0.15  # max hit-z for walkable (below = floor, above = furniture)
     grid_search_radius: float = 10.0  # half-width of walkable grid search (metres)
@@ -91,6 +100,24 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
     difficulty: int = 1  # 1=easy(1-5), 2=medium(6-10), 3=hard(11-20)
 
     max_episode_steps: int = 30
+
+    sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
+        dt=0.1,
+        render_interval=1,
+        gravity=(0.0, 0.0, 0.0),
+        render=sim_utils.RenderCfg(
+            rendering_mode="quality",
+            enable_dl_denoiser=True,
+            antialiasing_mode="DLAA",
+            samples_per_pixel=4,
+            enable_translucency=True,
+            enable_reflections=True,
+            enable_global_illumination=True,
+            enable_direct_lighting=True,
+            enable_shadows=True,
+            enable_ambient_occlusion=True,
+        ),
+    )
 
     viewer: ViewerCfg = ViewerCfg(
         eye=(0.0, 0.0, 30.0),
@@ -132,10 +159,10 @@ class CameraRelocVLMEnvCfg(VLMEnvCfg):
         "First turn: two images — GOAL viewpoint then your CURRENT viewpoint.\n"
         "Later turns: one image — your CURRENT viewpoint.\n\n"
         "Actions:\n"
-        "  move_forward  — move {step}m forward\n"
-        "  move_backward — move {step}m backward\n"
-        "  strafe_left   — move {step}m sideways left\n"
-        "  strafe_right  — move {step}m sideways right\n"
+        "  move_forward  — move 1m forward\n"
+        "  move_backward — move 1m backward\n"
+        "  strafe_left   — move 1m sideways left\n"
+        "  strafe_right  — move 1m sideways right\n"
         "  turn_left     — rotate 90° left (counterclockwise)\n"
         "  turn_right    — rotate 90° right (clockwise)\n"
         "  turnaround    — rotate 180°\n"

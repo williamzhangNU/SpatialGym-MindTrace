@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Camera Relocalization — Test Viewer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #111; color: #ddd; }
+
+  header { padding: 16px 24px; background: #1a1a2e; border-bottom: 1px solid #333; }
+  header h1 { font-size: 20px; font-weight: 600; }
+  header p { font-size: 13px; color: #888; margin-top: 4px; }
+
+  #controls { padding: 16px 24px; background: #161625; border-bottom: 1px solid #333; display: flex; align-items: center; gap: 16px; }
+  #controls label { font-size: 14px; color: #aaa; }
+  #controls input[type="file"] { font-size: 13px; }
+
+  #summary { padding: 8px 24px; background: #1a1a1a; border-bottom: 1px solid #222; font-size: 13px; color: #888; }
+
+  .content { padding: 16px 24px; }
+
+  .scene-group { margin-bottom: 32px; }
+  .scene-group h2 { font-size: 16px; color: #7af; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #333; }
+
+  .scenario { margin-bottom: 24px; padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; }
+  .scenario h3 { font-size: 14px; color: #adf; margin-bottom: 8px; }
+  .scenario .meta { font-size: 12px; color: #777; margin-bottom: 8px; }
+
+  .pair { display: flex; gap: 12px; margin-bottom: 8px; }
+  .img-box { text-align: center; }
+  .img-box img { max-width: 256px; max-height: 256px; border-radius: 4px; cursor: pointer; transition: transform 0.2s; }
+  .img-box img:hover { transform: scale(2); z-index: 100; position: relative; }
+  .img-box .label { font-size: 11px; color: #999; margin-bottom: 2px; }
+
+  .img-box.goal { border: 2px solid #4a4; border-radius: 6px; padding: 4px; }
+  .img-box.init { border: 2px solid #a44; border-radius: 6px; padding: 4px; }
+  .img-box.step { border: 2px solid #448; border-radius: 6px; padding: 4px; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; }
+  .step-num { font-size: 10px; color: #666; }
+
+  .arrow { display: flex; align-items: center; color: #555; font-size: 20px; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Camera Relocalization — Test Viewer</h1>
+  <p>Select the test output folder to view BFS solution trajectories</p>
+</header>
+
+<div id="controls">
+  <label>Test output folder:</label>
+  <input type="file" id="file-input" webkitdirectory multiple>
+</div>
+
+<div id="summary"></div>
+<div class="content" id="content"></div>
+
+<script>
+document.getElementById('file-input').addEventListener('change', function(e) {
+  const files = Array.from(e.target.files);
+  const pngs = files.filter(f => f.name.endsWith('.png'));
+
+  // Group by scene directory (relative path before the filename)
+  // File paths look like: scenedir/camera_reloc_test/s00_goal.png
+  // or just: s00_goal.png (flat selection)
+  const scenes = {};
+
+  for (const f of pngs) {
+    // webkitRelativePath = "dirname/s00_goal.png" or "parent/subdir/s00_goal.png"
+    const relPath = f.webkitRelativePath || f.name;
+    const parts = relPath.split('/');
+    // Scene key = everything except the last component (filename)
+    const sceneKey = parts.length > 1 ? parts.slice(0, -1).join('/') : '(root)';
+    const fname = parts[parts.length - 1];
+
+    if (!scenes[sceneKey]) scenes[sceneKey] = {};
+
+    // Parse filename: s00_goal.png, s00_init.png, s00_step00_turn_left.png
+    const m = fname.match(/^s(\d+)_(.+)\.png$/);
+    if (!m) continue;
+    const scenarioIdx = parseInt(m[1]);
+    const label = m[2];
+
+    if (!scenes[sceneKey][scenarioIdx]) scenes[sceneKey][scenarioIdx] = {};
+    scenes[sceneKey][scenarioIdx][label] = f;
+  }
+
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+
+  let totalScenarios = 0;
+  const sceneKeys = Object.keys(scenes).sort();
+
+  for (const sceneKey of sceneKeys) {
+    const scGroup = document.createElement('div');
+    scGroup.className = 'scene-group';
+    scGroup.innerHTML = '<h2>' + sceneKey + '</h2>';
+
+    const scenarios = scenes[sceneKey];
+    const scenarioIds = Object.keys(scenarios).map(Number).sort((a, b) => a - b);
+    totalScenarios += scenarioIds.length;
+
+    for (const sid of scenarioIds) {
+      const sc = scenarios[sid];
+      const div = document.createElement('div');
+      div.className = 'scenario';
+
+      // Scenario header
+      const h3 = document.createElement('h3');
+      h3.textContent = 'Scenario ' + sid;
+      div.appendChild(h3);
+
+      // Goal + Init pair
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+
+      if (sc['goal']) {
+        pair.appendChild(makeImgBox(sc['goal'], 'GOAL', 'goal'));
+      }
+      if (sc['init']) {
+        pair.appendChild(makeImgBox(sc['init'], 'INIT', 'init'));
+      }
+
+      // Arrow
+      const arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.textContent = '\u2192';
+      pair.appendChild(arrow);
+
+      // BFS steps (sorted by step number)
+      const stepKeys = Object.keys(sc)
+        .filter(k => k.startsWith('step'))
+        .sort();
+
+      for (const stepKey of stepKeys) {
+        // stepKey = "step00_turn_left"
+        const stepMatch = stepKey.match(/^step(\d+)_(.+)$/);
+        if (!stepMatch) continue;
+        const stepNum = parseInt(stepMatch[1]);
+        const actionName = stepMatch[2];
+        pair.appendChild(makeImgBox(sc[stepKey], stepNum + ': ' + actionName, 'step'));
+      }
+
+      div.appendChild(pair);
+
+      // Meta info
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = stepKeys.length + ' BFS steps';
+      div.appendChild(meta);
+
+      scGroup.appendChild(div);
+    }
+
+    content.appendChild(scGroup);
+  }
+
+  document.getElementById('summary').textContent =
+    sceneKeys.length + ' scene(s), ' + totalScenarios + ' scenario(s) loaded';
+});
+
+function makeImgBox(file, labelText, cssClass) {
+  const box = document.createElement('div');
+  box.className = 'img-box ' + cssClass;
+  const lbl = document.createElement('div');
+  lbl.className = 'label';
+  lbl.textContent = labelText;
+  const img = document.createElement('img');
+  img.src = URL.createObjectURL(file);
+  box.appendChild(lbl);
+  box.appendChild(img);
+  return box;
+}
+</script>
+
+</body>
+</html>
