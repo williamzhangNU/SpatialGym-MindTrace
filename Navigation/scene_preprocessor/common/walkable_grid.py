@@ -53,6 +53,7 @@ import json
 import math
 import re
 import xml.etree.ElementTree as ET
+from collections import deque
 from pathlib import Path
 from typing import NamedTuple
 
@@ -317,7 +318,7 @@ def _extract_obstacles_internscenes(scene_dir: Path) -> list[Footprint]:
 
         # Skip non-obstacle categories
         category = obj.get("category", "").lower()
-        if category in ("light", "window", "door", "picture", "mirror"):
+        if category in ("light", "window", "door", "picture", "mirror", "carpet"):
             continue
 
         # Skip tiny items
@@ -582,6 +583,110 @@ def _extract_doors_interioragent(scene_dir: Path) -> list[tuple[float, float]]:
     return doors
 
 
+def _extract_doors_scenesmith(scene_dir: Path) -> list[tuple[float, float]]:
+    """Extract door positions from SDF wall collision gaps.
+
+    Doors are gaps (>0.5m) between consecutive wall collision segments
+    on the same wall in room_geometry SDF files.
+    """
+    geom_dir = scene_dir / "room_geometry"
+    yaml_path = scene_dir / "combined_house" / "house.dmd.yaml"
+    if not geom_dir.exists() or not yaml_path.exists():
+        return []
+
+    # Parse room frame offsets
+    with open(yaml_path) as f:
+        yaml_text = f.read()
+    frame_offsets: dict[str, tuple[float, float]] = {}
+    for m in re.finditer(
+        r"name:\s+room_(\w+)_frame\s*\n(?:\s+.*\n){0,5}?\s+translation:\s*\[([^\]]+)\]",
+        yaml_text,
+    ):
+        room_name = m.group(1)
+        coords = [float(x.strip()) for x in m.group(2).split(",")]
+        frame_offsets[room_name] = (coords[0], coords[1])
+
+    doors: list[tuple[float, float]] = []
+
+    for sdf_path in sorted(geom_dir.glob("room_geometry_*.sdf")):
+        room_name = sdf_path.stem.replace("room_geometry_", "")
+        if room_name not in frame_offsets:
+            continue
+        tx, ty = frame_offsets[room_name]
+
+        try:
+            tree = ET.parse(sdf_path)
+            root = tree.getroot()
+        except ET.ParseError:
+            continue
+
+        # Group wall collision segments by wall direction
+        # wall name format: {dir}_wall_collision or {dir}_wall_collision_{N}
+        wall_segments: dict[str, list[tuple[float, float, float, float]]] = {}
+        for collision in root.iter("collision"):
+            name = collision.get("name", "")
+            if "wall" not in name.lower():
+                continue
+
+            box = collision.find(".//box/size")
+            pose_elem = collision.find(".//pose")
+            if box is None or box.text is None:
+                continue
+
+            parts = box.text.strip().split()
+            sx, sy = float(parts[0]), float(parts[1])
+            px, py = 0.0, 0.0
+            if pose_elem is not None and pose_elem.text:
+                pose_vals = pose_elem.text.strip().split()
+                px, py = float(pose_vals[0]), float(pose_vals[1])
+
+            # Determine wall direction from name
+            wall_dir = name.split("_wall")[0]  # north, south, east, west
+            wall_segments.setdefault(wall_dir, []).append((px, py, sx, sy))
+
+        # Find gaps in each wall direction
+        for wall_dir, segments in wall_segments.items():
+            if len(segments) < 2:
+                continue
+
+            is_horizontal = wall_dir in ("north", "south")
+
+            if is_horizontal:
+                # Segments along x-axis. Sort by x position.
+                segments.sort(key=lambda s: s[0])
+                wall_y = segments[0][1]  # all segments share same y
+                for i in range(len(segments) - 1):
+                    px1, _, sx1, _ = segments[i]
+                    px2, _, sx2, _ = segments[i + 1]
+                    end1 = px1 + sx1 / 2
+                    start2 = px2 - sx2 / 2
+                    gap = start2 - end1
+                    if gap > 0.5:
+                        gap_cx = (end1 + start2) / 2
+                        doors.append((tx + gap_cx, ty + wall_y))
+            else:
+                # Segments along y-axis. Sort by y position.
+                segments.sort(key=lambda s: s[1])
+                wall_x = segments[0][0]  # all segments share same x
+                for i in range(len(segments) - 1):
+                    _, py1, _, sy1 = segments[i]
+                    _, py2, _, sy2 = segments[i + 1]
+                    end1 = py1 + sy1 / 2
+                    start2 = py2 - sy2 / 2
+                    gap = start2 - end1
+                    if gap > 0.5:
+                        gap_cy = (end1 + start2) / 2
+                        doors.append((tx + wall_x, ty + gap_cy))
+
+    # Deduplicate nearby doors (same door detected from both sides)
+    unique: list[tuple[float, float]] = []
+    for dx, dy in doors:
+        if not any(abs(dx - ux) < 0.3 and abs(dy - uy) < 0.3 for ux, uy in unique):
+            unique.append((dx, dy))
+
+    return unique
+
+
 # ── Core computation ────────────────────────────────────────────────────────
 
 def compute_walkable_grid(
@@ -702,7 +807,178 @@ def compute_walkable_grid(
                     adj[d] = 1
         adjacency[(ix, iy)] = adj
 
-    return cells, room_ids, adjacency
+    # Step 6: Compute connected components via BFS on adjacency
+    components = _compute_components(cells, adjacency)
+
+    return cells, room_ids, adjacency, components
+
+
+def _compute_components(
+    cells: list[tuple[int, int]],
+    adjacency: dict[tuple[int, int], list[int]],
+) -> list[list[int]]:
+    """Find connected components using adjacency. Returns list of components
+    (each a list of indices into ``cells``), sorted by size descending."""
+    dx_dirs = [1, 0, -1, 0]
+    dy_dirs = [0, 1, 0, -1]
+    cell_set = set(cells)
+    cell_to_idx = {c: i for i, c in enumerate(cells)}
+    visited: set[tuple[int, int]] = set()
+    components: list[list[int]] = []
+
+    for cell in cells:
+        if cell in visited:
+            continue
+        comp: list[int] = []
+        queue = deque([cell])
+        while queue:
+            c = queue.popleft()
+            if c in visited:
+                continue
+            visited.add(c)
+            comp.append(cell_to_idx[c])
+            adj = adjacency.get(c, [0, 0, 0, 0])
+            for d in range(4):
+                if adj[d]:
+                    n = (c[0] + dx_dirs[d], c[1] + dy_dirs[d])
+                    if n in cell_set and n not in visited:
+                        queue.append(n)
+        components.append(comp)
+
+    components.sort(key=len, reverse=True)
+    return components
+
+
+def visible_cells(
+    ix: int, iy: int, yaw_idx: int,
+    walkable: set[tuple[int, int]],
+    fov_deg: float = 90.0,
+    num_rays: int = 60,
+    max_range: int = 30,
+    skip_near: int = 1,
+) -> set[tuple[int, int]]:
+    """2D ray casting visibility from (ix, iy) facing yaw_idx.
+
+    Args:
+        skip_near: Skip first N cells per ray (near-blind zone).
+    """
+    yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
+    center = yaw_angles[yaw_idx]
+    half_fov = math.radians(fov_deg / 2)
+
+    vis: set[tuple[int, int]] = set()
+    for i in range(num_rays):
+        angle = center - half_fov + (2 * half_fov * i / (num_rays - 1))
+        dx = math.cos(angle)
+        dy = math.sin(angle)
+        for step in range(1, max_range):
+            cix = round(ix + dx * step)
+            ciy = round(iy + dy * step)
+            if (cix, ciy) not in walkable:
+                break
+            if step > skip_near:
+                vis.add((cix, ciy))
+    return vis
+
+
+def weighted_visible_cells(
+    ix: int, iy: int, yaw_idx: int,
+    walkable: set[tuple[int, int]],
+    fov_deg: float = 90.0,
+    num_rays: int = 60,
+    max_range: int = 30,
+    skip_near: int = 1,
+) -> dict[tuple[int, int], float]:
+    """Like ``visible_cells`` but returns distance-weighted visibility.
+
+    Weight = 1/distance (closer = higher weight).
+    """
+    yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
+    center = yaw_angles[yaw_idx]
+    half_fov = math.radians(fov_deg / 2)
+
+    vis: dict[tuple[int, int], float] = {}
+    for i in range(num_rays):
+        angle = center - half_fov + (2 * half_fov * i / (num_rays - 1))
+        dx = math.cos(angle)
+        dy = math.sin(angle)
+        for step in range(1, max_range):
+            cix = round(ix + dx * step)
+            ciy = round(iy + dy * step)
+            if (cix, ciy) not in walkable:
+                break
+            if step > skip_near:
+                w = 1.0 / step
+                if (cix, ciy) not in vis or vis[(cix, ciy)] < w:
+                    vis[(cix, ciy)] = w
+    return vis
+
+
+def compute_fov_difficulty(
+    path_states: list[tuple[int, int, int]],
+    goal_ix: int, goal_iy: int, goal_yaw: int,
+    walkable: set[tuple[int, int]],
+) -> dict:
+    """Compute FOV-based difficulty metrics along a BFS path.
+
+    Returns dict with: init_overlap, step_overlaps, first_overlap_step,
+    first_overlap_ratio, overlap_auc, path_length, num_turns.
+    """
+    if not path_states:
+        return {
+            "init_overlap": 0.0, "step_overlaps": [],
+            "first_overlap_step": 0, "first_overlap_ratio": 0.0,
+            "overlap_auc": 0.0, "path_length": 0, "num_turns": 0,
+        }
+
+    W_goal = weighted_visible_cells(goal_ix, goal_iy, goal_yaw, walkable)
+    w_goal_total = sum(W_goal.values()) if W_goal else 1.0
+
+    cumulative_fov: dict[tuple[int, int], float] = {}
+    step_overlaps: list[float] = []
+    first_overlap_step = len(path_states)
+    found_first = False
+
+    for step_i, (six, siy, syaw) in enumerate(path_states):
+        W_step = weighted_visible_cells(six, siy, syaw, walkable)
+        for cell, w in W_step.items():
+            cumulative_fov[cell] = max(cumulative_fov.get(cell, 0), w)
+        overlap = sum(
+            min(cumulative_fov.get(c, 0), w) for c, w in W_goal.items()
+        ) / max(w_goal_total, 1e-6)
+        step_overlaps.append(overlap)
+        if not found_first and overlap > 0:
+            first_overlap_step = step_i
+            found_first = True
+
+    if not found_first:
+        first_overlap_step = len(path_states)
+
+    n = len(step_overlaps)
+    path_len = max(len(path_states) - 1, 1)
+
+    # Uniform AUC
+    overlap_auc = sum(step_overlaps) / max(n, 1)
+
+    # Exponential-decay weighted AUC (γ=0.8): earlier steps matter more
+    gamma = 0.8
+    weights = [gamma ** i for i in range(n)]
+    w_total = sum(weights) if weights else 1.0
+    weighted_auc = sum(o * w for o, w in zip(step_overlaps, weights)) / max(w_total, 1e-6)
+
+    return {
+        "init_overlap": step_overlaps[0] if step_overlaps else 0.0,
+        "step_overlaps": step_overlaps,
+        "first_overlap_step": first_overlap_step,
+        "first_overlap_ratio": first_overlap_step / path_len,
+        "overlap_auc": overlap_auc,
+        "weighted_auc": weighted_auc,
+        "path_length": path_len,
+        "num_turns": sum(
+            1 for i in range(1, len(path_states))
+            if path_states[i][2] != path_states[i - 1][2]
+        ),
+    }
 
 
 # ── I/O ─────────────────────────────────────────────────────────────────────
@@ -713,8 +989,9 @@ def write_walkable_cells(
     step: float,
     room_ids: dict[tuple[int, int], list[int]],
     adjacency: dict[tuple[int, int], list[int]],
+    components: list[list[int]] | None = None,
 ) -> None:
-    """Write walkable_cells.json with the new format."""
+    """Write walkable_cells.json."""
     data: dict = {
         "step": step,
         "cells": [[ix, iy] for ix, iy in cells],
@@ -727,40 +1004,49 @@ def write_walkable_cells(
             for (ix, iy), adj in adjacency.items()
         },
     }
+    if components is not None:
+        data["components"] = components
     with open(out_path, "w") as f:
         json.dump(data, f, separators=(",", ":"))
 
 
 def load_walkable_cells(
     walkable_json: Path,
-) -> tuple[float, set[tuple[int, int]], dict[tuple[int, int], list[int]], dict[tuple[int, int], list[int]]]:
+) -> tuple[
+    float,
+    set[tuple[int, int]],
+    dict[tuple[int, int], list[int]],
+    dict[tuple[int, int], list[int]],
+    list[list[int]],
+]:
     """Load walkable_cells.json.
 
     Returns:
-        Tuple of (step, cells_set, room_ids_dict, adjacency_dict).
-        For legacy files without room_ids/adjacency, returns empty dicts.
+        Tuple of (step, cells_set, room_ids_dict, adjacency_dict, components).
+        For legacy files without optional fields, returns empty dicts/lists.
     """
     with open(walkable_json) as f:
         data = json.load(f)
 
     step_val: float = data["step"]
-    cells: set[tuple[int, int]] = {(c[0], c[1]) for c in data["cells"]}
+    cells_list: list[tuple[int, int]] = [(c[0], c[1]) for c in data["cells"]]
+    cells: set[tuple[int, int]] = set(cells_list)
 
-    # Parse room_ids (may not exist in legacy files)
     room_ids: dict[tuple[int, int], list[int]] = {}
     if "room_ids" in data:
         for key, rids in data["room_ids"].items():
             ix, iy = key.split(",")
             room_ids[(int(ix), int(iy))] = rids
 
-    # Parse adjacency (may not exist in legacy files)
     adjacency: dict[tuple[int, int], list[int]] = {}
     if "adjacency" in data:
         for key, adj in data["adjacency"].items():
             ix, iy = key.split(",")
             adjacency[(int(ix), int(iy))] = adj
 
-    return step_val, cells, room_ids, adjacency
+    components: list[list[int]] = data.get("components", [])
+
+    return step_val, cells, room_ids, adjacency, components
 
 
 # ── Scene processing ────────────────────────────────────────────────────────
@@ -806,26 +1092,26 @@ def process_scene(
     if obstacles:
         print(f"  {scene_dir.name}: {len(obstacles)} obstacle footprints")
 
-    # Extract doors (InteriorAgent only)
+    # Extract doors (InteriorAgent and SceneSmith)
     doors = None
     if dataset_type == "interioragent":
         doors = _extract_doors_interioragent(scene_dir)
-        if doors:
-            print(f"  {scene_dir.name}: {len(doors)} doors")
+    elif dataset_type == "scenesmith":
+        doors = _extract_doors_scenesmith(scene_dir)
+    if doors:
+        print(f"  {scene_dir.name}: {len(doors)} doors")
 
     # Compute walkable grid
-    cells, room_ids, adjacency = compute_walkable_grid(
+    cells, room_ids, adjacency, components = compute_walkable_grid(
         polygons, step, obstacles, doors,
     )
 
-    # Count connected cells (cells with at least one adjacency)
-    connected = sum(1 for adj in adjacency.values() if any(adj))
-
+    comp_sizes = [len(c) for c in components]
     out_path = scene_dir / "walkable_cells.json"
-    write_walkable_cells(out_path, cells, step, room_ids, adjacency)
+    write_walkable_cells(out_path, cells, step, room_ids, adjacency, components)
     print(
         f"  {scene_dir.name}: {len(cells)} walkable cells, "
-        f"{connected} connected → {out_path.name}"
+        f"{len(components)} component(s) {comp_sizes} → {out_path.name}"
     )
     return len(cells)
 

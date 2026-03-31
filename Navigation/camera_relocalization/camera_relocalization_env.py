@@ -103,8 +103,8 @@ class CameraRelocEnv(BaseSpatialEnv):
         self._walkable_sets: dict[int, set[tuple[int, int]]] = {}
         # Per-variation adjacency: (ix, iy) → [east, north, west, south] (0/1)
         self._adjacency: dict[int, dict[tuple[int, int], list[int]]] = {}
-        # Per-variation room-only walkable (polygons without furniture, for yaw selection)
-        self._room_walkable: dict[int, set[tuple[int, int]]] = {}
+        # Per-variation largest connected component (list of (ix, iy) cells)
+        self._main_component: dict[int, list[tuple[int, int]]] = {}
         # Grid cell size in metres (loaded from walkable_cells.json, typically 0.5m)
         self._grid_step: float = 0.5
 
@@ -228,7 +228,8 @@ class CameraRelocEnv(BaseSpatialEnv):
             return
 
         env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
-        min_steps, max_steps, _, _ = _DIFFICULTY_RANGES[self.cfg.difficulty]
+        diff_cfg = _DIFFICULTY_RANGES[self.cfg.difficulty]
+        min_steps, max_steps = diff_cfg[0], diff_cfg[1]
 
         # Per-env initial state storage
         init_pos_idx = torch.zeros(len(env_ids), 2, device=self.device, dtype=torch.long)
@@ -243,59 +244,68 @@ class CameraRelocEnv(BaseSpatialEnv):
                 self._build_walkable_grid(var_id, idx)
 
             walkable = self._walkable_sets[var_id]
-            walkable_list = list(walkable)
-            if not walkable_list:
-                walkable_list = [(0, 0)]
-                walkable = {(0, 0)}
+            adj = self._adjacency.get(var_id)
 
-            # Pre-filter to positions with enough open space (depth >= 2 = 1.0m)
+            # Use largest connected component for sampling
+            comp = self._main_component.get(var_id, list(walkable))
+            if not comp:
+                comp = [(0, 0)]
+
+            # Pre-filter to positions with enough open space (depth >= 2)
             _MIN_DEPTH = 2
             open_positions = [
-                (ix, iy) for ix, iy in walkable_list
+                (ix, iy) for ix, iy in comp
                 if max(self._open_depth(ix, iy, y, walkable) for y in range(4)) >= _MIN_DEPTH
             ]
             if not open_positions:
-                open_positions = walkable_list  # fallback
+                open_positions = comp
 
-            # Sample goal, then find init via BFS. Retry if no candidates found.
-            _MAX_GOAL_RETRIES = 20
+            # With 2-cell moves (1m on 0.5m grid), agent can only reach cells
+            # with the same (ix%2, iy%2) parity. Group positions by parity.
+            _GRID_CELLS_PER_MOVE = round(self.cfg.move_step / self._grid_step)
+            if _GRID_CELLS_PER_MOVE > 1:
+                from collections import defaultdict as _ddict
+                parity_groups: dict[tuple[int, int], list[tuple[int, int]]] = _ddict(list)
+                for pos in open_positions:
+                    parity_groups[(pos[0] % _GRID_CELLS_PER_MOVE,
+                                   pos[1] % _GRID_CELLS_PER_MOVE)].append(pos)
+                # Use the largest parity group
+                open_positions = max(parity_groups.values(), key=len)
+
+            # Random init + goal → BFS shortest path → check difficulty
+            _MAX_RETRIES = 30
             bfs_dist = 0
+            goal_ix, goal_iy, goal_yaw = 0, 0, 0
             init_ix, init_iy, init_yaw = 0, 0, 0
-            for _retry in range(_MAX_GOAL_RETRIES):
-                g_idx = int(torch.randint(len(open_positions), (1,), generator=gen).item())
-                goal_ix, goal_iy = open_positions[g_idx]
-                goal_yaw = self._best_yaw(goal_ix, goal_iy, walkable, gen)
+            for _retry in range(_MAX_RETRIES):
+                # Randomly sample two positions from open positions (same parity)
+                i1 = int(torch.randint(len(open_positions), (1,), generator=gen).item())
+                i2 = int(torch.randint(len(open_positions), (1,), generator=gen).item())
+                gix, giy = open_positions[i1]
+                iix, iiy = open_positions[i2]
+                if (gix, giy) == (iix, iiy):
+                    continue  # same position, retry
 
-                reachable = self._bfs_reachable(
-                    walkable, goal_ix, goal_iy, goal_yaw, max_steps,
-                    adjacency=self._adjacency.get(var_id),
+                g_yaw = self._best_yaw(gix, giy, walkable, gen)
+                i_yaw = self._best_yaw(iix, iiy, walkable, gen)
+
+                # BFS shortest path from init to goal
+                path_len = self._bfs_shortest_path_length(
+                    iix, iiy, i_yaw, gix, giy, g_yaw, walkable, adj,
                 )
-                all_candidates: list[tuple[int, int, int, int]] = []
-                for d in range(min_steps, max_steps + 1):
-                    for state in reachable.get(d, []):
-                        all_candidates.append((d, *state))
+                if path_len < 0:
+                    continue  # unreachable (shouldn't happen in same component)
 
-                if not all_candidates:
-                    continue  # retry with different goal
-
-                scored = [
-                    (self._open_depth(ix, iy, y, walkable), bfs_d, ix, iy, y)
-                    for (bfs_d, ix, iy, y) in all_candidates
-                ]
-                good = [(od, bfs_d, ix, iy, y) for od, bfs_d, ix, iy, y in scored
-                        if od >= _MIN_DEPTH]
-                if not good:
-                    good = scored
-                best_open = max(s[0] for s in good)
-                best = [(bfs_d, ix, iy, y)
-                        for (od, bfs_d, ix, iy, y) in good if od == best_open]
-                c_idx = int(torch.randint(len(best), (1,), generator=gen).item())
-                bfs_dist, init_ix, init_iy, init_yaw = best[c_idx]
-                break
+                if min_steps <= path_len <= max_steps:
+                    goal_ix, goal_iy, goal_yaw = gix, giy, g_yaw
+                    init_ix, init_iy, init_yaw = iix, iiy, i_yaw
+                    bfs_dist = path_len
+                    break
             else:
-                # All retries exhausted — fallback to goal position
-                init_ix, init_iy, init_yaw = goal_ix, goal_iy, goal_yaw
-                bfs_dist = 0
+                # Retries exhausted — use last sampled pair regardless of difficulty
+                goal_ix, goal_iy, goal_yaw = gix, giy, g_yaw
+                init_ix, init_iy, init_yaw = iix, iiy, i_yaw
+                bfs_dist = max(path_len, 0)
 
             self._bfs_distance[idx] = bfs_dist
 
@@ -449,7 +459,7 @@ class CameraRelocEnv(BaseSpatialEnv):
             walkable_json = Path(usd_path).parent / "walkable_cells.json"
             if walkable_json.exists():
                 from scene_preprocessor.common.walkable_grid import load_walkable_cells
-                file_step, scene_cells, room_ids, adjacency = load_walkable_cells(walkable_json)
+                file_step, scene_cells, room_ids, adjacency, components = load_walkable_cells(walkable_json)
                 if True:  # Accept any grid step from file
                     self._grid_step = file_step
                     # scene_cells are absolute scene indices; convert to env-origin-relative
@@ -463,20 +473,22 @@ class CameraRelocEnv(BaseSpatialEnv):
                         (ix - ox_shift, iy - oy_shift): adj
                         for (ix, iy), adj in adjacency.items()
                     }
-                    # Build room_only_walkable (all cells in room polygons, ignoring furniture)
-                    # For this, use all cells that have room_ids (before furniture removal)
-                    # Since we don't store pre-furniture cells, use walkable + adjacency as-is
-                    # For yaw selection, we use walkable set directly (furniture blocks view too)
-                    room_w: set[tuple[int, int]] = walkable  # TODO: separate if needed
+                    # Build main component (largest connected component)
+                    cells_list = [(ix - ox_shift, iy - oy_shift) for ix, iy in scene_cells]
+                    if components:
+                        main_comp = [cells_list[i] for i in components[0]]
+                    else:
+                        main_comp = cells_list
 
                     print(
                         f"[CameraReloc] Variation {var_id}: {len(walkable)} walkable, "
+                        f"main component {len(main_comp)} cells, "
                         f"{len(adj_shifted)} adjacency entries "
                         f"(walkable_cells.json, step={file_step}m)"
                     )
                     self._walkable_sets[var_id] = walkable
                     self._adjacency[var_id] = adj_shifted
-                    self._room_walkable[var_id] = room_w
+                    self._main_component[var_id] = main_comp
                     return
         except Exception as exc:  # noqa: BLE001
             print(f"[CameraReloc] walkable_cells.json load failed: {exc}")
@@ -629,6 +641,63 @@ class CameraRelocEnv(BaseSpatialEnv):
             cx += dx
             cy += dy
         return depth
+
+    @staticmethod
+    def _bfs_shortest_path_length(
+        init_ix: int, init_iy: int, init_yaw: int,
+        goal_ix: int, goal_iy: int, goal_yaw: int,
+        walkable: set[tuple[int, int]],
+        adjacency: dict[tuple[int, int], list[int]] | None = None,
+    ) -> int:
+        """BFS shortest path from init to goal. Returns path length or -1 if unreachable."""
+        _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
+
+        start = (init_ix, init_iy, init_yaw)
+        goal = (goal_ix, goal_iy, goal_yaw)
+        if start == goal:
+            return 0
+
+        visited: set[tuple[int, int, int]] = {start}
+        queue: deque[tuple[int, int, int, int]] = deque([(init_ix, init_iy, init_yaw, 0)])
+
+        while queue:
+            ix, iy, yaw, d = queue.popleft()
+
+            neighbors: list[tuple[int, int, int]] = []
+
+            # Translations (2 grid cells per action)
+            for a_dx, a_dy in (
+                (_FORWARD_DX[yaw], _FORWARD_DY[yaw]),
+                (-_FORWARD_DX[yaw], -_FORWARD_DY[yaw]),
+                (_STRAFE_LEFT_DX[yaw], _STRAFE_LEFT_DY[yaw]),
+                (_STRAFE_RIGHT_DX[yaw], _STRAFE_RIGHT_DY[yaw]),
+            ):
+                mid_ix, mid_iy = ix + a_dx, iy + a_dy
+                nix, niy = ix + 2 * a_dx, iy + 2 * a_dy
+                if adjacency is not None:
+                    d_idx = _DIR_MAP.get((a_dx, a_dy))
+                    adj1 = adjacency.get((ix, iy))
+                    adj2 = adjacency.get((mid_ix, mid_iy))
+                    if (d_idx is not None
+                            and adj1 is not None and adj1[d_idx]
+                            and adj2 is not None and adj2[d_idx]):
+                        neighbors.append((nix, niy, yaw))
+                else:
+                    if (mid_ix, mid_iy) in walkable and (nix, niy) in walkable:
+                        neighbors.append((nix, niy, yaw))
+
+            # Rotations
+            for delta in (1, -1, 2):
+                neighbors.append((ix, iy, (yaw + delta) % 4))
+
+            for state in neighbors:
+                if state == goal:
+                    return d + 1
+                if state not in visited:
+                    visited.add(state)
+                    queue.append((*state, d + 1))
+
+        return -1  # unreachable
 
     @staticmethod
     def _best_yaw(
