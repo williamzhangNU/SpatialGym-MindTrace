@@ -49,7 +49,6 @@ class MentalRotationEnv(BaseSpatialEnv):
                 usd_path=usd_paths,
                 random_choice=False,
                 rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-                mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             )
 
         super().__init__(cfg, render_mode, **kwargs)
@@ -179,10 +178,7 @@ class MentalRotationEnv(BaseSpatialEnv):
             self._target_quat[env_ids_t] = torch.tensor([1.0, 0.0, 0.0, 0.0], device=self.device)
 
         self._write_poses(self._target_quat, env_ids_t)
-        self.scene.write_data_to_sim()
-        self.sim.step(render=True)
-        self.scene.update(self.physics_dt)
-        self._render_warmup()
+        self._sync_and_render()
 
         goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
         self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
@@ -201,9 +197,7 @@ class MentalRotationEnv(BaseSpatialEnv):
             self._current_quat[idx] = candidates[pick][0]
 
         self._write_poses(self._current_quat, env_ids_t)
-        self.scene.write_data_to_sim()
-        self.sim.step(render=True)
-        self.scene.update(self.physics_dt)
+        self._sync_and_render()
 
         self._done_requested[env_ids_t] = False
 

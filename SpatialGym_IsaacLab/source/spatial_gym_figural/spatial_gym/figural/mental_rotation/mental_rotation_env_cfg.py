@@ -40,7 +40,6 @@ class MentalRotationSceneCfg(StudioBoothSceneCfg):
                 sim_utils.SphereCfg(radius=0.4, visual_material=_OBJECT_MATERIAL),
             ],
             rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             random_choice=False,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=OBJECT_CENTER),

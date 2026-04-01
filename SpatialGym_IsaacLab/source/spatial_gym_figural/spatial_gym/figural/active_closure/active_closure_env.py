@@ -124,6 +124,7 @@ class ActiveClosureEnv(BaseSpatialEnv):
         self._done_requested[submit] = True
 
         self._update_camera_poses()
+        self._render_warmup()
 
     def _apply_action(self) -> None:
         pass  # no physics — visibility + camera only
@@ -162,10 +163,7 @@ class ActiveClosureEnv(BaseSpatialEnv):
         self._submitted_label_idx[ids] = -1
 
         self._update_camera_poses()
-        self.scene.write_data_to_sim()
-        self.sim.step(render=True)
-        self.scene.update(self.physics_dt)
-        self._render_warmup()
+        self._sync_and_render()
 
     # -- Factory & info --
 
@@ -194,11 +192,10 @@ class ActiveClosureEnv(BaseSpatialEnv):
     # -- Internal helpers --
 
     def _update_camera_poses(self) -> None:
-        """Update all camera poses and warm up renderer for path tracing convergence."""
+        """Update all camera poses based on current viewpoint selection."""
         eye = self.scene.env_origins + self._viewpoint_table[self._current_view]
         target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
         self.scene["camera"].set_world_poses_from_view(eye, target)
-        self._render_warmup()
 
     def _cache_instancers(self) -> None:
         """Cache PointInstancer prim paths and voxel counts per env.
