@@ -158,7 +158,7 @@ def _shrink_polygon(
 
 # Wall margin: shrink room polygons by this amount for walkability
 # (keeps camera away from walls). Room_id uses original unshrunk polygons.
-_WALL_MARGIN = 0.25
+_WALL_MARGIN = 0.1
 
 
 def _rotated_aabb(
@@ -330,11 +330,83 @@ def _extract_obstacles_internscenes(scene_dir: Path) -> list[Footprint]:
     return footprints
 
 
-def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
-    """Extract furniture footprints from ``house.dmd.yaml`` + SDF files.
+def _bbox_from_collision_objs(sdf_dir: Path) -> tuple[float, float] | None:
+    """Read XY bounding box from collision OBJ vertices in *_coacd directories.
 
-    Parses add_model entries for furniture positions (room-local coords)
-    and corresponding SDF files for collision box sizes.
+    Scans all *_coacd/ subdirectories for .obj files and computes the
+    combined bounding box. OBJ convention: X/Y horizontal, Z vertical.
+    Returns (size_x, size_y) or None.
+    """
+    all_x: list[float] = []
+    all_y: list[float] = []
+    for coacd_dir in sdf_dir.glob("*_coacd"):
+        for obj_path in coacd_dir.glob("*.obj"):
+            try:
+                with open(obj_path) as f:
+                    for line in f:
+                        if line.startswith("v "):
+                            parts = line.split()
+                            if len(parts) >= 3:
+                                all_x.append(float(parts[1]))
+                                all_y.append(float(parts[2]))
+            except (OSError, ValueError):
+                continue
+    if all_x and all_y:
+        dx = max(all_x) - min(all_x)
+        dy = max(all_y) - min(all_y)
+        if dx > 0.05 and dy > 0.05:
+            return (dx, dy)
+    return None
+
+
+def _bbox_from_gltf(gltf_path: Path) -> tuple[float, float] | None:
+    """Read XY bounding box from GLTF accessor min/max.
+
+    GLTF uses Y-up convention: accessor X = scene X, accessor Z = scene Y.
+    Returns (size_x, size_y) in scene coordinates, or None if not found.
+    """
+    try:
+        with open(gltf_path) as f:
+            data = json.load(f)
+        for acc in data.get("accessors", []):
+            if "max" in acc and "min" in acc and len(acc["max"]) >= 3:
+                dx = acc["max"][0] - acc["min"][0]
+                dy = acc["max"][2] - acc["min"][2]  # GLTF Z → scene Y
+                if dx > 0.05 and dy > 0.05:
+                    return (dx, dy)
+    except (json.JSONDecodeError, OSError):
+        pass
+    return None
+
+
+# SceneSmith items to skip (not floor-level obstacles)
+_SCENESMITH_SKIP = re.compile(
+    r"("
+    # Ceiling-mounted
+    r"ceiling_fan|recessed_downlight|recessed_light|flush_mount|"
+    r"linear_ceiling_light|pendant_light|track_lighting|track_light|"
+    r"semi_flush_light|cylinder_downlight|exhaust_fan_grille|"
+    # Wall-mounted
+    r"sconce|wall_sconce|smoke_detector|smoke_co_detector|"
+    r"hook_rail|towel_bar|key_shelf|"
+    r"mirror|print|painting|art_print|canvas_print|canvas_artwork|"
+    r"photograph|photography_print|wall_print|wall_planter|"
+    r"sketch_print|line_art_print|clock|"
+    # Floor-level walkable
+    r"rug|runner_rug|bath_rug|carpet|mat"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
+    """Extract furniture footprints from ``house.dmd.yaml`` + SDF/GLTF files.
+
+    Handles two YAML patterns:
+    1. ``add_model`` with inline pose + ``base_frame`` (floor furniture)
+    2. Compact ``add_model`` + separate ``add_weld`` (wall/ceiling items)
+
+    Reads bounding box from SDF ``<box>`` elements or GLTF accessor min/max.
     """
     yaml_path = scene_dir / "combined_house" / "house.dmd.yaml"
     if not yaml_path.exists():
@@ -343,7 +415,7 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
     with open(yaml_path) as f:
         yaml_text = f.read()
 
-    # Parse room frame offsets
+    # ── Parse room frame offsets ──────────────────────────────────────────────
     frame_offsets: dict[str, tuple[float, float]] = {}
     for m in re.finditer(
         r"name:\s+room_(\w+)_frame\s*\n"
@@ -355,80 +427,184 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
         coords = [float(x.strip()) for x in m.group(2).split(",")]
         frame_offsets[room_name] = (coords[0], coords[1])
 
-    # Parse furniture add_model entries
-    # Pattern: name, file (SDF path), translation, rotation, base_frame
-    footprints: list[Footprint] = []
-    model_pattern = re.compile(
+    # ── Collect all models: name → sdf_path ──────────────────────────────────
+    model_files: dict[str, str] = {}  # name → SDF relative path
+
+    # Pattern 1: inline add_model (multi-line with base_frame)
+    inline_pattern = re.compile(
         r"- add_model:\s*\n"
         r"\s+name:\s+(\S+)\s*\n"
-        r"\s+file:\s+(\S+)\s*\n"
-        r"(?:.*?\n)*?"
-        r"\s+translation:\s*\[([^\]]+)\]\s*\n"
-        r"(?:.*?\n)*?"
-        r"\s+(?:angle_deg:\s*([\d.e+-]+))?"
-        r"(?:.*?\n)*?"
-        r"\s+base_frame:\s+room_(\w+)_frame",
+        r"\s+file:\s+(\S+)",
         re.MULTILINE,
     )
+    for m in inline_pattern.finditer(yaml_text):
+        model_files[m.group(1)] = m.group(2)
 
-    for m in model_pattern.finditer(yaml_text):
+    # Pattern 2: compact add_model (single-line with braces)
+    compact_pattern = re.compile(
+        r"- add_model:\s*\{name:\s*(\S+),\s*file:\s*'([^']+)'\}",
+    )
+    for m in compact_pattern.finditer(yaml_text):
+        model_files[m.group(1)] = m.group(2)
+
+    # ── Collect poses: name → (room_name, translation, angle_deg, axis) ──────
+    # Each model gets its pose from either inline base_frame or add_weld.
+    ModelPose = tuple[str, list[float], float, list[float]]  # room, trans, angle, axis
+    model_poses: dict[str, ModelPose] = {}
+
+    # Source 1: inline pose with base_frame
+    # Flexible: body name can be base_link, E_body_N, etc.
+    # Fields (translation, rotation, base_frame) can appear in any order.
+    pose_pattern = re.compile(
+        r"- add_model:\s*\n"
+        r"\s+name:\s+(\S+)\s*\n"
+        r"\s+file:\s+\S+\s*\n"
+        r"\s+default_free_body_pose:\s*\n"
+        r"\s+\S+:\s*\n"  # any body name (base_link, E_body_4, etc.)
+        r"((?:\s+.*\n)+?)"  # capture the body block
+        r"(?=\s*-\s|\Z)",  # until next list item or end
+        re.MULTILINE,
+    )
+    for m in pose_pattern.finditer(yaml_text):
         name = m.group(1)
-        sdf_rel = m.group(2)
-        coords = [float(x.strip()) for x in m.group(3).split(",")]
-        angle_deg = float(m.group(4)) if m.group(4) else 0.0
-        room_name = m.group(5)
+        block = m.group(2)
+        # Extract fields from the body block
+        t_m = re.search(r"translation:\s*\[([^\]]+)\]", block)
+        a_m = re.search(r"angle_deg:\s*([\d.e+-]+)", block)
+        ax_m = re.search(r"axis:\s*\[([^\]]+)\]", block)
+        r_m = re.search(r"base_frame:\s+room_(\w+)_frame", block)
+        if t_m and a_m and ax_m and r_m:
+            trans = [float(x.strip()) for x in t_m.group(1).split(",")]
+            angle = float(a_m.group(1))
+            axis = [float(x.strip()) for x in ax_m.group(1).split(",")]
+            room = r_m.group(1)
+            model_poses[name] = (room, trans, angle, axis)
 
-        # Skip non-furniture (room geometry models, etc.)
-        if "room_geometry" in name:
+    # Source 2: add_weld (for compact add_model entries)
+    weld_pattern = re.compile(
+        r"- add_weld:\s*\n"
+        r"\s+parent:\s+room_(\w+)_frame\s*\n"
+        r"\s+child:\s+(\S+)::base_link\s*\n"
+        r"\s+X_PC:\s*\n"
+        r"\s+translation:\s*\[([^\]]+)\]\s*\n"
+        r"\s+rotation:\s+!AngleAxis\s*\n"
+        r"\s+angle_deg:\s*([\d.e+-]+)\s*\n"
+        r"\s+axis:\s*\[([^\]]+)\]",
+        re.MULTILINE,
+    )
+    for m in weld_pattern.finditer(yaml_text):
+        room = m.group(1)
+        name = m.group(2)
+        trans = [float(x.strip()) for x in m.group(3).split(",")]
+        angle = float(m.group(4))
+        axis = [float(x.strip()) for x in m.group(5).split(",")]
+        model_poses[name] = (room, trans, angle, axis)
+
+    # ── Build footprints ─────────────────────────────────────────────────────
+    footprints: list[Footprint] = []
+    n_total = 0
+    n_skip = 0
+    n_ok = 0
+
+    for name, sdf_rel in model_files.items():
+        # Skip room geometry
+        if "room_geometry" in name or name in ("house_frame",):
             continue
         if _STRUCTURAL_NAMES.match(name):
             continue
+        # Skip frames (room_*_frame)
+        if name.endswith("_frame"):
+            continue
 
-        if room_name not in frame_offsets:
+        n_total += 1
+
+        # Skip non-obstacle items (ceiling lights, wall art, rugs, etc.)
+        # Strip room prefix (e.g. "bedroom_ceiling_fan_0" → "ceiling_fan_0")
+        name_no_room = re.sub(r"^[a-z_]+?_(?=[a-z])", "", name, count=1)
+        if _SCENESMITH_SKIP.search(name_no_room):
+            n_skip += 1
+            continue
+
+        # Must have a pose
+        if name not in model_poses:
+            continue
+        room, trans, angle_deg, axis = model_poses[name]
+
+        if room not in frame_offsets:
             continue
 
         # World position = room offset + local translation
-        tx, ty = frame_offsets[room_name]
-        wx = tx + coords[0]
-        wy = ty + coords[1]
+        tx, ty = frame_offsets[room]
+        wx = tx + trans[0]
+        wy = ty + trans[1]
 
-        # Try to get size from SDF file
+        # Axis-angle → Z-rotation projection
+        z_angle_deg = angle_deg * axis[2] if axis else 0.0
+        angle_rad = math.radians(z_angle_deg)
+
+        # ── Get size from SDF/GLTF ───────────────────────────────────────
         sdf_path_str = sdf_rel.replace("package://scene/", "")
         sdf_path = scene_dir / sdf_path_str
-        if not sdf_path.exists():
-            # Try finding the SDF by name
-            sdf_candidates = list(scene_dir.rglob(f"{name.split('_')[0]}*.sdf"))
-            if sdf_candidates:
-                sdf_path = sdf_candidates[0]
-            else:
-                # Use a default small footprint
-                footprints.append(Footprint(wx - 0.3, wx + 0.3, wy - 0.3, wy + 0.3))
-                continue
+        size_xy: tuple[float, float] | None = None
 
-        # Parse SDF for collision box size
-        try:
-            tree = ET.parse(sdf_path)
-            root = tree.getroot()
-        except ET.ParseError:
-            footprints.append(Footprint(wx - 0.3, wx + 0.3, wy - 0.3, wy + 0.3))
-            continue
+        if sdf_path.exists():
+            try:
+                tree = ET.parse(sdf_path)
+                sdf_root = tree.getroot()
 
-        # Find any collision box (not just floor)
-        box_size = None
-        for box_elem in root.iter("box"):
-            size_elem = box_elem.find("size")
-            if size_elem is not None and size_elem.text:
-                parts = size_elem.text.strip().split()
-                if len(parts) >= 2:
-                    box_size = (float(parts[0]), float(parts[1]))
-                    break
+                # Try 1: <box> collision element (room geometry, simple furniture)
+                for box_elem in sdf_root.iter("box"):
+                    size_elem = box_elem.find("size")
+                    if size_elem is not None and size_elem.text:
+                        parts = size_elem.text.strip().split()
+                        if len(parts) >= 2:
+                            size_xy = (float(parts[0]), float(parts[1]))
+                            break
 
-        if box_size:
-            hx, hy = box_size[0] / 2, box_size[1] / 2
-            angle_rad = math.radians(angle_deg)
+                # Try 2: collision OBJ bounding box (*_coacd directories)
+                if size_xy is None:
+                    scale_factor = 1.0
+                    for mesh_elem in sdf_root.iter("mesh"):
+                        scale_elem = mesh_elem.find("scale")
+                        if scale_elem is not None and scale_elem.text:
+                            s_parts = scale_elem.text.strip().split()
+                            if s_parts:
+                                scale_factor = float(s_parts[0])
+                            break
+                    bbox = _bbox_from_collision_objs(sdf_path.parent)
+                    if bbox:
+                        size_xy = (bbox[0] * scale_factor,
+                                   bbox[1] * scale_factor)
+
+                # Try 3: GLTF visual mesh bounding box (fallback)
+                if size_xy is None:
+                    for mesh_elem in sdf_root.iter("mesh"):
+                        uri_elem = mesh_elem.find("uri")
+                        if uri_elem is not None and uri_elem.text:
+                            uri = uri_elem.text.strip()
+                            if uri.endswith(".gltf"):
+                                gltf_path = sdf_path.parent / uri
+                                bbox = _bbox_from_gltf(gltf_path)
+                                if bbox:
+                                    size_xy = (bbox[0] * scale_factor,
+                                               bbox[1] * scale_factor)
+                                    break
+
+            except ET.ParseError:
+                pass
+
+        if size_xy:
+            hx, hy = size_xy[0] / 2, size_xy[1] / 2
             footprints.append(_rotated_aabb(wx, wy, hx, hy, angle_rad))
         else:
-            footprints.append(Footprint(wx - 0.3, wx + 0.3, wy - 0.3, wy + 0.3))
+            # Fallback: 1.0×1.0m (conservative)
+            footprints.append(Footprint(wx - 0.5, wx + 0.5, wy - 0.5, wy + 0.5))
+
+        n_ok += 1
+
+    print(f"  [SceneSmith] {n_total} furniture items: {n_ok} with footprint, "
+          f"{n_skip} skipped (lights/wall/rug), "
+          f"{n_total - n_ok - n_skip} no pose/room")
 
     return footprints
 
@@ -764,26 +940,43 @@ def compute_walkable_grid(
         for cell in blocked:
             del cell_rooms[cell]
 
-    # Step 3: Add door bridge cells (InteriorAgent)
+    # Step 3: Add door bridge cells
+    # Room polygons have wall-thickness gaps (~0.24m) between them.
+    # Add a small line of cells at each interior door to bridge the gap.
     if door_positions:
+        dx_dirs = [1, 0, -1, 0]
+        dy_dirs = [0, 1, 0, -1]
+
         for dx, dy in door_positions:
-            # Find nearest grid cell to door position
             dix = round(dx / step)
             diy = round(dy / step)
 
-            if (dix, diy) in cell_rooms:
-                continue  # Already walkable
+            # Find 2 rooms this door connects
+            from collections import Counter as _Counter
+            room_counts = _Counter()
+            for ddx in range(-3, 4):
+                for ddy in range(-3, 4):
+                    nb = (dix + ddx, diy + ddy)
+                    if nb in cell_rooms:
+                        for r in cell_rooms[nb]:
+                            room_counts[r] += 1
+            door_rooms = sorted([r for r, _ in room_counts.most_common(2)])
+            if len(door_rooms) < 2:
+                continue  # exterior door
 
-            # Find adjacent rooms to assign room_ids to bridge cell
-            bridge_rooms: set[int] = set()
-            for ddx, ddy in [(1, 0), (-1, 0), (0, 1), (0, -1),
-                             (2, 0), (-2, 0), (0, 2), (0, -2)]:
-                neighbor = (dix + ddx, diy + ddy)
-                if neighbor in cell_rooms:
-                    bridge_rooms.update(cell_rooms[neighbor])
-
-            if bridge_rooms:
-                cell_rooms[(dix, diy)] = sorted(bridge_rooms)
+            # Add a small cross (±1) around door position
+            for ddx in range(-1, 2):
+                for ddy in range(-1, 2):
+                    cell = (dix + ddx, diy + ddy)
+                    if cell in cell_rooms:
+                        continue
+                    # Must have at least one walkable neighbor
+                    has_neighbor = any(
+                        (cell[0] + dx_dirs[d], cell[1] + dy_dirs[d]) in cell_rooms
+                        for d in range(4)
+                    )
+                    if has_neighbor:
+                        cell_rooms[cell] = door_rooms
 
     # Step 4: Build cell list and room_ids dict
     cells = sorted(cell_rooms.keys())
@@ -935,44 +1128,73 @@ def compute_fov_difficulty(
     w_goal_total = sum(W_goal.values()) if W_goal else 1.0
 
     cumulative_fov: dict[tuple[int, int], float] = {}
-    step_overlaps: list[float] = []
+    coverage_curve: list[float] = []   # goal coverage (cumulative)
+    relevance_curve: list[float] = []  # per-step relevance
     first_overlap_step = len(path_states)
     found_first = False
 
     for step_i, (six, siy, syaw) in enumerate(path_states):
         W_step = weighted_visible_cells(six, siy, syaw, walkable)
+
+        # Cumulative FOV union
         for cell, w in W_step.items():
             cumulative_fov[cell] = max(cumulative_fov.get(cell, 0), w)
-        overlap = sum(
+
+        # Coverage: how much of goal's view has been seen so far
+        cov = sum(
             min(cumulative_fov.get(c, 0), w) for c, w in W_goal.items()
         ) / max(w_goal_total, 1e-6)
-        step_overlaps.append(overlap)
-        if not found_first and overlap > 0:
+        coverage_curve.append(cov)
+
+        # Relevance: of what I currently see, how much is goal-related
+        w_step_total = sum(W_step.values()) if W_step else 0.0
+        if w_step_total > 1e-6:
+            rel = sum(
+                min(W_step.get(c, 0), w) for c, w in W_goal.items()
+            ) / w_step_total
+        else:
+            rel = 0.0
+        relevance_curve.append(rel)
+
+        if not found_first and cov > 0:
             first_overlap_step = step_i
             found_first = True
 
     if not found_first:
         first_overlap_step = len(path_states)
 
-    n = len(step_overlaps)
+    n = len(coverage_curve)
     path_len = max(len(path_states) - 1, 1)
-
-    # Uniform AUC
-    overlap_auc = sum(step_overlaps) / max(n, 1)
-
-    # Exponential-decay weighted AUC (γ=0.8): earlier steps matter more
     gamma = 0.8
     weights = [gamma ** i for i in range(n)]
     w_total = sum(weights) if weights else 1.0
-    weighted_auc = sum(o * w for o, w in zip(step_overlaps, weights)) / max(w_total, 1e-6)
+
+    # Coverage AUC (uniform + weighted)
+    coverage_auc = sum(coverage_curve) / max(n, 1)
+    weighted_coverage_auc = sum(
+        o * w for o, w in zip(coverage_curve, weights)
+    ) / max(w_total, 1e-6)
+
+    # Relevance AUC (uniform + weighted)
+    relevance_auc = sum(relevance_curve) / max(n, 1)
+    weighted_relevance_auc = sum(
+        o * w for o, w in zip(relevance_curve, weights)
+    ) / max(w_total, 1e-6)
+
+    # Difficulty score: D = L × (1 - Acov) × (1 - Arel)
+    difficulty_score = path_len * (1 - weighted_coverage_auc) * (1 - weighted_relevance_auc)
 
     return {
-        "init_overlap": step_overlaps[0] if step_overlaps else 0.0,
-        "step_overlaps": step_overlaps,
+        "init_overlap": coverage_curve[0] if coverage_curve else 0.0,
+        "coverage_curve": coverage_curve,
+        "relevance_curve": relevance_curve,
         "first_overlap_step": first_overlap_step,
         "first_overlap_ratio": first_overlap_step / path_len,
-        "overlap_auc": overlap_auc,
-        "weighted_auc": weighted_auc,
+        "coverage_auc": coverage_auc,
+        "weighted_coverage_auc": weighted_coverage_auc,
+        "relevance_auc": relevance_auc,
+        "weighted_relevance_auc": weighted_relevance_auc,
+        "difficulty_score": difficulty_score,
         "path_length": path_len,
         "num_turns": sum(
             1 for i in range(1, len(path_states))
@@ -1014,6 +1236,7 @@ def load_walkable_cells(
     walkable_json: Path,
 ) -> tuple[
     float,
+    list[tuple[int, int]],
     set[tuple[int, int]],
     dict[tuple[int, int], list[int]],
     dict[tuple[int, int], list[int]],
@@ -1022,8 +1245,8 @@ def load_walkable_cells(
     """Load walkable_cells.json.
 
     Returns:
-        Tuple of (step, cells_set, room_ids_dict, adjacency_dict, components).
-        For legacy files without optional fields, returns empty dicts/lists.
+        Tuple of (step, cells_list, cells_set, room_ids, adjacency, components).
+        cells_list preserves JSON order (needed for component indices).
     """
     with open(walkable_json) as f:
         data = json.load(f)
@@ -1046,7 +1269,7 @@ def load_walkable_cells(
 
     components: list[list[int]] = data.get("components", [])
 
-    return step_val, cells, room_ids, adjacency, components
+    return step_val, cells_list, cells, room_ids, adjacency, components
 
 
 # ── Scene processing ────────────────────────────────────────────────────────
@@ -1148,7 +1371,7 @@ def main() -> None:
         help="Process all scenes under this dataset root.",
     )
     parser.add_argument(
-        "--step", type=float, default=0.5,
+        "--step", type=float, default=0.25,
         help="Grid cell size in metres (default: 0.5).",
     )
     parser.add_argument(

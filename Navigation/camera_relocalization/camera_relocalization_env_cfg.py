@@ -13,12 +13,16 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 
 
-# Difficulty → (min_bfs_steps, max_bfs_steps, min_rooms, max_rooms)
-# BFS steps are in 1.0m action units (each action = 2 grid cells of 0.5m).
-_DIFFICULTY_RANGES: dict[int, tuple[int, int, int, int]] = {
-    1: (1, 5, 1, 1),        # easy: single room, short distance
-    2: (6, 10, 3, 6),       # medium: multi-room, medium distance
-    3: (11, 20, 7, 99),     # hard: large multi-room, long distance
+# Difficulty → D score range
+# D = path_length × (1 - weighted_coverage_auc) × (1 - weighted_relevance_auc)
+# Based on 294-sample distribution: 25%=1.1, 50%=2.1, 75%=4.7
+# D = path_length × (1 - weighted_coverage_auc) × (1 - weighted_relevance_auc)
+# Based on 470-sample distribution (0.25m grid, 0.5m step, forward-only):
+# 25%=2.1, 50%=4.3, 75%=8.2
+_DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
+    1: (0.0, 5.0),      # Easy:   ~57% samples
+    2: (5.0, 10.0),     # Medium: ~23% samples
+    3: (10.0, 50.0),    # Hard:   ~19% samples
 }
 
 # 4 cardinal yaw directions, 90° increments (East / North / West / South)
@@ -32,16 +36,11 @@ _FORWARD_DY = [0, 1,  0, -1]
 
 @configclass
 class CameraRelocSceneCfg(BaseSpatialSceneCfg):
-    """Camera Relocalization scene — loads an indoor scene USD as static geometry.
-
-    The ground plane is disabled (scenes have their own floors).
-    Dome light is kept for scenes without built-in lighting (InternScenes, SceneSmith).
-    """
+    """Camera Relocalization scene — loads an indoor scene USD as static geometry."""
 
     ground = None
     dome_light = None  # Lighting is set up per-dataset in env._setup_scene()
 
-    # Placeholder — replaced at runtime with MultiUsdFileCfg(usd_path=[...])
     scene_asset: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/scene",
         spawn=sim_utils.UsdFileCfg(usd_path="__placeholder__"),
@@ -61,12 +60,12 @@ class CameraRelocSceneCfg(BaseSpatialSceneCfg):
 class CameraRelocEnvCfg(BaseSpatialEnvCfg):
     """Configuration for the Camera Relocalization environment.
 
-    Actions (9 total):
-        noop, move_forward, move_backward, strafe_left, strafe_right,
-        turn_left (90°), turn_right (90°), turnaround (180°), submit
+    Actions (6 total):
+        noop, move_forward, turn_left (90°), turn_right (90°),
+        turnaround (180°), submit
 
     The agent observes a goal image and navigates to match that viewpoint.
-    Difficulty controls BFS distance from initial to goal in (x, y, yaw) space.
+    Difficulty is based on D score combining path length and FOV overlap.
     """
 
     action_space = 1
@@ -75,31 +74,28 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
 
     scene: CameraRelocSceneCfg = CameraRelocSceneCfg(
         num_envs=1,
-        env_spacing=50.0,        # large spacing for indoor scenes
-        replicate_physics=False,  # required for MultiUsdFileCfg
+        env_spacing=50.0,
+        replicate_physics=False,
     )
 
-    # Scene USD paths — one per variation (K entries); filled before constructing env
     scene_usds: list[str] = field(default_factory=list)
 
     camera_width: int = 1024
     camera_height: int = 1024
     num_render_warmup: int = 8
 
-    # Lighting preset: "interioragent" (built-in), "internscenes" (dome+distant),
-    # "scenesmith" (peach dome + point light)
     lighting: str = "interioragent"
 
     # Navigation parameters
-    move_step: float = 1.0       # metres per translation step (= 2 grid cells of 0.5m)
+    move_step: float = 0.5       # metres per translation step (= 2 grid cells of 0.25m)
     nav_height: float = 1.6      # camera height above floor (metres)
-    floor_hit_max_z: float = 0.15  # max hit-z for walkable (below = floor, above = furniture)
-    grid_search_radius: float = 10.0  # half-width of walkable grid search (metres)
+    floor_hit_max_z: float = 0.15
+    grid_search_radius: float = 10.0
 
-    # Difficulty: BFS steps in (x,y,yaw_idx) state space
-    difficulty: int = 1  # 1=easy(1-5), 2=medium(6-10), 3=hard(11-20)
+    # Difficulty: D score range
+    difficulty: int = 1  # 1=easy, 2=medium, 3=hard
 
-    max_episode_steps: int = 30
+    max_episode_steps: int = 60
 
     sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
         dt=0.1,
@@ -146,9 +142,6 @@ class CameraRelocVLMEnvCfg(VLMEnvCfg):
     action_set: list[str] = field(default_factory=lambda: [
         "noop",
         "move_forward",
-        "move_backward",
-        "strafe_left",
-        "strafe_right",
         "turn_left",
         "turn_right",
         "turnaround",
@@ -159,10 +152,7 @@ class CameraRelocVLMEnvCfg(VLMEnvCfg):
         "First turn: two images — GOAL viewpoint then your CURRENT viewpoint.\n"
         "Later turns: one image — your CURRENT viewpoint.\n\n"
         "Actions:\n"
-        "  move_forward  — move 1m forward\n"
-        "  move_backward — move 1m backward\n"
-        "  strafe_left   — move 1m sideways left\n"
-        "  strafe_right  — move 1m sideways right\n"
+        "  move_forward  — move 0.5m forward\n"
         "  turn_left     — rotate 90° left (counterclockwise)\n"
         "  turn_right    — rotate 90° right (clockwise)\n"
         "  turnaround    — rotate 180°\n"

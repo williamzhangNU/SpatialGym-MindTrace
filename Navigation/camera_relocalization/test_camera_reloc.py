@@ -63,11 +63,8 @@ from camera_relocalization.camera_relocalization_env_cfg import (  # noqa: E402
 from camera_relocalization.camera_relocalization_env import CameraRelocEnv  # noqa: E402
 import math  # noqa: E402
 
-# Strafe directions (same as env)
-_STRAFE_LEFT_DX = [_FORWARD_DX[(y + 1) % 4] for y in range(4)]
-_STRAFE_LEFT_DY = [_FORWARD_DY[(y + 1) % 4] for y in range(4)]
-_STRAFE_RIGHT_DX = [_FORWARD_DX[(y - 1) % 4] for y in range(4)]
-_STRAFE_RIGHT_DY = [_FORWARD_DY[(y - 1) % 4] for y in range(4)]
+# Direction index mapping for adjacency
+_DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 
 
 def save_image(img: torch.Tensor | np.ndarray, path: Path) -> None:
@@ -84,9 +81,10 @@ def _draw_fov_overlap(
     init_ix: int, init_iy: int, init_yaw: int,
     goal_ix: int, goal_iy: int, goal_yaw: int,
     init_overlap: float,
+    path_states: list[tuple[int, int, int]],
     out_path: Path,
 ) -> None:
-    """Draw weighted FOV overlap: brightness = distance weight (1/d)."""
+    """Draw weighted FOV overlap with BFS path overlay."""
     from scene_preprocessor.common.walkable_grid import weighted_visible_cells
     from PIL import ImageDraw
 
@@ -138,7 +136,26 @@ def _draw_fov_overlap(
 
         draw.rectangle([px + 1, py + 1, px + scale - 2, py + scale - 2], fill=color)
 
-    # Direction arrows
+    # Draw BFS path (white dots + connecting lines)
+    path_positions = [(s[0], s[1]) for s in path_states]
+    # Deduplicate consecutive same positions (turns don't move)
+    unique_path = [path_positions[0]]
+    for p in path_positions[1:]:
+        if p != unique_path[-1]:
+            unique_path.append(p)
+
+    for i, (px_pos, py_pos) in enumerate(unique_path):
+        cpx = (px_pos - ix_min + pad) * scale + scale // 2
+        cpy = (iy_max - py_pos + pad) * scale + scale // 2
+        r = 3
+        draw.ellipse([cpx - r, cpy - r, cpx + r, cpy + r], fill=(255, 255, 255))
+        # Connect to previous
+        if i > 0:
+            ppx = (unique_path[i - 1][0] - ix_min + pad) * scale + scale // 2
+            ppy = (iy_max - unique_path[i - 1][1] + pad) * scale + scale // 2
+            draw.line([(ppx, ppy), (cpx, cpy)], fill=(255, 255, 255, 180), width=2)
+
+    # Direction arrows for init and goal
     yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
     for pos, yaw, c in [
         ((init_ix, init_iy), init_yaw, (255, 100, 100)),
@@ -156,51 +173,59 @@ def _draw_fov_overlap(
     for label, c in [
         ("INIT", (255, 80, 80)), ("GOAL", (80, 255, 80)),
         ("Init FOV", (140, 30, 30)), ("Goal FOV", (30, 140, 30)),
-        ("OVERLAP", (200, 200, 40)),
+        ("OVERLAP", (200, 200, 40)), ("Path", (255, 255, 255)),
     ]:
         draw.rectangle([5, y0, 15, y0 + 10], fill=c)
         draw.text((20, y0 - 2), label, fill=(220, 220, 220))
         y0 += 14
     draw.text((5, y0 + 5), f"Init overlap: {init_overlap:.1%}", fill=(255, 255, 255))
-    draw.text((5, y0 + 18), "(brighter = closer)", fill=(150, 150, 150))
 
     img.save(out_path)
 
 
 def _draw_overlap_curve(
-    step_overlaps: list[float],
+    coverage_curve: list[float],
+    relevance_curve: list[float],
     first_overlap_step: int,
-    overlap_auc: float,
-    weighted_auc: float,
+    weighted_cov_auc: float,
+    weighted_rel_auc: float,
+    difficulty_score: float,
     path_length: int,
     out_path: Path,
 ) -> None:
-    """Draw cumulative FOV overlap curve using matplotlib."""
+    """Draw coverage + relevance curves using matplotlib."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(5, 3))
+    fig, ax = plt.subplots(figsize=(6, 3.5))
 
-    steps = list(range(len(step_overlaps)))
-    ax.fill_between(steps, step_overlaps, alpha=0.3, color="steelblue")
-    ax.plot(steps, step_overlaps, "o-", color="steelblue", markersize=4, linewidth=2)
+    steps = list(range(len(coverage_curve)))
+
+    # Coverage curve (cumulative, monotonically increasing)
+    ax.fill_between(steps, coverage_curve, alpha=0.15, color="steelblue")
+    ax.plot(steps, coverage_curve, "o-", color="steelblue", markersize=3,
+            linewidth=2, label=f"Coverage wAUC={weighted_cov_auc:.2f}")
+
+    # Relevance curve (per-step, can go up and down)
+    ax.fill_between(steps, relevance_curve, alpha=0.1, color="orange")
+    ax.plot(steps, relevance_curve, "s-", color="darkorange", markersize=3,
+            linewidth=1.5, alpha=0.8, label=f"Relevance wAUC={weighted_rel_auc:.2f}")
 
     # Mark first overlap step
-    if first_overlap_step < len(step_overlaps):
-        ax.axvline(x=first_overlap_step, color="red", linestyle="--", alpha=0.7,
+    if first_overlap_step < len(coverage_curve):
+        ax.axvline(x=first_overlap_step, color="red", linestyle="--", alpha=0.5,
                     label=f"1st overlap: step {first_overlap_step}")
 
     ax.set_xlabel("BFS Step")
-    ax.set_ylabel("Cumulative Weighted Overlap")
+    ax.set_ylabel("Weighted Overlap")
     ax.set_title(
-        f"AUC={overlap_auc:.2f}  |  wAUC(\u03b3=0.8)={weighted_auc:.2f}  |  "
-        f"{path_length} steps",
-        fontsize=10,
+        f"D = {difficulty_score:.1f}  |  {path_length} steps",
+        fontsize=11, fontweight="bold",
     )
     ax.set_ylim(-0.05, 1.05)
-    ax.set_xlim(-0.5, max(len(step_overlaps) - 0.5, 0.5))
-    ax.legend(fontsize=8, loc="lower right")
+    ax.set_xlim(-0.5, max(len(coverage_curve) - 0.5, 0.5))
+    ax.legend(fontsize=7, loc="lower right")
     ax.grid(True, alpha=0.3)
 
     fig.tight_layout()
@@ -225,79 +250,11 @@ def _state_diff_to_action(
         else:
             return "noop"
 
-    # Translation actions (yaw unchanged) — moves are 2 grid cells (1.0m)
+    # Forward only — moves are 2 grid cells (1.0m)
     dix, diy = nix - ix, niy - iy
     if dix == 2 * _FORWARD_DX[yaw] and diy == 2 * _FORWARD_DY[yaw]:
         return "move_forward"
-    if dix == -2 * _FORWARD_DX[yaw] and diy == -2 * _FORWARD_DY[yaw]:
-        return "move_backward"
-    if dix == 2 * _STRAFE_LEFT_DX[yaw] and diy == 2 * _STRAFE_LEFT_DY[yaw]:
-        return "strafe_left"
-    if dix == 2 * _STRAFE_RIGHT_DX[yaw] and diy == 2 * _STRAFE_RIGHT_DY[yaw]:
-        return "strafe_right"
     return "unknown"
-
-
-def _reconstruct_path_states(
-    walkable: set[tuple[int, int]],
-    adjacency: dict[tuple[int, int], list[int]] | None,
-    init_ix: int, init_iy: int, init_yaw: int,
-    goal_ix: int, goal_iy: int, goal_yaw: int,
-) -> list[tuple[int, int, int]]:
-    """Get full list of (ix, iy, yaw) states along BFS shortest path."""
-    _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
-
-    start = (init_ix, init_iy, init_yaw)
-    goal = (goal_ix, goal_iy, goal_yaw)
-    if start == goal:
-        return [start]
-
-    parent: dict[tuple[int, int, int], tuple[int, int, int] | None] = {start: None}
-    queue: deque[tuple[int, int, int]] = deque([start])
-
-    while queue:
-        ix, iy, yaw = queue.popleft()
-        if (ix, iy, yaw) == goal:
-            break
-
-        neighbors: list[tuple[int, int, int]] = []
-        for a_dx, a_dy in (
-            (_FORWARD_DX[yaw], _FORWARD_DY[yaw]),
-            (-_FORWARD_DX[yaw], -_FORWARD_DY[yaw]),
-            (_STRAFE_LEFT_DX[yaw], _STRAFE_LEFT_DY[yaw]),
-            (_STRAFE_RIGHT_DX[yaw], _STRAFE_RIGHT_DY[yaw]),
-        ):
-            mid_ix, mid_iy = ix + a_dx, iy + a_dy
-            nix, niy = ix + 2 * a_dx, iy + 2 * a_dy
-            if adjacency is not None:
-                d_idx = _DIR_MAP.get((a_dx, a_dy))
-                adj1 = adjacency.get((ix, iy))
-                adj2 = adjacency.get((mid_ix, mid_iy))
-                if (d_idx is not None
-                        and adj1 is not None and adj1[d_idx]
-                        and adj2 is not None and adj2[d_idx]):
-                    neighbors.append((nix, niy, yaw))
-            else:
-                if (mid_ix, mid_iy) in walkable and (nix, niy) in walkable:
-                    neighbors.append((nix, niy, yaw))
-        for delta in (1, -1, 2):
-            neighbors.append((ix, iy, (yaw + delta) % 4))
-
-        for state in neighbors:
-            if state not in parent:
-                parent[state] = (ix, iy, yaw)
-                queue.append(state)
-
-    if goal not in parent:
-        return [start]
-
-    path: list[tuple[int, int, int]] = []
-    cur: tuple[int, int, int] | None = goal
-    while cur is not None:
-        path.append(cur)
-        cur = parent[cur]
-    path.reverse()
-    return path
 
 
 def bfs_path(
@@ -306,14 +263,12 @@ def bfs_path(
     goal_ix: int, goal_iy: int, goal_yaw: int,
     adjacency: dict[tuple[int, int], list[int]] | None = None,
 ) -> tuple[list[str], list[tuple[int, int, int]]]:
-    """BFS shortest path from init to goal.
+    """Forward-only BFS shortest path from init to goal.
 
     Returns:
         Tuple of (action_names, path_states).
         path_states includes start and all subsequent states.
     """
-    _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
-
     start = (init_ix, init_iy, init_yaw)
     goal = (goal_ix, goal_iy, goal_yaw)
     if start == goal:
@@ -328,25 +283,24 @@ def bfs_path(
             break
 
         neighbors: list[tuple[int, int, int]] = []
-        for a_dx, a_dy in (
-            (_FORWARD_DX[yaw], _FORWARD_DY[yaw]),
-            (-_FORWARD_DX[yaw], -_FORWARD_DY[yaw]),
-            (_STRAFE_LEFT_DX[yaw], _STRAFE_LEFT_DY[yaw]),
-            (_STRAFE_RIGHT_DX[yaw], _STRAFE_RIGHT_DY[yaw]),
-        ):
-            mid_ix, mid_iy = ix + a_dx, iy + a_dy
-            nix, niy = ix + 2 * a_dx, iy + 2 * a_dy
-            if adjacency is not None:
-                d_idx = _DIR_MAP.get((a_dx, a_dy))
-                adj1 = adjacency.get((ix, iy))
-                adj2 = adjacency.get((mid_ix, mid_iy))
-                if (d_idx is not None
-                        and adj1 is not None and adj1[d_idx]
-                        and adj2 is not None and adj2[d_idx]):
-                    neighbors.append((nix, niy, yaw))
-            else:
-                if (mid_ix, mid_iy) in walkable and (nix, niy) in walkable:
-                    neighbors.append((nix, niy, yaw))
+
+        # Forward only (2-cell move)
+        a_dx, a_dy = _FORWARD_DX[yaw], _FORWARD_DY[yaw]
+        mid_ix, mid_iy = ix + a_dx, iy + a_dy
+        nix, niy = ix + 2 * a_dx, iy + 2 * a_dy
+        if adjacency is not None:
+            d_idx = _DIR_MAP.get((a_dx, a_dy))
+            adj1 = adjacency.get((ix, iy))
+            adj2 = adjacency.get((mid_ix, mid_iy))
+            if (d_idx is not None
+                    and adj1 is not None and adj1[d_idx]
+                    and adj2 is not None and adj2[d_idx]):
+                neighbors.append((nix, niy, yaw))
+        else:
+            if (mid_ix, mid_iy) in walkable and (nix, niy) in walkable:
+                neighbors.append((nix, niy, yaw))
+
+        # Turns
         for delta in (1, -1, 2):
             neighbors.append((ix, iy, (yaw + delta) % 4))
 
@@ -358,7 +312,6 @@ def bfs_path(
     if goal not in parent:
         return [], [start]
 
-    # Reconstruct path states (start → ... → goal)
     path_states: list[tuple[int, int, int]] = []
     cur: tuple[int, int, int] | None = goal
     while cur is not None:
@@ -366,7 +319,6 @@ def bfs_path(
         cur = parent[cur]
     path_states.reverse()
 
-    # Convert state transitions to action names
     actions: list[str] = []
     for i in range(1, len(path_states)):
         actions.append(_state_diff_to_action(*path_states[i - 1], *path_states[i]))
@@ -403,7 +355,7 @@ def main() -> None:
     cfg.num_variations = 1
     cfg.num_repeats = 1
     cfg.difficulty = args.difficulty
-    cfg.max_episode_steps = 30
+    cfg.max_episode_steps = 60
     cfg.camera_width = 1024
     cfg.camera_height = 1024
     cfg.lighting = lighting
@@ -457,7 +409,9 @@ def main() -> None:
         for step_i, action in enumerate(actions):
             obs, rewards, terminated, truncated, info = vlm_env.step([action])
             step_imgs = obs["image"][0]
-            assert len(step_imgs) == 1, f"Expected 1 image at step, got {len(step_imgs)}"
+            if len(step_imgs) != 1:
+                print(f"  [WARN] Got {len(step_imgs)} images at step (episode auto-reset?), stopping replay")
+                break
 
             px, py = env.pos_local(0)
             p_yaw = env.yaw_deg(0)
@@ -481,26 +435,29 @@ def main() -> None:
         fov_metrics = compute_fov_difficulty(
             path_states, goal_ix, goal_iy, goal_yaw, walkable,
         )
-        print(f"  FOV metrics: init_overlap={fov_metrics['init_overlap']:.2f} "
-              f"AUC={fov_metrics['overlap_auc']:.2f} "
-              f"wAUC(γ=0.8)={fov_metrics['weighted_auc']:.2f} "
+        print(f"  FOV: cov_wAUC={fov_metrics['weighted_coverage_auc']:.2f} "
+              f"rel_wAUC={fov_metrics['weighted_relevance_auc']:.2f} "
+              f"D={fov_metrics['difficulty_score']:.1f} "
               f"first_overlap={fov_metrics['first_overlap_step']} "
-              f"turns={fov_metrics['num_turns']}")
+              f"path={fov_metrics['path_length']} turns={fov_metrics['num_turns']}")
 
-        # Generate FOV overlap map (weighted)
+        # Generate FOV overlap map (weighted) with BFS path overlay
         _draw_fov_overlap(
             walkable, init_ix, init_iy, init_yaw,
             goal_ix, goal_iy, goal_yaw,
             fov_metrics["init_overlap"],
+            path_states,
             out_dir / f"s{scenario:02d}_fov.png",
         )
-        # Generate overlap curve
-        if fov_metrics["step_overlaps"]:
+        # Generate overlap curve (coverage + relevance)
+        if fov_metrics["coverage_curve"]:
             _draw_overlap_curve(
-                fov_metrics["step_overlaps"],
+                fov_metrics["coverage_curve"],
+                fov_metrics["relevance_curve"],
                 fov_metrics["first_overlap_step"],
-                fov_metrics["overlap_auc"],
-                fov_metrics["weighted_auc"],
+                fov_metrics["weighted_coverage_auc"],
+                fov_metrics["weighted_relevance_auc"],
+                fov_metrics["difficulty_score"],
                 fov_metrics["path_length"],
                 out_dir / f"s{scenario:02d}_curve.png",
             )
