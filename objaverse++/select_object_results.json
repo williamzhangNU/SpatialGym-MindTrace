@@ -26,13 +26,6 @@
       "image_path": "0002b84b1d344b00a351b78df4bedbe5/view0,view1,view2"
     },
     {
-      "category": "box",
-      "pass": true,
-      "reason": "The main object is a single, clear, well-defined box with a regular shape; the axes are for reference only.",
-      "image_id": "0004615bc36e42338405db5795e0fe92",
-      "image_path": "0004615bc36e42338405db5795e0fe92/view0,view1,view2"
-    },
-    {
       "category": "device",
       "pass": true,
       "reason": "Single clear device with a regular shape; axes are reference only.",

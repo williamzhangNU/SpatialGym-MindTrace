@@ -21,7 +21,7 @@ log_ok()    { _log "${GREEN}[ OK ]${NC} $*"; }
 log_warn()  { _log "${YELLOW}[WARN]${NC} $*"; }
 log_err()   { _log "${RED}[ERR ]${NC} $*"; }
 
-ISAACSIM_VER="${ISAACSIM_VER:-5.1.0}"
+ISAACSIM_VER="${ISAACSIM_VER:-5.0.0}"
 PYTHON_VER="${PYTHON_VER:-3.11}"
 TORCH_VER="${TORCH_VER:-2.7.0}"
 TORCHVISION_VER="${TORCHVISION_VER:-0.22.0}"
@@ -149,14 +149,22 @@ cmd_isaaclab() {
   ensure_user "isaaclab" || return 0
   _activate_env
 
+  local ISAACLAB_TAG="${ISAACLAB_TAG:-452de16fa05}"
+
   if [[ -d "${ISAACLAB_DIR}" ]]; then
-    log_warn "Isaac Lab exists, pulling latest"
-    git -C "${ISAACLAB_DIR}" pull --ff-only || true
+    log_warn "Isaac Lab exists, checking out ${ISAACLAB_TAG}"
+    git -C "${ISAACLAB_DIR}" fetch --tags
+    git -C "${ISAACLAB_DIR}" checkout "${ISAACLAB_TAG}"
   else
     git clone https://github.com/isaac-sim/IsaacLab.git "${ISAACLAB_DIR}"
+    git -C "${ISAACLAB_DIR}" checkout "${ISAACLAB_TAG}"
   fi
 
   cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh
+
+  # Isaac Sim 5.0 compat: remove exact urdf version pin from kit file
+  sed -i 's/"isaacsim.asset.importer.urdf" = {version = "2.4.31", exact = true}/"isaacsim.asset.importer.urdf" = {}/' \
+    "${ISAACLAB_DIR}/apps/isaaclab.python.kit"
   yes | ./isaaclab.sh --install
   log_ok "Isaac Lab installed at ${ISAACLAB_DIR}"
 }

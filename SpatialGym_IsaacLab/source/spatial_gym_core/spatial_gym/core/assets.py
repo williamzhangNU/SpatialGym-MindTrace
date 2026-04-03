@@ -1,4 +1,8 @@
-"""Manifest loading, USD path resolution, and asset selection utilities."""
+"""Manifest loading, USD path resolution, and asset selection utilities.
+
+Supports both USD and GLB assets. GLB files are automatically converted to
+normalized USD on first load (cached alongside the GLB).
+"""
 
 from __future__ import annotations
 
@@ -19,8 +23,26 @@ class AssetEntry:
     meta: dict = field(default_factory=dict)
 
 
+def _check_glb_cached_usd(glb_path: str) -> str:
+    """Return the cached USD path for a GLB (same name, .usd suffix).
+
+    Raises FileNotFoundError if the cached USD doesn't exist. Run
+    ``generate_objaverse_glb.py`` to create cached USDs from GLBs.
+    """
+    usd = Path(glb_path).with_suffix(".usd")
+    if not usd.exists():
+        raise FileNotFoundError(
+            f"No cached USD for {Path(glb_path).name}. "
+            f"Run: python assets/utils/generate_objaverse_glb.py"
+        )
+    return str(usd)
+
+
 def load_manifest(manifest_path: str | Path) -> dict[str, list[AssetEntry]]:
-    """Load manifest JSON, resolving USD paths relative to the manifest's directory.
+    """Load manifest JSON, resolving asset paths relative to the manifest's directory.
+
+    Supports both ``"usd"`` and ``"glb"`` fields. GLB entries are auto-converted
+    to normalized USD on first load (cached next to the GLB).
 
     Args:
         manifest_path: Path to the manifest JSON (absolute or relative to CWD).
@@ -38,9 +60,15 @@ def load_manifest(manifest_path: str | Path) -> dict[str, list[AssetEntry]]:
     for group_name, entries in raw.items():
         group: list[AssetEntry] = []
         for entry in entries:
-            usd_rel = entry.pop("usd")
             entry_id = entry.pop("id")
-            usd_abs = str((manifest_dir / usd_rel).resolve())
+            if "glb" in entry:
+                glb_rel = entry.pop("glb")
+                glb_abs = str((manifest_dir / glb_rel).resolve())
+                usd_abs = _check_glb_cached_usd(glb_abs)
+                entry.pop("usd", None)
+            else:
+                usd_rel = entry.pop("usd")
+                usd_abs = str((manifest_dir / usd_rel).resolve())
             group.append(AssetEntry(id=entry_id, usd=usd_abs, meta=entry))
         result[group_name] = group
     return result

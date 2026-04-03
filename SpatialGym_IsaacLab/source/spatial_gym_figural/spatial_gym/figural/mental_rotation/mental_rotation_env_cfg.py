@@ -11,7 +11,7 @@ from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.utils.visualization import make_axis_bar_cfg
-from spatial_gym.figural.studio_scene import StudioBoothSceneCfg
+from spatial_gym.figural.studio_scene import StudioBrightSceneCfg
 
 from .constants import CAMERA_EYE, OBJECT_CENTER
 
@@ -22,7 +22,7 @@ _OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
 
 
 @configclass
-class MentalRotationSceneCfg(StudioBoothSceneCfg):
+class MentalRotationSceneCfg(StudioBrightSceneCfg):
     """Mental Rotation scene — studio booth with floating rigid object and axis bars.
 
     Camera pose is set at runtime via ``set_world_poses_from_view``.

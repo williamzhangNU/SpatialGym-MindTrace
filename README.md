@@ -128,7 +128,7 @@ bash setup_isaac.sh assets
 
 ### Install Extensions
 
-Requires Isaac Lab (Isaac Sim 5.0.0+). Install all three extensions in editable mode:
+Requires Isaac Lab v2.3.2 + Isaac Sim 5.0.0. Install all three extensions in editable mode:
 
 ```bash
 cd SpatialGym_IsaacLab
