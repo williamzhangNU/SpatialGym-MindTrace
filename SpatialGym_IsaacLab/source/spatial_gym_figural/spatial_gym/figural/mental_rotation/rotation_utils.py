@@ -14,9 +14,9 @@ from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat
 
 from spatial_gym.core.utils.rotation import quat_normalize
 
-ACTION_NAMES = ["+x", "-x", "+y", "-y", "+z", "-z"]
+ACTION_NAMES = ["turntable+", "turntable-", "tilt+", "tilt-", "roll+", "roll-"]
 _AXES = torch.tensor(
-    [[1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]],
+    [[0, 0, 1], [0, 0, 1], [0, 1, 0], [0, 1, 0], [1, 0, 0], [1, 0, 0]],
     dtype=torch.float32,
 )
 _SIGNS = torch.tensor([1, -1, 1, -1, 1, -1], dtype=torch.float32)

@@ -234,7 +234,7 @@ class MentalRotationVLMEnv(BaseVLMEnv):
 
     cfg: MentalRotationVLMEnvCfg
 
-    _ACTION_RE = re.compile(r'([+-][xyz])\s*(\d+)?', re.IGNORECASE)
+    _ACTION_RE = re.compile(r'(turntable|tilt|roll)([+-])\s*(\d+)?', re.IGNORECASE)
 
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
         """Step 0: both [goal, current]; step N: [current] only."""
@@ -251,9 +251,9 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         )
 
     def parse_action(self, text: str) -> dict:
-        """Parse ``{direction} [N]`` or ``noop`` from VLM response.
+        """Parse ``turntable/tilt/roll[±] [N]`` or ``noop`` from VLM response.
 
-        Example: ``"+x 3"`` → ``{"action": "+x", "multiplier": 3}``,
+        Example: ``"turntable+ 3"`` → ``{"action": "turntable+", "multiplier": 3}``,
         ``"noop"`` → ``{"action": "noop", "multiplier": 1}``.
 
         Args:
@@ -267,8 +267,8 @@ class MentalRotationVLMEnv(BaseVLMEnv):
             return {"action": "done", "multiplier": 1}
         match = self._ACTION_RE.search(text)
         if match:
-            direction = match.group(1)
-            multiplier = int(match.group(2)) if match.group(2) else 1
+            direction = f"{match.group(1)}{match.group(2)}"
+            multiplier = int(match.group(3)) if match.group(3) else 1
             return {"action": direction, "multiplier": multiplier}
         return {"action": "noop", "multiplier": 1}
 
