@@ -25,45 +25,18 @@ _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.6, 0.6, 0.6), roughness=0.65, metallic=0.0,
 )
 
-# Dark walls that blend with the checkerboard background
-_BOOTH_HALF = 8.0
-_BOOTH_HEIGHT = 10.0
-_BOOTH_SIZE = _BOOTH_HALF * 2
-_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.02, 0.04, 0.10), roughness=0.90, metallic=0.0,
-)
-
-
 @configclass
 class PerspectiveTakingSceneCfg(CheckerboardSceneCfg):
-    """Checkerboard scene with dark enclosure walls to block neighboring envs.
+    """Checkerboard scene with CLEVR objects, orbital camera, and avatar marker.
 
-    Inherits the dark-blue checkerboard ground and directional lighting from
-    ``CheckerboardSceneCfg``. Dark walls blend with the background and prevent
-    objects from neighboring environments from being visible at low camera
-    elevations.
+    Overrides the ground plane size to cover the large ``env_spacing`` needed
+    to prevent neighboring environments from being visible.
     """
 
-    # Dark enclosure walls — blend with the checkerboard background
-    left_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/LeftWall",
-        spawn=sim_utils.CuboidCfg(size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(-_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
-    )
-    right_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RightWall",
-        spawn=sim_utils.CuboidCfg(size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
-    )
-    back_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/BackWall",
-        spawn=sim_utils.CuboidCfg(size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -_BOOTH_HALF, _BOOTH_HEIGHT / 2)),
-    )
-    front_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/FrontWall",
-        spawn=sim_utils.CuboidCfg(size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, _BOOTH_HALF, _BOOTH_HEIGHT / 2)),
+    # Expand the grid ground to cover large env_spacing
+    ground = AssetBaseCfg(
+        prim_path="/World/defaultGroundPlane",
+        spawn=sim_utils.GroundPlaneCfg(color=(0.03, 0.06, 0.16), size=(2000.0, 2000.0)),
     )
 
     # CLEVR objects -- fallback is a single cube; manifest overrides with MultiUsdFileCfg
@@ -123,7 +96,7 @@ class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: PerspectiveTakingSceneCfg = PerspectiveTakingSceneCfg(
-        num_envs=1, env_spacing=20.0, replicate_physics=False,
+        num_envs=1, env_spacing=500.0, replicate_physics=False,
     )
 
     max_episode_steps: int = 20
