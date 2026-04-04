@@ -25,17 +25,46 @@ _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.6, 0.6, 0.6), roughness=0.65, metallic=0.0,
 )
 
+# Dark walls that blend with the checkerboard background
+_BOOTH_HALF = 8.0
+_BOOTH_HEIGHT = 10.0
+_BOOTH_SIZE = _BOOTH_HALF * 2
+_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.02, 0.04, 0.10), roughness=0.90, metallic=0.0,
+)
+
 
 @configclass
 class PerspectiveTakingSceneCfg(CheckerboardSceneCfg):
-    """Checkerboard scene with CLEVR objects, orbital camera, and avatar marker.
+    """Checkerboard scene with dark enclosure walls to block neighboring envs.
 
     Inherits the dark-blue checkerboard ground and directional lighting from
-    ``CheckerboardSceneCfg``. ``target_scene`` holds the CLEVR objects loaded
-    from manifest via ``MultiUsdFileCfg`` (overridden at runtime in the env
-    __init__). The avatar marker (orange cone) is a kinematic rigid body
-    repositioned at each episode reset.
+    ``CheckerboardSceneCfg``. Dark walls blend with the background and prevent
+    objects from neighboring environments from being visible at low camera
+    elevations.
     """
+
+    # Dark enclosure walls — blend with the checkerboard background
+    left_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/LeftWall",
+        spawn=sim_utils.CuboidCfg(size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(-_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
+    )
+    right_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/RightWall",
+        spawn=sim_utils.CuboidCfg(size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
+    )
+    back_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/BackWall",
+        spawn=sim_utils.CuboidCfg(size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -_BOOTH_HALF, _BOOTH_HEIGHT / 2)),
+    )
+    front_wall = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/FrontWall",
+        spawn=sim_utils.CuboidCfg(size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, _BOOTH_HALF, _BOOTH_HEIGHT / 2)),
+    )
 
     # CLEVR objects -- fallback is a single cube; manifest overrides with MultiUsdFileCfg
     # Note: kinematic_enabled must be False here (Isaac Sim 5.0 GPU tensor view bug
@@ -94,7 +123,7 @@ class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: PerspectiveTakingSceneCfg = PerspectiveTakingSceneCfg(
-        num_envs=1, env_spacing=12.0, replicate_physics=False,
+        num_envs=1, env_spacing=20.0, replicate_physics=False,
     )
 
     max_episode_steps: int = 20
