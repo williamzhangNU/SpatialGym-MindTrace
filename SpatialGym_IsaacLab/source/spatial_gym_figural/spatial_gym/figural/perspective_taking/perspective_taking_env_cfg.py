@@ -15,30 +15,10 @@ from isaaclab.envs import ViewerCfg
 from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
-from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
-from spatial_gym.core.utils import look_at_quat
+from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
+from spatial_gym.figural.studio_scene import CheckerboardSceneCfg
 
 from .constants import CAMERA_DISTANCE, NUM_CANDIDATES, SCENE_CENTER
-
-# Bright studio materials for good object visibility
-_FLOOR_MATERIAL = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.88, 0.87, 0.84), roughness=0.60, metallic=0.0,
-)
-_WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.92, 0.91, 0.89), roughness=0.75, metallic=0.0,
-)
-
-_BOOTH_HALF = 5.0
-_BOOTH_HEIGHT = 7.0
-_BOOTH_SIZE = _BOOTH_HALF * 2
-
-# 3-point lighting
-_KEY_POS = (2.0, -2.0, 3.5)
-_FILL_POS = (-1.5, 1.5, 3.0)
-_RIM_POS = (0.0, 2.5, 3.8)
-_KEY_ROT = look_at_quat(_KEY_POS, SCENE_CENTER)
-_FILL_ROT = look_at_quat(_FILL_POS, SCENE_CENTER)
-_RIM_ROT = look_at_quat(_RIM_POS, SCENE_CENTER)
 
 # Fallback object material (used when no manifest is provided)
 _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
@@ -47,74 +27,15 @@ _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
 
 
 @configclass
-class PerspectiveTakingSceneCfg(BaseSpatialSceneCfg):
-    """Bright studio scene with CLEVR objects, orbital camera, and avatar marker.
+class PerspectiveTakingSceneCfg(CheckerboardSceneCfg):
+    """Checkerboard scene with CLEVR objects, orbital camera, and avatar marker.
 
-    ``target_scene`` holds the CLEVR objects loaded from manifest via
-    ``MultiUsdFileCfg`` (overridden at runtime in the env __init__).
-    The avatar marker (orange cone) is a kinematic rigid body repositioned
-    at each episode reset.
+    Inherits the dark-blue checkerboard ground and directional lighting from
+    ``CheckerboardSceneCfg``. ``target_scene`` holds the CLEVR objects loaded
+    from manifest via ``MultiUsdFileCfg`` (overridden at runtime in the env
+    __init__). The avatar marker (orange cone) is a kinematic rigid body
+    repositioned at each episode reset.
     """
-
-    ground = None
-    dome_light = None
-
-    ambient_light = AssetBaseCfg(
-        prim_path="/World/AmbientLight",
-        spawn=sim_utils.DomeLightCfg(intensity=400.0, color=(0.96, 0.96, 1.00)),
-    )
-
-    booth_ground = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Ground",
-        spawn=sim_utils.CuboidCfg(
-            size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_FLOOR_MATERIAL,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
-    )
-
-    left_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/LeftWall",
-        spawn=sim_utils.CuboidCfg(
-            size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(-_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
-    )
-    right_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RightWall",
-        spawn=sim_utils.CuboidCfg(
-            size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
-    )
-    back_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/BackWall",
-        spawn=sim_utils.CuboidCfg(
-            size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -_BOOTH_HALF, _BOOTH_HEIGHT / 2)),
-    )
-
-    key_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/KeyLight",
-        spawn=sim_utils.DiskLightCfg(
-            intensity=10000.0, color=(1.00, 0.97, 0.93), radius=0.30,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=_KEY_POS, rot=_KEY_ROT),
-    )
-    fill_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/FillLight",
-        spawn=sim_utils.DiskLightCfg(
-            intensity=5000.0, color=(0.93, 0.95, 1.00), radius=0.35,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=_FILL_POS, rot=_FILL_ROT),
-    )
-    rim_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RimLight",
-        spawn=sim_utils.DiskLightCfg(
-            intensity=4000.0, color=(0.97, 0.98, 1.00), radius=0.20,
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=_RIM_POS, rot=_RIM_ROT),
-    )
 
     # CLEVR objects -- fallback is a single cube; manifest overrides with MultiUsdFileCfg
     # Note: kinematic_enabled must be False here (Isaac Sim 5.0 GPU tensor view bug

@@ -317,3 +317,36 @@ class MinimalSceneCfg(BaseSpatialSceneCfg):
     fill_light = _light_cfg("FillLight", _FILL_POS, _FILL_ROT, 4200.0, (0.92, 0.95, 1.00), 0.35)
     rim_light = _light_cfg("RimLight", _RIM_POS, _RIM_ROT, 6500.0, (0.97, 0.98, 1.00), 0.18)
     camera: TiledCameraCfg = _DEFAULT_CAMERA
+
+
+@configclass
+class CheckerboardSceneCfg(BaseSpatialSceneCfg):
+    """Checkerboard ground — Isaac Sim default grid plane, cool lighting with directional shadows."""
+
+    # Dark blue checkerboard — Isaac Sim default grid plane
+    ground = AssetBaseCfg(
+        prim_path="/World/defaultGroundPlane",
+        spawn=sim_utils.GroundPlaneCfg(color=(0.03, 0.06, 0.16)),
+    )
+
+    # Very low ambient — deep shadows
+    dome_light = _dome_cfg(20.0, (0.60, 0.65, 1.00))
+
+    # Strong distant light for hard directional shadows
+    sun_light = AssetBaseCfg(
+        prim_path="/World/SunLight",
+        spawn=sim_utils.DistantLightCfg(
+            intensity=3500.0, color=(1.00, 0.98, 0.95), angle=0.5,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(
+            pos=(0.0, 0.0, 0.0),
+            rot=look_at_quat((2.0, -1.5, 3.5), _OBJECT_CENTER),
+        ),
+    )
+
+    # Strong key + rim to make objects bright; very low fill preserves shadow depth
+    key_light = _light_cfg("KeyLight", _KEY_POS, _KEY_ROT, 18000.0, (1.00, 0.99, 0.97), 0.20)
+    fill_light = _light_cfg("FillLight", _FILL_POS, _FILL_ROT, 800.0, (0.80, 0.85, 1.00), 0.30)
+    rim_light = _light_cfg("RimLight", _RIM_POS, _RIM_ROT, 9000.0, (0.95, 0.97, 1.00), 0.15)
+
+    camera: TiledCameraCfg = _DEFAULT_CAMERA

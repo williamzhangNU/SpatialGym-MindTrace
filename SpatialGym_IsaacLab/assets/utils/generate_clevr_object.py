@@ -28,7 +28,27 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade
+import trimesh
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
+
+
+# ---------------------------------------------------------------------------
+# High-poly cylinder mesh via trimesh (matches Isaac Lab's MeshCylinderCfg)
+# ---------------------------------------------------------------------------
+
+def _define_trimesh_geom(
+    stage: Usd.Stage, prim_path: str,
+    tm: trimesh.Trimesh,
+    position: tuple[float, float, float],
+) -> UsdGeom.Mesh:
+    """Write a trimesh object as UsdGeom.Mesh (matches Isaac Lab's mesh spawner)."""
+    mesh = UsdGeom.Mesh.Define(stage, prim_path)
+    mesh.GetPointsAttr().Set(Vt.Vec3fArray([Gf.Vec3f(*v) for v in tm.vertices.tolist()]))
+    mesh.GetFaceVertexIndicesAttr().Set(Vt.IntArray(tm.faces.flatten().tolist()))
+    mesh.GetFaceVertexCountsAttr().Set(Vt.IntArray([3] * len(tm.faces)))
+    mesh.GetSubdivisionSchemeAttr().Set("bilinear")
+    mesh.AddTranslateOp().Set(Gf.Vec3d(*position))
+    return mesh
 
 
 # ---------------------------------------------------------------------------
@@ -42,19 +62,19 @@ SIZE_TO_RADIUS: dict[str, float] = {"small": 0.18, "large": 0.28}
 MATERIALS: list[str] = ["rubber", "metal"]
 
 COLORS_RGB: dict[str, tuple[float, float, float]] = {
-    "gray":   (0.50, 0.50, 0.50),
     "red":    (0.85, 0.20, 0.20),
     "blue":   (0.20, 0.30, 0.90),
     "green":  (0.20, 0.80, 0.30),
-    "brown":  (0.65, 0.40, 0.24),
     "purple": (0.60, 0.25, 0.85),
     "cyan":   (0.20, 0.85, 0.85),
     "yellow": (0.90, 0.85, 0.15),
+    "orange": (0.95, 0.55, 0.15),
+    "pink":   (0.95, 0.45, 0.65),
 }
 COLOR_NAMES: list[str] = list(COLORS_RGB.keys())
 
 MATERIAL_PROPS: dict[str, tuple[float, float]] = {
-    "metal":  (0.15, 1.0),
+    "metal":  (0.35, 1.0),
     "rubber": (0.85, 0.0),
 }
 
@@ -185,14 +205,11 @@ def export_scene_usd(
             geom.GetSizeAttr().Set(2.0 * r)
             geom.AddTranslateOp().Set(Gf.Vec3d(*obj.position))
         elif obj.shape == "sphere":
-            geom = UsdGeom.Sphere.Define(stage, prim_path)
-            geom.GetRadiusAttr().Set(r)
-            geom.AddTranslateOp().Set(Gf.Vec3d(*obj.position))
+            tm = trimesh.creation.uv_sphere(radius=r, count=[64, 64])
+            geom = _define_trimesh_geom(stage, prim_path, tm, obj.position)
         elif obj.shape == "cylinder":
-            geom = UsdGeom.Cylinder.Define(stage, prim_path)
-            geom.GetRadiusAttr().Set(r)
-            geom.GetHeightAttr().Set(2.0 * r)
-            geom.AddTranslateOp().Set(Gf.Vec3d(*obj.position))
+            tm = trimesh.creation.cylinder(radius=r, height=2.0 * r, sections=128)
+            geom = _define_trimesh_geom(stage, prim_path, tm, obj.position)
         else:
             geom = UsdGeom.Cube.Define(stage, prim_path)
             geom.GetSizeAttr().Set(2.0 * r)
