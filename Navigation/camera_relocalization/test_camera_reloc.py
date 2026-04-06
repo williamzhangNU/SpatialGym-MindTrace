@@ -83,19 +83,31 @@ def _draw_fov_overlap(
     init_overlap: float,
     path_states: list[tuple[int, int, int]],
     out_path: Path,
+    *,
+    room_cells: set[tuple[int, int]] | None = None,
+    height_map: dict[tuple[int, int], float] | None = None,
+    camera_height: float = 1.6,
+    grid_step: float = 0.25,
 ) -> None:
     """Draw weighted FOV overlap with BFS path overlay."""
     from scene_preprocessor.common.walkable_grid import weighted_visible_cells
     from PIL import ImageDraw
 
-    W_init = weighted_visible_cells(init_ix, init_iy, init_yaw, walkable)
-    W_goal = weighted_visible_cells(goal_ix, goal_iy, goal_yaw, walkable)
+    fov_kw: dict = {}
+    if room_cells is not None and height_map is not None:
+        fov_kw = dict(room_cells=room_cells, height_map=height_map,
+                      camera_height=camera_height, grid_step=grid_step)
 
-    if not walkable:
+    W_init = weighted_visible_cells(init_ix, init_iy, init_yaw, walkable, **fov_kw)
+    W_goal = weighted_visible_cells(goal_ix, goal_iy, goal_yaw, walkable, **fov_kw)
+
+    # Use room_cells for drawing if available (shows furniture cells too)
+    draw_cells = room_cells if room_cells else walkable
+    if not draw_cells:
         return
 
-    xs = [c[0] for c in walkable]
-    ys = [c[1] for c in walkable]
+    xs = [c[0] for c in draw_cells]
+    ys = [c[1] for c in draw_cells]
     ix_min, ix_max = min(xs), max(xs)
     iy_min, iy_max = min(ys), max(ys)
 
@@ -103,42 +115,59 @@ def _draw_fov_overlap(
     pad = 3
     w = (ix_max - ix_min + 1 + 2 * pad) * scale
     h = (iy_max - iy_min + 1 + 2 * pad) * scale
-    img = Image.new("RGB", (w, h), (30, 30, 30))
+    img = Image.new("RGB", (w, h), (255, 255, 255))
     draw = ImageDraw.Draw(img)
 
     max_w = 1.0  # max weight for normalization
 
-    for cx, cy in walkable:
+    for cx, cy in draw_cells:
         px = (cx - ix_min + pad) * scale
         py = (iy_max - cy + pad) * scale
+        is_walkable = (cx, cy) in walkable
 
         wi = W_init.get((cx, cy), 0)
         wg = W_goal.get((cx, cy), 0)
 
-        if (cx, cy) == (init_ix, init_iy):
-            color = (255, 80, 80)
-        elif (cx, cy) == (goal_ix, goal_iy):
-            color = (80, 255, 80)
-        elif wi > 0 and wg > 0:
-            # Overlap — yellow, brightness by min weight
-            b = int(100 + 155 * min(wi, wg) / max_w)
-            color = (b, b, 40)
-        elif wi > 0:
-            # Init only — red, brightness by weight
-            b = int(60 + 140 * wi / max_w)
-            color = (b, 30, 30)
-        elif wg > 0:
-            # Goal only — green, brightness by weight
-            b = int(60 + 140 * wg / max_w)
-            color = (30, b, 30)
+        # Base color: light gray for room cells, darker gray for walkable
+        if is_walkable:
+            base = (200, 200, 200)
         else:
-            color = (50, 50, 50)
+            base = (230, 230, 230)
 
+        # Overlay FOV as tint on top of base
+        r, g, b = base
+        alpha = 0.75  # FOV overlay strength
+        if wi > 0 and wg > 0:
+            # Overlap — yellow/orange
+            strength = min(wi, wg) / max_w
+            a = alpha * min(strength * 2, 1.0)
+            r = int(r * (1 - a) + 240 * a)
+            g = int(g * (1 - a) + 180 * a)
+            b = int(b * (1 - a) + 20 * a)
+        elif wi > 0:
+            # Init FOV — red
+            a = alpha * min(wi / max_w * 2, 1.0)
+            r = int(r * (1 - a) + 230 * a)
+            g = int(g * (1 - a) + 60 * a)
+            b = int(b * (1 - a) + 60 * a)
+        elif wg > 0:
+            # Goal FOV — green
+            a = alpha * min(wg / max_w * 2, 1.0)
+            r = int(r * (1 - a) + 40 * a)
+            g = int(g * (1 - a) + 200 * a)
+            b = int(b * (1 - a) + 40 * a)
+
+        # Override for init/goal position markers
+        if (cx, cy) == (init_ix, init_iy):
+            r, g, b = 220, 50, 50
+        elif (cx, cy) == (goal_ix, goal_iy):
+            r, g, b = 30, 180, 30
+
+        color = (r, g, b)
         draw.rectangle([px + 1, py + 1, px + scale - 2, py + scale - 2], fill=color)
 
-    # Draw BFS path (white dots + connecting lines)
+    # Draw BFS path (dark dots + connecting lines)
     path_positions = [(s[0], s[1]) for s in path_states]
-    # Deduplicate consecutive same positions (turns don't move)
     unique_path = [path_positions[0]]
     for p in path_positions[1:]:
         if p != unique_path[-1]:
@@ -148,18 +177,17 @@ def _draw_fov_overlap(
         cpx = (px_pos - ix_min + pad) * scale + scale // 2
         cpy = (iy_max - py_pos + pad) * scale + scale // 2
         r = 3
-        draw.ellipse([cpx - r, cpy - r, cpx + r, cpy + r], fill=(255, 255, 255))
-        # Connect to previous
+        draw.ellipse([cpx - r, cpy - r, cpx + r, cpy + r], fill=(40, 40, 40))
         if i > 0:
             ppx = (unique_path[i - 1][0] - ix_min + pad) * scale + scale // 2
             ppy = (iy_max - unique_path[i - 1][1] + pad) * scale + scale // 2
-            draw.line([(ppx, ppy), (cpx, cpy)], fill=(255, 255, 255, 180), width=2)
+            draw.line([(ppx, ppy), (cpx, cpy)], fill=(60, 60, 60), width=2)
 
     # Direction arrows for init and goal
     yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
     for pos, yaw, c in [
-        ((init_ix, init_iy), init_yaw, (255, 100, 100)),
-        ((goal_ix, goal_iy), goal_yaw, (100, 255, 100)),
+        ((init_ix, init_iy), init_yaw, (200, 40, 40)),
+        ((goal_ix, goal_iy), goal_yaw, (20, 150, 20)),
     ]:
         angle = yaw_angles[yaw]
         cpx = (pos[0] - ix_min + pad) * scale + scale // 2
@@ -171,12 +199,13 @@ def _draw_fov_overlap(
     # Legend
     y0 = 5
     for label, c in [
-        ("INIT", (255, 80, 80)), ("GOAL", (80, 255, 80)),
-        ("Init FOV", (140, 30, 30)), ("Goal FOV", (30, 140, 30)),
-        ("OVERLAP", (200, 200, 40)), ("Path", (255, 255, 255)),
+        ("INIT", (220, 50, 50)), ("GOAL", (30, 180, 30)),
+        ("Init FOV", (212, 146, 146)), ("Goal FOV", (137, 200, 137)),
+        ("OVERLAP", (217, 191, 118)), ("Path", (40, 40, 40)),
+        ("Walkable", (200, 200, 200)), ("Room", (230, 230, 230)),
     ]:
         draw.rectangle([5, y0, 15, y0 + 10], fill=c)
-        draw.text((20, y0 - 2), label, fill=(220, 220, 220))
+        draw.text((20, y0 - 2), label, fill=(30, 30, 30))
         y0 += 14
     draw.text((5, y0 + 5), f"Init overlap: {init_overlap:.1%}", fill=(255, 255, 255))
 
@@ -432,8 +461,17 @@ def main() -> None:
 
         # Compute FOV difficulty metrics (using same path_states from bfs_path)
         from scene_preprocessor.common.walkable_grid import compute_fov_difficulty
+        fov_3d_kw: dict = {}
+        rc = env._room_cells.get(var_id)
+        hm = env._height_maps.get(var_id)
+        if rc and hm:
+            fov_3d_kw = dict(
+                room_cells=rc, height_map=hm,
+                camera_height=env.cfg.nav_height,
+                grid_step=env._grid_step,
+            )
         fov_metrics = compute_fov_difficulty(
-            path_states, goal_ix, goal_iy, goal_yaw, walkable,
+            path_states, goal_ix, goal_iy, goal_yaw, walkable, **fov_3d_kw,
         )
         print(f"  FOV: cov_wAUC={fov_metrics['weighted_coverage_auc']:.2f} "
               f"rel_wAUC={fov_metrics['weighted_relevance_auc']:.2f} "
@@ -448,6 +486,9 @@ def main() -> None:
             fov_metrics["init_overlap"],
             path_states,
             out_dir / f"s{scenario:02d}_fov.png",
+            room_cells=rc, height_map=hm,
+            camera_height=env.cfg.nav_height,
+            grid_step=env._grid_step,
         )
         # Generate overlap curve (coverage + relevance)
         if fov_metrics["coverage_curve"]:

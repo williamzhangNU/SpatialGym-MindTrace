@@ -53,7 +53,7 @@ import json
 import math
 import re
 import xml.etree.ElementTree as ET
-from collections import deque
+from collections import Counter, deque
 from pathlib import Path
 from typing import NamedTuple
 
@@ -86,6 +86,15 @@ class Footprint(NamedTuple):
     x_max: float
     y_min: float
     y_max: float
+
+
+class Obstacle(NamedTuple):
+    """Axis-aligned bounding box of an object's XY footprint with height."""
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_top: float  # top of obstacle in world frame
 
 
 # ── Geometry helpers ─────────────────────────────────────────────────────────
@@ -160,25 +169,33 @@ def _shrink_polygon(
 # (keeps camera away from walls). Room_id uses original unshrunk polygons.
 _WALL_MARGIN = 0.1
 
+# Obstacle margin: expand furniture AABB by this amount for walkability
+# (keeps camera away from furniture edges).
+_OBSTACLE_MARGIN = 0.15
+
 
 def _rotated_aabb(
     cx: float, cy: float, hx: float, hy: float, angle: float,
-) -> Footprint:
+    z_top: float | None = None,
+) -> Footprint | Obstacle:
     """Compute axis-aligned bounding box of a rotated rectangle.
 
     Args:
         cx, cy: Center position.
         hx, hy: Half-extents (half-width, half-height).
         angle: Rotation angle in radians (CCW).
+        z_top: If provided, return Obstacle with height; otherwise Footprint.
 
     Returns:
-        Footprint with world-space AABB.
+        Footprint or Obstacle with world-space AABB.
     """
     cos_a = abs(math.cos(angle))
     sin_a = abs(math.sin(angle))
     # Half-extents of rotated AABB
     rx = hx * cos_a + hy * sin_a
     ry = hx * sin_a + hy * cos_a
+    if z_top is not None:
+        return Obstacle(cx - rx, cx + rx, cy - ry, cy + ry, z_top)
     return Footprint(cx - rx, cx + rx, cy - ry, cy + ry)
 
 
@@ -290,7 +307,7 @@ def _extract_polygons_scenesmith(scene_dir: Path) -> list[list[list[float]]]:
 
 # ── Obstacle (furniture) extraction per dataset ─────────────────────────────
 
-def _extract_obstacles_internscenes(scene_dir: Path) -> list[Footprint]:
+def _extract_obstacles_internscenes(scene_dir: Path) -> list[Obstacle]:
     """Extract ground-level object footprints from ``layout.json``.
 
     bbox format: [cx, cy, cz, sx, sy, sz, rz, rx, ry]
@@ -302,7 +319,7 @@ def _extract_obstacles_internscenes(scene_dir: Path) -> list[Footprint]:
     with open(layout_path) as f:
         objects = json.load(f)
 
-    footprints: list[Footprint] = []
+    obstacles: list[Obstacle] = []
     for obj in objects:
         bbox = obj.get("bbox")
         if not bbox or len(bbox) < 7:
@@ -325,20 +342,22 @@ def _extract_obstacles_internscenes(scene_dir: Path) -> list[Footprint]:
         if sx * sy * 4 < _MIN_OBSTACLE_AREA:
             continue
 
-        footprints.append(_rotated_aabb(cx, cy, sx, sy, rz))
+        z_top = cz + sz  # center + half-height = top of object
+        obstacles.append(_rotated_aabb(cx, cy, sx, sy, rz, z_top=z_top))
 
-    return footprints
+    return obstacles
 
 
-def _bbox_from_collision_objs(sdf_dir: Path) -> tuple[float, float] | None:
-    """Read XY bounding box from collision OBJ vertices in *_coacd directories.
+def _bbox_from_collision_objs(sdf_dir: Path) -> tuple[float, float, float] | None:
+    """Read XYZ bounding box from collision OBJ vertices in *_coacd directories.
 
     Scans all *_coacd/ subdirectories for .obj files and computes the
     combined bounding box. OBJ convention: X/Y horizontal, Z vertical.
-    Returns (size_x, size_y) or None.
+    Returns (size_x, size_y, max_z) or None.
     """
     all_x: list[float] = []
     all_y: list[float] = []
+    all_z: list[float] = []
     for coacd_dir in sdf_dir.glob("*_coacd"):
         for obj_path in coacd_dir.glob("*.obj"):
             try:
@@ -346,24 +365,27 @@ def _bbox_from_collision_objs(sdf_dir: Path) -> tuple[float, float] | None:
                     for line in f:
                         if line.startswith("v "):
                             parts = line.split()
-                            if len(parts) >= 3:
+                            if len(parts) >= 4:
                                 all_x.append(float(parts[1]))
                                 all_y.append(float(parts[2]))
+                                all_z.append(float(parts[3]))
             except (OSError, ValueError):
                 continue
     if all_x and all_y:
         dx = max(all_x) - min(all_x)
         dy = max(all_y) - min(all_y)
+        max_z = max(all_z) if all_z else 1.0
         if dx > 0.05 and dy > 0.05:
-            return (dx, dy)
+            return (dx, dy, max_z)
     return None
 
 
-def _bbox_from_gltf(gltf_path: Path) -> tuple[float, float] | None:
-    """Read XY bounding box from GLTF accessor min/max.
+def _bbox_from_gltf(gltf_path: Path) -> tuple[float, float, float] | None:
+    """Read XYZ bounding box from GLTF accessor min/max.
 
-    GLTF uses Y-up convention: accessor X = scene X, accessor Z = scene Y.
-    Returns (size_x, size_y) in scene coordinates, or None if not found.
+    GLTF uses Y-up convention: accessor X = scene X, accessor Z = scene Y,
+    accessor Y = scene Z (height).
+    Returns (size_x, size_y, max_z) in scene coordinates, or None if not found.
     """
     try:
         with open(gltf_path) as f:
@@ -372,8 +394,9 @@ def _bbox_from_gltf(gltf_path: Path) -> tuple[float, float] | None:
             if "max" in acc and "min" in acc and len(acc["max"]) >= 3:
                 dx = acc["max"][0] - acc["min"][0]
                 dy = acc["max"][2] - acc["min"][2]  # GLTF Z → scene Y
+                max_z = acc["max"][1]  # GLTF Y → scene Z (height)
                 if dx > 0.05 and dy > 0.05:
-                    return (dx, dy)
+                    return (dx, dy, max_z)
     except (json.JSONDecodeError, OSError):
         pass
     return None
@@ -399,8 +422,8 @@ _SCENESMITH_SKIP = re.compile(
 )
 
 
-def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
-    """Extract furniture footprints from ``house.dmd.yaml`` + SDF/GLTF files.
+def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Obstacle]:
+    """Extract furniture footprints with height from ``house.dmd.yaml`` + SDF/GLTF files.
 
     Handles two YAML patterns:
     1. ``add_model`` with inline pose + ``base_frame`` (floor furniture)
@@ -500,8 +523,8 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
         axis = [float(x.strip()) for x in m.group(5).split(",")]
         model_poses[name] = (room, trans, angle, axis)
 
-    # ── Build footprints ─────────────────────────────────────────────────────
-    footprints: list[Footprint] = []
+    # ── Build obstacles with height ────────────────────────────────────────
+    obstacles: list[Obstacle] = []
     n_total = 0
     n_skip = 0
     n_ok = 0
@@ -537,6 +560,7 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
         tx, ty = frame_offsets[room]
         wx = tx + trans[0]
         wy = ty + trans[1]
+        wz = trans[2] if len(trans) > 2 else 0.0
 
         # Axis-angle → Z-rotation projection
         z_angle_deg = angle_deg * axis[2] if axis else 0.0
@@ -546,11 +570,21 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
         sdf_path_str = sdf_rel.replace("package://scene/", "")
         sdf_path = scene_dir / sdf_path_str
         size_xy: tuple[float, float] | None = None
+        z_height: float | None = None  # height of the object
 
         if sdf_path.exists():
             try:
                 tree = ET.parse(sdf_path)
                 sdf_root = tree.getroot()
+
+                scale_factor = 1.0
+                for mesh_elem in sdf_root.iter("mesh"):
+                    scale_elem = mesh_elem.find("scale")
+                    if scale_elem is not None and scale_elem.text:
+                        s_parts = scale_elem.text.strip().split()
+                        if s_parts:
+                            scale_factor = float(s_parts[0])
+                        break
 
                 # Try 1: <box> collision element (room geometry, simple furniture)
                 for box_elem in sdf_root.iter("box"):
@@ -559,22 +593,17 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
                         parts = size_elem.text.strip().split()
                         if len(parts) >= 2:
                             size_xy = (float(parts[0]), float(parts[1]))
+                            if len(parts) >= 3:
+                                z_height = float(parts[2])
                             break
 
                 # Try 2: collision OBJ bounding box (*_coacd directories)
                 if size_xy is None:
-                    scale_factor = 1.0
-                    for mesh_elem in sdf_root.iter("mesh"):
-                        scale_elem = mesh_elem.find("scale")
-                        if scale_elem is not None and scale_elem.text:
-                            s_parts = scale_elem.text.strip().split()
-                            if s_parts:
-                                scale_factor = float(s_parts[0])
-                            break
                     bbox = _bbox_from_collision_objs(sdf_path.parent)
                     if bbox:
                         size_xy = (bbox[0] * scale_factor,
                                    bbox[1] * scale_factor)
+                        z_height = bbox[2] * scale_factor  # max_z from OBJ
 
                 # Try 3: GLTF visual mesh bounding box (fallback)
                 if size_xy is None:
@@ -588,17 +617,21 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
                                 if bbox:
                                     size_xy = (bbox[0] * scale_factor,
                                                bbox[1] * scale_factor)
+                                    z_height = bbox[2] * scale_factor
                                     break
 
             except ET.ParseError:
                 pass
 
+        # Compute z_top in world frame
+        z_top = wz + (z_height if z_height is not None else 1.0)
+
         if size_xy:
             hx, hy = size_xy[0] / 2, size_xy[1] / 2
-            footprints.append(_rotated_aabb(wx, wy, hx, hy, angle_rad))
+            obstacles.append(_rotated_aabb(wx, wy, hx, hy, angle_rad, z_top=z_top))
         else:
-            # Fallback: 1.0×1.0m (conservative)
-            footprints.append(Footprint(wx - 0.5, wx + 0.5, wy - 0.5, wy + 0.5))
+            # Fallback: 1.0×1.0m, 1.0m height
+            obstacles.append(Obstacle(wx - 0.5, wx + 0.5, wy - 0.5, wy + 0.5, z_top))
 
         n_ok += 1
 
@@ -606,15 +639,15 @@ def _extract_obstacles_scenesmith(scene_dir: Path) -> list[Footprint]:
           f"{n_skip} skipped (lights/wall/rug), "
           f"{n_total - n_ok - n_skip} no pose/room")
 
-    return footprints
+    return obstacles
 
 
-def _extract_obstacles_interioragent(scene_dir: Path) -> list[Footprint]:
-    """Extract object footprints from USDA scene + pxr mesh bbox.
+def _extract_obstacles_interioragent(scene_dir: Path) -> list[Obstacle]:
+    """Extract object footprints with height from USDA scene + pxr mesh bbox.
 
     1. Parse USDA text to extract all Xform transforms.
     2. Use pxr to load each mesh USD and get intrinsic bounding box.
-    3. Compute world XY footprint from translate + orient + scale + intrinsic bbox.
+    3. Compute world XY footprint + z_top from translate + orient + scale + intrinsic bbox.
     """
     # Find the USDA file
     usda_files = list(scene_dir.glob("*.usda"))
@@ -660,7 +693,7 @@ def _extract_obstacles_interioragent(scene_dir: Path) -> list[Footprint]:
     # Cache mesh bboxes to avoid reloading
     mesh_bbox_cache: dict[str, tuple[float, float, float, float, float, float] | None] = {}
 
-    footprints: list[Footprint] = []
+    obstacles: list[Obstacle] = []
     for name, mesh_file, orient, scale, translate in objects:
         # Skip structural elements (floor, wall, door, ceiling, etc.)
         if _STRUCTURAL_NAMES.match(name):
@@ -712,6 +745,9 @@ def _extract_obstacles_interioragent(scene_dir: Path) -> list[Footprint]:
         if z_bottom > _FLOOR_Z_THRESHOLD:
             continue
 
+        # Z-top in world space
+        z_top = tz + bb_max_z * abs(sz)
+
         # Scaled half-extents
         hx = (bb_max_x - bb_min_x) / 2 * abs(sx)
         hy = (bb_max_y - bb_min_y) / 2 * abs(sy)
@@ -723,10 +759,10 @@ def _extract_obstacles_interioragent(scene_dir: Path) -> list[Footprint]:
         # Yaw from quaternion
         yaw = _quat_to_yaw(w, qx, qy, qz)
 
-        footprints.append(_rotated_aabb(tx, ty, hx, hy, yaw))
+        obstacles.append(_rotated_aabb(tx, ty, hx, hy, yaw, z_top=z_top))
 
-    print(f"  {len(footprints)} furniture footprints extracted ({len(objects)} objects total)")
-    return footprints
+    print(f"  {len(obstacles)} furniture obstacles extracted ({len(objects)} objects total)")
+    return obstacles
 
 
 # ── Door bridge extraction (InteriorAgent) ───────────────────────────────────
@@ -868,19 +904,23 @@ def _extract_doors_scenesmith(scene_dir: Path) -> list[tuple[float, float]]:
 def compute_walkable_grid(
     polygons: list[list[list[float]]],
     step: float = 0.5,
-    obstacles: list[Footprint] | None = None,
+    obstacles: list[Obstacle] | list[Footprint] | None = None,
     door_positions: list[tuple[float, float]] | None = None,
 ) -> tuple[
     list[tuple[int, int]],
     dict[tuple[int, int], list[int]],
     dict[tuple[int, int], list[int]],
+    list[list[int]],
+    dict[tuple[int, int], float],
+    list[tuple[int, int]],
 ]:
-    """Compute walkable cells, room IDs, and adjacency.
+    """Compute walkable cells, room IDs, adjacency, height map, and room cells.
 
     Args:
         polygons: List of room polygons (each a list of [x, y] vertices).
         step: Grid cell size in metres.
-        obstacles: Object footprints to exclude from walkable cells.
+        obstacles: Object footprints (Obstacle with height or Footprint) to
+            exclude from walkable cells.
         door_positions: Door XY positions for bridge cells (InteriorAgent).
 
     Returns:
@@ -888,9 +928,14 @@ def compute_walkable_grid(
         - cells: List of (ix, iy) walkable cell indices.
         - room_ids: Dict mapping (ix, iy) → list of room polygon indices.
         - adjacency: Dict mapping (ix, iy) → [east, north, west, south] (0/1).
+        - components: Connected components (list of index lists).
+        - height_map: Dict mapping (ix, iy) → max obstacle z_top for cells
+          with obstacles. Only cells with obstacles are included.
+        - room_cells: List of all (ix, iy) cells inside room polygons
+          (superset of walkable cells — includes furniture-occupied cells).
     """
     if not polygons:
-        return [], {}, {}
+        return [], {}, {}, [], {}, []
 
     # Shrink polygons for walkability (keep camera away from walls)
     shrunk_polys = [_shrink_polygon(poly, _WALL_MARGIN) for poly in polygons]
@@ -927,16 +972,27 @@ def compute_walkable_grid(
                 continue
             cell_rooms[(ix, iy)] = rooms
 
-    # Step 2: Remove cells blocked by furniture obstacles
+    # Save room_cells_pre (before obstacle removal, before door bridges)
+    # Will be updated after door bridges are added.
+    room_cells_pre = set(cell_rooms.keys())
+
+    # Step 2: Build height_map and remove cells blocked by furniture obstacles
+    # Expand obstacle AABB by _OBSTACLE_MARGIN to keep camera away from edges.
+    height_map: dict[tuple[int, int], float] = {}
     if obstacles:
         blocked = set()
+        m = _OBSTACLE_MARGIN
         for ix, iy in cell_rooms:
             wx = ix * step
             wy = iy * step
-            for fp in obstacles:
-                if _point_in_footprint(wx, wy, fp):
+            for obs in obstacles:
+                # Check against expanded AABB
+                if (obs.x_min - m <= wx <= obs.x_max + m
+                        and obs.y_min - m <= wy <= obs.y_max + m):
                     blocked.add((ix, iy))
-                    break
+                    z_top = obs.z_top if isinstance(obs, Obstacle) else _NAV_HEIGHT
+                    if (ix, iy) not in height_map or z_top > height_map[(ix, iy)]:
+                        height_map[(ix, iy)] = z_top
         for cell in blocked:
             del cell_rooms[cell]
 
@@ -952,8 +1008,7 @@ def compute_walkable_grid(
             diy = round(dy / step)
 
             # Find 2 rooms this door connects
-            from collections import Counter as _Counter
-            room_counts = _Counter()
+            room_counts = Counter()
             for ddx in range(-3, 4):
                 for ddy in range(-3, 4):
                     nb = (dix + ddx, diy + ddy)
@@ -977,6 +1032,11 @@ def compute_walkable_grid(
                     )
                     if has_neighbor:
                         cell_rooms[cell] = door_rooms
+
+    # Finalize room_cells: union of pre-obstacle polygon cells and post-door-bridge walkable cells.
+    # Includes: walkable cells + furniture-blocked cells + door bridge cells.
+    # Used by 3D FOV to determine room boundaries (ray stops when leaving room_cells).
+    all_room_cells = sorted(room_cells_pre | set(cell_rooms.keys()))
 
     # Step 4: Build cell list and room_ids dict
     cells = sorted(cell_rooms.keys())
@@ -1003,7 +1063,7 @@ def compute_walkable_grid(
     # Step 6: Compute connected components via BFS on adjacency
     components = _compute_components(cells, adjacency)
 
-    return cells, room_ids, adjacency, components
+    return cells, room_ids, adjacency, components, height_map, all_room_cells
 
 
 def _compute_components(
@@ -1042,68 +1102,131 @@ def _compute_components(
     return components
 
 
-def visible_cells(
-    ix: int, iy: int, yaw_idx: int,
-    walkable: set[tuple[int, int]],
-    fov_deg: float = 90.0,
-    num_rays: int = 60,
-    max_range: int = 30,
-    skip_near: int = 1,
-) -> set[tuple[int, int]]:
-    """2D ray casting visibility from (ix, iy) facing yaw_idx.
-
-    Args:
-        skip_near: Skip first N cells per ray (near-blind zone).
-    """
-    yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
-    center = yaw_angles[yaw_idx]
-    half_fov = math.radians(fov_deg / 2)
-
-    vis: set[tuple[int, int]] = set()
-    for i in range(num_rays):
-        angle = center - half_fov + (2 * half_fov * i / (num_rays - 1))
-        dx = math.cos(angle)
-        dy = math.sin(angle)
-        for step in range(1, max_range):
-            cix = round(ix + dx * step)
-            ciy = round(iy + dy * step)
-            if (cix, ciy) not in walkable:
-                break
-            if step > skip_near:
-                vis.add((cix, ciy))
-    return vis
-
-
 def weighted_visible_cells(
     ix: int, iy: int, yaw_idx: int,
     walkable: set[tuple[int, int]],
-    fov_deg: float = 90.0,
-    num_rays: int = 60,
+    *,
+    room_cells: set[tuple[int, int]] | None = None,
+    height_map: dict[tuple[int, int], float] | None = None,
+    camera_height: float = 1.6,
+    h_fov_deg: float = 90.0,
+    v_fov_deg: float = 90.0,
+    h_rays: int = 30,
+    v_rays: int = 30,
     max_range: int = 30,
     skip_near: int = 1,
+    grid_step: float = 0.25,
 ) -> dict[tuple[int, int], float]:
-    """Like ``visible_cells`` but returns distance-weighted visibility.
+    """3D ray casting visibility from (ix, iy) facing yaw_idx.
 
-    Weight = 1/distance (closer = higher weight).
+    Casts h_rays × v_rays rays within the camera FOV cone. Each ray
+    checks for intersection with obstacle volumes (using height_map)
+    and room boundaries (using room_cells). Returns distance-weighted
+    visibility per ground cell.
+
+    If room_cells/height_map are not provided, falls back to 2D
+    walkable-set-based ray casting.
+
+    Weight = (fraction of rays reaching cell) / distance.
     """
     yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
     center = yaw_angles[yaw_idx]
-    half_fov = math.radians(fov_deg / 2)
+    half_h_fov = math.radians(h_fov_deg / 2)
 
+    # 2D legacy mode (no height data)
+    if room_cells is None or height_map is None:
+        vis: dict[tuple[int, int], float] = {}
+        for i in range(h_rays):
+            angle = center - half_h_fov + (2 * half_h_fov * i / max(h_rays - 1, 1))
+            dx = math.cos(angle)
+            dy = math.sin(angle)
+            for step in range(1, max_range):
+                cix = round(ix + dx * step)
+                ciy = round(iy + dy * step)
+                if (cix, ciy) not in walkable:
+                    break
+                if step > skip_near:
+                    w = 1.0 / step
+                    if (cix, ciy) not in vis or vis[(cix, ciy)] < w:
+                        vis[(cix, ciy)] = w
+        return vis
+
+    # ── 3D ray casting mode ──────────────────────────────────────────────
+    half_v_fov = math.radians(v_fov_deg / 2)
+    cam_z = camera_height
+
+    # Build vertical angle array
+    v_angles: list[float] = []
+    for j in range(v_rays):
+        v_angles.append(-half_v_fov + (2 * half_v_fov * j / max(v_rays - 1, 1)))
+
+    # Per-cell: count how many rays reach it
+    ray_counts: dict[tuple[int, int], int] = {}
+    ray_dists: dict[tuple[int, int], float] = {}  # closest distance
+
+    for i in range(h_rays):
+        h_angle = center - half_h_fov + (2 * half_h_fov * i / max(h_rays - 1, 1))
+        cos_h = math.cos(h_angle)
+        sin_h = math.sin(h_angle)
+
+        for j, v_angle in enumerate(v_angles):
+            cos_v = math.cos(v_angle)
+            sin_v = math.sin(v_angle)
+
+            # Ray direction in 3D
+            rdx = cos_h * cos_v
+            rdy = sin_h * cos_v
+            rdz = sin_v
+
+            # Step along ray
+            for step in range(1, max_range):
+                # World position along ray (in grid units for XY)
+                rx = ix + rdx * step
+                ry = iy + rdy * step
+                rz = cam_z + rdz * step * grid_step  # convert to metres
+
+                cix = round(rx)
+                ciy = round(ry)
+                cell = (cix, ciy)
+
+                # Hit ground
+                if rz <= 0:
+                    if step > skip_near and cell in room_cells:
+                        ray_counts[cell] = ray_counts.get(cell, 0) + 1
+                        d = math.sqrt((cix - ix) ** 2 + (ciy - iy) ** 2)
+                        if cell not in ray_dists or d < ray_dists[cell]:
+                            ray_dists[cell] = d
+                    break
+
+                # Outside room boundary → wall
+                if cell not in room_cells:
+                    break
+
+                # Hit obstacle (ray z is within obstacle volume)
+                obs_h = height_map.get(cell, 0.0)
+                if obs_h > 0 and rz <= obs_h:
+                    # Ray hits obstacle — mark the cell as visible
+                    if step > skip_near:
+                        ray_counts[cell] = ray_counts.get(cell, 0) + 1
+                        d = math.sqrt((cix - ix) ** 2 + (ciy - iy) ** 2)
+                        if cell not in ray_dists or d < ray_dists[cell]:
+                            ray_dists[cell] = d
+                    break
+
+                # Ray passes through — mark this room cell as visible
+                if step > skip_near:
+                    ray_counts[cell] = ray_counts.get(cell, 0) + 1
+                    d = math.sqrt((cix - ix) ** 2 + (ciy - iy) ** 2)
+                    if cell not in ray_dists or d < ray_dists[cell]:
+                        ray_dists[cell] = d
+
+    # Convert ray counts to weights: (ray_fraction) / distance
     vis: dict[tuple[int, int], float] = {}
-    for i in range(num_rays):
-        angle = center - half_fov + (2 * half_fov * i / (num_rays - 1))
-        dx = math.cos(angle)
-        dy = math.sin(angle)
-        for step in range(1, max_range):
-            cix = round(ix + dx * step)
-            ciy = round(iy + dy * step)
-            if (cix, ciy) not in walkable:
-                break
-            if step > skip_near:
-                w = 1.0 / step
-                if (cix, ciy) not in vis or vis[(cix, ciy)] < w:
-                    vis[(cix, ciy)] = w
+    total_rays = h_rays * v_rays
+    for cell, count in ray_counts.items():
+        d = ray_dists.get(cell, 1.0)
+        vis[cell] = (count / total_rays) / max(d, 1.0)
+
     return vis
 
 
@@ -1111,20 +1234,37 @@ def compute_fov_difficulty(
     path_states: list[tuple[int, int, int]],
     goal_ix: int, goal_iy: int, goal_yaw: int,
     walkable: set[tuple[int, int]],
+    *,
+    room_cells: set[tuple[int, int]] | None = None,
+    height_map: dict[tuple[int, int], float] | None = None,
+    camera_height: float = 1.6,
+    h_fov_deg: float = 90.0,
+    v_fov_deg: float = 90.0,
+    grid_step: float = 0.25,
 ) -> dict:
     """Compute FOV-based difficulty metrics along a BFS path.
 
-    Returns dict with: init_overlap, step_overlaps, first_overlap_step,
-    first_overlap_ratio, overlap_auc, path_length, num_turns.
+    When room_cells and height_map are provided, uses 3D ray casting.
+    Otherwise falls back to 2D walkable-set visibility.
+
+    Returns dict with: coverage/relevance curves, AUC, difficulty_score,
+    path_length, num_turns.
     """
     if not path_states:
         return {
-            "init_overlap": 0.0, "step_overlaps": [],
+            "init_overlap": 0.0, "coverage_curve": [], "relevance_curve": [],
             "first_overlap_step": 0, "first_overlap_ratio": 0.0,
-            "overlap_auc": 0.0, "path_length": 0, "num_turns": 0,
+            "coverage_auc": 0.0, "weighted_coverage_auc": 0.0,
+            "relevance_auc": 0.0, "weighted_relevance_auc": 0.0,
+            "difficulty_score": 0.0, "path_length": 0, "num_turns": 0,
         }
 
-    W_goal = weighted_visible_cells(goal_ix, goal_iy, goal_yaw, walkable)
+    fov_kw: dict = dict(
+        room_cells=room_cells, height_map=height_map,
+        camera_height=camera_height, h_fov_deg=h_fov_deg,
+        v_fov_deg=v_fov_deg, grid_step=grid_step,
+    )
+    W_goal = weighted_visible_cells(goal_ix, goal_iy, goal_yaw, walkable, **fov_kw)
     w_goal_total = sum(W_goal.values()) if W_goal else 1.0
 
     cumulative_fov: dict[tuple[int, int], float] = {}
@@ -1134,7 +1274,7 @@ def compute_fov_difficulty(
     found_first = False
 
     for step_i, (six, siy, syaw) in enumerate(path_states):
-        W_step = weighted_visible_cells(six, siy, syaw, walkable)
+        W_step = weighted_visible_cells(six, siy, syaw, walkable, **fov_kw)
 
         # Cumulative FOV union
         for cell, w in W_step.items():
@@ -1165,8 +1305,8 @@ def compute_fov_difficulty(
 
     n = len(coverage_curve)
     path_len = max(len(path_states) - 1, 1)
-    gamma = 0.8
-    weights = [gamma ** i for i in range(n)]
+    alpha = 0.5
+    weights = [alpha ** (i / max(n - 1, 1)) for i in range(n)]
     w_total = sum(weights) if weights else 1.0
 
     # Coverage AUC (uniform + weighted)
@@ -1212,6 +1352,8 @@ def write_walkable_cells(
     room_ids: dict[tuple[int, int], list[int]],
     adjacency: dict[tuple[int, int], list[int]],
     components: list[list[int]] | None = None,
+    height_map: dict[tuple[int, int], float] | None = None,
+    room_cells: list[tuple[int, int]] | None = None,
 ) -> None:
     """Write walkable_cells.json."""
     data: dict = {
@@ -1228,6 +1370,13 @@ def write_walkable_cells(
     }
     if components is not None:
         data["components"] = components
+    if height_map:
+        data["height_map"] = {
+            f"{ix},{iy}": round(z, 3)
+            for (ix, iy), z in height_map.items()
+        }
+    if room_cells is not None:
+        data["room_cells"] = [[ix, iy] for ix, iy in room_cells]
     with open(out_path, "w") as f:
         json.dump(data, f, separators=(",", ":"))
 
@@ -1241,11 +1390,14 @@ def load_walkable_cells(
     dict[tuple[int, int], list[int]],
     dict[tuple[int, int], list[int]],
     list[list[int]],
+    dict[tuple[int, int], float],
+    set[tuple[int, int]],
 ]:
     """Load walkable_cells.json.
 
     Returns:
-        Tuple of (step, cells_list, cells_set, room_ids, adjacency, components).
+        Tuple of (step, cells_list, cells_set, room_ids, adjacency, components,
+        height_map, room_cells_set).
         cells_list preserves JSON order (needed for component indices).
     """
     with open(walkable_json) as f:
@@ -1269,18 +1421,31 @@ def load_walkable_cells(
 
     components: list[list[int]] = data.get("components", [])
 
-    return step_val, cells_list, cells, room_ids, adjacency, components
+    height_map: dict[tuple[int, int], float] = {}
+    if "height_map" in data:
+        for key, z in data["height_map"].items():
+            ix, iy = key.split(",")
+            height_map[(int(ix), int(iy))] = float(z)
+
+    room_cells_set: set[tuple[int, int]] = set()
+    if "room_cells" in data:
+        room_cells_set = {(c[0], c[1]) for c in data["room_cells"]}
+    else:
+        # Backward compat: use walkable cells as room cells
+        room_cells_set = cells.copy()
+
+    return step_val, cells_list, cells, room_ids, adjacency, components, height_map, room_cells_set
 
 
 # ── Scene processing ────────────────────────────────────────────────────────
 
-_POLYGON_EXTRACTORS: dict[str, callable] = {
+_POLYGON_EXTRACTORS: dict = {
     "interioragent": lambda d: _extract_polygons_interioragent(d),
     "internscenes-gen": lambda d: _extract_polygons_internscenes(d),
     "scenesmith": lambda d: _extract_polygons_scenesmith(d),
 }
 
-_OBSTACLE_EXTRACTORS: dict[str, callable] = {
+_OBSTACLE_EXTRACTORS: dict = {
     "interioragent": lambda d: _extract_obstacles_interioragent(d),
     "internscenes-gen": lambda d: _extract_obstacles_internscenes(d),
     "scenesmith": lambda d: _extract_obstacles_scenesmith(d),
@@ -1325,15 +1490,19 @@ def process_scene(
         print(f"  {scene_dir.name}: {len(doors)} doors")
 
     # Compute walkable grid
-    cells, room_ids, adjacency, components = compute_walkable_grid(
-        polygons, step, obstacles, doors,
-    )
+    cells, room_ids, adjacency, components, height_map, room_cells = \
+        compute_walkable_grid(polygons, step, obstacles, doors)
 
     comp_sizes = [len(c) for c in components]
     out_path = scene_dir / "walkable_cells.json"
-    write_walkable_cells(out_path, cells, step, room_ids, adjacency, components)
+    write_walkable_cells(
+        out_path, cells, step, room_ids, adjacency, components,
+        height_map=height_map, room_cells=room_cells,
+    )
+    n_heights = len(height_map)
     print(
         f"  {scene_dir.name}: {len(cells)} walkable cells, "
+        f"{len(room_cells)} room cells, {n_heights} cells with height, "
         f"{len(components)} component(s) {comp_sizes} → {out_path.name}"
     )
     return len(cells)
@@ -1372,7 +1541,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--step", type=float, default=0.25,
-        help="Grid cell size in metres (default: 0.5).",
+        help="Grid cell size in metres (default: 0.25).",
     )
     parser.add_argument(
         "--dataset-type", type=str, default="interioragent",

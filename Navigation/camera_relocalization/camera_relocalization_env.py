@@ -25,7 +25,6 @@ from .camera_relocalization_env_cfg import (
 )
 
 # ── Action indices (must match CameraRelocVLMEnvCfg.action_set order) ─────────
-_NOOP = 0
 _FORWARD = 1
 _TURN_LEFT = 2
 _TURN_RIGHT = 3
@@ -96,6 +95,12 @@ class CameraRelocEnv(BaseSpatialEnv):
         self._adjacency: dict[int, dict[tuple[int, int], list[int]]] = {}
         # Per-variation largest connected component (list of (ix, iy) cells)
         self._main_component: dict[int, list[tuple[int, int]]] = {}
+        # Per-variation height map: (ix, iy) → z_top for obstacle cells
+        self._height_maps: dict[int, dict[tuple[int, int], float]] = {}
+        # Per-variation room cells: all cells inside room polygons (for 3D FOV)
+        self._room_cells: dict[int, set[tuple[int, int]]] = {}
+        # Per-variation pre-computed difficulty pairs (from difficulty_scores.json)
+        self._precomputed_pairs: dict[int, list[dict]] = {}
         # Grid cell size in metres (loaded from walkable_cells.json, typically 0.5m)
         self._grid_step: float = 0.5
 
@@ -230,90 +235,112 @@ class CameraRelocEnv(BaseSpatialEnv):
             if not comp:
                 comp = [(0, 0)]
 
-            # Pre-filter to positions with enough open space (depth >= 2)
-            _MIN_DEPTH = 2
-            open_positions = [
-                (ix, iy) for ix, iy in comp
-                if max(self._open_depth(ix, iy, y, walkable) for y in range(4)) >= _MIN_DEPTH
-            ]
-            if not open_positions:
-                open_positions = comp
-
-            # Parity grouping: 2-cell moves preserve (ix%2, iy%2) parity
-            _GRID_CELLS_PER_MOVE = round(self.cfg.move_step / self._grid_step)
-            if _GRID_CELLS_PER_MOVE > 1:
-                parity_groups: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
-                for pos in open_positions:
-                    parity_groups[(pos[0] % _GRID_CELLS_PER_MOVE,
-                                   pos[1] % _GRID_CELLS_PER_MOVE)].append(pos)
-                open_positions = max(parity_groups.values(), key=len)
-
-            # Goal-first sampling with reverse BFS
-            from scene_preprocessor.common.walkable_grid import compute_fov_difficulty
-
-            _MAX_GOAL_RETRIES = 5
-            _MAX_INIT_RETRIES = 20
+            # ── Sample (goal, init) pair ──────────────────────────────────────
             bfs_dist = 0
             goal_ix, goal_iy, goal_yaw = 0, 0, 0
             init_ix, init_iy, init_yaw = 0, 0, 0
-            found = False
 
-            for _goal_retry in range(_MAX_GOAL_RETRIES):
-                # Pick a random goal
-                gi = int(torch.randint(len(open_positions), (1,), generator=gen).item())
-                gix, giy = open_positions[gi]
-                g_yaw = self._best_yaw(gix, giy, walkable, gen)
+            precomputed = self._precomputed_pairs.get(var_id)
+            if precomputed:
+                # Fast path: sample from pre-computed difficulty scores
+                matching = [
+                    p for p in precomputed
+                    if d_min <= p["d"] <= d_max
+                ]
+                if not matching:
+                    # Fallback: find closest D score
+                    d_mid = (d_min + d_max) / 2
+                    matching = sorted(precomputed, key=lambda p: abs(p["d"] - d_mid))[:100]
 
-                # Reverse BFS from goal — one BFS covers all possible inits
-                dist_map, parent_map = self._reverse_bfs(
-                    gix, giy, g_yaw, walkable, adj,
+                pi = int(torch.randint(len(matching), (1,), generator=gen).item())
+                pair = matching[pi]
+                goal_ix, goal_iy, goal_yaw = pair["goal"]
+                init_ix, init_iy, init_yaw = pair["init"]
+                bfs_dist = pair["len"]
+            else:
+                # Slow path: runtime BFS sampling (no pre-computed data)
+                # Pre-filter to positions with enough open space
+                _MIN_DEPTH = 2
+                open_positions = [
+                    (ix, iy) for ix, iy in comp
+                    if max(self._open_depth(ix, iy, y, walkable) for y in range(4)) >= _MIN_DEPTH
+                ]
+                if not open_positions:
+                    open_positions = comp
+
+                # Parity grouping
+                _GRID_CELLS_PER_MOVE = round(self.cfg.move_step / self._grid_step)
+                if _GRID_CELLS_PER_MOVE > 1:
+                    parity_groups: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
+                    for pos in open_positions:
+                        parity_groups[(pos[0] % _GRID_CELLS_PER_MOVE,
+                                       pos[1] % _GRID_CELLS_PER_MOVE)].append(pos)
+                    open_positions = max(parity_groups.values(), key=len)
+
+                from scene_preprocessor.common.walkable_grid import compute_fov_difficulty
+
+                _MAX_GOAL_RETRIES = 5
+                _MAX_INIT_RETRIES = 20
+                found = False
+                fov_kw = dict(
+                    room_cells=self._room_cells.get(var_id),
+                    height_map=self._height_maps.get(var_id),
+                    camera_height=self.cfg.nav_height,
+                    h_fov_deg=90.0,
+                    v_fov_deg=90.0,
+                    grid_step=self._grid_step,
                 )
 
-                # Collect reachable init candidates (with their best yaw)
-                init_candidates: list[tuple[int, int, int]] = []
-                for pos in open_positions:
-                    if pos == (gix, giy):
-                        continue
-                    i_yaw = self._best_yaw(pos[0], pos[1], walkable, gen)
-                    if (pos[0], pos[1], i_yaw) in dist_map:
-                        init_candidates.append((pos[0], pos[1], i_yaw))
+                for _goal_retry in range(_MAX_GOAL_RETRIES):
+                    gi = int(torch.randint(len(open_positions), (1,), generator=gen).item())
+                    gix, giy = open_positions[gi]
+                    g_yaw = self._best_yaw(gix, giy, walkable, gen, **fov_kw)
 
-                if not init_candidates:
-                    continue
-
-                # Try multiple inits for this goal (no extra BFS needed)
-                for _init_retry in range(_MAX_INIT_RETRIES):
-                    ii = int(torch.randint(len(init_candidates), (1,), generator=gen).item())
-                    iix, iiy, i_yaw = init_candidates[ii]
-
-                    # Reconstruct forward path from parent pointers
-                    path_states = self._reconstruct_path(
-                        (iix, iiy, i_yaw), parent_map,
+                    dist_map, parent_map = self._reverse_bfs(
+                        gix, giy, g_yaw, walkable, adj,
                     )
-                    if len(path_states) < 2:
+
+                    init_candidates: list[tuple[int, int, int]] = []
+                    for pos in open_positions:
+                        if pos == (gix, giy):
+                            continue
+                        i_yaw = self._best_yaw(pos[0], pos[1], walkable, gen, **fov_kw)
+                        if (pos[0], pos[1], i_yaw) in dist_map:
+                            init_candidates.append((pos[0], pos[1], i_yaw))
+
+                    if not init_candidates:
                         continue
 
-                    # Compute D score
-                    metrics = compute_fov_difficulty(
-                        path_states, gix, giy, g_yaw, walkable,
-                    )
-                    d_score = metrics["difficulty_score"]
+                    for _init_retry in range(_MAX_INIT_RETRIES):
+                        ii = int(torch.randint(len(init_candidates), (1,), generator=gen).item())
+                        iix, iiy, i_yaw = init_candidates[ii]
 
-                    if d_min <= d_score <= d_max:
-                        goal_ix, goal_iy, goal_yaw = gix, giy, g_yaw
-                        init_ix, init_iy, init_yaw = iix, iiy, i_yaw
-                        bfs_dist = metrics["path_length"]
-                        found = True
+                        path_states = self._reconstruct_path(
+                            (iix, iiy, i_yaw), parent_map,
+                        )
+                        if len(path_states) < 2:
+                            continue
+
+                        metrics = compute_fov_difficulty(
+                            path_states, gix, giy, g_yaw, walkable,
+                            **fov_kw,
+                        )
+                        d_score = metrics["difficulty_score"]
+
+                        if d_min <= d_score <= d_max:
+                            goal_ix, goal_iy, goal_yaw = gix, giy, g_yaw
+                            init_ix, init_iy, init_yaw = iix, iiy, i_yaw
+                            bfs_dist = metrics["path_length"]
+                            found = True
+                            break
+
+                    if found:
                         break
 
-                if found:
-                    break
-
-            if not found:
-                # Use last sampled pair as fallback
-                goal_ix, goal_iy, goal_yaw = gix, giy, g_yaw
-                init_ix, init_iy, init_yaw = iix, iiy, i_yaw
-                bfs_dist = metrics["path_length"] if path_states else 0
+                if not found:
+                    goal_ix, goal_iy, goal_yaw = gix, giy, g_yaw
+                    init_ix, init_iy, init_yaw = iix, iiy, i_yaw
+                    bfs_dist = metrics["path_length"] if path_states else 0
 
             self._bfs_distance[idx] = bfs_dist
 
@@ -461,13 +488,12 @@ class CameraRelocEnv(BaseSpatialEnv):
 
         # ── Pass 0: walkable_cells.json (pre-computed, highest priority) ──────
         try:
-            b_per_k = self.cfg.num_repeats
-            scene_idx = var_id // b_per_k if b_per_k > 0 else var_id
-            usd_path = self.cfg.scene_usds[scene_idx % len(self.cfg.scene_usds)]
+            scene_idx = var_id % len(self.cfg.scene_usds)
+            usd_path = self.cfg.scene_usds[scene_idx]
             walkable_json = Path(usd_path).parent / "walkable_cells.json"
             if walkable_json.exists():
                 from scene_preprocessor.common.walkable_grid import load_walkable_cells
-                file_step, cells_ordered, scene_cells, room_ids, adjacency, components = load_walkable_cells(walkable_json)
+                file_step, cells_ordered, scene_cells, room_ids, adjacency, components, height_map, room_cells_set = load_walkable_cells(walkable_json)
                 self._grid_step = file_step
                 # scene_cells are absolute scene indices; convert to env-origin-relative
                 ox_shift = round(ox / file_step)
@@ -493,9 +519,42 @@ class CameraRelocEnv(BaseSpatialEnv):
                     f"{len(adj_shifted)} adjacency entries "
                     f"(walkable_cells.json, step={file_step}m)"
                 )
+                # Shift height_map and room_cells to env-relative coordinates
+                hm_shifted: dict[tuple[int, int], float] = {
+                    (ix - ox_shift, iy - oy_shift): z
+                    for (ix, iy), z in height_map.items()
+                }
+                rc_shifted: set[tuple[int, int]] = {
+                    (ix - ox_shift, iy - oy_shift) for ix, iy in room_cells_set
+                }
                 self._walkable_sets[var_id] = walkable
                 self._adjacency[var_id] = adj_shifted
                 self._main_component[var_id] = main_comp
+                self._height_maps[var_id] = hm_shifted
+                self._room_cells[var_id] = rc_shifted
+
+                # Load pre-computed difficulty scores if available
+                diff_json = Path(usd_path).parent / "difficulty_scores.json"
+                if diff_json.exists():
+                    import json as _json
+                    with open(diff_json) as _f:
+                        diff_data = _json.load(_f)
+                    # Shift pair coordinates from scene-absolute to env-relative
+                    raw_pairs = diff_data.get("pairs", [])
+                    shifted_pairs = []
+                    for p in raw_pairs:
+                        shifted_pairs.append({
+                            "goal": [p["goal"][0] - ox_shift, p["goal"][1] - oy_shift, p["goal"][2]],
+                            "init": [p["init"][0] - ox_shift, p["init"][1] - oy_shift, p["init"][2]],
+                            "d": p["d"],
+                            "len": p["len"],
+                            "turns": p.get("turns", 0),
+                        })
+                    self._precomputed_pairs[var_id] = shifted_pairs
+                    print(
+                        f"[CameraReloc] Loaded {len(shifted_pairs)} "
+                        f"pre-computed pairs for variation {var_id}"
+                    )
                 return
         except Exception as exc:  # noqa: BLE001
             print(f"[CameraReloc] walkable_cells.json load failed: {exc}")
@@ -584,9 +643,8 @@ class CameraRelocEnv(BaseSpatialEnv):
         # ── 1. rooms.json ────────────────────────────────────────────────────
         try:
             var_id_for_usd = int(self._variation_ids[env_idx].item())
-            b_per_k = self.cfg.num_repeats
-            scene_idx = var_id_for_usd // b_per_k if b_per_k > 0 else var_id_for_usd
-            usd_path = self.cfg.scene_usds[scene_idx % len(self.cfg.scene_usds)]
+            scene_idx = var_id_for_usd % len(self.cfg.scene_usds)
+            usd_path = self.cfg.scene_usds[scene_idx]
             rooms_json = Path(usd_path).parent / "rooms.json"
             if rooms_json.exists():
                 import json
@@ -654,8 +712,12 @@ class CameraRelocEnv(BaseSpatialEnv):
         goal_ix: int, goal_iy: int, goal_yaw: int,
         walkable: set[tuple[int, int]],
         adjacency: dict[tuple[int, int], list[int]] | None = None,
+        max_depth: int = 30,
     ) -> tuple[dict[tuple[int, int, int], int], dict[tuple[int, int, int], tuple[int, int, int]]]:
         """Reverse BFS from goal: find all states that can reach goal.
+
+        Args:
+            max_depth: Stop expanding beyond this depth (path length limit).
 
         Returns:
             dist_map: state → shortest BFS distance to goal (in forward direction).
@@ -664,16 +726,14 @@ class CameraRelocEnv(BaseSpatialEnv):
         """
         goal = (goal_ix, goal_iy, goal_yaw)
         dist_map: dict[tuple[int, int, int], int] = {goal: 0}
-        # parent_map[s] = the state that s transitions to in forward direction
         parent_map: dict[tuple[int, int, int], tuple[int, int, int]] = {}
         queue: deque[tuple[int, int, int]] = deque([goal])
-
-        # Reverse direction map: direction d has reverse (d+2)%4
-        _REV_DIR = {0: 2, 1: 3, 2: 0, 3: 1}
 
         while queue:
             ix, iy, yaw = queue.popleft()
             cur_dist = dist_map[(ix, iy, yaw)]
+            if cur_dist >= max_depth:
+                continue
 
             rev_neighbors: list[tuple[int, int, int]] = []
 
@@ -727,14 +787,26 @@ class CameraRelocEnv(BaseSpatialEnv):
     @staticmethod
     def _best_yaw(
         ix: int, iy: int, walkable: set[tuple[int, int]], gen: torch.Generator,
+        *,
+        room_cells: set[tuple[int, int]] | None = None,
+        height_map: dict[tuple[int, int], float] | None = None,
+        camera_height: float = 1.6,
+        grid_step: float = 0.25,
     ) -> int:
-        """Pick the yaw direction with the deepest open space ahead."""
-        depths = [CameraRelocEnv._open_depth(ix, iy, y, walkable) for y in range(4)]
-        max_d = max(depths)
-        if max_d == 0:
-            # Completely enclosed — pick random
+        """Pick the yaw direction with the highest weighted FOV score."""
+        from scene_preprocessor.common.walkable_grid import weighted_visible_cells
+        scores = []
+        for yaw in range(4):
+            vis = weighted_visible_cells(
+                ix, iy, yaw, walkable,
+                room_cells=room_cells, height_map=height_map,
+                camera_height=camera_height, grid_step=grid_step,
+            )
+            scores.append(sum(vis.values()))
+        max_s = max(scores)
+        if max_s <= 0:
             return int(torch.randint(4, (1,), generator=gen).item())
-        best = [y for y in range(4) if depths[y] == max_d]
+        best = [y for y in range(4) if scores[y] == max_s]
         return best[int(torch.randint(len(best), (1,), generator=gen).item())]
 
     # ── Accessors for test/debug ───────────────────────────────────────────────
@@ -769,7 +841,7 @@ class CameraRelocVLMEnv(BaseVLMEnv):
     cfg: CameraRelocVLMEnvCfg
 
     _ACTION_RE = re.compile(
-        r'\b(move_forward|move_backward|strafe_left|strafe_right'
+        r'\b(move_forward'
         r'|turn_left|turn_right|turnaround|submit|noop)\b',
         re.IGNORECASE,
     )
@@ -812,7 +884,6 @@ class CameraRelocVLMEnv(BaseVLMEnv):
     def sample_random_action(self, env_idx: int) -> str:
         """Sample a random non-submit, non-noop action."""
         return random.choice([
-            "move_forward", "move_backward",
-            "strafe_left", "strafe_right",
+            "move_forward",
             "turn_left", "turn_right", "turnaround",
         ])
