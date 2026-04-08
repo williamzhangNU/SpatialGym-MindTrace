@@ -5,12 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import isaaclab.sim as sim_utils
-from isaaclab.assets import RigidObjectCfg
+from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
 from isaaclab.envs import ViewerCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
-from spatial_gym.core.scenes import StudioBoothSceneCfg
+from spatial_gym.core.scenes import CheckerboardSceneCfg
+from spatial_gym.core.utils.visualization import make_axis_bar_cfg
 
 from .constants import CAMERA_EYE, OBJECT_CENTER
 
@@ -21,8 +22,8 @@ _OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
 
 
 @configclass
-class MentalRotationSceneCfg(StudioBoothSceneCfg):
-    """Mental Rotation scene — studio booth with floating rigid object.
+class MentalRotationSceneCfg(CheckerboardSceneCfg):
+    """Mental Rotation scene — checkerboard ground with floating rigid object and axis bars.
 
     Camera pose is set at runtime via ``set_world_poses_from_view``.
     """
@@ -39,11 +40,16 @@ class MentalRotationSceneCfg(StudioBoothSceneCfg):
                 sim_utils.SphereCfg(radius=0.4, visual_material=_OBJECT_MATERIAL),
             ],
             rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             random_choice=False,
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=OBJECT_CENTER),
     )
 
+    # Axis reference bars with rotation arcs
+    axis_x: AssetBaseCfg = make_axis_bar_cfg("x", center=OBJECT_CENTER, bar_length=1.5, show_rotation_arc=True)
+    axis_y: AssetBaseCfg = make_axis_bar_cfg("y", center=OBJECT_CENTER, bar_length=1.5, show_rotation_arc=True)
+    axis_z: AssetBaseCfg = make_axis_bar_cfg("z", center=OBJECT_CENTER, bar_length=1.5, show_rotation_arc=True)
 
 
 @configclass
@@ -91,22 +97,23 @@ class MentalRotationVLMEnvCfg(VLMEnvCfg):
     """VLM env config for multi-turn Mental Rotation task."""
 
     action_set: list[str] = field(
-        default_factory=lambda: [
-            "noop", "turntable+", "turntable-",
-            "tilt+", "tilt-", "roll+", "roll-", "done",
-        ]
+        default_factory=lambda: ["noop", "+x", "-x", "+y", "-y", "+z", "-z", "done"]
     )
     system_prompt_template: str = (
         "Rotate a 3D object to match a goal orientation.\n\n"
         "First turn: two images — GOAL then CURRENT.\n"
         "Later turns: one image — CURRENT after your last action.\n\n"
-        "Actions (each step = {step_deg}°, append N to rotate N steps; default 1):\n"
-        "  turntable+/- — spin the object left/right (around the vertical axis).\n"
-        "  tilt+/-       — tilt the object forward/backward.\n"
-        "  roll+/-       — roll the object clockwise/counterclockwise.\n"
-        "  done          — submit when current matches goal.\n"
-        "  noop          — skip this turn.\n\n"
-        "Cost: each unit step costs 1 (e.g. turntable+ 3 costs 3). Minimize total cost.\n\n"
-        "Examples: turntable+ 2, tilt-, roll+ 3, done, noop\n"
+        "Actions:\n"
+        "  {{axis}} [N] — rotate N steps (each step = {step_deg}°). N defaults to 1.\n"
+        "  Axes: +x, -x, +y, -y, +z, -z\n"
+        "  done — submit when current matches goal.\n"
+        "  noop — skip this turn.\n\n"
+        "Rotation direction:\n"
+        "  Each axis arrow has a curved arc with an arrowhead showing the positive (+) direction.\n"
+        "  +axis = follow the arc direction (counterclockwise from positive axis toward origin).\n"
+        "  -axis = opposite to the arc (clockwise from the same viewpoint).\n\n"
+        "Axis colors: RED = X, GREEN = Y, BLUE = Z.\n\n"
+        "Cost: each unit step costs 1 (e.g. +x 3 costs 3). Minimize total cost.\n\n"
+        "Examples: +x, -z 3, done, noop\n"
         "Reply with exactly one action."
     )

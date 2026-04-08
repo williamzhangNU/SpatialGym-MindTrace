@@ -55,3 +55,13 @@ htmlcov/
 
 # JSON outputs (not config/manifest files)
 **/*output*/**/*.json
+
+# Render outputs
+render_images/
+*glbs*/
+downloaded_glbs/
+objaverse++/annotated_800k.json
+objaverse++/select_objects
+objverse++/normalized*
+*.tar.gz
+objaverse++/

@@ -49,6 +49,7 @@ class MentalRotationEnv(BaseSpatialEnv):
                 usd_path=usd_paths,
                 random_choice=False,
                 rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+                mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             )
 
         super().__init__(cfg, render_mode, **kwargs)
@@ -178,7 +179,10 @@ class MentalRotationEnv(BaseSpatialEnv):
             self._target_quat[env_ids_t] = torch.tensor([1.0, 0.0, 0.0, 0.0], device=self.device)
 
         self._write_poses(self._target_quat, env_ids_t)
-        self._sync_and_render()
+        self.scene.write_data_to_sim()
+        self.sim.step(render=True)
+        self.scene.update(self.physics_dt)
+        self._render_warmup()
 
         goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
         self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
@@ -197,7 +201,9 @@ class MentalRotationEnv(BaseSpatialEnv):
             self._current_quat[idx] = candidates[pick][0]
 
         self._write_poses(self._current_quat, env_ids_t)
-        self._sync_and_render()
+        self.scene.write_data_to_sim()
+        self.sim.step(render=True)
+        self.scene.update(self.physics_dt)
 
         self._done_requested[env_ids_t] = False
 
@@ -234,7 +240,7 @@ class MentalRotationVLMEnv(BaseVLMEnv):
 
     cfg: MentalRotationVLMEnvCfg
 
-    _ACTION_RE = re.compile(r'(turntable|tilt|roll)([+-])\s*(\d+)?', re.IGNORECASE)
+    _ACTION_RE = re.compile(r'([+-][xyz])\s*(\d+)?', re.IGNORECASE)
 
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
         """Step 0: both [goal, current]; step N: [current] only."""
@@ -251,9 +257,9 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         )
 
     def parse_action(self, text: str) -> dict:
-        """Parse ``turntable/tilt/roll[±] [N]`` or ``noop`` from VLM response.
+        """Parse ``{direction} [N]`` or ``noop`` from VLM response.
 
-        Example: ``"turntable+ 3"`` → ``{"action": "turntable+", "multiplier": 3}``,
+        Example: ``"+x 3"`` → ``{"action": "+x", "multiplier": 3}``,
         ``"noop"`` → ``{"action": "noop", "multiplier": 1}``.
 
         Args:
@@ -267,8 +273,8 @@ class MentalRotationVLMEnv(BaseVLMEnv):
             return {"action": "done", "multiplier": 1}
         match = self._ACTION_RE.search(text)
         if match:
-            direction = f"{match.group(1)}{match.group(2)}"
-            multiplier = int(match.group(3)) if match.group(3) else 1
+            direction = match.group(1)
+            multiplier = int(match.group(2)) if match.group(2) else 1
             return {"action": direction, "multiplier": multiplier}
         return {"action": "noop", "multiplier": 1}
 

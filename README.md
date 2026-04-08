@@ -128,7 +128,7 @@ bash setup_isaac.sh assets
 
 ### Install Extensions
 
-Requires Isaac Lab (Isaac Sim 5.0.0+). Install all three extensions in editable mode:
+Requires Isaac Lab v2.3.2 + Isaac Sim 5.0.0. Install all three extensions in editable mode:
 
 ```bash
 cd SpatialGym_IsaacLab
@@ -147,7 +147,7 @@ All commands below run from `SpatialGym_IsaacLab/`.
 # List registered environments
 python scripts/list_envs.py
 
-# General evaluation command
+# Evaluate (set OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_API_KEY for API agents)
 python scripts/evaluate.py \
     --task SpatialGym-MentalRotation-v0 \
     --agent api \                                     # random | api
@@ -165,7 +165,6 @@ python scripts/evaluate.py \
 #   agent.xxx=val → AgentCfg fields (e.g. agent.temperature=0.5)
 ```
 
-
 ### Offline Analysis
 
 `scripts/analyze.py` works standalone — no Isaac Lab or `spatial_gym` imports needed.
@@ -181,39 +180,6 @@ python scripts/analyze.py report logs/.../run_20260320_143025 -o out.md
 # Side-by-side comparison of multiple runs (e.g. different models)
 python scripts/analyze.py compare logs/.../run_1 logs/.../run_2
 ```
-
-
-## Tasks
-
-### Mental Rotation (`SpatialGym-MentalRotation-v0`)
-
-Rotate a 3D object to match a goal orientation via discrete axis-aligned rotation commands (`+x`, `-z 3`, `done`). Each step costs 1; minimize total cost to reach the target pose.
-
-**Data:** Primitive shapes (cone, cuboid, cylinder, capsule, sphere) by default — no download needed. For custom USD assets, set `env.manifest`.
-
-**Key config:** `env.difficulty` (1/2/3), `env.rotation_step_deg` (default 30), `env.success_threshold_deg` (default 15)
-
-```bash
---task SpatialGym-MentalRotation-v0 env.difficulty=2
-```
-
-### Active Closure (`SpatialGym-ActiveClosure-v0`)
-
-Identify a partially-hidden voxelized 3D object by category. Voxels are randomly hidden at reset; the agent can switch viewpoints (`view 3`), reveal more voxels (`reveal`), or submit a guess (`submit A`).
-
-**Data:** Requires voxelized USD assets. Download via `bash setup_isaac.sh assets`. To voxelize custom meshes:
-
-```bash
-python assets/utils/voxelize_usd.py --input mesh.usd --output voxel.usd --resolution 32
-python assets/utils/voxelize_usd.py --input ./meshes/ --output ./voxels/ --workers 4
-```
-
-**Key config:** `env.difficulty` (1/2/3 → 40%/60%/80% removal), `env.reveal_fraction` (default 0.1)
-
-```bash
---task SpatialGym-ActiveClosure-v0 env.difficulty=2 env.manifest=assets/data/figural/manifest.json
-```
-
 
 ## Adding a New Task
 
@@ -289,9 +255,14 @@ source/
     │               └── image.py            # Base64 image encoding
     ├── spatial_gym_figural/
     │   └── spatial_gym/figural/
-    │       ├── mental_rotation/            # Mental rotation task
-    │       └── active_closure/             # Active closure task
+    │       └── mental_rotation/            # Mental rotation task
+    │           ├── mental_rotation_env.py
+    │           ├── mental_rotation_env_cfg.py
+    │           ├── mental_rotation_metrics.py
+    │           └── rotation_utils.py       # Discrete rotation graph, BFS
     └── spatial_gym_environmental/
         └── spatial_gym/environmental/
             └── novel_path_discovery/       # Novel path discovery (skeleton)
+                ├── novel_path_discovery_env.py
+                └── novel_path_discovery_env_cfg.py
 ```

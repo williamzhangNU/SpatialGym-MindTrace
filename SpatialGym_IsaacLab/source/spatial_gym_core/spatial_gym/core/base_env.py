@@ -69,16 +69,6 @@ class BaseSpatialEnv(DirectRLEnv):
             self.sim.render()
             self.scene.update(self.physics_dt)
 
-    def _sync_and_render(self) -> None:
-        """Flush scene changes to sim, step physics once, and render to convergence.
-
-        Common sequence after writing poses or changing visibility in ``_reset_idx``.
-        """
-        self.scene.write_data_to_sim()
-        self.sim.step(render=True)
-        self.scene.update(self.physics_dt)
-        self._render_warmup()
-
     @property
     def variation_ids(self) -> torch.Tensor:
         """Per-env variation index (shape: [num_envs])."""

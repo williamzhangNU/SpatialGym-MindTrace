@@ -21,7 +21,7 @@ log_ok()    { _log "${GREEN}[ OK ]${NC} $*"; }
 log_warn()  { _log "${YELLOW}[WARN]${NC} $*"; }
 log_err()   { _log "${RED}[ERR ]${NC} $*"; }
 
-ISAACSIM_VER="${ISAACSIM_VER:-5.1.0}"
+ISAACSIM_VER="${ISAACSIM_VER:-5.0.0}"
 PYTHON_VER="${PYTHON_VER:-3.11}"
 TORCH_VER="${TORCH_VER:-2.7.0}"
 TORCHVISION_VER="${TORCHVISION_VER:-0.22.0}"
@@ -149,14 +149,22 @@ cmd_isaaclab() {
   ensure_user "isaaclab" || return 0
   _activate_env
 
+  local ISAACLAB_TAG="${ISAACLAB_TAG:-452de16fa05}"
+
   if [[ -d "${ISAACLAB_DIR}" ]]; then
-    log_warn "Isaac Lab exists, pulling latest"
-    git -C "${ISAACLAB_DIR}" pull --ff-only || true
+    log_warn "Isaac Lab exists, checking out ${ISAACLAB_TAG}"
+    git -C "${ISAACLAB_DIR}" fetch --tags
+    git -C "${ISAACLAB_DIR}" checkout "${ISAACLAB_TAG}"
   else
     git clone https://github.com/isaac-sim/IsaacLab.git "${ISAACLAB_DIR}"
+    git -C "${ISAACLAB_DIR}" checkout "${ISAACLAB_TAG}"
   fi
 
   cd "${ISAACLAB_DIR}" && chmod +x isaaclab.sh
+
+  # Isaac Sim 5.0 compat: remove exact urdf version pin from kit file
+  sed -i 's/"isaacsim.asset.importer.urdf" = {version = "2.4.31", exact = true}/"isaacsim.asset.importer.urdf" = {}/' \
+    "${ISAACLAB_DIR}/apps/isaaclab.python.kit"
   yes | ./isaaclab.sh --install
   log_ok "Isaac Lab installed at ${ISAACLAB_DIR}"
 }
@@ -181,16 +189,17 @@ cmd_assets() {
 
   local repo_root
   repo_root="$(cd "$(dirname "$0")" && pwd)"
-  local asset_dir="${repo_root}/SpatialGym_IsaacLab/assets/data/figural"
+  local asset_dir="${repo_root}/SpatialGym_IsaacLab/assets/data"
 
   mkdir -p "${asset_dir}"
   cd "${asset_dir}"
 
   log_info "Downloading figural assets from HuggingFace"
   huggingface-cli download spatialgym/assets --repo-type dataset --local-dir .
+  # Flatten nested assets/ prefix if present
   [[ -d assets ]] && mv assets/* . && rmdir assets
 
-  for archive in random_shapes_usd.tar.gz select_objects.tar.gz; do
+  for archive in clevr_objects.tar.gz random_shapes.tar.gz scenes.tar.gz; do
     if [[ -f "${archive}" ]]; then
       log_info "Extracting ${archive}"
       tar xzf "${archive}"
@@ -199,11 +208,9 @@ cmd_assets() {
 
   log_info "Generating manifests"
   local gen_script="${repo_root}/SpatialGym_IsaacLab/assets/utils/generate_manifest.py"
-  local dirs=()
   for d in "${asset_dir}"/*/; do
-    [[ -d "$d" ]] && dirs+=("$d")
+    [[ -d "$d" ]] && python "${gen_script}" "$d" || true
   done
-  python "${gen_script}" "${dirs[@]}" --output "${asset_dir}/manifest.json"
 
   log_ok "Assets ready at ${asset_dir}"
 }
