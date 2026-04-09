@@ -62,7 +62,7 @@ _NAV_HEIGHT = 1.6
 
 # Structural elements to always exclude (not furniture obstacles)
 _STRUCTURAL_NAMES = re.compile(
-    r"^(floor|wall|door|doorsill|ceiling|window|curtain)",
+    r"^(floor|wall|door|doorsill|ceiling|window)",
     re.IGNORECASE,
 )
 

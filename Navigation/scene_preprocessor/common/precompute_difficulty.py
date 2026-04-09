@@ -289,13 +289,19 @@ def precompute_difficulty(
             total += fov_scores.get((ix, iy, yaw), 0.0)
         omni_vis[(ix, iy)] = total
 
-    # Step 2: Filter valid goals by omnidirectional vis
+    # Best yaw per position: the single facing direction with highest FOV score
+    best_yaw_for_pos: dict[tuple[int, int], int] = {
+        (ix, iy): max(range(4), key=lambda y, ix=ix, iy=iy: fov_scores.get((ix, iy, y), 0.0))
+        for ix, iy in open_positions
+    }
+
+    # Step 2: Filter valid goals by omnidirectional vis, keep only best yaw per position
     valid_goal_positions = {
         pos for pos, vis in omni_vis.items() if vis >= min_fov_score
     }
     valid_goals: list[tuple[int, int, int]] = [
-        s for s in all_states
-        if (s[0], s[1]) in valid_goal_positions
+        (ix, iy, best_yaw_for_pos[(ix, iy)])
+        for ix, iy in valid_goal_positions
     ]
     print(f"  {len(valid_goals)} valid goals "
           f"({len(valid_goal_positions)}/{len(open_positions)} positions with omni_vis >= {min_fov_score})")
@@ -333,6 +339,10 @@ def precompute_difficulty(
             if init_state == goal_state:
                 continue
             if init_state not in state_to_idx:
+                continue
+            # Only use the best yaw for the init position
+            iix, iiy, iyaw = init_state
+            if iyaw != best_yaw_for_pos.get((iix, iiy)):
                 continue
 
             path_states = _reconstruct_path(init_state, parent_map)
