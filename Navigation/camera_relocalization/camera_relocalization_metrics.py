@@ -1,10 +1,11 @@
 """Camera Relocalization task metrics.
 
-Computes T6-specific metrics from trajectory data:
+Computes navigation-specific metrics from trajectory data:
 - Position error (metres): 2D Euclidean distance from final to goal position
 - Heading error (degrees): angular difference between final and goal yaw
-- Action efficiency: optimal BFS steps / actual steps
-- Success rate: position < 1m AND heading <= 90°
+- Action efficiency: optimal BFS steps / actual steps taken
+- Submit rate: fraction of envs where agent called submit
+- Success rate: exact position + yaw match (computed by env, read from trajectory)
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from spatial_gym.core.metrics import BaseTaskMetrics, RunMetrics
 
 
 class CameraRelocMetrics(BaseTaskMetrics):
-    """Metrics for Camera Relocalization (T6)."""
+    """Metrics for the Camera Relocalization task."""
 
     def compute(
         self,
@@ -23,72 +24,74 @@ class CameraRelocMetrics(BaseTaskMetrics):
         task_settings: dict | None = None,
         episode_info: dict | None = None,
     ) -> RunMetrics:
-        """Compute T6 metrics from trajectory records.
+        """Compute Camera Relocalization metrics from trajectories.
 
-        Expected fields in ``episode_info`` per env:
-            goal_pos: (x, y) goal position in local metres
-            final_pos: (x, y) final agent position in local metres
-            goal_yaw_idx: int [0-3] goal yaw index
-            final_yaw_idx: int [0-3] final yaw index
-            bfs_distance: int optimal BFS steps from init to goal
+        Args:
+            trajectories: Per-env turn dicts. Each turn has parsed_action,
+                reward, terminated, truncated, success.
+            task_settings: Static task config (unused).
+            episode_info: Per-env privileged info with keys:
+                goal_pos, final_pos, goal_yaw_idx, final_yaw_idx, bfs_distance.
         """
-        base = super().compute(trajectories, task_settings, episode_info)
+        result = super().compute(trajectories, task_settings, episode_info)
+        if not trajectories:
+            return result
 
-        if not episode_info or not trajectories:
-            return base
-
-        env_infos: list[dict[str, Any]] = episode_info.get("per_env", [])
-        if not env_infos:
-            return base
+        env_infos: list[dict[str, Any]] = (episode_info or {}).get("per_env", [])
 
         pos_errors: list[float] = []
         heading_errors: list[float] = []
         efficiencies: list[float] = []
-        successes = 0
-        per_env: list[dict[str, Any]] = []
+        submit_count = 0
 
-        for i, info in enumerate(env_infos):
-            gx, gy = info.get("goal_pos", (0.0, 0.0))
-            fx, fy = info.get("final_pos", (0.0, 0.0))
-            g_yaw = info.get("goal_yaw_idx", 0)
-            f_yaw = info.get("final_yaw_idx", 0)
-            bfs_dist = info.get("bfs_distance", 1)
+        for i, traj in enumerate(trajectories):
+            info = env_infos[i] if i < len(env_infos) else {}
 
             # Position error: 2D Euclidean
+            gx, gy = info.get("goal_pos", (0.0, 0.0))
+            fx, fy = info.get("final_pos", (0.0, 0.0))
             pos_err = ((fx - gx) ** 2 + (fy - gy) ** 2) ** 0.5
             pos_errors.append(pos_err)
 
-            # Heading error: min angular diff with 4 directions (0°, 90°, 180°, 270°)
+            # Heading error: min angular diff across 4 cardinal directions
+            g_yaw = info.get("goal_yaw_idx", 0)
+            f_yaw = info.get("final_yaw_idx", 0)
             yaw_diff = abs(g_yaw - f_yaw) % 4
-            heading_err = min(yaw_diff, 4 - yaw_diff) * 90.0  # degrees
+            heading_err = min(yaw_diff, 4 - yaw_diff) * 90.0
             heading_errors.append(heading_err)
 
-            # Action efficiency
-            actual_steps = len(trajectories[i]) if i < len(trajectories) else 1
+            # Success from trajectory (env computes exact pos + yaw match)
+            success = traj[-1].get("success", False) if traj else False
+
+            # Submit rate: did agent call "submit"?
+            actions = [t.get("parsed_action", "noop") for t in traj]
+            submitted = "submit" in actions
+            if submitted:
+                submit_count += 1
+
+            # Action efficiency: optimal / actual steps
+            bfs_dist = info.get("bfs_distance", 1)
+            actual_steps = len(traj)
             efficiency = bfs_dist / max(actual_steps, 1)
             efficiencies.append(efficiency)
 
-            # Success: position < 1m AND heading <= 90°
-            success = pos_err < 1.0 and heading_err <= 90.0
-            if success:
-                successes += 1
-
-            per_env.append({
+            result.per_env.append({
                 "position_error_m": round(pos_err, 3),
                 "heading_error_deg": heading_err,
                 "action_efficiency": round(efficiency, 3),
                 "success": success,
+                "submitted": submitted,
                 "bfs_distance": bfs_dist,
                 "actual_steps": actual_steps,
+                "action_sequence": actions,
             })
 
-        n = len(env_infos)
-        scalars = {
-            **base.scalars,
+        n = len(trajectories)
+        result.scalars.update({
             "avg_position_error_m": sum(pos_errors) / n,
             "avg_heading_error_deg": sum(heading_errors) / n,
             "avg_action_efficiency": sum(efficiencies) / n,
-            "success_rate": successes / n,
-        }
+            "submit_rate": submit_count / n,
+        })
 
-        return RunMetrics(scalars=scalars, per_env=per_env)
+        return result
