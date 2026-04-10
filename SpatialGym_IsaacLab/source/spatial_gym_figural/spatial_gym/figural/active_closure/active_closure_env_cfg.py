@@ -10,7 +10,7 @@ from isaaclab.envs import ViewerCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
-from spatial_gym.figural.studio_scene import StudioBoothSceneCfg
+from spatial_gym.figural.scenes import StudioBoothSceneCfg
 
 from .constants import OBJECT_CENTER
 

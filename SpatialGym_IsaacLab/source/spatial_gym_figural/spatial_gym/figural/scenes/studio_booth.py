@@ -1,8 +1,8 @@
-"""Shared studio booth scene for figural tasks.
+"""Mid-gray studio booth scene with soft 3-point lighting.
 
-Mid-gray studio with soft 3-point lighting, suitable for tabletop object tasks.
-Task-specific scenes inherit ``StudioBoothSceneCfg`` and add their own assets
-(e.g. target_object, axis bars).
+Suitable for tabletop object tasks.  Task-specific scenes inherit
+``StudioBoothSceneCfg`` and add their own assets (e.g. target objects,
+axis bars, grid overlays).
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from spatial_gym.core.utils import look_at_quat
 # Object center — used for computing light orientations
 _OBJECT_CENTER = (0.0, 0.0, 0.5)
 
-# Booth geometry — large enough for 360° viewpoints at camera_distance ≤ 4.5
-_BOOTH_HALF = 5.0   # walls at ±5 m from env origin
+# Booth geometry — large enough for 360-deg viewpoints at camera_distance <= 4.5
+_BOOTH_HALF = 5.0   # walls at +/-5 m from env origin
 _BOOTH_HEIGHT = 7.0  # ceiling height (camera top-down at ~4 m is well below)
 _BOOTH_SIZE = _BOOTH_HALF * 2  # 10 m
 
@@ -46,7 +46,7 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
 
     Each env is an isolated booth with neutral gray walls/floor/ceiling,
     large-radius soft three-point lighting, and a global ambient dome fill.
-    The booth is sized so that cameras at typical distances (≤ 4.5 m) from
+    The booth is sized so that cameras at typical distances (<=4.5 m) from
     the object center can orbit freely without being occluded by walls.
     Subclasses should add their own ``target_object`` and optional decorations.
     """
