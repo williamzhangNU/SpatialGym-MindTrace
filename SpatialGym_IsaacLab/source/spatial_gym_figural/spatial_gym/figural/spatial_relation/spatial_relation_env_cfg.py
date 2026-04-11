@@ -10,7 +10,7 @@ from isaaclab.envs import ViewerCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
-from spatial_gym.figural.scenes import GridSceneCfg
+from spatial_gym.core.scenes import GridSceneCfg
 
 from .constants import CAMERA_EYE, CAMERA_TARGET
 

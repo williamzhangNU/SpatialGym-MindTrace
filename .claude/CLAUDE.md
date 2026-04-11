@@ -81,6 +81,7 @@ See `doc/references/INDEX.md` for summaries and links to all Isaac Lab API refer
 source/spatial_gym_core/spatial_gym/core/
   __init__.py, base_env.py, base_env_cfg.py, vlm_env.py, vlm_env_cfg.py,
   assets.py, orchestrator.py, orchestrator_cfg.py, metrics.py, trajectory_logging.py,
+  scenes/{__init__.py, studio_booth.py, grid_scene.py},
   utils/{__init__.py, seed.py, visualization.py, rotation.py},
   agents/{__init__.py, vlm_agent.py, random_agent.py, api_agent.py}
 

@@ -1,4 +1,4 @@
-"""Shared scene configurations for figural tasks."""
+"""Shared scene configurations for spatial reasoning tasks."""
 
 from .grid_scene import GridSceneCfg
 from .studio_booth import StudioBoothSceneCfg
