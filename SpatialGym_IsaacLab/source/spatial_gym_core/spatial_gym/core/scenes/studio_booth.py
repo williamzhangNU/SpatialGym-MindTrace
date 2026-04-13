@@ -38,6 +38,12 @@ _KEY_ROT = look_at_quat(_KEY_POS, _OBJECT_CENTER)
 _FILL_ROT = look_at_quat(_FILL_POS, _OBJECT_CENTER)
 _RIM_ROT = look_at_quat(_RIM_POS, _OBJECT_CENTER)
 
+# Clean white studio — overhead + front-fill positions
+_OVERHEAD_POS = (0.0, -0.5, 4.0)
+_OVERHEAD_ROT = look_at_quat(_OVERHEAD_POS, _OBJECT_CENTER)
+_FRONT_POS = (0.0, -2.5, 1.5)
+_FRONT_ROT = look_at_quat(_FRONT_POS, _OBJECT_CENTER)
+
 # Mid-gray studio materials
 _FLOOR_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.22, 0.23, 0.25), roughness=0.65, metallic=0.0,
@@ -274,19 +280,20 @@ class StudioDarkSceneCfg(BaseSpatialSceneCfg):
 
 @configclass
 class GallerySceneCfg(BaseSpatialSceneCfg):
-    """Museum gallery — white walls, polished light floor, even lighting."""
+    """Clean white studio — seamless white walls/floor, soft overhead lighting."""
 
     ground = None
-    dome_light = _dome_cfg(500.0, (0.98, 0.98, 1.00))
-    booth_ground = _floor_cfg((0.88, 0.88, 0.86), roughness=0.30, metallic=0.05)
-    ceiling = _ceiling_cfg((0.98, 0.98, 0.98), roughness=0.80)
-    left_wall = _walls_4((0.97, 0.97, 0.97), 0.80)["left_wall"]
-    right_wall = _walls_4((0.97, 0.97, 0.97), 0.80)["right_wall"]
-    back_wall = _walls_4((0.97, 0.97, 0.97), 0.80)["back_wall"]
-    front_wall = _walls_4((0.97, 0.97, 0.97), 0.80)["front_wall"]
-    key_light = _light_cfg("KeyLight", _KEY_POS, _KEY_ROT, 10000.0, (1.00, 0.98, 0.96), 0.28)
-    fill_light = _light_cfg("FillLight", _FILL_POS, _FILL_ROT, 6000.0, (0.92, 0.95, 1.00), 0.35)
-    rim_light = _light_cfg("RimLight", _RIM_POS, _RIM_ROT, 5000.0, (0.97, 0.98, 1.00), 0.18)
+    # Bright white ambient — fills all shadows, pairs with overhead key
+    dome_light = _dome_cfg(2200.0, (1.00, 1.00, 1.00))
+    # Pure white floor, slight roughness to keep reflection soft (no harsh specular blobs)
+    booth_ground = _floor_cfg((0.96, 0.96, 0.96), roughness=0.14, metallic=0.16)
+    ceiling = _ceiling_cfg((1.00, 1.00, 1.00), roughness=0.90)
+    left_wall = _walls_4((0.98, 0.98, 0.98), 0.85)["left_wall"]
+    right_wall = _walls_4((0.98, 0.98, 0.98), 0.85)["right_wall"]
+    back_wall = _walls_4((0.98, 0.98, 0.98), 0.85)["back_wall"]
+    front_wall = _walls_4((0.98, 0.98, 0.98), 0.85)["front_wall"]
+    # Large soft overhead light — creates the characteristic top-glow on back wall
+    key_light = _light_cfg("KeyLight", _OVERHEAD_POS, _OVERHEAD_ROT, 22000.0, (1.00, 1.00, 1.00), 1.5)
     camera: TiledCameraCfg = _DEFAULT_CAMERA
 
 

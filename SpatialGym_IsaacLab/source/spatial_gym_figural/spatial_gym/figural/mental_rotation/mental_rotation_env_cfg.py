@@ -10,7 +10,7 @@ from isaaclab.envs import ViewerCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
-from spatial_gym.core.scenes import CheckerboardSceneCfg
+from spatial_gym.core.scenes import CheckerboardSceneCfg, GallerySceneCfg
 from spatial_gym.core.utils.visualization import make_axis_bar_cfg
 
 from .constants import CAMERA_EYE, OBJECT_CENTER
@@ -22,7 +22,7 @@ _OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
 
 
 @configclass
-class MentalRotationSceneCfg(CheckerboardSceneCfg):
+class MentalRotationSceneCfg(GallerySceneCfg):
     """Mental Rotation scene — checkerboard ground with floating rigid object and axis bars.
 
     Camera pose is set at runtime via ``set_world_poses_from_view``.
