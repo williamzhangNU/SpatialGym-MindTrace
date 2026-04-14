@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -41,3 +42,27 @@ def load_manifest(manifest_path: str | Path) -> dict[str, list[AssetEntry]]:
             group.append(AssetEntry(id=entry_id, usd=usd_abs, meta=entry))
         result[group_name] = group
     return result
+
+
+def select_and_flatten_assets(
+    manifest_path: str | Path,
+    group: str = "scenes",
+    filter_fn: Callable[[AssetEntry], bool] | None = None,
+) -> list[AssetEntry]:
+    """Load manifest and return a flat list of entries, optionally filtered.
+
+    Args:
+        manifest_path: Path to the manifest JSON.
+        group: Key in the manifest dict to select (default ``"scenes"``).
+        filter_fn: Optional predicate; only entries for which it returns
+            ``True`` are included. Receives the fully resolved
+            :class:`AssetEntry`.
+
+    Returns:
+        Flat list of :class:`AssetEntry` objects from the requested group.
+    """
+    manifest = load_manifest(manifest_path)
+    entries = manifest.get(group, [])
+    if filter_fn is not None:
+        entries = [e for e in entries if filter_fn(e)]
+    return entries

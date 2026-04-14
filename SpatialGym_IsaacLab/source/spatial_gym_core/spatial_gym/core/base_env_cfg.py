@@ -59,7 +59,21 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     # Simulation defaults — kinematics only (no physics integration)
     decimation = 1
     sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
-        dt=0.1, render_interval=1, gravity=(0.0, 0.0, 0.0),
+        dt=0.1,
+        render_interval=1,
+        gravity=(0.0, 0.0, 0.0),
+        render=sim_utils.RenderCfg(
+            rendering_mode="quality",
+            enable_dl_denoiser=True,
+            antialiasing_mode="DLAA",
+            samples_per_pixel=4,
+            enable_translucency=True,
+            enable_reflections=True,
+            enable_global_illumination=True,
+            enable_direct_lighting=True,
+            enable_shadows=True,
+            enable_ambient_occlusion=True,
+        ),
     )
     scene: BaseSpatialSceneCfg = BaseSpatialSceneCfg(num_envs=1, env_spacing=4.0, replicate_physics=True)
 

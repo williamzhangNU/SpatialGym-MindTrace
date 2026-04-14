@@ -1,6 +1,6 @@
 """SpatialGym Core — base env, VLM env, orchestrator, agents, metrics."""
 
-from .assets import AssetEntry, load_manifest
+from .assets import AssetEntry, load_manifest, select_and_flatten_assets
 from .base_env import BaseSpatialEnv
 from .base_env_cfg import BaseSpatialEnvCfg, BaseSpatialSceneCfg
 from .metrics import BaseTaskMetrics, RunMetrics, TurnRecord

@@ -13,33 +13,12 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 
 
-# Difficulty → D score range
-# D = path_length × (1 - weighted_coverage_auc) × (1 - weighted_relevance_auc)
-# Based on 294-sample distribution: 25%=1.1, 50%=2.1, 75%=4.7
-# D = path_length × (1 - weighted_coverage_auc) × (1 - weighted_relevance_auc)
-# Based on 470-sample distribution (0.25m grid, 0.5m step, forward-only):
-# 25%=2.1, 50%=4.3, 75%=8.2
-_DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
-    1: (0.0, 5.0),      # Easy:   ~57% samples
-    2: (5.0, 10.0),     # Medium: ~23% samples
-    3: (10.0, 50.0),    # Hard:   ~19% samples
-}
-
-# 4 cardinal yaw directions, 90° increments (East / North / West / South)
-# Action turn_left = +1, turn_right = -1, turnaround = +2  (all mod 4)
-_YAW_ANGLES = [0.0, 1.5707963, 3.1415927, 4.7123890]   # 0, π/2, π, 3π/2
-
-# Forward (dx, dy) per yaw_idx: East=(+1,0) North=(0,+1) West=(-1,0) South=(0,-1)
-_FORWARD_DX = [1, 0, -1,  0]
-_FORWARD_DY = [0, 1,  0, -1]
-
-
 @configclass
 class CameraRelocSceneCfg(BaseSpatialSceneCfg):
     """Camera Relocalization scene — loads an indoor scene USD as static geometry."""
 
     ground = None
-    dome_light = None  # Lighting is set up per-dataset in env._setup_scene()
+    dome_light = None  # Lighting is baked into the USD during preprocessing
 
     scene_asset: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/scene",
@@ -78,42 +57,21 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
         replicate_physics=False,
     )
 
-    scene_usds: list[str] = field(default_factory=list)
-
+    # Camera resolution override (base default: 512×512)
     camera_width: int = 1024
     camera_height: int = 1024
-    num_render_warmup: int = 8
 
-    lighting: str = "interioragent"
+    # Render warmup override — RTX path tracing needs more frames to converge
+    num_render_warmup: int = 8
 
     # Navigation parameters
     move_step: float = 0.5       # metres per translation step (= 2 grid cells of 0.25m)
     nav_height: float = 1.6      # camera height above floor (metres)
-    floor_hit_max_z: float = 0.15
-    grid_search_radius: float = 10.0
 
     # Difficulty: D score range
     difficulty: int = 1  # 1=easy, 2=medium, 3=hard
 
     max_episode_steps: int = 60
-
-    sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
-        dt=0.1,
-        render_interval=1,
-        gravity=(0.0, 0.0, 0.0),
-        render=sim_utils.RenderCfg(
-            rendering_mode="quality",
-            enable_dl_denoiser=True,
-            antialiasing_mode="DLAA",
-            samples_per_pixel=4,
-            enable_translucency=True,
-            enable_reflections=True,
-            enable_global_illumination=True,
-            enable_direct_lighting=True,
-            enable_shadows=True,
-            enable_ambient_occlusion=True,
-        ),
-    )
 
     viewer: ViewerCfg = ViewerCfg(
         eye=(0.0, 0.0, 30.0),
@@ -131,9 +89,6 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
             "max_episode_steps": self.max_episode_steps,
         }
 
-    def __post_init__(self) -> None:
-        super().__post_init__()
-
 
 @dataclass
 class CameraRelocVLMEnvCfg(VLMEnvCfg):
@@ -148,15 +103,27 @@ class CameraRelocVLMEnvCfg(VLMEnvCfg):
         "submit",
     ])
     system_prompt_template: str = (
-        "You are navigating a first-person camera to match a goal viewpoint.\n\n"
-        "First turn: two images — GOAL viewpoint then your CURRENT viewpoint.\n"
-        "Later turns: one image — your CURRENT viewpoint.\n\n"
-        "Actions:\n"
-        "  move_forward  — move 0.5m forward\n"
-        "  turn_left     — rotate 90° left (counterclockwise)\n"
-        "  turn_right    — rotate 90° right (clockwise)\n"
+        "You are a camera agent navigating an indoor scene to match a target viewpoint.\n\n"
+        "Objective: Move to the exact position and facing direction shown in the GOAL image.\n\n"
+        "Image input:\n"
+        "  Turn 1 — two images: GOAL (the target view) then CURRENT (your view now).\n"
+        "  Turn 2+ — one image: CURRENT (your view now).\n\n"
+        "Actions (discrete grid, {step}m steps, 90° rotations):\n"
+        "  move_forward  — move {step}m in the direction you are facing\n"
+        "  turn_left     — rotate 90° counterclockwise\n"
+        "  turn_right    — rotate 90° clockwise\n"
         "  turnaround    — rotate 180°\n"
-        "  submit        — submit when your view matches the goal\n"
-        "  noop          — skip this turn\n\n"
-        "Reply with exactly one action."
+        "  submit        — declare your current view matches the goal\n"
+        "  noop          — do nothing (avoid using)\n\n"
+        "Note: Walls and furniture are physical obstacles — you cannot walk through them. "
+        "If your move_forward is blocked, you will stay in place and be told so next turn. "
+        "Turn to face a clear direction before moving.\n\n"
+        "Strategy:\n"
+        "  1. Study the GOAL image — identify furniture, walls, windows, and room layout.\n"
+        "  2. Compare GOAL to CURRENT — determine your approximate location and the direction "
+        "you need to face.\n"
+        "  3. Navigate step by step toward the goal viewpoint.\n"
+        "  4. Submit only when both your position and facing direction match the GOAL image.\n\n"
+        "Examples: move_forward, turn_left, turn_right, turnaround, submit, noop\n"
+        "Reply with exactly one action name."
     )
