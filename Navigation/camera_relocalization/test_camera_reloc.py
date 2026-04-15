@@ -35,6 +35,8 @@ parser.add_argument(
 )
 parser.add_argument("--num-scenarios", type=int, default=5, help="Number of random scenarios to test.")
 parser.add_argument("--difficulty", type=int, default=1, choices=[1, 2, 3], help="Difficulty level.")
+parser.add_argument("--out-dir", type=Path, default=None,
+                    help="Output directory (default: scene_usd.parent/camera_reloc_d{difficulty}).")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
 args.enable_cameras = True   # required for TiledCamera rendering
@@ -359,8 +361,11 @@ def main() -> None:
     if not scene_usd.exists():
         raise FileNotFoundError(f"Scene USD not found: {scene_usd}")
 
-    out_dir = scene_usd.parent / "camera_reloc_test"
-    out_dir.mkdir(exist_ok=True)
+    if args.out_dir is not None:
+        out_dir = args.out_dir.resolve()
+    else:
+        out_dir = scene_usd.parent / f"camera_reloc_d{args.difficulty}"
+    out_dir.mkdir(parents=True, exist_ok=True)
     print(f"[Test] Output dir: {out_dir}")
 
     print("=" * 70)

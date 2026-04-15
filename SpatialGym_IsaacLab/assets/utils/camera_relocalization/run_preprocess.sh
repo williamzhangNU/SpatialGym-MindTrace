@@ -12,7 +12,7 @@
 #   ./run_preprocess.sh /path/to/data --dataset-type internscenes-gen
 #
 # Requirements:
-#   - conda environment "spatialgym" (has pxr for InteriorAgent mesh bbox)
+#   - conda environment "spatial_gym" (has pxr for InteriorAgent mesh bbox)
 #   - PIL/Pillow (for walkable_grid.png)
 #
 # ============================================================
@@ -39,7 +39,7 @@ if command -v conda &>/dev/null; then
 elif [ -f "$HOME/miniconda3/bin/conda" ]; then
     eval "$("$HOME/miniconda3/bin/conda" shell.bash hook)"
 else
-    echo "ERROR: conda not found. Please activate the spatialgym environment manually."
+    echo "ERROR: conda not found. Please activate the spatial_gym environment manually."
     exit 1
 fi
 conda activate spatial_gym

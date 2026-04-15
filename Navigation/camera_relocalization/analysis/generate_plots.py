@@ -305,8 +305,8 @@ def main() -> None:
     generate_vis_website(vis_stats, "overall_vis.png", v_out)
 
     print(f"\nDone.")
-    print(f"  D score:  http://localhost:8777/jingwen/Data/d_score_distribution/index.html")
-    print(f"  Vis dist: http://localhost:8777/jingwen/Data/vis_distribution/index.html")
+    print(f"  D score:  http://localhost:8889/jingwen/Data/d_score_distribution/index.html")
+    print(f"  Vis dist: http://localhost:8889/jingwen/Data/vis_distribution/index.html")
 
 
 if __name__ == "__main__":

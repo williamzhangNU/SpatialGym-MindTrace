@@ -19,18 +19,28 @@ from pathlib import Path
 
 
 def find_reloc_test_dirs(data_dir: Path) -> list[Path]:
-    """Find all camera_reloc_test dirs (skip mujoco/usd subdirs)."""
+    """Find all camera_reloc_d{N} dirs (preferred) or camera_reloc_test (legacy)."""
     results = []
-    for p in sorted(data_dir.rglob("camera_reloc_test")):
-        if "mujoco" in str(p):
-            continue
+    # New style: camera_reloc_d1 / camera_reloc_d2 / camera_reloc_d3
+    for p in sorted(data_dir.rglob("camera_reloc_d[123]")):
         if p.is_dir():
             results.append(p)
+    # Legacy fallback: camera_reloc_test (skip mujoco subdirs)
+    if not results:
+        for p in sorted(data_dir.rglob("camera_reloc_test")):
+            if "mujoco" in str(p):
+                continue
+            if p.is_dir():
+                results.append(p)
     return results
 
 
 def read_difficulty(test_dir: Path) -> int | None:
-    """Read difficulty level from the index.html in a camera_reloc_test dir."""
+    """Read difficulty from dir name (camera_reloc_d{N}) or fallback to index.html."""
+    m = re.search(r"camera_reloc_d(\d)", test_dir.name)
+    if m:
+        return int(m.group(1))
+    # Legacy: read from index.html
     idx = test_dir / "index.html"
     if not idx.exists():
         return None
@@ -222,7 +232,7 @@ def main() -> None:
     scenes.sort(key=lambda s: s["id"])
     generate_index(scenes, args.out_dir)
     print(f"\nGenerated {len(scenes)} scenes → {args.out_dir}/index.html")
-    print(f"  View at: http://localhost:8777/jingwen/Data/website2/index.html")
+    print(f"  View at: http://localhost:8889/jingwen/Data/website/index.html")
 
 
 if __name__ == "__main__":

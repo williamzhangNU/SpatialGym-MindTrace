@@ -81,14 +81,12 @@ def _resolve(model: str) -> tuple[ProviderInfo, str]:
 
 def build_provider(cfg: APIAgentCfg) -> Provider:
     """Construct a callable provider from APIAgentCfg."""
-    from .anthropic_provider import AnthropicProvider
-    from .openai_provider import OpenAIProvider
-
     info, api_model = _resolve(cfg.model)
     api_key = os.environ.get(info.api_key_env, "")
     base_url = info.base_url
 
     if info.sdk == "anthropic":
+        from .anthropic_provider import AnthropicProvider
         return AnthropicProvider(
             model=api_model,
             api_key=api_key,
@@ -96,6 +94,7 @@ def build_provider(cfg: APIAgentCfg) -> Provider:
             max_tokens=cfg.max_tokens,
             thinking_budget_tokens=cfg.thinking_budget_tokens,
         )
+    from .openai_provider import OpenAIProvider
     return OpenAIProvider(
         model=api_model,
         api_key=api_key,

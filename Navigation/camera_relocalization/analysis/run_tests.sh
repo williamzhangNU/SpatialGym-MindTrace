@@ -102,6 +102,7 @@ for i in "${!SCENE_DIRS[@]}"; do
             --scene-usd "$scene_usd" \
             --difficulty "$diff" \
             --num-scenarios "$NUM_SCENARIOS" \
+            --out-dir "$scene_dir/camera_reloc_d${diff}" \
             --headless \
             || echo "  [WARN] Failed: $scene_name d$diff — continuing"
     done

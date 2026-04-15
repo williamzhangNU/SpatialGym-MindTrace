@@ -791,6 +791,8 @@ class CameraRelocEnv(BaseSpatialEnv):
         room_cells: set[tuple[int, int]] | None = None,
         height_map: dict[tuple[int, int], float] | None = None,
         camera_height: float = 1.6,
+        h_fov_deg: float = 90.0,
+        v_fov_deg: float = 90.0,
         grid_step: float = 0.25,
     ) -> int:
         """Pick the yaw direction with the highest weighted FOV score."""
@@ -800,7 +802,8 @@ class CameraRelocEnv(BaseSpatialEnv):
             vis = weighted_visible_cells(
                 ix, iy, yaw, walkable,
                 room_cells=room_cells, height_map=height_map,
-                camera_height=camera_height, grid_step=grid_step,
+                camera_height=camera_height, h_fov_deg=h_fov_deg,
+                v_fov_deg=v_fov_deg, grid_step=grid_step,
             )
             scores.append(sum(vis.values()))
         max_s = max(scores)
