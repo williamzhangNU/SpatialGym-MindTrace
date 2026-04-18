@@ -136,16 +136,12 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         self._render_warmup()
 
     def _get_observations(self) -> dict:
-        """Step 0: (N, 2, H, W, 3) [target, current]; later: (N, 1, H, W, 3) [current]."""
+        """Always (N, 2, H, W, 3): [target_slot, current]. Target slot zeroed after step 0."""
         obs = super()._get_observations()  # (N, 1, H, W, 3)
         first_step = self.episode_length_buf == 0
-        if first_step.any():
-            target = self._target_images.unsqueeze(1)  # (N, 1, H, W, 3)
-            full = torch.cat([target, obs["image"]], dim=1)  # (N, 2, H, W, 3)
-            padded = torch.zeros_like(full)
-            padded[first_step] = full[first_step]
-            padded[~first_step, -1:] = obs["image"][~first_step]
-            obs["image"] = padded
+        target_slot = self._target_images.unsqueeze(1).clone()  # (N, 1, H, W, 3)
+        target_slot[~first_step] = 0
+        obs["image"] = torch.cat([target_slot, obs["image"]], dim=1)  # (N, 2, H, W, 3)
         return obs
 
     @staticmethod
