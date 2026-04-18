@@ -85,6 +85,10 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         # Whether the agent has submitted this episode
         self._submitted = [False] * n
 
+        # Initial agent viewpoint captured at each reset (for episode_info)
+        self._initial_agent_az = list(self._agent_az)
+        self._initial_agent_el = list(self._agent_el)
+
         # Camera snapshots for trajectory logging
         self._prev_agent_az = list(self._agent_az)
         self._prev_agent_el = list(self._agent_el)
@@ -144,15 +148,22 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
             obs["image"] = padded
         return obs
 
+    @staticmethod
+    def _az_match(az1: float, az2: float, tol: float = 1.0) -> bool:
+        """Return True if two azimuths are within tol degrees (handles wrap-around)."""
+        return abs(((az1 - az2 + 180) % 360) - 180) < tol
+
+    def _viewpoint_match(self, i: int) -> bool:
+        return (
+            self._az_match(self._agent_az[i], self._target_az[i])
+            and abs(self._agent_el[i] - self._target_el[i]) < 1.0
+        )
+
     def _get_rewards(self) -> torch.Tensor:
         rewards = torch.zeros(self.num_envs, device=self.device)
         for i in range(self.num_envs):
             if self._submitted[i]:
-                match = (
-                    abs(self._agent_az[i] - self._target_az[i]) % 360 < 1.0
-                    and abs(self._agent_el[i] - self._target_el[i]) < 1.0
-                )
-                rewards[i] = 1.0 if match else -1.0
+                rewards[i] = 1.0 if self._viewpoint_match(i) else -1.0
         return rewards
 
     def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
@@ -162,11 +173,7 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         success = []
         for i in range(self.num_envs):
             if self._submitted[i]:
-                match = (
-                    abs(self._agent_az[i] - self._target_az[i]) % 360 < 1.0
-                    and abs(self._agent_el[i] - self._target_el[i]) < 1.0
-                )
-                success.append(match)
+                success.append(self._viewpoint_match(i))
             else:
                 success.append(False)
         self._step_info["success"] = torch.tensor(success, device=self.device, dtype=torch.bool)
@@ -206,6 +213,8 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
                 az_offset = -az_offset
             self._agent_az[idx] = (self._target_az[idx] + az_offset) % 360
             self._agent_el[idx] = self._target_el[idx]
+            self._initial_agent_az[idx] = self._agent_az[idx]
+            self._initial_agent_el[idx] = self._agent_el[idx]
 
             self._submitted[idx] = False
 
@@ -272,8 +281,8 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         return {
             "target_az": list(self._target_az),
             "target_el": list(self._target_el),
-            "initial_agent_az": list(self._agent_az),
-            "initial_agent_el": list(self._agent_el),
+            "initial_agent_az": list(self._initial_agent_az),
+            "initial_agent_el": list(self._initial_agent_el),
         }
 
 

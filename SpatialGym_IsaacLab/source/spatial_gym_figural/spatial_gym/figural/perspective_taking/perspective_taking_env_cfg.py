@@ -47,7 +47,8 @@ class PerspectiveTakingSceneCfg(TiledFloorSceneCfg):
             mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             random_choice=False,
         ),
-        init_state=RigidObjectCfg.InitialStateCfg(pos=SCENE_CENTER),
+        # z=0.16 — tile top is at 0.01 m, cube half-height is 0.15 m
+        init_state=RigidObjectCfg.InitialStateCfg(pos=(SCENE_CENTER[0], SCENE_CENTER[1], 0.16)),
     )
 
     camera: TiledCameraCfg = TiledCameraCfg(
