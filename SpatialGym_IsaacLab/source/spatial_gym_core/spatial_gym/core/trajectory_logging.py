@@ -98,10 +98,17 @@ def _save_images(
         conv_dict: dict = {"env_id": env_id, "messages": []}
         for msg in conv:
             msg_dict: dict = {"role": msg.role, "content": []}
+            img_counter = 0
+            prev_text = ""
             for content in msg.content:
                 if content.type == "image" and content.image is not None:
+                    img_counter += 1
+                    if "target" in prev_text.lower():
+                        label = "target"
+                    else:
+                        label = str(img_counter)
                     if save_img:
-                        filename = f"env{env_id}_t{turn_counter}_{len(msg_dict['content'])}.png"
+                        filename = f"env{env_id}_t{turn_counter}_{label}.png"
                         filepath = img_dir / filename
                         Image.fromarray(content.image).save(filepath)
                         msg_dict["content"].append({
@@ -114,9 +121,10 @@ def _save_images(
                             "path": "[image omitted]",
                         })
                 else:
+                    prev_text = content.text or ""
                     msg_dict["content"].append({
                         "type": "text",
-                        "text": content.text or "",
+                        "text": prev_text,
                     })
             conv_dict["messages"].append(msg_dict)
             if msg.role == "user":

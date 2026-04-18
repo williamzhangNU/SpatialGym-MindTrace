@@ -1,8 +1,8 @@
-"""Mid-gray studio booth scene with soft 3-point lighting.
+"""Mid-gray studio booth scene and tiled-floor scene presets.
 
 Suitable for tabletop object tasks.  Task-specific scenes inherit
-``StudioBoothSceneCfg`` and add their own assets (e.g. target objects,
-axis bars, grid overlays).
+``StudioBoothSceneCfg`` or ``TiledFloorSceneCfg`` and add their own assets
+(e.g. target objects, axis bars, grid overlays).
 """
 
 from __future__ import annotations
@@ -139,3 +139,79 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
         height=1024,
         data_types=["rgb"],
     )
+
+
+# ---------------------------------------------------------------------------
+# Checkerboard tile materials
+# ---------------------------------------------------------------------------
+
+_TILE_DARK = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.12, 0.12, 0.14), roughness=0.70, metallic=0.0,
+)
+_TILE_LIGHT = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.82, 0.82, 0.78), roughness=0.60, metallic=0.0,
+)
+
+_TILE_THICK = 0.01  # tile slab thickness; top surface sits at z = _TILE_THICK
+
+
+@configclass
+class TiledFloorSceneCfg(BaseSpatialSceneCfg):
+    """Open-sky scene with a procedural checkerboard tile floor.
+
+    Suitable for orbital-camera tasks (no enclosing walls).  Subclasses
+    override ``_build_tiles`` to choose tile count and size; ``__post_init__``
+    calls ``_build_tiles()`` so the tiles are registered as configclass fields
+    before the scene is built.
+
+    Tile slabs have thickness ``_TILE_THICK`` (0.01 m), so their top surface
+    sits at z = 0.01 m.  Cameras must stay above this height — use
+    ``MIN_ELEVATION_DEG >= 30°`` with a typical orbit radius to guarantee it.
+    """
+
+    # No enclosed booth — disable inherited ground/walls/ceiling
+    ground = None
+
+    # Bright sky-like ambient
+    dome_light = AssetBaseCfg(
+        prim_path="/World/AmbientLight",
+        spawn=sim_utils.DomeLightCfg(intensity=900.0, color=(0.90, 0.93, 1.00)),
+    )
+
+    # Directional sun for crisp object shadows
+    sun_light = AssetBaseCfg(
+        prim_path="/World/SunLight",
+        spawn=sim_utils.DistantLightCfg(intensity=2500.0, color=(1.00, 0.97, 0.92), angle=0.5),
+        init_state=AssetBaseCfg.InitialStateCfg(
+            pos=(0.0, 0.0, 0.0),
+            rot=look_at_quat((2.0, -1.5, 3.5), _OBJECT_CENTER),
+        ),
+    )
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self._build_tiles()
+
+    def _build_tiles(self, n: int = 8, size: float = 0.5) -> None:
+        """Populate n×n checkerboard tile slabs as configclass fields.
+
+        Args:
+            n: Number of tiles along each axis.
+            size: Side length of each square tile (metres).
+        """
+        half = n * size / 2.0
+        for row in range(n):
+            for col in range(n):
+                dark = (row + col) % 2 == 0
+                cx = -half + col * size + size / 2.0
+                cy = -half + row * size + size / 2.0
+                setattr(self, f"tile_{row}_{col}", AssetBaseCfg(
+                    prim_path=f"{{ENV_REGEX_NS}}/Tile_{row}_{col}",
+                    spawn=sim_utils.CuboidCfg(
+                        size=(size, size, _TILE_THICK),
+                        visual_material=_TILE_DARK if dark else _TILE_LIGHT,
+                    ),
+                    init_state=AssetBaseCfg.InitialStateCfg(
+                        pos=(cx, cy, _TILE_THICK / 2),
+                    ),
+                ))
