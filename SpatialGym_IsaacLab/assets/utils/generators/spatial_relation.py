@@ -226,8 +226,10 @@ def run(args: argparse.Namespace) -> None:
         export_background_usd(placed_bg,   scene_dir / "background.usd")
         entries.append({
             "id": scene_id,
-            "usd": f"{scene_id}/targets.usd",
-            "usd_background": f"{scene_id}/background.usd",
+            "usd": {
+                "target": f"{scene_id}/targets.usd",
+                "background": f"{scene_id}/background.usd",
+            },
             "target_objects": [
                 {"prim_name": f"target_{i}", "description": s.description}
                 for i, s in enumerate(all_objs[:nt])
