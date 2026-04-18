@@ -23,14 +23,14 @@ class Directional:
 
 @dataclass(frozen=True)
 class Proximity:
-    """Target within a distance along a single axis of reference.
+    """Target within Euclidean distance of reference.
 
-    Threshold is stored in metres with a half-cell margin so that
-    boundary cells are included despite float rounding.
+    ``threshold_cells == 1`` is adjacency (≤ 1.5 cell widths);
+    ``threshold_cells >= 2`` is a distance bound (≤ N + 0.5 cell widths).
     """
 
-    axis: int         # 0 = horizontal (east-west), 1 = vertical (north-south)
-    threshold: float  # metres (includes half-cell margin)
+    threshold_cells: int   # nominal distance in cells
+    threshold_m: float     # actual threshold in metres
 
 
 @dataclass(frozen=True)
@@ -113,8 +113,8 @@ def check_constraint(c: Constraint, positions: torch.Tensor) -> bool:
         return diff > 0 if rel.positive else diff < 0
 
     if isinstance(rel, Proximity):
-        diff = abs(t[rel.axis].item() - positions[c.ref_indices[0], rel.axis].item())
-        return diff <= rel.threshold
+        dist = torch.norm(t - positions[c.ref_indices[0], :2]).item()
+        return dist <= rel.threshold_m
 
     if isinstance(rel, Comparative):
         a, b = positions[c.ref_indices[0], :2], positions[c.ref_indices[1], :2]
@@ -146,7 +146,6 @@ def _make_directional(
     results: list[Constraint] = []
     for name, (ax, positive) in DIRECTIONS.items():
         d = diff[ax].item()
-        # positive direction => d > 0; negative => d < 0
         if d * (1 if positive else -1) > _MIN_GAP:
             results.append(Constraint(
                 Directional(ax, positive), tidx, [ridx],
@@ -160,22 +159,20 @@ def _make_proximity(
     t_desc: str, r_desc: str, cell_size: float,
     max_threshold_cells: int = 3,
 ) -> list[Constraint]:
-    """Generate per-axis proximity constraints if objects are close enough."""
-    diff = torch.abs(positions[tidx, :2] - positions[ridx, :2])
-    results: list[Constraint] = []
-    for ax in (0, 1):
-        threshold_cells = math.ceil(diff[ax].item() / cell_size)
-        if threshold_cells < 1 or threshold_cells > max_threshold_cells:
-            continue
-        # +0.5 cell margin so the boundary sits between cells, tolerating bg offset.
+    """Generate a proximity/adjacency constraint based on Euclidean distance."""
+    dist = torch.norm(positions[tidx, :2] - positions[ridx, :2]).item()
+    threshold_cells = math.ceil(dist / cell_size)
+    if threshold_cells < 1 or threshold_cells > max_threshold_cells:
+        return []
+    if threshold_cells == 1:
+        # Adjacency: Euclidean distance ≤ 1.5 cell widths
+        threshold_m = 1.5 * cell_size
+        desc = f"{t_desc} is adjacent to {r_desc}"
+    else:
+        # Distance bound: Euclidean distance ≤ N + 0.5 cell widths
         threshold_m = (threshold_cells + 0.5) * cell_size
-        axis_name = _AXIS_DIR_LABELS[ax][0] + "-" + _AXIS_DIR_LABELS[ax][1]
-        results.append(Constraint(
-            Proximity(ax, threshold_m), tidx, [ridx],
-            f"{t_desc} is within {threshold_cells} cells of {r_desc}"
-            f" along the {axis_name} axis",
-        ))
-    return results
+        desc = f"{t_desc} is within {threshold_cells} cells of {r_desc}"
+    return [Constraint(Proximity(threshold_cells, threshold_m), tidx, [ridx], desc)]
 
 
 def _make_comparative(
@@ -241,7 +238,7 @@ def _dedup_key(c: Constraint) -> tuple:
     if isinstance(rel, Directional):
         return (type(rel), pair, rel.axis)
     if isinstance(rel, Proximity):
-        return (type(rel), pair, rel.axis)
+        return (type(rel), pair, rel.threshold_cells)
     return (type(rel), c.target_idx, tuple(c.ref_indices))
 
 
@@ -308,6 +305,8 @@ def extract_constraints(
             seen.add(key)
             unique.append(c)
 
-    assert len(unique) >= count, f"No enough unique constraints ({len(unique)}) for requested count ({count})"
+    assert len(unique) >= count, (
+        f"Not enough unique constraints ({len(unique)}) for requested count ({count})"
+    )
     rng.shuffle(unique)
     return unique[:count]
