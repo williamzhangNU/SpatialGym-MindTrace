@@ -10,6 +10,7 @@ Camera model: azimuth 0-330° (12 steps × 30°) × elevation 30-90° (3 steps �
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -131,6 +132,8 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
                 self._agent_el[i] = max(self._agent_el[i] - ELEVATION_STEP_DEG, MIN_ELEVATION_DEG)
             elif idx == SUBMIT_IDX:
                 self._submitted[i] = True
+            else:
+                raise ValueError(f"Invalid action index {idx} for env {i}; expected 0–{SUBMIT_IDX}.")
 
         self._update_camera_poses()
         self._render_warmup()
@@ -304,17 +307,11 @@ class PerspectiveTakingVLMEnv(BaseVLMEnv):
         return self.cfg.system_prompt_template
 
     def parse_action(self, text: str) -> dict:
-        t = text.strip().lower()
-        if "submit" in t:
-            return {"action": "submit"}
-        if "+az" in t:
-            return {"action": "+az"}
-        if "-az" in t:
-            return {"action": "-az"}
-        if "+el" in t:
-            return {"action": "+el"}
-        if "-el" in t:
-            return {"action": "-el"}
+        _ACTIONS = ("submit", "+az", "-az", "+el", "-el")
+        tokens = {t.strip(".,;:!?\"'") for t in re.split(r"\s+", text.strip().lower())}
+        for action in _ACTIONS:
+            if action in tokens:
+                return {"action": action}
         return {"action": "+az"}  # fallback: move rather than no-op
 
     def format_observation(self, env_idx: int, info: dict) -> str:
@@ -330,5 +327,6 @@ class PerspectiveTakingVLMEnv(BaseVLMEnv):
         return f"Current view (az={az:.0f}, el={el:.0f}): {IMAGE_PLACEHOLDER}"
 
     def sample_random_action(self, env_idx: int) -> str:
+        # 16 move entries vs 1 submit → ~6% submit probability; favours exploration
         moves = ["+az", "-az", "+el", "-el"]
         return random.choice(moves * 4 + ["submit"])
