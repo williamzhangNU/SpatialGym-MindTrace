@@ -339,10 +339,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
         tgt = self.scene.env_origins[ids_t] + torch.tensor(CAMERA_TARGET, device=self.device)
         self.scene["camera"].set_world_poses_from_view(eye, tgt, env_ids=ids_t)
 
-        self.scene.write_data_to_sim()
-        self.sim.step(render=True)
-        self.scene.update(self.physics_dt)
-        self._render_warmup()
+        self._sync_and_render()
 
     # ------------------------------------------------------------------
     # Helpers
