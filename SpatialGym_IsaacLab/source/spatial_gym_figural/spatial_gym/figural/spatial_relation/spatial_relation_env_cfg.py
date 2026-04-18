@@ -73,6 +73,7 @@ class SpatialRelationEnvCfg(BaseSpatialEnvCfg):
     difficulty: int = 1
     grid_size: int = 7
     max_episode_steps: int = 10
+    num_render_warmup: int = 8
 
     viewer: ViewerCfg = ViewerCfg(
         eye=CAMERA_EYE,

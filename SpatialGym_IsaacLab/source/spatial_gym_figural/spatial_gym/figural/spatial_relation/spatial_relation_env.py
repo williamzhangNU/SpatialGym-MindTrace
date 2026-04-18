@@ -17,6 +17,8 @@ import torch
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.seed import derive_seed
+from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
+
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
@@ -149,9 +151,14 @@ class SpatialRelationEnv(BaseSpatialEnv):
     def _setup_scene(self) -> None:
         """Apply RigidBodyAPI to target children before sim.reset()."""
         super()._setup_scene()
+        # kinematic_enabled=False avoids Isaac Sim 5.0 GPU tensor view bug
+        # (kinematic + MultiUsdFileCfg causes CUDA illegal memory access).
+        # disable_gravity keeps objects stationary without kinematic mode.
+        _props = RigidBodyPropertiesCfg(kinematic_enabled=False, disable_gravity=True)
         for i in range(N_MAX_TARGETS):
             ensure_rigid_body_api(
                 self.cfg.scene.__dict__[f"target_{i}"].prim_path,
+                _props,
             )
 
     # ------------------------------------------------------------------
@@ -208,15 +215,23 @@ class SpatialRelationEnv(BaseSpatialEnv):
                 continue
 
             wx, wy = cell_to_world(col, row, gs)
-            self._target_positions[eid, tidx] = torch.tensor(
-                [wx, wy, TABLE_HEIGHT], device=self.device,
-            )
-            self._target_placed[eid, tidx] = True
-
-            placed_by_tidx.setdefault(tidx, []).append(eid)
-            self._feedback[eid] = (
-                f"Placed {self._descriptions[eid][tidx]} at {cell_name(col, row)}."
-            )
+            for other_t in range(nt):
+                if other_t != tidx and self._target_placed[eid, other_t]:
+                    op = self._target_positions[eid, other_t]
+                    if abs(op[0].item() - wx) < 1e-4 and abs(op[1].item() - wy) < 1e-4:
+                        self._feedback[eid] = (
+                            f"Cell {cell_name(col, row)} is already occupied."
+                        )
+                        break
+            else:
+                self._target_positions[eid, tidx] = torch.tensor(
+                    [wx, wy, TABLE_HEIGHT], device=self.device,
+                )
+                self._target_placed[eid, tidx] = True
+                placed_by_tidx.setdefault(tidx, []).append(eid)
+                self._feedback[eid] = (
+                    f"Placed {self._descriptions[eid][tidx]} at {cell_name(col, row)}."
+                )
 
         # Batch-write poses per target slot
         for tidx, eids in placed_by_tidx.items():
@@ -318,7 +333,16 @@ class SpatialRelationEnv(BaseSpatialEnv):
             self._write_target_pose(tidx, ids_t)
 
         self._done_requested[ids_t] = False
-        self._sync_and_render()
+
+        # ---- re-apply fixed camera pose for reset envs ----
+        eye = self.scene.env_origins[ids_t] + torch.tensor(CAMERA_EYE, device=self.device)
+        tgt = self.scene.env_origins[ids_t] + torch.tensor(CAMERA_TARGET, device=self.device)
+        self.scene["camera"].set_world_poses_from_view(eye, tgt, env_ids=ids_t)
+
+        self.scene.write_data_to_sim()
+        self.sim.step(render=True)
+        self.scene.update(self.physics_dt)
+        self._render_warmup()
 
     # ------------------------------------------------------------------
     # Helpers
