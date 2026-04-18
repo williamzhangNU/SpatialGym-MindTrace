@@ -17,14 +17,14 @@ from .common import bind_material, create_material, create_stage, write_manifest
 # Constants (must match spatial_relation/constants.py)
 # ---------------------------------------------------------------------------
 
-CELL_SIZE: float    = 0.10
+CELL_SIZE: float = 0.10
 TABLE_HEIGHT: float = 0.004
-N_MAX_TARGETS: int  = 4
+N_MAX_TARGETS: int = 4
 
-_BG_BOUND        = 0.30
-_BG_MIN_DIST     = 0.08
-_CELL_CLEARANCE  = 0.03
-_MAX_RETRIES     = 200
+_BG_BOUND = 0.30
+_BG_MIN_DIST = 0.08
+_CELL_CLEARANCE = 0.03
+_MAX_RETRIES = 200
 
 # ---------------------------------------------------------------------------
 # Vocabulary
@@ -33,24 +33,24 @@ _MAX_RETRIES     = 200
 SHAPES: list[str] = ["sphere", "cube", "cylinder"]
 
 COLORS: dict[str, tuple[float, float, float]] = {
-    "red":    (0.85, 0.18, 0.18),
-    "blue":   (0.18, 0.28, 0.90),
-    "green":  (0.18, 0.78, 0.28),
+    "red": (0.85, 0.18, 0.18),
+    "blue": (0.18, 0.28, 0.90),
+    "green": (0.18, 0.78, 0.28),
     "yellow": (0.90, 0.85, 0.12),
     "purple": (0.58, 0.22, 0.85),
-    "cyan":   (0.18, 0.82, 0.82),
-    "brown":  (0.55, 0.30, 0.12),
-    "gray":   (0.50, 0.50, 0.52),
+    "cyan": (0.18, 0.82, 0.82),
+    "brown": (0.55, 0.30, 0.12),
+    "gray": (0.50, 0.50, 0.52),
 }
 
 SIZES: dict[str, tuple[float, float]] = {  # (half_extent, half_height)
-    "small":  (0.015, 0.025),
+    "small": (0.015, 0.025),
     "medium": (0.025, 0.035),
-    "large":  (0.035, 0.045),
+    "large": (0.035, 0.045),
 }
 
 MATERIALS: dict[str, tuple[float, float]] = {  # (roughness, metallic)
-    "metal":  (0.10, 0.00),
+    "metal": (0.10, 0.00),
     "rubber": (0.85, 0.00),
 }
 
@@ -214,19 +214,19 @@ def run(args: argparse.Namespace) -> None:
         attempts += 1
         difficulty = rng.choice(args.difficulty)
         lo_t, hi_t, lo_b, hi_b = DIFFICULTY_RANGES[difficulty]
-        nt = min(rng.randint(*(args.num_targets      or (lo_t, hi_t))), N_MAX_TARGETS)
-        nb =     rng.randint(*(args.num_backgrounds  or (lo_b, hi_b)))
+        nt = min(rng.randint(*(args.num_targets or (lo_t, hi_t))), N_MAX_TARGETS)
+        nb = rng.randint(*(args.num_backgrounds or (lo_b, hi_b)))
 
-        scene_id  = f"scene_{len(entries):04d}"
+        scene_id = f"scene_{len(entries):04d}"
         scene_dir = out / scene_id
-        all_objs  = _sample_unique(rng, max(1, nt) + nb)
+        all_objs = _sample_unique(rng, max(1, nt) + nb)
         placed_bg = _place_background(rng, all_objs[nt:], args.grid_size)
         if placed_bg is None:
             continue
 
         scene_dir.mkdir(parents=True, exist_ok=True)
-        export_targets_usd(all_objs[:nt],  scene_dir / "targets.usd")
-        export_background_usd(placed_bg,   scene_dir / "background.usd")
+        export_targets_usd(all_objs[:nt], scene_dir / "targets.usd")
+        export_background_usd(placed_bg, scene_dir / "background.usd")
         entries.append({
             "id": scene_id,
             "usd": {

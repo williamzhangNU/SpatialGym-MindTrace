@@ -9,6 +9,7 @@
 #   - Isaac Sim pip pkg    → inside conda env (isaacsim[all,extscache])
 #   - Isaac Lab            → ~/IsaacLab/  (git clone + ./isaaclab.sh --install)
 #   - objaverse, hf_hub    → inside conda env
+#   - trimesh, usd-core    → inside conda env (for asset generation)
 #
 # Log: ./setup_isaac.log
 set -euo pipefail
@@ -162,14 +163,14 @@ cmd_isaaclab() {
 }
 
 ############################################################
-# 5. Extras (objaverse, huggingface_hub)
+# 5. Extras (objaverse, huggingface_hub, trimesh, usd-core)
 ############################################################
 cmd_extras() {
   ensure_user "extras" || return 0
   _activate_env
-  log_info "Installing objaverse & huggingface_hub"
-  pip install -q -U objaverse huggingface_hub
-  log_ok "objaverse & huggingface_hub installed"
+  log_info "Installing objaverse, huggingface_hub, trimesh, usd-core"
+  pip install -q -U objaverse huggingface_hub trimesh usd-core
+  log_ok "Extras installed (objaverse, huggingface_hub, trimesh, usd-core)"
 }
 
 ############################################################

@@ -15,12 +15,12 @@ from .common import bind_material, create_material, create_stage, write_manifest
 # ---------------------------------------------------------------------------
 
 DIRECTIONS: list[tuple[int, int, int]] = [
-    (1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1),
+    (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
 ]
 DIFFICULTY_BLOCKS: dict[int, int] = {1: 4, 2: 6, 3: 8}
 
 DEFAULT_COLOR: tuple[float, float, float] = (0.0, 0.78, 1.0)  # cyan
-BLACK:         tuple[float, float, float] = (0.0, 0.0,  0.0)
+BLACK: tuple[float, float, float] = (0.0, 0.0, 0.0)
 _EDGE_RATIO = 0.02
 
 
@@ -31,13 +31,13 @@ _EDGE_RATIO = 0.02
 def generate_positions(seed: int, difficulty: int) -> list[tuple[int, int, int]]:
     """Generate connected block grid positions via frontier expansion."""
     rng = random.Random(seed)
-    n   = DIFFICULTY_BLOCKS.get(difficulty, 6)
+    n = DIFFICULTY_BLOCKS.get(difficulty, 6)
     occupied: set[tuple[int, int, int]] = {(0, 0, 0)}
     frontier: list[tuple[int, int, int]] = [(0, 0, 0)]
     while len(occupied) < n and frontier:
         base = rng.choice(frontier)
         dx, dy, dz = rng.choice(DIRECTIONS)
-        cand = (base[0]+dx, base[1]+dy, base[2]+dz)
+        cand = (base[0] + dx, base[1] + dy, base[2] + dz)
         if cand not in occupied:
             occupied.add(cand)
             frontier.append(cand)
@@ -59,15 +59,16 @@ def _add_edges(
     t = max(size * _EDGE_RATIO, 0.005)
     j = 0
     for axis in range(3):
-        scale = [t, t, t]; scale[axis] = size
+        scale = [t, t, t]
+        scale[axis] = size
         for a in (-1, 1):
             for b in (-1, 1):
                 offset = [0.0, 0.0, 0.0]
-                offset[(axis+1)%3] = a * (size/2)
-                offset[(axis+2)%3] = b * (size/2)
+                offset[(axis + 1) % 3] = a * (size / 2)
+                offset[(axis + 2) % 3] = b * (size / 2)
                 edge = UsdGeom.Cube.Define(stage, f"/Root/edge_{cube_index}_{j}")
                 edge.GetSizeAttr().Set(1.0)
-                edge.AddTranslateOp().Set(Gf.Vec3d(center[0]+offset[0], center[1]+offset[1], center[2]+offset[2]))
+                edge.AddTranslateOp().Set(Gf.Vec3d(center[0] + offset[0], center[1] + offset[1], center[2] + offset[2]))
                 edge.AddScaleOp().Set(Gf.Vec3f(*scale))
                 bind_material(edge.GetPrim(), mat)
                 j += 1
@@ -86,11 +87,11 @@ def export_usd(
     cy = sum(p[1] for p in positions) / len(positions) * cube_size
     cz = sum(p[2] for p in positions) / len(positions) * cube_size
 
-    cube_mat = create_material(stage, "/Root/CubeMat",  color, roughness=0.65)
+    cube_mat = create_material(stage, "/Root/CubeMat", color, roughness=0.65)
     edge_mat = create_material(stage, "/Root/EdgeMat", BLACK, roughness=0.90) if edges else None
 
     for i, (ix, iy, iz) in enumerate(positions):
-        center = Gf.Vec3d(ix*cube_size - cx, iy*cube_size - cy, iz*cube_size - cz)
+        center = Gf.Vec3d(ix * cube_size - cx, iy * cube_size - cy, iz * cube_size - cz)
         cube = UsdGeom.Cube.Define(stage, f"/Root/Cube_{i:02d}")
         cube.GetSizeAttr().Set(cube_size)
         cube.AddTranslateOp().Set(center)
@@ -133,13 +134,18 @@ def run(args: argparse.Namespace) -> None:
     rng = random.Random(args.seed)
     entries: list[dict] = []
     for i in range(args.count):
-        difficulty  = rng.choice(args.difficulty)
-        shape_seed  = rng.randint(0, 2**31)
-        positions   = generate_positions(shape_seed, difficulty)
-        filename    = f"d{difficulty}_sample{i:04d}.usd"
+        difficulty = rng.choice(args.difficulty)
+        shape_seed = rng.randint(0, 2**31)
+        positions = generate_positions(shape_seed, difficulty)
+        filename = f"d{difficulty}_sample{i:04d}.usd"
         export_usd(positions, out / filename, args.cube_size, tuple(args.color), not args.no_edges)  # type: ignore[arg-type]
-        entries.append({"id": filename[:-4], "usd": filename, "difficulty": difficulty,
-                        "num_cubes": len(positions), "seed": shape_seed})
+        entries.append({
+            "id": filename[:-4],
+            "usd": filename,
+            "difficulty": difficulty,
+            "num_cubes": len(positions),
+            "seed": shape_seed,
+        })
     if args.manifest:
         print(f"Manifest: {write_manifest(out, entries)}")
     print(f"Generated {len(entries)} shapes → {out}")

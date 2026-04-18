@@ -16,13 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from generators import clevr, random_blocks, spatial_relation
-
-_GENERATORS = {
-    "clevr":            clevr,
-    "random_blocks":    random_blocks,
-    "spatial_relation": spatial_relation,
-}
+from generators import GENERATORS
 
 
 def main() -> None:
@@ -32,12 +26,11 @@ def main() -> None:
         epilog=__doc__,
     )
     sub = parser.add_subparsers(dest="type", metavar="TYPE", required=True)
-    clevr.add_args(            sub.add_parser("clevr",            help="CLEVR multi-object scenes (perspective-taking / mental-rotation)"))
-    random_blocks.add_args(    sub.add_parser("random_blocks",    help="Random connected-block shapes (mental-rotation)"))
-    spatial_relation.add_args( sub.add_parser("spatial_relation", help="Spatial relation scene pairs (targets + background)"))
+    for name, (module, help_text) in GENERATORS.items():
+        module.add_args(sub.add_parser(name, help=help_text))
 
     args = parser.parse_args()
-    _GENERATORS[args.type].run(args)
+    GENERATORS[args.type][0].run(args)
 
 
 if __name__ == "__main__":

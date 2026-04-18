@@ -7,14 +7,7 @@ cd SpatialGym_IsaacLab
 conda activate spatial_gym
 ```
 
-If the environment was created before these packages were added to `setup_isaac.sh`, install them once:
-
-```bash
-conda activate spatial_gym && pip install trimesh usd-core
-```
-
-> **Dependency sources in `setup_isaac.sh`:**
-> `pxr` → `usd-core` pip (`cmd_extras`) · `trimesh` → `cmd_extras`
+Dependencies (`trimesh`, `usd-core`) are installed by `setup_isaac.sh` (`cmd_extras`).
 
 ---
 
