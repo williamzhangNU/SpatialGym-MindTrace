@@ -68,7 +68,10 @@ DIFFICULTY_RANGES: dict[int, tuple[int, int, int, int]] = {
 
 @dataclass
 class ObjectSpec:
-    shape: str; color: str; size: str; material: str
+    shape: str
+    color: str
+    size: str
+    material: str
 
     @property
     def description(self) -> str:
