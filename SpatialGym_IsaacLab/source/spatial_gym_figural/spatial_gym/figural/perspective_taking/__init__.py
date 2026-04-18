@@ -2,8 +2,6 @@
 
 import gymnasium as gym
 
-from .perspective_taking_env_cfg import PerspectiveTakingEnvCfg
-
 gym.register(
     id="SpatialGym-PerspectiveTaking-v0",
     entry_point=f"{__name__}.perspective_taking_env:PerspectiveTakingEnv",
