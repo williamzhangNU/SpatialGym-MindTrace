@@ -31,13 +31,16 @@ EL_MINUS_IDX = 3
 SUBMIT_IDX = 4
 
 # ---------------------------------------------------------------------------
-# Difficulty -> azimuth angular difference (degrees) between agent start and target
+# Difficulty -> (min_az_deg, max_az_deg, min_el_steps, max_el_steps)
+# Azimuth offset sampled uniformly in [min_az_deg, max_az_deg] (degrees).
+# Elevation offset sampled uniformly in [min_el_steps, max_el_steps] (steps of
+# ELEVATION_STEP_DEG), then clamped to [MIN_ELEVATION_DEG, MAX_ELEVATION_DEG].
 # ---------------------------------------------------------------------------
 
-DIFFICULTY_RANGES: dict[int, tuple[int, int]] = {
-    1: (30, 60),
-    2: (90, 120),
-    3: (150, 180),
+DIFFICULTY_RANGES: dict[int, tuple[int, int, int, int]] = {
+    1: (30,  60,  0, 1),   # az 1–2 steps; el 0–1 steps
+    2: (90,  120, 1, 1),   # az 3–4 steps; el 1 step
+    3: (150, 180, 1, 2),   # az 5–6 steps; el 1–2 steps
 }
 
 

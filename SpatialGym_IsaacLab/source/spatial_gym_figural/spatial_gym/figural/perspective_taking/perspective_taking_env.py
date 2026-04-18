@@ -192,7 +192,9 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 
         for idx in env_ids:
             rng = self._rngs[idx]
-            min_diff, max_diff = DIFFICULTY_RANGES.get(self.cfg.difficulty, (30, 60))
+            min_az, max_az, min_el_steps, max_el_steps = DIFFICULTY_RANGES.get(
+                self.cfg.difficulty, (30, 60, 0, 1),
+            )
 
             # 1. Pick target viewpoint
             self._target_az[idx] = float(rng.choice(range(0, 360, int(AZIMUTH_STEP_DEG))))
@@ -202,16 +204,20 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
             # 2. Render target image
             self._render_target(idx)
 
-            # 3. Pick agent start (az offset, same elevation as target)
-            az_steps = rng.randint(
-                min_diff // int(AZIMUTH_STEP_DEG),
-                max_diff // int(AZIMUTH_STEP_DEG),
-            )
+            # 3. Pick agent start with az + el offsets
+            az_steps = rng.randint(min_az // int(AZIMUTH_STEP_DEG), max_az // int(AZIMUTH_STEP_DEG))
             az_offset = az_steps * int(AZIMUTH_STEP_DEG)
             if rng.random() < 0.5:
                 az_offset = -az_offset
             self._agent_az[idx] = (self._target_az[idx] + az_offset) % 360
-            self._agent_el[idx] = self._target_el[idx]
+
+            el_steps = rng.randint(min_el_steps, max_el_steps)
+            el_offset = el_steps * int(ELEVATION_STEP_DEG)
+            if rng.random() < 0.5:
+                el_offset = -el_offset
+            self._agent_el[idx] = float(
+                max(MIN_ELEVATION_DEG, min(MAX_ELEVATION_DEG, self._target_el[idx] + el_offset))
+            )
             self._initial_agent_az[idx] = self._agent_az[idx]
             self._initial_agent_el[idx] = self._agent_el[idx]
 
