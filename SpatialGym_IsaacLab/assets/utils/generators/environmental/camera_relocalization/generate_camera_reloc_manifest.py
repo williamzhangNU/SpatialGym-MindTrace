@@ -2,7 +2,7 @@
 
 Scans a data directory for scenes that have been preprocessed
 (walkable_cells.json + difficulty_scores.json), then writes a manifest.json
-that the CameraRelocEnv can consume at runtime.
+that the CameraRelocalizationEnv can consume at runtime.
 
 Output format::
 

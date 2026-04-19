@@ -1,0 +1,238 @@
+"""Random connected-block shape USD generator (mental-rotation)."""
+
+from __future__ import annotations
+
+import argparse
+import random
+from pathlib import Path
+
+from pxr import Gf, Usd, UsdGeom, UsdShade, Vt
+
+from ..common import bind_material, create_material, create_stage, write_manifest
+
+DIRECTIONS: list[tuple[int, int, int]] = [
+    (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+]
+DIFFICULTY_BLOCKS: dict[int, int] = {1: 4, 2: 6, 3: 8}
+
+DEFAULT_COLOR: tuple[float, float, float] = (0.0, 0.78, 1.0)  # cyan
+BLACK: tuple[float, float, float] = (0.0, 0.0, 0.0)
+EDGE_RATIO: float = 0.02
+
+GridPos = tuple[int, int, int]
+EdgeKey = tuple[int, GridPos]  # (axis, lower-end vertex)
+
+
+# ---------------------------------------------------------------------------
+# Block generation — frontier expansion
+# ---------------------------------------------------------------------------
+
+def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
+    """Generate connected block grid positions via frontier expansion."""
+    rng = random.Random(seed)
+    n = DIFFICULTY_BLOCKS.get(difficulty, 6)
+    occupied: set[GridPos] = {(0, 0, 0)}
+    frontier: list[GridPos] = [(0, 0, 0)]
+    while len(occupied) < n and frontier:
+        base = rng.choice(frontier)
+        dx, dy, dz = rng.choice(DIRECTIONS)
+        cand = (base[0] + dx, base[1] + dy, base[2] + dz)
+        if cand not in occupied:
+            occupied.add(cand)
+            frontier.append(cand)
+    return list(occupied)
+
+
+# ---------------------------------------------------------------------------
+# Silhouette (boundary) edge computation
+# ---------------------------------------------------------------------------
+
+def boundary_edges(positions: set[GridPos]) -> list[EdgeKey]:
+    """Return the shape's exterior edges — one key per unique edge.
+
+    A grid edge is surrounded by up to 4 cubes sharing it. An edge is *interior*
+    (hidden inside the shape) iff all 4 of those cubes are present; otherwise it
+    lies on the silhouette and should be drawn.
+    """
+    edges: set[EdgeKey] = set()
+    for x, y, z in positions:
+        for axis in range(3):
+            o1, o2 = (axis + 1) % 3, (axis + 2) % 3
+            for a in (0, 1):
+                for b in (0, 1):
+                    v = [x, y, z]
+                    v[o1] += a
+                    v[o2] += b
+                    edges.add((axis, (v[0], v[1], v[2])))
+
+    def is_silhouette(axis: int, v: GridPos) -> bool:
+        o1, o2 = (axis + 1) % 3, (axis + 2) % 3
+        count = 0
+        for d1 in (0, -1):
+            for d2 in (0, -1):
+                c = list(v)
+                c[o1] += d1
+                c[o2] += d2
+                if (c[0], c[1], c[2]) in positions:
+                    count += 1
+        return count < 4
+
+    return [e for e in edges if is_silhouette(*e)]
+
+
+# ---------------------------------------------------------------------------
+# USD geometry builders
+# ---------------------------------------------------------------------------
+
+# Outward-facing quad winding for an axis-aligned box with corners ordered as:
+#   0:(-,-,-) 1:(+,-,-) 2:(+,+,-) 3:(-,+,-) 4:(-,-,+) 5:(+,-,+) 6:(+,+,+) 7:(-,+,+)
+_BOX_FACES: tuple[tuple[int, int, int, int], ...] = (
+    (0, 3, 2, 1), (4, 5, 6, 7),  # -z, +z
+    (0, 1, 5, 4), (2, 3, 7, 6),  # -y, +y
+    (0, 4, 7, 3), (1, 2, 6, 5),  # -x, +x
+)
+
+
+def _box_corners(
+    center: tuple[float, float, float],
+    size: tuple[float, float, float],
+) -> list[Gf.Vec3f]:
+    """Return 8 corners of an axis-aligned box."""
+    hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
+    cx, cy, cz = center
+    return [
+        Gf.Vec3f(cx - hx, cy - hy, cz - hz), Gf.Vec3f(cx + hx, cy - hy, cz - hz),
+        Gf.Vec3f(cx + hx, cy + hy, cz - hz), Gf.Vec3f(cx - hx, cy + hy, cz - hz),
+        Gf.Vec3f(cx - hx, cy - hy, cz + hz), Gf.Vec3f(cx + hx, cy - hy, cz + hz),
+        Gf.Vec3f(cx + hx, cy + hy, cz + hz), Gf.Vec3f(cx - hx, cy + hy, cz + hz),
+    ]
+
+
+def _build_edge_mesh(
+    stage: Usd.Stage,
+    path: str,
+    edges: list[EdgeKey],
+    cube_size: float,
+    thickness: float,
+    centroid: Gf.Vec3d,
+    material: UsdShade.Material,
+) -> UsdGeom.Mesh:
+    """Merge every silhouette edge into a single flat-shaded ``UsdGeom.Mesh`` prim.
+
+    Each edge becomes a thin box extruded ``thickness`` on the 2 off-axis dims and
+    slightly extended on the axis dim to close the tiny gap at shared corners.
+    """
+    points: list[Gf.Vec3f] = []
+    counts: list[int] = []
+    indices: list[int] = []
+
+    for axis, v in edges:
+        size = [thickness, thickness, thickness]
+        size[axis] = cube_size + thickness  # overlap neighbours → no corner gap
+        center = [(v[i] - 0.5) * cube_size - centroid[i] for i in range(3)]
+        center[axis] += cube_size / 2
+
+        base = len(points)
+        points.extend(_box_corners((center[0], center[1], center[2]),
+                                   (size[0], size[1], size[2])))
+        counts.extend([4] * 6)
+        for face in _BOX_FACES:
+            indices.extend(base + i for i in face)
+
+    mesh = UsdGeom.Mesh.Define(stage, path)
+    mesh.GetPointsAttr().Set(Vt.Vec3fArray(points))
+    mesh.GetFaceVertexCountsAttr().Set(Vt.IntArray(counts))
+    mesh.GetFaceVertexIndicesAttr().Set(Vt.IntArray(indices))
+    mesh.GetSubdivisionSchemeAttr().Set("none")  # sharp wireframe, no smoothing
+    bind_material(mesh.GetPrim(), material)
+    return mesh
+
+
+# ---------------------------------------------------------------------------
+# USD export
+# ---------------------------------------------------------------------------
+
+def export_usd(
+    positions: list[GridPos],
+    path: Path,
+    cube_size: float = 0.4,
+    color: tuple[float, float, float] = DEFAULT_COLOR,
+    edges: bool = True,
+) -> None:
+    """Export a connected-block shape to USD, centred at the block centroid."""
+    stage, root = create_stage(path)
+    centroid = Gf.Vec3d(
+        sum(p[0] for p in positions) / len(positions) * cube_size,
+        sum(p[1] for p in positions) / len(positions) * cube_size,
+        sum(p[2] for p in positions) / len(positions) * cube_size,
+    )
+
+    cube_mat = create_material(stage, "/Root/CubeMat", color, roughness=0.65)
+    for i, (ix, iy, iz) in enumerate(positions):
+        cube = UsdGeom.Cube.Define(stage, f"/Root/Cube_{i:02d}")
+        cube.GetSizeAttr().Set(cube_size)
+        cube.AddTranslateOp().Set(Gf.Vec3d(
+            ix * cube_size - centroid[0],
+            iy * cube_size - centroid[1],
+            iz * cube_size - centroid[2],
+        ))
+        bind_material(cube.GetPrim(), cube_mat)
+
+    if edges:
+        edge_mat = create_material(stage, "/Root/EdgeMat", BLACK, roughness=0.90)
+        thickness = max(cube_size * EDGE_RATIO, 0.005)
+        _build_edge_mesh(
+            stage, "/Root/Edges", boundary_edges(set(positions)),
+            cube_size, thickness, centroid, edge_mat,
+        )
+
+    root.GetPrim().SetCustomDataByKey("num_cubes", len(positions))
+    root.GetPrim().SetCustomDataByKey("cube_size", cube_size)
+    stage.Save()
+
+
+# ---------------------------------------------------------------------------
+# CLI interface
+# ---------------------------------------------------------------------------
+
+def add_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("-o", "--output", type=Path, required=True,
+                        help="Output directory for generated USDs.")
+    parser.add_argument("-n", "--count", type=int, default=10,
+                        help="Number of shapes (default: 10).")
+    parser.add_argument("-d", "--difficulty", type=int, nargs="+", default=[1, 2, 3],
+                        help="Difficulty levels — 1:4 blocks, 2:6, 3:8 (default: 1 2 3).")
+    parser.add_argument("--seed", type=int, default=42,
+                        help="Random seed (default: 42).")
+    parser.add_argument("--cube-size", type=float, default=0.4,
+                        help="Side length of each cube in metres (default: 0.4).")
+    parser.add_argument("--color", type=float, nargs=3, default=list(DEFAULT_COLOR),
+                        metavar=("R", "G", "B"),
+                        help="Cube RGB colour 0-1 (default: 0.0 0.78 1.0 = cyan).")
+    parser.add_argument("--no-edges", action="store_true",
+                        help="Omit black wireframe edges.")
+    parser.add_argument("--manifest", action="store_true",
+                        help="Write manifest.json to the output directory.")
+
+
+def run(args: argparse.Namespace) -> None:
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(args.seed)
+    entries: list[dict] = []
+    for i in range(args.count):
+        difficulty = rng.choice(args.difficulty)
+        shape_seed = rng.randint(0, 2**31)
+        positions = generate_positions(shape_seed, difficulty)
+        filename = f"d{difficulty}_sample{i:04d}.usd"
+        export_usd(positions, out / filename, args.cube_size, tuple(args.color), not args.no_edges)  # type: ignore[arg-type]
+        entries.append({
+            "id": filename[:-4],
+            "usd": filename,
+            "difficulty": difficulty,
+            "num_cubes": len(positions),
+            "seed": shape_seed,
+        })
+    if args.manifest:
+        print(f"Manifest: {write_manifest(out, entries)}")
+    print(f"Generated {len(entries)} shapes → {out}")

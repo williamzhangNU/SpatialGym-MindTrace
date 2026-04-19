@@ -1,0 +1,27 @@
+1. 关于walkable grid: Consider split the big files into a package (folder):
+walkable_grid/
+init.py # Public API: process_scene, load_walkable_cells
+dataset_interioragent.py
+dataset_internscenes.py
+dataset_scenesmith.py
+geometry.py # polygon/obstacle math + visibility
+grid.py # step/adjacency/bridge abstraction
+
+2. You should rebase based on the latest main branch, for the current content is an older version
+(这个我们rebase过但是rebase之后的commit把一些最新的codes给改成老版本了，所以你现在再rebase就没有用了，所以麻烦按照我的要求一点点对照！！我们现在是还没commit到jingwen的，所以直接对照代码！)
+
+3. Two missing parts:SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.py
+
+_text_to_tensor in VLMEnv which converts text action to tensor
+forward multiple steps, like forward N
+You can refer to mental rotation when you implement these.
+（这个我不知道是我们删main的时候删除了还是啥，可以看一下现在加回来没有？
+但是我记得好像是本来就没有加参数，现在是学长希望我们的move forward那里加一个参数 就是可以一次走很多步这样，所以就参考一下mental rotation吧 还有就是那个done和submit貌似也是没有对齐？）
+
+4. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/constants.py
+Collapse comment
+Comment on line R15
+williamzhangNU commented 
+
+williamzhangNU
+how about just use pi/2 to increase readability

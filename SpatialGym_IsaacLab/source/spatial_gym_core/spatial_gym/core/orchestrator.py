@@ -28,7 +28,7 @@ def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageCont
     If text contains no placeholders, all images are appended before the text.
     """
     num_placeholders = text.count(IMAGE_PLACEHOLDER)
-    if num_placeholders == 0:
+    if num_placeholders == 0: # no placeholders — append all images before the text
         content = [MessageContent(type="image", image=img) for img in images]
         if text.strip():
             content.append(MessageContent(type="text", text=text.strip()))

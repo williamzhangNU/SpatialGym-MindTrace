@@ -9,6 +9,7 @@
 #   - Isaac Sim pip pkg    → inside conda env (isaacsim[all,extscache])
 #   - Isaac Lab            → ~/IsaacLab/  (git clone + ./isaaclab.sh --install)
 #   - objaverse, hf_hub    → inside conda env
+#   - trimesh              → inside conda env
 #
 # Log: ./setup_isaac.log
 set -euo pipefail
@@ -162,14 +163,14 @@ cmd_isaaclab() {
 }
 
 ############################################################
-# 5. Extras (objaverse, huggingface_hub)
+# 5. Extras (objaverse, huggingface_hub, trimesh)
 ############################################################
 cmd_extras() {
   ensure_user "extras" || return 0
   _activate_env
-  log_info "Installing objaverse & huggingface_hub"
-  pip install -q -U objaverse huggingface_hub
-  log_ok "objaverse & huggingface_hub installed"
+  log_info "Installing objaverse, huggingface_hub, trimesh"
+  pip install -q -U objaverse huggingface_hub trimesh
+  log_ok "Extras installed (objaverse, huggingface_hub, trimesh)"
 }
 
 ############################################################
@@ -230,7 +231,7 @@ Commands:
   binary         Install Isaac Sim binary
   isaacsim-pip   Conda env + Isaac Sim pip
   isaaclab       Install Isaac Lab
-  extras         Install objaverse & huggingface_hub
+  extras         Install objaverse, huggingface_hub, trimesh
   assets         Download & prepare figural assets
   verify         Verify imports
   all            Full setup
@@ -257,55 +258,3 @@ case "${1:-all}" in
   -h|--help|help) usage ;;
   *) usage; exit 1 ;;
 esac
-
-############################################################
-# from nvidia.sh
-# 安装isaac sim
-# !/usr/bin/env bash
-
-set -e
-
-### 配置项
-ISAACSIM_VERSION="5.0.0"
-INSTALL_DIR="/home/user/isaacsim"
-DOWNLOAD_DIR="/home/user/Downloads"
-ZIP_NAME="isaac-sim-standalone-${ISAACSIM_VERSION}-linux-x86_64.zip"
-ZIP_URL="https://download.isaacsim.omniverse.nvidia.com/${ZIP_NAME}"
-
-GREEN='\033[32m'
-RED='\033[31m'
-NC='\033[0m'
-
-echo -e "${GREEN}==> 创建安装与下载目录${NC}"
-mkdir -p "${INSTALL_DIR}"
-mkdir -p "${DOWNLOAD_DIR}"
-
-cd "${DOWNLOAD_DIR}"
-
-echo -e "${GREEN}==> 下载 Isaac Sim ${ISAACSIM_VERSION}${NC}"
-echo -e "${GREEN}URL: ${ZIP_URL}${NC}"
-
-if [ -f "${ZIP_NAME}" ]; then
-    echo -e "${GREEN}ZIP 文件已存在，跳过下载${NC}"
-else
-    wget "${ZIP_URL}"
-fi
-
-echo -e "${GREEN}==> 解压 Isaac Sim 到 ${INSTALL_DIR}${NC}"
-unzip -o "${ZIP_NAME}" -d "${INSTALL_DIR}"
-
-echo -e "${GREEN}==> 执行 post_install.sh${NC}"
-cd "${INSTALL_DIR}"
-
-if [ -f "post_install.sh" ]; then
-    chmod +x post_install.sh
-    ./post_install.sh
-else
-    echo -e "${RED}未找到 post_install.sh，跳过该步骤${NC}"
-fi
-
-echo -e "${GREEN}==> 安装完成${NC}"
-echo -e "${GREEN}安装目录: ${INSTALL_DIR}${NC}"
-echo -e "${GREEN}启动方式:${NC}"
-echo -e "${GREEN}  cd ${INSTALL_DIR}${NC}"
-echo -e "${GREEN}  ./isaac-sim.selector.sh${NC}"

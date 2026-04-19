@@ -1,0 +1,190 @@
+"""Task-local utilities for Camera Relocalization.
+
+- ``WalkableData`` / ``load_walkable_data``: load pre-computed walkable grid
+  and difficulty-pair tables produced offline by
+  ``assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh``.
+- ``configure_lighting``: attach dataset-appropriate lights to the SceneCfg.
+- ``euler_xyz_to_quat``: convert intrinsic XYZ Euler angles (degrees) to a
+  ``(w, x, y, z)`` tuple for use in ``AssetBaseCfg.InitialStateCfg.rot``.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import isaaclab.sim as sim_utils
+from isaaclab.assets import AssetBaseCfg
+
+if TYPE_CHECKING:
+    from .camera_relocalization_env_cfg import CameraRelocalizationEnvCfg
+
+
+# -- Walkable grid loading -----------------------------------------------------
+
+@dataclass
+class WalkableData:
+    """Pre-computed navigation data for a single scene variation.
+
+    Attributes:
+        cells: Walkable grid cells as ``(ix, iy)`` integer indices.
+        adjacency: Per-cell adjacency mask ``{(ix, iy): [east, north, west, south]}``
+            where each bool indicates whether moving one cell in that
+            direction stays inside the walkable region.
+        pairs: Precomputed (init, goal) navigation pairs. Each entry has
+            keys ``goal``, ``init`` (lists ``[ix, iy, yaw_idx]``),
+            ``d`` (difficulty score), ``len`` (BFS length), ``turns``.
+        step: Grid cell size in metres.
+    """
+
+    cells: set[tuple[int, int]]
+    adjacency: dict[tuple[int, int], list[int]]
+    pairs: list[dict]
+    step: float
+
+
+def load_walkable_data(walkable_path: Path, diff_path: Path) -> WalkableData:
+    """Load walkable cells + difficulty pairs from preprocessed JSON files.
+
+    Args:
+        walkable_path: Path to ``walkable_cells.json`` (cells + adjacency + step).
+        diff_path: Path to ``difficulty_scores.json`` (precomputed pairs).
+
+    Returns:
+        Populated ``WalkableData``.
+
+    Raises:
+        FileNotFoundError: Either file does not exist.
+    """
+    if not walkable_path.exists():
+        raise FileNotFoundError(
+            f"walkable_cells.json not found: {walkable_path}. "
+            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
+        )
+    if not diff_path.exists():
+        raise FileNotFoundError(
+            f"difficulty_scores.json not found: {diff_path}. "
+            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
+        )
+
+    with open(walkable_path) as f:
+        wdata = json.load(f)
+    with open(diff_path) as f:
+        diff_data = json.load(f)
+
+    cells = {(c[0], c[1]) for c in wdata["cells"]}
+    adjacency = {
+        (int(k.split(",")[0]), int(k.split(",")[1])): v
+        for k, v in wdata.get("adjacency", {}).items()
+    }
+    pairs = [
+        {
+            "goal": [p["goal"][0], p["goal"][1], p["goal"][2]],
+            "init": [p["init"][0], p["init"][1], p["init"][2]],
+            "d": p["d"],
+            "len": p["len"],
+            "turns": p.get("turns", 0),
+        }
+        for p in diff_data.get("pairs", [])
+    ]
+    return WalkableData(cells=cells, adjacency=adjacency, pairs=pairs, step=wdata["step"])
+
+
+# -- Lighting configuration ----------------------------------------------------
+
+def euler_xyz_to_quat(
+    rx_deg: float, ry_deg: float, rz_deg: float,
+) -> tuple[float, float, float, float]:
+    """Convert intrinsic XYZ Euler angles (degrees) to ``(w, x, y, z)``.
+
+    Used to build static ``AssetBaseCfg.InitialStateCfg.rot`` values from
+    DCC-style euler angles without importing torch at config time.
+    """
+    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
+    cx, sx = math.cos(rx / 2), math.sin(rx / 2)
+    cy, sy = math.cos(ry / 2), math.sin(ry / 2)
+    cz, sz = math.cos(rz / 2), math.sin(rz / 2)
+    return (
+        cx * cy * cz - sx * sy * sz,
+        sx * cy * cz + cx * sy * sz,
+        cx * sy * cz - sx * cy * sz,
+        cx * cy * sz + sx * sy * cz,
+    )
+
+
+def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> None:
+    """Attach dataset-appropriate lights to ``cfg.scene``.
+
+    Three lighting presets match the three supported scene sources:
+
+    - ``interioragent``: USDs ship with their own lights — leave the scene dark.
+    - ``internscenes-gen``: neutral dome + warm distant sun for procedural rooms.
+    - ``scenesmith``: warm dome + a per-env sphere point light for authored rooms.
+
+    The choice is dataset-wide, so mixing dataset types within one run is not
+    supported (global dome / distant lights contaminate neighbouring envs).
+    Parallel envs from the *same* dataset are fine.
+
+    Args:
+        cfg: Environment config, modified in-place before ``super().__init__``.
+        dataset_type: One of ``"interioragent"``, ``"internscenes-gen"``,
+            ``"scenesmith"``.
+
+    Raises:
+        ValueError: ``dataset_type`` is not one of the three supported presets.
+    """
+    if dataset_type not in ("interioragent", "internscenes-gen", "scenesmith"):
+        raise ValueError(
+            f"Unknown dataset_type: {dataset_type!r}. "
+            "Expected one of: 'interioragent', 'internscenes-gen', 'scenesmith'."
+        )
+
+    vipr = cfg.visible_in_primary_ray
+
+    if dataset_type == "interioragent":
+        cfg.scene.dome_light = None
+        cfg.scene.distant_light = None
+        cfg.scene.point_light = None
+
+    elif dataset_type == "internscenes-gen":
+        cfg.scene.dome_light = AssetBaseCfg(
+            prim_path="/World/CameraRelocalization_DomeLight",
+            spawn=sim_utils.DomeLightCfg(
+                intensity=2.0, exposure=10.0,
+                color=(1.0, 1.0, 1.0),
+                visible_in_primary_ray=vipr,
+            ),
+        )
+        cfg.scene.distant_light = AssetBaseCfg(
+            prim_path="/World/CameraRelocalization_DistantLight",
+            spawn=sim_utils.DistantLightCfg(
+                intensity=2.5, exposure=11.0, angle=0.53,
+                color=(1.0, 1.0, 1.0),
+            ),
+            init_state=AssetBaseCfg.InitialStateCfg(
+                rot=euler_xyz_to_quat(25.0, 0.0, 160.0),
+            ),
+        )
+
+    elif dataset_type == "scenesmith":
+        cfg.scene.dome_light = AssetBaseCfg(
+            prim_path="/World/CameraRelocalization_DomeLight",
+            spawn=sim_utils.DomeLightCfg(
+                intensity=1.3, exposure=9.5,
+                color=(1.0, 0.855, 0.725),
+                visible_in_primary_ray=vipr,
+            ),
+        )
+        cfg.scene.point_light = AssetBaseCfg(
+            prim_path="{ENV_REGEX_NS}/CameraRelocalization_PointLight",
+            spawn=sim_utils.SphereLightCfg(
+                intensity=100000.0,
+                color=(1.0, 1.0, 1.0),
+                treat_as_point=True,
+                radius=0.02,
+            ),
+            init_state=AssetBaseCfg.InitialStateCfg(pos=(4.0, 1.0, 6.0)),
+        )

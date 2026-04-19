@@ -1,14 +1,15 @@
 """Camera Relocalization task metrics.
 
 Computes navigation-specific metrics from trajectory data:
-- Success rate: exact position + yaw match (from trajectory)
-- Submit rate: fraction of envs where agent called submit
-- Action efficiency: optimal BFS steps / actual steps taken
+- Success rate: exact position + yaw match (from trajectory).
+- Done rate: fraction of envs where the agent called ``done``.
+- Action efficiency: optimal BFS steps / actual steps taken.
 
-Note: position/heading errors require final agent state which is not
-available in the current orchestrator data flow (episode_info is called
-at reset, not at episode end). These can be added when the orchestrator
-supports end-of-episode info collection.
+Note:
+    Position / heading errors require final agent state, which is not
+    available in the current orchestrator data flow (``episode_info`` is
+    called at reset, not at episode end). These can be added once the
+    orchestrator supports end-of-episode info collection.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Any
 from spatial_gym.core.metrics import BaseTaskMetrics, RunMetrics
 
 
-class CameraRelocMetrics(BaseTaskMetrics):
+class CameraRelocalizationMetrics(BaseTaskMetrics):
     """Metrics for the Camera Relocalization task."""
 
     def compute(
@@ -30,11 +31,15 @@ class CameraRelocMetrics(BaseTaskMetrics):
         """Compute Camera Relocalization metrics from trajectories.
 
         Args:
-            trajectories: Per-env turn dicts. Each turn has parsed_action,
-                reward, terminated, truncated, success.
+            trajectories: Per-env turn dicts. Each turn has ``parsed_action``,
+                ``reward``, ``terminated``, ``truncated``, ``success``.
             task_settings: Static task config (unused).
-            episode_info: Per-env privileged info with keys:
-                goal_pos, goal_yaw_idx, bfs_distance.
+            episode_info: Per-env privileged info with keys
+                ``goal_pos``, ``goal_yaw_idx``, ``bfs_distance``.
+
+        Returns:
+            Populated :class:`RunMetrics` with per-env entries and aggregate
+            scalars.
         """
         result = super().compute(trajectories, task_settings, episode_info)
         if not trajectories:
@@ -43,7 +48,7 @@ class CameraRelocMetrics(BaseTaskMetrics):
         env_infos: list[dict[str, Any]] = (episode_info or {}).get("per_env", [])
 
         efficiencies: list[float] = []
-        submit_count = 0
+        done_count = 0
 
         for i, traj in enumerate(trajectories):
             info = env_infos[i] if i < len(env_infos) else {}
@@ -51,11 +56,11 @@ class CameraRelocMetrics(BaseTaskMetrics):
             # Success from trajectory (env computes exact pos + yaw match)
             success = traj[-1].get("success", False) if traj else False
 
-            # Submit rate: did agent call "submit"?
+            # Done rate: did the agent call "done"?
             actions = [t.get("parsed_action", "noop") for t in traj]
-            submitted = "submit" in actions
-            if submitted:
-                submit_count += 1
+            called_done = "done" in actions
+            if called_done:
+                done_count += 1
 
             # Action efficiency: optimal / actual steps
             bfs_dist = info.get("bfs_distance", 1)
@@ -65,7 +70,7 @@ class CameraRelocMetrics(BaseTaskMetrics):
 
             result.per_env.append({
                 "success": success,
-                "submitted": submitted,
+                "called_done": called_done,
                 "bfs_distance": bfs_dist,
                 "actual_steps": actual_steps,
                 "action_efficiency": round(efficiency, 3),
@@ -75,7 +80,7 @@ class CameraRelocMetrics(BaseTaskMetrics):
         n = len(trajectories)
         result.scalars.update({
             "avg_action_efficiency": sum(efficiencies) / n,
-            "submit_rate": submit_count / n,
+            "done_rate": done_count / n,
         })
 
         return result

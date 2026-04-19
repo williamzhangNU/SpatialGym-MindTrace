@@ -60,8 +60,7 @@ vlm_scores/
 __pycache__/
 init.md
 
-pr_comments.txt
-assets/environmental/
+# pr_comments*.txt
 logs/
 outputs/
-tests_jingwen/
+# tests_jingwen/

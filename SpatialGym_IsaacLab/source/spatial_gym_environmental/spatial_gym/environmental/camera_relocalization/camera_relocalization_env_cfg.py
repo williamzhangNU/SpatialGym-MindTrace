@@ -1,4 +1,4 @@
-"""CameraReloc task — SceneCfg, EnvCfg, and VLMEnvCfg for camera relocalization."""
+"""CameraRelocalization task — SceneCfg, EnvCfg, and VLMEnvCfg."""
 
 from __future__ import annotations
 
@@ -14,17 +14,27 @@ from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 
 
 @configclass
-class CameraRelocSceneCfg(BaseSpatialSceneCfg):
-    """Camera Relocalization scene — loads an indoor scene USD as static geometry."""
+class CameraRelocalizationSceneCfg(BaseSpatialSceneCfg):
+    """Camera Relocalization scene — loads an indoor scene USD as static geometry.
+
+    Lighting is set dynamically in ``CameraRelocalizationEnv.__init__`` based on
+    the dataset type (``interioragent`` / ``internscenes-gen`` / ``scenesmith``)
+    via :func:`navigation_utils.configure_lighting`.
+    """
 
     ground = None
-    dome_light = None  # Lighting is baked into the USD during preprocessing
+    dome_light = None       # Set dynamically per dataset type
+    distant_light = None    # internscenes-gen only
+    point_light = None      # scenesmith only
 
     scene_asset: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/scene",
         spawn=sim_utils.UsdFileCfg(usd_path="__placeholder__"),
     )
 
+    # TiledCameraCfg requires width/height (MISSING in isaaclab); these
+    # placeholders are overwritten by BaseSpatialEnv.__init__ using
+    # cfg.camera_width / cfg.camera_height.
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
@@ -36,32 +46,27 @@ class CameraRelocSceneCfg(BaseSpatialSceneCfg):
 
 
 @configclass
-class CameraRelocEnvCfg(BaseSpatialEnvCfg):
+class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
     """Configuration for the Camera Relocalization environment.
 
-    Actions (6 total):
-        noop, move_forward, turn_left (90°), turn_right (90°),
-        turnaround (180°), submit
+    Actions (tensor shape ``(N, 2)`` — ``[action_idx, multiplier]``):
+        noop, move_forward [N], turn_left, turn_right, turnaround, done.
 
     The agent observes a goal image and navigates to match that viewpoint.
     Difficulty is based on D score combining path length and FOV overlap.
     """
 
-    action_space = 1
+    action_space = 2  # (action_index, multiplier)
     observation_space = 1
     state_space = 0
 
-    scene: CameraRelocSceneCfg = CameraRelocSceneCfg(
+    scene: CameraRelocalizationSceneCfg = CameraRelocalizationSceneCfg(
         num_envs=1,
         env_spacing=50.0,
         replicate_physics=False,
     )
 
-    # Camera resolution override (base default: 512×512)
-    camera_width: int = 1024
-    camera_height: int = 1024
-
-    # Render warmup override — RTX path tracing needs more frames to converge
+    # RTX path tracing needs more frames than the default to converge.
     num_render_warmup: int = 8
 
     # Navigation parameters
@@ -70,6 +75,9 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
 
     # Difficulty: D score range
     difficulty: int = 1  # 1=easy, 2=medium, 3=hard
+
+    # Lighting: backdrop visibility (True = white/textured bg, False = black bg)
+    visible_in_primary_ray: bool = True
 
     max_episode_steps: int = 60
 
@@ -82,6 +90,7 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
     )
 
     def task_settings(self) -> dict:
+        """Camera Relocalization task-specific settings for logging."""
         return {
             "move_step": self.move_step,
             "nav_height": self.nav_height,
@@ -89,9 +98,13 @@ class CameraRelocEnvCfg(BaseSpatialEnvCfg):
             "max_episode_steps": self.max_episode_steps,
         }
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.sim.render = sim_utils.RenderCfg(rendering_mode="quality")
+
 
 @dataclass
-class CameraRelocVLMEnvCfg(VLMEnvCfg):
+class CameraRelocalizationVLMEnvCfg(VLMEnvCfg):
     """VLM env config for Camera Relocalization task."""
 
     action_set: list[str] = field(default_factory=lambda: [
@@ -100,7 +113,7 @@ class CameraRelocVLMEnvCfg(VLMEnvCfg):
         "turn_left",
         "turn_right",
         "turnaround",
-        "submit",
+        "done",
     ])
     system_prompt_template: str = (
         "You are a camera agent navigating an indoor scene to match a target viewpoint.\n\n"
@@ -108,22 +121,20 @@ class CameraRelocVLMEnvCfg(VLMEnvCfg):
         "Image input:\n"
         "  Turn 1 — two images: GOAL (the target view) then CURRENT (your view now).\n"
         "  Turn 2+ — one image: CURRENT (your view now).\n\n"
-        "Actions (discrete grid, {step}m steps, 90° rotations):\n"
-        "  move_forward  — move {step}m in the direction you are facing\n"
-        "  turn_left     — rotate 90° counterclockwise\n"
-        "  turn_right    — rotate 90° clockwise\n"
-        "  turnaround    — rotate 180°\n"
-        "  submit        — declare your current view matches the goal\n"
-        "  noop          — do nothing (avoid using)\n\n"
-        "Note: Walls and furniture are physical obstacles — you cannot walk through them. "
-        "If your move_forward is blocked, you will stay in place and be told so next turn. "
-        "Turn to face a clear direction before moving.\n\n"
+        "Actions (discrete grid, {step}m steps, 90° rotations; append N to move N steps):\n"
+        "  move_forward [N] — move N×{step}m forward (default 1)\n"
+        "  turn_left        — rotate 90° counterclockwise\n"
+        "  turn_right       — rotate 90° clockwise\n"
+        "  turnaround       — rotate 180°\n"
+        "  done             — declare your current view matches the goal\n"
+        "  noop             — do nothing (avoid using)\n\n"
+        "Note: Walls and furniture are physical obstacles. "
+        "If move_forward is blocked, you stay in place.\n\n"
         "Strategy:\n"
         "  1. Study the GOAL image — identify furniture, walls, windows, and room layout.\n"
-        "  2. Compare GOAL to CURRENT — determine your approximate location and the direction "
-        "you need to face.\n"
+        "  2. Compare GOAL to CURRENT — determine your approximate location and facing.\n"
         "  3. Navigate step by step toward the goal viewpoint.\n"
-        "  4. Submit only when both your position and facing direction match the GOAL image.\n\n"
-        "Examples: move_forward, turn_left, turn_right, turnaround, submit, noop\n"
-        "Reply with exactly one action name."
+        "  4. Use done only when both position and facing direction match the GOAL.\n\n"
+        "Examples: move_forward, move_forward 3, turn_left, turnaround, done\n"
+        "Reply with exactly one action."
     )

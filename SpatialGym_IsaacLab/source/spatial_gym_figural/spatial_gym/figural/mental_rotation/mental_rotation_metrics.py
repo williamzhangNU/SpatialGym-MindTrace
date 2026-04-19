@@ -6,7 +6,7 @@ import re
 
 from spatial_gym.core.metrics import BaseTaskMetrics, RunMetrics
 
-_MULTIPLIER_RE = re.compile(r'[+-][xyz]\s*(\d+)?', re.IGNORECASE)
+_MULTIPLIER_RE = re.compile(r'(?:turntable|tilt|roll)[+-]\s*(\d+)?', re.IGNORECASE)
 
 
 class MentalRotationMetrics(BaseTaskMetrics):

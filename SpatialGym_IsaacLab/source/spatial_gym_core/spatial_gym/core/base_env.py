@@ -37,6 +37,10 @@ class BaseSpatialEnv(DirectRLEnv):
     def __init__(self, cfg: BaseSpatialEnvCfg, render_mode: str | None = None, **kwargs) -> None:
         # Re-derive num_envs from K×B — needed because Hydra overrides
         cfg.scene.num_envs = cfg.num_variations * cfg.num_repeats
+        # Sync camera resolution from cfg to scene (all tasks use this)
+        if hasattr(cfg.scene, "camera"):
+            cfg.scene.camera.width = cfg.camera_width
+            cfg.scene.camera.height = cfg.camera_height
         super().__init__(cfg, render_mode, **kwargs)
         # Variation assignment: env_id // B
         num_envs = cfg.num_variations * cfg.num_repeats
@@ -64,6 +68,16 @@ class BaseSpatialEnv(DirectRLEnv):
         for _ in range(self.cfg.num_render_warmup):
             self.sim.render()
             self.scene.update(self.physics_dt)
+
+    def _sync_and_render(self) -> None:
+        """Flush scene changes to sim, step physics once, and render to convergence.
+
+        Common sequence after writing poses or changing visibility in ``_reset_idx``.
+        """
+        self.scene.write_data_to_sim()
+        self.sim.step(render=True)
+        self.scene.update(self.physics_dt)
+        self._render_warmup()
 
     @property
     def variation_ids(self) -> torch.Tensor:
@@ -119,7 +133,14 @@ class BaseSpatialEnv(DirectRLEnv):
         pass  # default no-op; override if needed
 
     def _get_observations(self) -> dict:
-        raise NotImplementedError
+        """Default: single RGB image per env from the scene camera.
+
+        Returns ``{"policy": zeros(N,1), "image": (N,1,H,W,3)}``.
+        Override to provide additional images (e.g. goal image).
+        """
+        camera_rgb = self.scene["camera"].data.output["rgb"][..., :3]  # (N, H, W, 3)
+        obs = torch.zeros(self.num_envs, 1, device=self.device)
+        return {"policy": obs, "image": camera_rgb.unsqueeze(1)}
 
     def _get_rewards(self) -> torch.Tensor:
         raise NotImplementedError

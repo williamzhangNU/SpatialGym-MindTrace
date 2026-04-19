@@ -14,9 +14,9 @@ from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat
 
 from spatial_gym.core.utils.rotation import quat_normalize
 
-ACTION_NAMES = ["+x", "-x", "+y", "-y", "+z", "-z"]
+ACTION_NAMES = ["turntable+", "turntable-", "tilt+", "tilt-", "roll+", "roll-"]
 _AXES = torch.tensor(
-    [[1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]],
+    [[0, 0, 1], [0, 0, 1], [0, 1, 0], [0, 1, 0], [1, 0, 0], [1, 0, 0]],
     dtype=torch.float32,
 )
 _SIGNS = torch.tensor([1, -1, 1, -1, 1, -1], dtype=torch.float32)
@@ -157,7 +157,7 @@ def build_reachable_map(
 
     Returns:
         ``{distance: [(quaternion, [unit_actions]), ...]}``.
-        Actions are unit-step strings, e.g. ``["+x", "+x", "-y"]``.
+        Actions are unit-step strings, e.g. ``["turntable+", "turntable+", "tilt-"]``.
     """
     parent, quat_of, depth_of, _ = _bfs(q_start, step_deg, max_steps)
 
@@ -185,7 +185,7 @@ def shortest_rotation_sequence(
         max_depth: Maximum search depth.
 
     Returns:
-        Unit-step action list, e.g. ``["+x", "+x", "-y"]``.
+        Unit-step action list, e.g. ``["turntable+", "turntable+", "tilt-"]``.
         Empty if already aligned or no path within ``max_depth``.
     """
     threshold = math.radians(step_deg) * 0.1

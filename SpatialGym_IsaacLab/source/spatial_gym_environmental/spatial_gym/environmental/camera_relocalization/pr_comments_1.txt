@@ -1,0 +1,26 @@
+
+1. Some general comments:
+refer to current base classes and core to reuse existing functionalities
+for the env file, consider only containing codes that serve as main functinoality like pre_physics, reset, get_done, move other helper functions into utils
+
+2. env file line27-38
+Please create a constants.py for constants (refer to other envs)
+
+3. env file line59-71
+Please refer to the base_env file: now the camera width setting has been moved into base_env
+Please refer to other envs' init: now we use select_and_flatten_assets to handle usds
+
+4. env file line 187-189
+use _render_warmup from base env
+
+5. env file line191-206
+apply action and get observations functions are already implemented in the base env, do not need to explicitly implement these agiain
+
+6. env file line325-330
+Can you do it while creating the dataset, as preprocessing?
+
+7. env file line415-427
+Do these functions serve as preprocessing? if they are for preprocessing, move them into assets/utils; otherwise remove them, I think they are redundant? The input asset should have these pre-computed, otherwise just raise error
+
+8. env_cfg file line100-116
+Implement this into base env cfg file, replace the current one

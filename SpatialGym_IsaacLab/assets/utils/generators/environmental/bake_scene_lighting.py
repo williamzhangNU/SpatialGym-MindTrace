@@ -1,11 +1,10 @@
-"""Bake dataset-specific lighting into scene USD files in-place.
+"""Bake or unbake dataset-specific lighting in scene USD files.
 
-For each scene in the data directory, this script opens the USD file and adds
-the same lighting prims that the CameraRelocEnv previously added at runtime.
-Running this script once means the environment no longer needs to add lights —
-they are already in the USD.
+Routed through the shared ``generate_asset.py`` CLI as the ``bake_scene_lighting``
+type. Cross-task utility: any scene-level navigation task that consumes
+3rd-party scene USDs (interioragent / internscenes-gen / scenesmith) can reuse it.
 
-Lighting values match the original runtime ``_setup_lighting()`` exactly:
+When baking, lighting values match the SceneCfg configuration exactly:
 
 - **interioragent**: skip — scenes already have built-in lights.
 - **internscenes-gen**:
@@ -17,25 +16,17 @@ Lighting values match the original runtime ``_setup_lighting()`` exactly:
 
 Lights are written **under the defaultPrim** of each USD so they are included
 when IsaacSim loads the file via ``UsdFileCfg`` (which only loads defaultPrim).
-Any stale ``/World/CameraReloc_*`` prims from previous runs are also removed.
+Any stale ``/World/CameraRelocalization_*`` prims from previous runs are also removed.
 
-The script is **idempotent**: it checks whether each prim already exists before
-adding it, so it is safe to run multiple times.
+The bake operation is **idempotent**: it checks whether each prim already exists
+before adding it, so it is safe to run multiple times.
 
-Prerequisites::
+Unbaking removes all ``CameraRelocalization_*`` prims (both under defaultPrim and
+``/World/``), restoring scenes to their original lighting state. After unbaking,
+lighting is set dynamically via SceneCfg in the environment.
 
-    pip install usd-core        # or use IsaacSim python.sh which already has pxr
-
-Usage::
-
-    # Bake all non-interioragent scenes under a directory
-    python bake_scene_lighting.py --data-dir /home/user/jingwen/Data/test_subset
-
-    # Dry-run: show what would be baked without writing
-    python bake_scene_lighting.py --data-dir /path/to/data --dry-run
-
-    # Specific dataset type only
-    python bake_scene_lighting.py --data-dir /path/to/data --dataset-type scenesmith
+Dependencies: pxr (usd-core). Install in the asset-authoring env, not Isaac Sim
+(usd-core conflicts with Omniverse's bundled pxr).
 """
 
 from __future__ import annotations
@@ -44,7 +35,7 @@ import argparse
 from pathlib import Path
 
 
-# ── Dataset detection helpers (mirrors batch_precompute.py) ───────────────────
+# -- Dataset detection helpers (mirrors batch_precompute.py) --
 
 def find_all_scenes(data_dir: Path) -> list[tuple[Path, str]]:
     """Find all scene directories and their dataset types under data_dir."""
@@ -86,13 +77,13 @@ def _find_usd(scene_dir: Path, dataset_type: str) -> Path | None:
     return None
 
 
-# ── Stale prim cleanup ────────────────────────────────────────────────────────
+# -- Stale prim cleanup --
 
-_STALE_NAMES = ["CameraReloc_DomeLight", "CameraReloc_DistantLight", "CameraReloc_PointLight"]
+_STALE_NAMES = ["CameraRelocalization_DomeLight", "CameraRelocalization_DistantLight", "CameraRelocalization_PointLight"]
 
 
 def _remove_stale_world_prims(stage) -> None:
-    """Remove any /World/CameraReloc_* prims left by previous (incorrect) runs."""
+    """Remove any /World/CameraRelocalization_* prims left by previous (incorrect) runs."""
     from pxr import Sdf
 
     for name in _STALE_NAMES:
@@ -103,7 +94,65 @@ def _remove_stale_world_prims(stage) -> None:
             print(f"  - Removed stale {path}")
 
 
-# ── Lighting bake functions ────────────────────────────────────────────────────
+# -- Unbake (remove all CameraRelocalization lights) --
+
+def unbake_scene(usd_path: Path, dry_run: bool = False) -> None:
+    """Remove all CameraRelocalization_* lighting prims from a scene USD.
+
+    Strips prims both under the defaultPrim (correctly baked) and under
+    ``/World/`` (stale from previous incorrect runs).
+
+    Args:
+        usd_path: Absolute path to the scene USD file.
+        dry_run: If True, report what would be removed without writing.
+    """
+    print(f"  {'[DRY-RUN] ' if dry_run else ''}Unbaking: {usd_path}")
+
+    try:
+        from pxr import Usd, Sdf
+    except ImportError:
+        raise RuntimeError(
+            "pxr (OpenUSD) is required. Run with IsaacSim python.sh or install usd-core."
+        )
+
+    stage = Usd.Stage.Open(str(usd_path))
+    if not stage:
+        print(f"  ERROR: could not open {usd_path}")
+        return
+
+    dp = stage.GetDefaultPrim()
+    base = dp.GetPath().pathString if dp.IsValid() else None
+
+    removed = 0
+    # Remove from defaultPrim
+    if base:
+        for name in _STALE_NAMES:
+            path = Sdf.Path(f"{base}/{name}")
+            prim = stage.GetPrimAtPath(path)
+            if prim.IsValid():
+                if not dry_run:
+                    stage.RemovePrim(path)
+                print(f"  - Removed {path}")
+                removed += 1
+
+    # Remove stale /World/ prims
+    for name in _STALE_NAMES:
+        path = Sdf.Path(f"/World/{name}")
+        prim = stage.GetPrimAtPath(path)
+        if prim.IsValid():
+            if not dry_run:
+                stage.RemovePrim(path)
+            print(f"  - Removed {path}")
+            removed += 1
+
+    if removed == 0:
+        print("  (no CameraRelocalization_* prims found)")
+    elif not dry_run:
+        stage.GetRootLayer().Save()
+        print(f"  Saved: {usd_path}")
+
+
+# -- Lighting bake functions --
 
 def _bake_internscenes(stage, base: str) -> list[str]:
     """Add internscenes-gen lights under *base*. Returns status lines."""
@@ -111,7 +160,7 @@ def _bake_internscenes(stage, base: str) -> list[str]:
 
     created: list[str] = []
 
-    dome_path = Sdf.Path(f"{base}/CameraReloc_DomeLight")
+    dome_path = Sdf.Path(f"{base}/CameraRelocalization_DomeLight")
     if not stage.GetPrimAtPath(dome_path).IsValid():
         dome = UsdLux.DomeLight.Define(stage, dome_path)
         dome.CreateIntensityAttr(2.0)
@@ -123,7 +172,7 @@ def _bake_internscenes(stage, base: str) -> list[str]:
     else:
         created.append(f"  ~ DomeLight {dome_path} (already exists)")
 
-    dist_path = Sdf.Path(f"{base}/CameraReloc_DistantLight")
+    dist_path = Sdf.Path(f"{base}/CameraRelocalization_DistantLight")
     if not stage.GetPrimAtPath(dist_path).IsValid():
         dist = UsdLux.DistantLight.Define(stage, dist_path)
         dist.CreateIntensityAttr(2.5)
@@ -147,7 +196,7 @@ def _bake_scenesmith(stage, base: str) -> list[str]:
 
     created: list[str] = []
 
-    dome_path = Sdf.Path(f"{base}/CameraReloc_DomeLight")
+    dome_path = Sdf.Path(f"{base}/CameraRelocalization_DomeLight")
     if not stage.GetPrimAtPath(dome_path).IsValid():
         dome = UsdLux.DomeLight.Define(stage, dome_path)
         dome.CreateIntensityAttr(1.3)
@@ -159,7 +208,7 @@ def _bake_scenesmith(stage, base: str) -> list[str]:
     else:
         created.append(f"  ~ DomeLight {dome_path} (already exists)")
 
-    point_path = Sdf.Path(f"{base}/CameraReloc_PointLight")
+    point_path = Sdf.Path(f"{base}/CameraRelocalization_PointLight")
     if not stage.GetPrimAtPath(point_path).IsValid():
         light = UsdLux.SphereLight.Define(stage, point_path)
         light.CreateIntensityAttr(100000.0)
@@ -215,7 +264,7 @@ def bake_scene(usd_path: Path, dataset_type: str, dry_run: bool = False) -> None
     base = dp.GetPath().pathString
     print(f"  defaultPrim: {base}")
 
-    # Remove stale /World/CameraReloc_* prims from previous (incorrect) runs
+    # Remove stale /World/CameraRelocalization_* prims from previous (incorrect) runs
     if not dry_run:
         _remove_stale_world_prims(stage)
 
@@ -235,10 +284,8 @@ def bake_scene(usd_path: Path, dataset_type: str, dry_run: bool = False) -> None
         print(f"  Saved: {usd_path}")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Bake dataset-specific lighting into scene USD files in-place.",
-    )
+def add_args(parser: argparse.ArgumentParser) -> None:
+    """Register CLI flags on the subparser for ``bake_scene_lighting``."""
     parser.add_argument(
         "--data-dir", type=Path, required=True,
         help="Root directory containing scene data.",
@@ -249,23 +296,30 @@ def main() -> None:
         help="Process only scenes of this type (default: all non-interioragent).",
     )
     parser.add_argument(
+        "--unbake", action="store_true",
+        help="Remove all CameraRelocalization_* lighting prims instead of adding them.",
+    )
+    parser.add_argument(
         "--dry-run", action="store_true",
         help="Show what would be done without writing any files.",
     )
-    args = parser.parse_args()
 
+
+def run(args: argparse.Namespace) -> None:
+    """Bake (or unbake) lighting for every discovered scene under ``--data-dir``."""
     data_dir = args.data_dir.resolve()
     all_scenes = find_all_scenes(data_dir)
 
     if args.dataset_type:
         all_scenes = [(sd, dt) for sd, dt in all_scenes if dt == args.dataset_type]
 
-    print(f"Found {len(all_scenes)} scenes under {data_dir}")
+    mode = "unbake" if args.unbake else "bake"
+    print(f"Found {len(all_scenes)} scenes under {data_dir}  [mode: {mode}]")
     if args.dry_run:
         print("DRY-RUN mode: no files will be written.\n")
 
     skipped = 0
-    baked = 0
+    processed = 0
     for scene_dir, dataset_type in all_scenes:
         usd = _find_usd(scene_dir, dataset_type)
         if usd is None:
@@ -274,14 +328,15 @@ def main() -> None:
             continue
 
         print(f"\n[{scene_dir.name}]")
-        bake_scene(usd, dataset_type, dry_run=args.dry_run)
-        if dataset_type != "interioragent":
-            baked += 1
+        if args.unbake:
+            unbake_scene(usd, dry_run=args.dry_run)
+            processed += 1
+        else:
+            bake_scene(usd, dataset_type, dry_run=args.dry_run)
+            if dataset_type != "interioragent":
+                processed += 1
 
-    print(f"\nDone: {baked} scene(s) baked, {skipped} skipped (no USD).")
+    verb = "unbaked" if args.unbake else "baked"
+    print(f"\nDone: {processed} scene(s) {verb}, {skipped} skipped (no USD).")
     if args.dry_run:
         print("Re-run without --dry-run to write changes.")
-
-
-if __name__ == "__main__":
-    main()

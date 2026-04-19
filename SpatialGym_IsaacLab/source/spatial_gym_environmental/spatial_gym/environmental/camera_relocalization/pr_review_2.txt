@@ -1,0 +1,663 @@
+# Camera Relocalization — 严苛审查指令
+
+你是一个全新的 code review AI（例如 Codex），被要求对
+`SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/`
+这个 task 做**非常严格**的审查。不要客气，不要漏项，不要脑补，每一条都要给出
+`✅ / ⚠️ / ❌ + 文件:行号 + 证据`。下面每一节都必须走一遍。
+
+---
+
+## 0. 背景与目标
+
+- 这是 SpatialGym 的 camera_relocalization 导航任务，作者 jingwen 在 `jingwen` 分支开发。
+- 此前 PR 被学长打回两次，意见在本目录 `pr_comments_1.txt` / `pr_comments_2.txt`。
+- 学长要求的核心 4 条原则必须严格对齐：
+  1. **非常 clean、非常 modular**
+  2. **完全对照 `mental_rotation` 的实现**（学长亲自写的最新版本，是 template）
+  3. **能复用的一定要复用** — `spatial_gym_core` / `spatial_gym_core.*` 里已有的绝对不要在 task 里另起炉灶
+  4. **完全按照最新的 `/home/user/jingwen/SpatialGym/.claude/CLAUDE.md`** 的 Code Standards / Naming / K×B Parallelism / Key Patterns / Coding Preferences / Don'ts 每一条
+
+---
+
+## 1. 必读文件（审查前必须先读完 ALL）
+
+按顺序读完，否则后续判断会漏：
+
+### 1.1 项目约束
+- `/home/user/jingwen/SpatialGym/.claude/CLAUDE.md`
+- `/home/user/jingwen/SpatialGym/.claude/code_architecture.md`
+- `/home/user/jingwen/SpatialGym/SpatialGym_IsaacLab/doc/references/INDEX.md`
+
+### 1.2 Base / Core（严禁在 task 里重复造轮子的东西）
+- `source/spatial_gym_core/spatial_gym/core/__init__.py`（看导出了什么）
+- `source/spatial_gym_core/spatial_gym/core/base_env.py`
+- `source/spatial_gym_core/spatial_gym/core/base_env_cfg.py`
+- `source/spatial_gym_core/spatial_gym/core/vlm_env.py`
+- `source/spatial_gym_core/spatial_gym/core/vlm_env_cfg.py`
+- `source/spatial_gym_core/spatial_gym/core/assets.py`（`select_and_flatten_assets`, `AssetEntry`）
+- `source/spatial_gym_core/spatial_gym/core/utils/seed.py`（`derive_seed`）
+- `source/spatial_gym_core/spatial_gym/core/utils/rotation.py`
+- `source/spatial_gym_core/spatial_gym/core/metrics.py`（`BaseTaskMetrics`, `RunMetrics`）
+- `source/spatial_gym_core/spatial_gym/core/scenes/*.py`（`BaseSpatialSceneCfg`, `StudioBoothSceneCfg`, `GridSceneCfg`）
+- `source/spatial_gym_core/spatial_gym/core/orchestrator.py`（看 task 需要暴露什么接口）
+
+### 1.3 Template（必须完全对照）
+- `source/spatial_gym_figural/spatial_gym/figural/mental_rotation/__init__.py`
+- `source/spatial_gym_figural/spatial_gym/figural/mental_rotation/mental_rotation_env.py`
+- `source/spatial_gym_figural/spatial_gym/figural/mental_rotation/mental_rotation_env_cfg.py`
+- `source/spatial_gym_figural/spatial_gym/figural/mental_rotation/mental_rotation_metrics.py`
+- `source/spatial_gym_figural/spatial_gym/figural/mental_rotation/constants.py`
+- `source/spatial_gym_figural/spatial_gym/figural/mental_rotation/rotation_utils.py`
+- （顺手也看一下 active_closure / spatial_relation — 它们和 mental_rotation 风格一致，交叉验证）
+
+### 1.4 被审查的代码
+- `source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/__init__.py`
+- `source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.py`
+- `source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env_cfg.py`
+- `source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_metrics.py`
+- `source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/constants.py`
+- `source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/navigation_utils.py`
+
+### 1.5 历史反馈（必须逐条核对）
+- `pr_comments_1.txt`（学长第一次 PR review，8 条）
+- `pr_comments_2.txt`（学长第二次 PR review，4 条）
+
+### 1.6 同步 main
+主 branch `/home/user/SpatialGym-main` 是最新参考。审查者要确认 jingwen 的
+`spatial_gym_core/` 和 `mental_rotation/` 已经和 main 对齐 — 如果不一致，
+所有对照判断可能基于错误的 template。至少 diff 一下 mental_rotation 目录。
+
+---
+
+## 2. Alignment vs `mental_rotation`（严格逐项比对）
+
+把 mental_rotation 当作黄金模板。camera_relocalization 的**文件结构、导入顺序、
+类定义顺序、方法签名风格、docstring 风格、section 分隔符、命名习惯**
+都要和它一致。列出每一处不一致都标出来。
+
+### 2.1 文件结构
+对 `camera_relocalization/` 和 `mental_rotation/` 做 `ls` 对比。
+- mental_rotation 有：`__init__.py` / `{task}_env.py` / `{task}_env_cfg.py` /
+  `{task}_metrics.py` / `constants.py` / `rotation_utils.py`（task 专属 utils）
+- camera_relocalization 有：上述 5 个 + `navigation_utils.py` — 这对应
+  mental_rotation 的 `rotation_utils.py`，**命名对齐**（`{task_domain}_utils.py`）。
+- 如果 camera_relocalization 多出或缺少任何一个文件，必须说明理由。
+
+### 2.2 `__init__.py`
+两个都应该只做 `gym.register`，无其他代码。对照：
+- Gym ID 用连字符 + `-v0` 结尾（`SpatialGym-MentalRotation-v0` →
+  `SpatialGym-CameraRelocalization-v0`）
+- `entry_point` 必须用 `f"{__name__}:ClassName"` 的格式，不能硬编码模块路径
+- `kwargs` 字典里的 `env_cfg_entry_point` / `random_cfg_entry_point` /
+  `api_cfg_entry_point` 全部对齐
+
+### 2.3 Env 类：`{Task}Env(BaseSpatialEnv)`
+逐方法对照 mental_rotation：
+- `__init__(self, cfg, render_mode=None, **kwargs)` — 签名一致
+- `__init__` 内的顺序：asset 装配（`select_and_flatten_assets`）→ 改 `cfg.scene.*.spawn`
+  → 必要的 `cfg` 修改（比如 lighting）→ `super().__init__(cfg, render_mode, **kwargs)`
+  → 初始化 state buffers → 初始化 per-env RNG
+- `episode_info() -> dict` — 返回 `{"per_env": [...]}`，给 metrics 用
+- `create_metrics()` / `create_vlm_env()` — factory 方法
+- `_pre_physics_step` / `_apply_action` / `_get_observations` / `_get_rewards` /
+  `_get_dones` — DirectRLEnv hook
+- `_reset_idx(env_ids)` — render-twice 模式：先设 goal → `_sync_and_render` →
+  存 goal image → 设 init → `_sync_and_render`
+- 所有 `_render_warmup` / `_sync_and_render` 调用都来自 base，不能自己实现
+
+### 2.4 VLM Env 类：`{Task}VLMEnv(BaseVLMEnv)`
+- `_extract_images(obs)` — 如果自定义了（camera_reloc 有），必须调
+  `super()._extract_images(obs)` 再处理，不能绕过 base
+- `get_system_prompt()` — `self.cfg.system_prompt_template.format(...)`
+- `parse_action(text)` — 用正则或关键词解析，返回结构化 dict
+- `format_observation(env_idx, info)` — 返回含 `<IMAGE>` 占位符的字符串
+- `sample_random_action(env_idx)` — 从 `self.cfg.action_set` **动态**排除
+  noop/done（不得硬编码 action 名），mental_rotation 就是这么做的
+- `_text_to_tensor(text_actions)` — 返回 `(tensor, parsed_actions)` 二元组
+
+### 2.5 Cfg 类
+- `{Task}SceneCfg(BaseSpatialSceneCfg)` — `@configclass`
+- `{Task}EnvCfg(BaseSpatialEnvCfg)` — `@configclass`，定义 `scene: {Task}SceneCfg`、
+  `action_space` / `observation_space` / `state_space`、`max_episode_steps`、
+  `viewer: ViewerCfg`、`task_settings() -> dict`
+- `{Task}VLMEnvCfg(VLMEnvCfg)` — `@dataclass`（不是 configclass，因为纯数据），
+  只重载 `action_set` 和 `system_prompt_template` 两个字段
+- **EnvCfg 和 VLMEnvCfg 不得互相嵌套**（CLAUDE.md 强调）
+
+### 2.6 Metrics 类
+- `{Task}Metrics(BaseTaskMetrics)`
+- `compute(trajectories, task_settings=None, episode_info=None) -> RunMetrics`
+  签名和 mental_rotation 完全一致
+- 必须调 `super().compute(...)` 拿到 base 的 `RunMetrics` 再往里填字段
+
+### 2.7 Constants
+- 常量命名**无下划线前缀**（`DIFFICULTY_D_RANGES`、`YAW_ANGLES`、`DONE_IDX` 等）
+  — 对照 mental_rotation 的 `AXES`、`SIGNS`、`DONE_IDX`、`OBJECT_CENTER`
+- 用 `math.pi / 2` 等可读表达，不要硬编码 `1.5707963`
+- 常量 typed（`dict[int, ...]`, `list[float]` 等）
+
+### 2.8 注释 / Section 分隔符
+- mental_rotation 用 `# -- section name --` 或 `# -------` 分隔
+- camera_relocalization 不能用全角字符（`── ──`）
+- Docstring 全部 Google style（Args / Returns / Raises / Example）
+
+---
+
+## 3. Core / Base 复用审查（"不得另起炉灶"）
+
+列出 camera_relocalization 里**可能被重复实现**的每一处，逐个验证：
+
+| Core 提供 | 在 camera_relocalization 里应该怎么用 | 常见走火入魔 |
+|---|---|---|
+| `BaseSpatialEnv._render_warmup()` | 直接 `self._render_warmup()` | ❌ 自己写 for loop 调 `sim.render()` |
+| `BaseSpatialEnv._sync_and_render()` | 直接 `self._sync_and_render()` | ❌ 自己拼 `scene.write_data_to_sim + sim.step + render` |
+| `BaseSpatialEnv._get_observations()` | `obs = super()._get_observations()`；只在需要额外拼 goal 时覆盖 | ❌ 完全绕过 base 自己生成 obs dict |
+| `BaseVLMEnv._extract_images()` | `imgs = super()._extract_images(obs)` 后再切片 | ❌ 自己 indexing `obs["image"]` tensor |
+| `BaseVLMEnv.step/reset/get_conversations/parse/etc.` | 不覆盖，让 base 管 | ❌ 复写 step |
+| `select_and_flatten_assets(manifest, K, B, seed, group=...)` | 用它加载 manifest | ❌ 自己 json.load + 手工 repeat |
+| `derive_seed(seed, namespace, idx)` | per-env RNG | ❌ 自己 hash / 手工 seed |
+| `BaseSpatialSceneCfg.ground / dome_light` | 需要关的时候设 `None` 就行 | ❌ 从零定义 SceneCfg |
+| `BaseSpatialEnvCfg.camera_width/height` | 在 base 里注入 camera 尺寸 | ❌ 在 task SceneCfg 里硬编码 width/height（会被 base 覆盖，死代码） |
+| `BaseTaskMetrics.compute()` | `super().compute()` 起步 | ❌ 自己构造 `RunMetrics` |
+| 存在现成 `core/utils/rotation.py` / `seed.py` / `usd.py` / `visualization.py` | 直接 import | ❌ 在 task 里重写相同工具 |
+
+针对 camera_relocalization 特有的 `navigation_utils.py`：
+- `WalkableData`、`load_walkable_data`、`configure_lighting`、`euler_xyz_to_quat`
+- 判断每一个：是否**纯 task-specific**？是否可能被其他 navigation task（例如
+  `novel_path_discovery`）复用？
+  - 如果可能复用，应该上移到 `spatial_gym_core/utils/` 或
+    `spatial_gym_environmental` 的共享位置
+  - 如果只服务于 camera_relocalization，保留在本目录是对的
+- 特别审查 `euler_xyz_to_quat`：`spatial_gym_core.utils.rotation` 是否已经有
+  类似的？如有重复必须删除本地版本，用 core 的。
+
+---
+
+## 4. CLAUDE.md 强制约束清单（逐条打勾）
+
+从 `/home/user/jingwen/SpatialGym/.claude/CLAUDE.md` 抄下所有约束，camera_reloc 必须每条满足：
+
+### 4.1 Code Standards
+- [ ] Simple, short, clear, concise（没有冗余抽象，文件行数合理）
+- [ ] Modular over monolithic（可复用的在 core，不可复用的在 task 本地）
+- [ ] 所有 config 用 `@configclass`，wrapper/agent/orchestrator 用 `@dataclass`
+- [ ] 每个函数签名都有类型注解（`Any` 尽量避免）
+- [ ] 所有 public API 有 Google-style docstring
+- [ ] 继承 `DirectRLEnv` 经 `BaseSpatialEnv`（不是 Manager workflow）
+- [ ] Env 里**不包含 VLM 逻辑**（只处理 tensor；text↔tensor 映射在 VLM env 里）
+- [ ] `EnvCfg` / `VLMEnvCfg` / `AgentCfg` / `OrchestratorCfg` **独立**不嵌套
+
+### 4.2 Naming
+- [ ] `CameraRelocalizationSceneCfg(BaseSpatialSceneCfg)`
+- [ ] `CameraRelocalizationEnv(BaseSpatialEnv)`
+- [ ] `CameraRelocalizationEnvCfg(BaseSpatialEnvCfg)`
+- [ ] `CameraRelocalizationVLMEnv(BaseVLMEnv)`
+- [ ] `CameraRelocalizationVLMEnvCfg(VLMEnvCfg)`
+- [ ] Gym ID: `"SpatialGym-CameraRelocalization-v0"`（禁止 `CameraReloc` 缩写）
+- [ ] Log / prim prefix: `CameraRelocalization_...`（禁止 `CameraReloc_...`）
+
+### 4.3 K×B Parallelism
+- [ ] `num_envs = num_variations × num_repeats` 由 `BaseSpatialEnvCfg.__post_init__` 派生
+- [ ] `_variation_ids = env_id // B`
+- [ ] task 自己**不要**再手动计算 num_envs
+
+### 4.4 Key Patterns
+- [ ] `create_vlm_env()` factory 存在，入口脚本零 task-specific import
+- [ ] `@hydra_task_config` 支持（通过 gym register 的 entry_point 生效）
+- [ ] AppLauncher 在入口脚本先 init，env 代码里不再碰
+
+### 4.5 Coding Preferences
+- [ ] `@dataclass` 用于结构化输入/输出类型（例如 `WalkableData`）
+- [ ] Prim 路径绝对 vs `{ENV_REGEX_NS}/...` 的选用正确
+  - 共享灯（dome / distant）→ `/World/CameraRelocalization_*`
+  - per-env（point light、scene 本体、camera）→ `{ENV_REGEX_NS}/...`
+- [ ] `replicate_physics=False` 用于 `MultiUsdFileCfg` / `MultiAssetSpawnerCfg`
+- [ ] World frame 状态 + `env_origins` 偏移
+- [ ] 装饰几何静态 collider（无 `rigid_props`）；tensor API 才用 kinematic rigid body
+- [ ] `gym.register()` 的 entry_point 用 `f"{__name__}:ClassName"` 而非硬编码模块路径
+
+### 4.6 Don'ts
+- [ ] 不创建 CSS/JS
+- [ ] 不引 Hydra 依赖（用 `isaaclab_tasks.utils.hydra.hydra_task_config`）
+- [ ] env 里不含渲染/prompt 逻辑
+- [ ] 不把 AgentCfg / VLMEnvCfg 嵌进 OrchestratorCfg
+- [ ] 不用 Manager-based workflow / ManagerTermCfg
+- [ ] 不在 `sim.reset()` 后动态建 prim
+- [ ] 入口脚本里 AppLauncher 前不 import `omni.*`
+
+---
+
+## 5. `pr_comments_1.txt` 逐条核验（8 条）
+
+对每一条列 `✅ / ⚠️ / ❌ + 文件:行号 + 证据`：
+
+1. **"refer to current base classes"** → Env / VLMEnv 类是否真的继承 base？helper function
+   是否真的放到 utils 而不是堆在 env 文件里？
+2. **"create constants.py"** → `constants.py` 存在且常量命名对齐 mental_rotation？
+3. **"camera width via base; `select_and_flatten_assets`"** → env cfg 的
+   `TiledCameraCfg.width/height` 是不是死代码（会被 base 覆盖）？
+   asset 装配是不是用 `select_and_flatten_assets(group="scenes")`？
+4. **"use `_render_warmup` from base"** → `_pre_physics_step` 是不是调
+   `self._render_warmup()`？
+5. **"apply_action / get_obs 已在 base"** → `_apply_action` 必要时只做 `pass`；
+   `_get_observations` 必要时 `obs = super()._get_observations()` 起步？
+6. **"do it as preprocessing"** → `_load_walkable_grid` 是不是只**load**预处理产物？
+   预处理本身是不是已经移到 `assets/utils/generators/environmental/camera_relocalization/`？
+7. **"funcs for preprocessing → move to assets/utils"** → env 内是否仍有预处理代码？
+   `navigation_utils.py` 里的函数是 load-only 还是 compute？
+8. **"implement into base env cfg file"** → `CameraRelocalizationVLMEnvCfg` 是否
+   `(VLMEnvCfg)` 继承基类？是否只填 `action_set` + `system_prompt_template` 两个字段？
+
+---
+
+## 6. `pr_comments_2.txt` 逐条核验（4 条）
+
+1. **"walkable_grid 拆包"** → env 里应该只剩 load（`navigation_utils.py`），
+   compute 逻辑是否在 `assets/utils/generators/environmental/camera_relocalization/walkable_grid/` 已拆？
+2. **"rebase main"** → 用户放弃 rebase，但必须**对照 main 手工同步** —
+   `spatial_gym_core` / `mental_rotation` 跟 `/home/user/SpatialGym-main` 的同名文件要 diff 核对。
+3. **"missing: `_text_to_tensor` + forward N + done/submit"** →
+   - `CameraRelocalizationVLMEnv._text_to_tensor` 存在？返回 `(N, 2)` tensor？
+   - `parse_action` 能吃 `move_forward N`？
+   - `action_set` 顺序 / `DONE_IDX` / `FORWARD_IDX` 和 VLMEnv 一致？
+   - prompt 模板里 `{step}` 占位符有 `format(step=...)` 填值？
+4. **"pi/2 for readability"** → `constants.py` 的 `YAW_ANGLES` 是否用
+   `math.pi / 2` / `3 * math.pi / 2` 表达，而不是 `1.5707963`？
+
+---
+
+## 7. 代码质量 (clean / modular / hygiene)
+
+### 7.1 死代码
+- [ ] `CameraRelocalizationSceneCfg.camera` 的 `width=1024, height=1024` — 会被
+  `BaseSpatialEnv` 注入 `cfg.camera_width/height`（默认 512）覆盖，属于死代码
+  （但 isaaclab TiledCameraCfg 要求非空，保留占位即可 — 有注释说明就 OK）
+- [ ] 未使用的 import（对照 `from ... import ...` 逐条 grep）
+- [ ] 旧 walkable_grid 文件是否清理（不应再有本地实现）
+- [ ] 注释掉的代码块
+
+### 7.2 调试输出
+- [ ] 任何 `print(...)` 是否必要？`_load_walkable_grid` 里的 print 可以接受
+  （给 Isaac Sim 启动时的快速反馈），但必须带 `[CameraRelocalization]` 前缀
+- [ ] 任何 `pdb` / `breakpoint()` / `# TODO: DEBUG` 残留？
+
+### 7.3 类型注解
+- 每一个函数签名都要有 `-> ...`（含返回值）
+- 参数全部标注；`**kwargs` 除外
+- `self._walkable_sets: dict[int, set[tuple[int, int]]]` 这种复杂状态必须有类型注解
+
+### 7.4 Docstring
+- public API（`__init__`、`episode_info`、`create_metrics`、`create_vlm_env`、
+  `parse_action`、`format_observation`、`sample_random_action`、`_text_to_tensor`）
+  — Google style 完整 Args/Returns/Example
+- 私有方法一行 docstring 可接受，但必须有
+
+### 7.5 行宽 / 格式
+- 对照 mental_rotation 的行宽（看起来是 100 左右）
+- import 顺序：stdlib → third-party → isaaclab → spatial_gym.core → 同包
+- `from __future__ import annotations` 是否在每个文件第二行
+
+---
+
+## 8. 渲染 / 光照专项审查
+
+### 8.1 Rendering mode
+- 检查 `camera_relocalization_env_cfg.py.__post_init__` 是否设
+  `self.sim.render = sim_utils.RenderCfg(rendering_mode="quality")`
+- 这个是否只在 camera_reloc task 生效（不应修改 `base_env_cfg.py` 影响其他 task）
+
+### 8.2 Dataset 光照三预设
+- `navigation_utils.configure_lighting(cfg, dataset_type)` 处理以下三种：
+  - `interioragent` — USD 自带灯，SceneCfg 全 `None`
+  - `internscenes-gen` — dome + distant sun
+  - `scenesmith` — warm dome + per-env sphere point light
+- 光 prim path：共享的（dome/distant）用 `/World/...`，per-env（point）用 `{ENV_REGEX_NS}/...`
+- 命名前缀：`CameraRelocalization_DomeLight` / `CameraRelocalization_DistantLight` /
+  `CameraRelocalization_PointLight`
+- 不支持跨 dataset 混跑 — docstring 明确标出？
+- `visible_in_primary_ray` 用于控制背景 — 实际接上了吗？
+
+### 8.3 Render-twice
+- `_reset_idx` 确保调用两次 `_sync_and_render`（pass 1 goal → save image；
+  pass 2 init → ready for agent）
+- Pass 1 后 `self.scene["camera"].data.output["rgb"]` 被缓存到 `_goal_images`
+
+---
+
+## 9. 算法 / 状态机逻辑（深度审查）
+
+### 9.1 Navigation state
+- `_pos_idx: (N, 2) long` — 网格坐标（不是世界坐标）
+- `_yaw_idx: (N,) long`，值 ∈ `[0, 1, 2, 3]`
+- `_goal_pos_idx` / `_goal_yaw_idx` — 同上
+- `_bfs_distance: (N,) long` — 预计算的最优 BFS 长度，用于 metric
+- 所有张量的 device 和 dtype 一致吗？
+
+### 9.2 `_apply_forward`
+- 2-edge check（cur → mid → end）的正确性
+- 被阻挡时恢复原位置（`orig_x/orig_y`）
+- `_move_blocked[env_idx] = True` 给 VLM prompt 用
+- 如果 multiplier > 1，中途被挡是否仅回退**本次迭代**还是全撤？审查者自己读代码判断
+
+### 9.3 `_sample_pair`
+- 难度 bracket 内采样；空 bracket fallback 到最接近中位数的 100 对
+- 这 100 是魔数，应该放 `constants.py` 或加注释说明？审查者决定是否要求改
+
+### 9.4 `_load_walkable_grid` — 懒加载
+- 首次访问某 `var_id` 时才加载，OK
+- Print 输出格式 `[CameraRelocalization] var N: M walkable, K pairs (step=X m)`
+
+### 9.5 `_write_camera_poses`
+- 世界坐标 = `env_origins + grid_step × pos_idx + z(nav_height)`
+- yaw → lookat：`eye + (cos(yaw), sin(yaw), 0)`
+- `set_world_poses_from_view` 调用正确
+
+### 9.6 Done 语义
+- `_done_requested = act_idx == DONE_IDX`
+- Success = `done` + `pos_match` + `yaw_match` 三项 AND
+- 不 `done` 但走到位置不算 success（reviewer 确认这个是预期行为？）
+
+### 9.7 `_text_to_tensor`
+- 返回 `(tensor, parsed_actions)` 二元组
+- 非法 action 时 fallback 到 `action_set[0]`（即 noop）
+- 多 step `move_forward 3` 的 multiplier 正确
+
+---
+
+## 10. Metrics 审查
+
+- `CameraRelocalizationMetrics.compute`:
+  - `super().compute(...)` 起步
+  - per_env 字段：success / called_done / bfs_distance / actual_steps /
+    action_efficiency / action_sequence
+  - scalars：avg_action_efficiency / done_rate
+  - `action_efficiency = bfs_distance / max(actual_steps, 1)` — 审查 `bfs_distance=0`
+    的情况会不会让 efficiency 爆表或无意义
+- docstring 说明 "position / heading errors require end-of-episode info" —
+  审查者判断这个 known-limitation 是否合理，或要不要补
+
+---
+
+## 11. 手动冒烟测试（必须跑通）
+
+审查结束前跑一次：
+
+```bash
+cd /home/user/jingwen/SpatialGym/SpatialGym_IsaacLab
+conda activate spatial_gym
+source /home/user/isaacsim/setup_conda_env.sh
+export PYTHONPATH="\
+/root/IsaacLab/source/isaaclab:\
+/root/IsaacLab/source/isaaclab_tasks:\
+$(pwd)/source/spatial_gym_core:\
+$(pwd)/source/spatial_gym_figural:\
+$(pwd)/source/spatial_gym_environmental"
+
+# 1. gym id 正确注册
+python scripts/list_envs.py  # 应有 SpatialGym-CameraRelocalization-v0
+
+# 2. 三个数据集 manifest 各跑一次 reset（single-process，不能同进程多次 init）
+python scripts/evaluate.py \
+    --task SpatialGym-CameraRelocalization-v0 --agent random --headless \
+    env.num_variations=1 env.num_repeats=1 env.difficulty=1 \
+    env.manifest=/home/user/jingwen/Data/manifest_test_ia.json
+```
+
+- 检查 log 里不能有 `TypeError: unhashable`、`Traceback`、`AttributeError`、
+  `ModuleNotFoundError`
+- 看 `logs/grids_pr_baseline/baseline_*.png`（如果运行过 render_pr_baseline.py）
+  — quality mode 渲染，室内场景应该真实、有反射和 GI
+
+---
+
+## 12. 报告格式要求
+
+审查完后输出一份结构化报告：
+
+```
+## 审查汇总
+- 通过: X / 总 Y 项
+- ⚠️ 待讨论: N 项
+- ❌ 必改: M 项
+
+## Section 2 (mental_rotation alignment)
+- [✅] 2.1 文件结构 — camera_relocalization/ 文件集合对齐
+- [⚠️] 2.3 `__init__` 签名 — 发现 xxx
+- [❌] 2.5 Cfg 独立性 — 发现 VLMEnvCfg 嵌进了 EnvCfg
+
+## Section 3 (core reuse)
+- [✅] `_render_warmup` 复用 — env.py:163
+- [❌] `euler_xyz_to_quat` 在 core/utils/rotation.py 已有 — navigation_utils.py:98 重复
+
+## Section 4 (CLAUDE.md)
+...
+
+## Section 5 / 6 (PR comments)
+对每条给 ✅/⚠️/❌ + 证据
+
+## Section 7-10
+...
+
+## 必改清单（按优先级）
+1. ...
+2. ...
+
+## 可选优化建议
+1. ...
+```
+
+---
+
+## 13. 审查态度
+
+学长的标准很直接：要么完全对照 mental_rotation，要么有**非常明确**的理由
+不这么做（并且理由要写在代码注释里）。一切"差不多"、"大概"、"风格不同但能跑"
+的借口都不接受。
+
+不要客气，不要怕误伤。该标 ❌ 就标 ❌，让用户自己决定是否修。
+
+---
+
+## 14. PR 范围清单（不只 `source/`，`assets/` 也在内）
+
+本 PR 的变更覆盖三棵树，审查者**每棵都要走一遍**：
+
+### 14.1 `source/spatial_gym_environmental/.../camera_relocalization/`
+上面 1–13 节全部针对这棵。
+
+### 14.2 `assets/utils/generators/environmental/`
+相对 main（`/home/user/SpatialGym-main`）的差异：
+- **新增文件**：
+  - `bake_scene_lighting.py`（新 generator，注册在 `GENERATORS` 里）
+  - `camera_relocalization/` 整个子目录（12 个文件，任务专属预处理）
+- **修改文件**（核对改动是否最小必要）：
+  - `environmental/__init__.py` — 注册 `bake_scene_lighting` 到 `GENERATORS`
+  - `environmental/README.md` — 新增 `bake_scene_lighting` 章节
+  - `assets/utils/README.md` — 在文件树和 type 表里新增两行
+
+### 14.3 `scripts/`
+已完全对齐 main —— 审查者**不应该**在 `scripts/` 里发现任何新文件
+（除 `__pycache__`）。如果 diff `scripts/` 对 main 有任何输出，flag 为
+"未预期的变更"。
+
+### 14.4 明确**不进 PR**的
+- `tests_jingwen/`（用户已声明）
+- `logs/`
+- `outputs/`
+- `pr_comments_*.txt` / `pr_review_*.txt`（已全局 `.gitignore`）
+- `__pycache__/`
+
+---
+
+## 15. `assets/utils/generators/environmental/bake_scene_lighting.py` 审查
+
+### 15.1 接口
+- 必须暴露 `add_args(parser: argparse.ArgumentParser) -> None` 和
+  `run(args: argparse.Namespace) -> None` 两个函数 —— 否则无法被
+  `assets/utils/generate_asset.py` 统一 CLI 调度
+- 读 `assets/utils/README.md` 的 "Adding a New Generator" 章节核对接口契约
+
+### 15.2 与 env 的参数一致性
+`bake_scene_lighting.py` 把灯光写进 USD；runtime 在
+`navigation_utils.configure_lighting` 也定义了灯光。**两边的参数必须一模一样**
+（intensity / exposure / color / 位置 / 旋转 / prim path 前缀），否则用户
+"烤好灯的 USD" 和 "运行时加灯" 会得到不同视觉效果。
+- 检查：
+  - DomeLight intensity / exposure / color
+  - DistantLight intensity / exposure / angle / rotation
+  - SphereLight (scenesmith) intensity / radius / position
+  - prim 名字前缀 `CameraRelocalization_*`
+
+### 15.3 幂等性 / `--unbake` 支持
+- README 里声明 "idempotent" —— 重复跑应当不重复加灯 prim
+- `--unbake` 应该可以**彻底删掉**之前 bake 的 prim，状态回到干净 USD
+
+### 15.4 Dataset-aware 分支
+- `interioragent` 必须 skip（已有自带灯）
+- `internscenes-gen` / `scenesmith` 各自的预设正确
+- 如果传了不识别的 dataset-type 应该 raise，不能静默 skip
+
+---
+
+## 16. `assets/utils/generators/environmental/camera_relocalization/` 审查
+
+### 16.1 README.md
+- 明确说这是**任务专属预处理**，不是 generator（不注册到 GENERATORS）
+- 完整 pipeline：下载数据 → bake 灯 → 预计算 walkable grid + difficulty →
+  生成 manifest → （可选）回传数据集 → runtime 用 manifest
+- 每一步提供可运行的 bash 命令 + 输入输出说明
+
+### 16.2 `run_preprocess.sh`
+- 是否用 `set -euo pipefail`（bash 安全 flag）？
+- 对 conda 环境 / pxr 依赖的前置假设有没有 check（至少 docstring 说明）
+- 并行 worker 数可配？
+- `--force` flag 是否覆盖旧输出？
+- Dataset auto-detection 的逻辑是否 robust（文件名 / 目录结构推断）
+
+### 16.3 `precompute_difficulty.py`
+- 输入：`walkable_cells.json` + 场景信息
+- 输出：`difficulty_scores.json`（包含 pairs + D 分数）
+- D 分数公式 = `path_length × (1 − weighted_coverage_auc) × (1 − weighted_relevance_auc)`
+  —— 公式在代码和 `constants.py` 的注释里是否一致？
+- 分数分档 D1/D2/D3 范围要和 `constants.py::DIFFICULTY_D_RANGES` 一致
+
+### 16.4 `generate_camera_reloc_manifest.py`
+- 生成 manifest schema 是否和 env 侧 `select_and_flatten_assets` 期望一致
+  （`scenes` group，每项含 `id` / `usd` / `dataset_type` /
+  `walkable_cells` / `difficulty_scores` / `d{1,2,3}_count`）
+- `usd` 路径相对 manifest；`walkable_cells` / `difficulty_scores` 绝对路径 —
+  env 里 `_load_walkable_grid` 按这个假设 resolve
+- `--min-d1` / `--min-d2` / `--min-d3` 过滤 flag 实现
+
+### 16.5 `batch_precompute.py`
+- 多进程 worker 切分：按 scene 分发
+- 每个 worker 的 log 是否合并到 stdout（或各自输出文件）
+- 失败时错误传播 —— 一个 scene 失败是否让整个 run 失败
+
+---
+
+## 17. `walkable_grid/` 子包审查
+
+### 17.1 包结构
+jingwen 按学长 PR#2 第 1 条建议拆成：
+```
+walkable_grid/
+  __init__.py       # public API
+  __main__.py       # python -m walkable_grid ...
+  geometry.py       # polygon / obstacle math + visibility
+  grid.py           # step/adjacency/bridge + BFS
+  dataset_interioragent.py
+  dataset_internscenes.py
+  dataset_scenesmith.py
+```
+- 审查：是不是真的 dataset-per-module 分好了？还是有 dataset 特定逻辑
+  泄漏到 `grid.py` / `geometry.py`？
+
+### 17.2 `__init__.py` — Backward compat 警告 🚨
+当前 `__init__.py` 里有：
+```python
+_compute_components = compute_components
+_find_scene_dirs = find_scene_dirs
+```
+标注为 "Backward compatibility aliases"。**这违反 CLAUDE.md**：
+
+> Avoid backwards-compatibility hacks like renaming unused _vars, re-exporting
+> types, adding // removed comments for removed code, etc.
+
+审查者必须标 ❌ 让用户删掉这两个别名。如果某处还在用下划线版本，就把
+调用点也改成无下划线版本。
+
+### 17.3 全角字符 section 分隔符 🚨
+`grid.py:23` 出现：
+```python
+# ── Core computation ─────────────────────────────────────────────────────────
+```
+**这用了全角 `──`**。项目 style 要求用半角 `--`（或纯 `---`）。审查者必须
+grep 整个 `walkable_grid/` 和 `camera_relocalization/`（assets 侧和 source 侧）
+排查所有全角字符：
+
+```bash
+grep -rn $'\u2500' assets/utils/generators/environmental/camera_relocalization/
+grep -rn $'\u2500' source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/
+```
+
+### 17.4 CLI (`__main__.py`)
+- 支持 `python -m walkable_grid --scene-dir ...` 吗？
+- `argparse` 配置完整？
+- 和 `run_preprocess.sh` 调用方式一致？
+
+### 17.5 Dataset 特化模块对称性
+`dataset_interioragent.py` / `dataset_internscenes.py` / `dataset_scenesmith.py`
+三个模块的 public API **必须对称** —— 都暴露相同函数签名，比如：
+- `extract_footprints(scene_dir) -> list[Footprint]`
+- `extract_obstacles(scene_dir) -> list[Obstacle]`
+- `detect_doors(scene_dir) -> list[tuple[float, float]]`
+
+如果一个 dataset 有某功能另一个没有，应该用默认实现（空列表）或明确
+raise `NotImplementedError`，不能静默返回 None 让上游崩。
+
+### 17.6 `geometry.py` / `grid.py` 是否 pure
+这两个文件是 dataset-agnostic 的核心数学 —— 不应该 import
+`dataset_interioragent` 等模块。审查者 grep 导入关系确认方向：
+```
+dataset_*.py → geometry.py / grid.py  ✅
+grid.py → dataset_*.py                 ⚠️ 检查是否必要（看起来 grid.py 确实 import 了，确认原因）
+```
+
+### 17.7 I/O 格式兼容性
+`walkable_cells.json` / `difficulty_scores.json` 的 schema 是 env 侧
+`load_walkable_data` 读取的契约。审查者对照：
+- `WalkableData.cells: set[tuple[int, int]]` ← `wdata["cells"]` 是
+  `list[list[int, int]]`
+- `adjacency`：key `"ix,iy"` 字符串，value `[east, north, west, south]` bool 列表
+- `pairs`：`{"goal": [ix, iy, yaw], "init": [ix, iy, yaw], "d": float, "len": int, "turns": int}`
+
+任何 schema 不一致会让 env 在 runtime 崩。审查者用 `test_subset` 里的
+真实 JSON 验证一次。
+
+### 17.8 依赖隔离
+README 里强调 `assets/utils` 用 `usd-core`，Isaac Sim 用 bundled pxr，**两者冲突**。
+审查者确认：
+- `walkable_grid/` 的 import 是否只用 `usd-core`/pxr 通用接口
+- `bake_scene_lighting.py` 用的是什么 USD API（应该是 usd-core，因为
+  asset generation 在独立 conda env 里跑）
+- `assets/utils` 里绝不能 import `isaaclab` / `omni` / `spatial_gym`
+
+---
+
+## 18. 跨树一致性最后检查
+
+这些**必须跨 source/ 和 assets/ 同时对齐**，任何不一致都是 bug：
+
+1. **Lighting 参数** — `bake_scene_lighting.py` 和
+   `navigation_utils.configure_lighting` 每一条数值
+2. **Manifest schema** — `generate_camera_reloc_manifest.py` 输出字段
+   和 `camera_relocalization_env.__init__` 读取的字段
+3. **walkable JSON schema** — `walkable_grid/grid.py::write_walkable_cells`
+   和 `navigation_utils.load_walkable_data`
+4. **Prim name 前缀** — 两侧都是 `CameraRelocalization_*`
+5. **Grid step** — env `_grid_step` 默认 0.25m，preprocessing 默认要一致
+6. **Yaw 约定** — env 的 `YAW_ANGLES` / `FORWARD_DX/DY` /
+   `TURN_DELTA` 和 preprocessing 生成 pair 时用的 yaw index 语义完全一致
+7. **D 分数公式 + 分档** — env `DIFFICULTY_D_RANGES`
+   和 `precompute_difficulty.py` 的公式

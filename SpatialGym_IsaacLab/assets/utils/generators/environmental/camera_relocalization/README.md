@@ -26,30 +26,27 @@ by omitting `--include`.
 InteriorAgent scenes have built-in lights. InternScenes and SceneSmith scenes need
 lights added once, in-place, before use with Isaac Lab's RTX renderer.
 
+Invoke the cross-task `bake_scene_lighting` generator from the repo root:
+
 ```bash
 conda activate spatial_gym
-cd SpatialGym_IsaacLab/assets/utils/camera_relocalization/
 
 # Dry-run first to see what will be added
-python bake_scene_lighting.py --data-dir /path/to/test_subset --dry-run
+python assets/utils/generate_asset.py bake_scene_lighting --data-dir /path/to/test_subset --dry-run
 
 # Bake all non-InteriorAgent scenes
-python bake_scene_lighting.py --data-dir /path/to/test_subset
+python assets/utils/generate_asset.py bake_scene_lighting --data-dir /path/to/test_subset
 ```
 
-Lighting values per dataset (exact same as former runtime `_setup_lighting()`):
-
-| Dataset | Lights added |
-|---------|-------------|
-| InteriorAgent | skipped (has built-in lights) |
-| InternScenes-Gen | DomeLight (intensity=2.0, exposure=10.0, white) + DistantLight (intensity=2.5, exposure=11.0, rotateXYZ=(25,0,160)) |
-| SceneSmith | DomeLight (intensity=1.3, exposure=9.5, peach) + SphereLight point (intensity=100000, at (4,1,6)) |
-
-This step is **idempotent** — safe to re-run.
+Lighting values and flag reference live in
+[`../README.md`](../README.md#bake_scene_lighting). This step is **idempotent** —
+safe to re-run.
 
 ### 3. Compute walkable grids and difficulty scores
 
 ```bash
+cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/
+
 # All scenes (auto-detect dataset types)
 ./run_preprocess.sh /path/to/test_subset
 
@@ -74,6 +71,8 @@ The manifest is a single JSON file that the environment reads at startup to disc
 scenes, filter by difficulty, and locate per-scene data files.
 
 ```bash
+cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/
+
 python generate_camera_reloc_manifest.py \
     --data-dir /path/to/test_subset \
     -o /path/to/manifest.json
@@ -119,7 +118,7 @@ Pass the manifest path via Hydra config override:
 
 ```bash
 /home/user/isaacsim/python.sh SpatialGym_IsaacLab/scripts/evaluate.py \
-  --task SpatialGym-CameraReloc-v0 \
+  --task SpatialGym-CameraRelocalization-v0 \
   --agent random \
   --headless \
   env.manifest=/path/to/manifest.json \

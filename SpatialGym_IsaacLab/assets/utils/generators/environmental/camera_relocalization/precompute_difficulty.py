@@ -32,10 +32,9 @@ from pathlib import Path
 import numpy as np
 
 from walkable_grid import (
+    find_scene_dirs,
     load_walkable_cells,
     weighted_visible_cells,
-    _compute_components,
-    _find_scene_dirs,
 )
 
 
@@ -483,7 +482,7 @@ def main() -> None:
     else:
         # Find scene dirs (reuse walkable_grid's logic)
         dataset_dir = args.dataset_dir.resolve()
-        scene_dirs = _find_scene_dirs(dataset_dir, args.dataset_type)
+        scene_dirs = find_scene_dirs(dataset_dir, args.dataset_type)
         if not scene_dirs:
             print(f"No scenes found under {dataset_dir}")
             return

@@ -1,0 +1,76 @@
+下面是根据 pr_review_2.txt 逐项对照当前工作区代码得到的审查报告（静态核对；未跑 §11 冒烟命令；未与 /home/user/SpatialGym-main 做 diff）。
+审查汇总
+通过: 多数 Section 2 / 3 / 5 / 6 中与 mental_rotation、core 复用、学长 PR 注释直接相关的核心项已对齐。
+待讨论: 少量文档/风格、运行时 dataset_type 缺省行为、metrics 边界语义。
+必改（相对清单自洽）: walkable_grid/__init__.py 的 backward-compat 别名（清单 §17.2 明确标 ❌）；全角/制表分隔线在 assets 预处理树中仍大量存在（§2.8 / §17.3）。
+Section 2（对照 mental_rotation）
+项	结论	证据
+2.1 文件结构	✅	与模板一致：__init__ / *_env / *_env_cfg / *_metrics / constants + 任务域 navigation_utils.py（对标 rotation_utils.py）。
+2.2 __init__.py	✅	仅 gym.register + cfg import；ID SpatialGym-CameraRelocalization-v0；entry_point 与 mental_rotation 同为 f"{__name__}.<module>:<Class>"；kwargs 三键对齐。见 __init__.py 与 mental_rotation/__init__.py。
+2.3 Env	✅	select_and_flatten_assets(..., group="scenes") → configure_lighting → super().__init__；_pre_physics_step 内 _render_warmup()；_apply_action 为 pass；_get_observations 以 super() 为起点拼 goal；_reset_idx 两次 _sync_and_render 存 goal RGB。见 camera_relocalization_env.py 56–84, 143–173, 202–245。
+2.4 VLM Env	✅	_extract_images 先 super()；get_system_prompt 使用 format(step=...)；sample_random_action 动态排除 noop/done；_text_to_tensor 返回 (tensor, parsed_actions)。同上文件 358–452。
+2.5 Cfg	✅	CameraRelocalizationVLMEnvCfg 仅覆盖 action_set 与 system_prompt_template，与基类 VLMEnvCfg 一致；EnvCfg 未嵌套 VLM cfg。见 camera_relocalization_env_cfg.py 106–140。
+2.6 Metrics	✅	compute 以 super().compute(...) 起步。见 camera_relocalization_metrics.py 44–45。
+2.7 Constants	✅	无下划线前缀常量名；YAW_ANGLES 使用 math.pi/2 等。见 constants.py 7–37。
+2.8 注释分隔符	⚠️（source 侧 OK，assets 侧见下）	camera_relocalization 源文件用 # -- ... --；assets 下 walkable_grid/grid.py 等仍用 # ── ...（与清单 §17.3 冲突）。
+Section 3（Core 复用）
+项	结论	证据
+_render_warmup / _sync_and_render	✅	调用基类方法，无手写 sim loop。camera_relocalization_env.py 163, 236–245。
+select_and_flatten_assets	✅	camera_relocalization_env.py 57–60。
+derive_seed	✅	per-env torch.Generator 种子。camera_relocalization_env.py 113–116。
+SceneCfg 灯光	✅	configure_lighting 改 cfg.scene.*，非从零定义 InteractiveSceneCfg。navigation_utils.py 118–181。
+TiledCamera 宽高	✅	SceneCfg 中 1024 占位 + 注释说明由 base 覆盖。camera_relocalization_env_cfg.py 35–44。
+euler_xyz_to_quat vs core/utils/rotation.py	✅	rotation.py 为 look_at_quat / quat_normalize 等，无同名 Euler→quat；本地函数用于 cfg 时刻 AssetBaseCfg.InitialStateCfg.rot，不构成重复实现。navigation_utils.py 96–115。
+Section 4（CLAUDE.md 清单 — 抽样核对）
+命名 / Gym ID / Prim 前缀: ✅ CameraRelocalization*、SpatialGym-CameraRelocalization-v0、/World/CameraRelocalization_*（见 navigation_utils）。
+K×B: ✅ 未在 task 内手算 num_envs；沿用 BaseSpatialEnvCfg.__post_init__ 79–84。
+replicate_physics=False: ✅ CameraRelocalizationSceneCfg 中 replicate_physics=False（camera_relocalization_env_cfg.py 63–66）。
+Env 内无 VLM 逻辑 / 工厂方法: ✅。
+全量 docstring / 类型注解: ⚠️ 多数 public 方法有说明；是否覆盖 CLAUDE「每个 public API 完整 Google」需逐函数扫一遍（未在此逐行穷尽）。
+Section 5 — pr_comments_1（8 条）
+继承 base、helper 外置: ✅ BaseSpatialEnv / BaseVLMEnv；navigation_utils 承载 load/lighting。
+constants.py: ✅。
+camera 宽高 + select_and_flatten_assets: ✅ 占位 + group="scenes"。
+_render_warmup: ✅ _pre_physics_step 163。
+_apply_action / _get_observations: ✅ 165–173。
+预处理 vs runtime: ✅ _load_walkable_grid 仅 load_walkable_data；无网格计算。
+预处理函数迁 assets: ✅ 逻辑在 assets/utils/generators/environmental/camera_relocalization/；env 侧 load-only。
+VLMEnvCfg 基类 + 两字段: ✅ CameraRelocalizationVLMEnvCfg(VLMEnvCfg) 仅 action_set + system_prompt_template。
+Section 6 — pr_comments_2（4 条）
+walkable 拆包: ✅ 预处理在 assets walkable_grid/ + run_preprocess.sh 等；env 只 load。
+rebase / 对齐 main: ⚠️ 未在本回复中对 /home/user/SpatialGym-main 做 diff（清单要求人工核对 spatial_gym_core / mental_rotation）。
+_text_to_tensor / forward N / done: ✅ _text_to_tensor 435–452；parse_action 支持 multiplier；action_set 与 constants 索引一致；get_system_prompt 使用 format(step=...)。
+pi/2 可读性: ✅ constants.py 16。
+Section 7–10（质量 / 渲染 / 算法 / Metrics）
+死代码: 相机 1024×1024 有注释说明 — ✅（camera_relocalization_env_cfg.py 35–37）。
+调试输出: ✅ _load_walkable_grid 的 print 带 [CameraRelocalization] 前缀（324–326）。
+sim.render quality: 在 本 task 的 CameraRelocalizationEnvCfg.__post_init__ 设置 — ✅ 不修改共享 base_env_cfg.py（对比 base_env_cfg.py 无 render mode）。camera_relocalization_env_cfg.py 101–103。
+光照三预设 + 文档: ✅ configure_lighting docstring 写明不支持混跑；visible_in_primary_ray 传入 dome。
+configure_lighting 未知 dataset_type: ⚠️ 若 meta["dataset_type"] 缺失或非法，不会进入任一分支，可能留下未定义光照行为；清单 §8.2 / §15.4 倾向 raise 或显式默认。
+Metrics bfs_distance=0: ⚠️ efficiency = 0 / steps 为 0，语义可接受；若 init≈goal 的 pair 是否存在需业务确认。
+Success 语义: ✅ terminated & pos & yaw（camera_relocalization_env.py 184–189），与清单 §9.6 描述一致。
+Section 14–18（assets 树 / 跨树）
+bake_scene_lighting.py: ✅ 存在 add_args / run（约 287、308 行）。注释中的数值与 navigation_utils.configure_lighting 一致（文件头 9–15 行与 navigation_utils 144–180 行对应）。
+walkable_grid/__init__.py: ❌ Backward compatibility 别名 _compute_components / _find_scene_dirs 仍在，且 __all__ 导出 — 与清单 §17.2 / CLAUDE「避免 compat hack」直接冲突。
+__init__.py
+Lines 27-46
+# Backward compatibility aliases
+_compute_components = compute_components
+_find_scene_dirs = find_scene_dirs
+__all__ = [
+  ...
+  # Backward compat
+  "_compute_components",
+  "_find_scene_dirs",
+]
+全角/制表分隔线: ❌/⚠️ grid.py、bake_scene_lighting.py、geometry.py 等使用 # ── 风格；清单要求改为半角 -- 或 ---（见 §2.8、§17.3）。
+§11 冒烟: 未执行 — 若你要合并 PR，需按清单在 SpatialGym_IsaacLab 下跑 list_envs + evaluate.py 三条 manifest。
+必改清单（按清单严厉程度排序）
+删除 walkable_grid/__init__.py 中 backward-compat 别名，并改任何 _compute_components / _find_scene_dirs 调用点为公开名（§17.2）。
+统一 section 分隔符：在 assets/.../camera_relocalization/ 与 walkable_grid/ 内将 # ── 改为项目约定的半角形式（§2.8、§17.3）。
+configure_lighting（及 bake CLI 若需一致）：对未知 / 空 dataset_type 显式报错或文档化默认，避免静默（§8.2、§15.4）。
+可选优化
+为 CameraRelocalizationEnv.__init__ 等与 mental_rotation 完全同级的 Google 风格 Args/Returns 做一次对齐（若学长逐行抠 docstring）。
+_sample_pair 中 fallback 的 100 写入 constants.py 或加一行注释指向难度分档（§9.3）。
+与 main 做一次 spatial_gym_core + mental_rotation 的 diff，满足 §1.6 / §6.2。
+如果你希望下一步是只改必改 1–3、还是连 optional 一起做，可以说一下优先级；需要的话我也可以按 §11 在你环境里跑冒烟（会占用 Isaac/conda，且需你确认 manifest 路径）。
