@@ -2,9 +2,10 @@
 
 Usage (from SpatialGym_IsaacLab/)::
 
-    python assets/utils/generate_asset.py clevr            -o assets/data/clevr_objects   -n 150 -d 1 2 3 --manifest
-    python assets/utils/generate_asset.py random_blocks    -o assets/data/random_shapes   -n 50  -d 1     --manifest
+    python assets/utils/generate_asset.py clevr            -o assets/data/clevr_objects    -n 150 -d 1 2 3 --manifest
+    python assets/utils/generate_asset.py random_blocks    -o assets/data/random_shapes    -n 50  -d 1     --manifest
     python assets/utils/generate_asset.py spatial_relation -o assets/data/spatial_relation -n 100
+    python assets/utils/generate_asset.py voxelize         -o assets/data/figural/voxel    --input assets/data/figural/assets --workers 4
 
 Run ``python assets/utils/generate_asset.py <type> --help`` for per-type options.
 """

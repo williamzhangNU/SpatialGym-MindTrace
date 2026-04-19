@@ -204,8 +204,8 @@ Identify a partially-hidden voxelized 3D object by category. Voxels are randomly
 **Data:** Requires voxelized USD assets. Download via `bash setup_isaac.sh assets`. To voxelize custom meshes:
 
 ```bash
-python assets/utils/voxelize_usd.py --input mesh.usd --output voxel.usd --resolution 32
-python assets/utils/voxelize_usd.py --input ./meshes/ --output ./voxels/ --workers 4
+python assets/utils/generate_asset.py voxelize --input mesh.usd --output voxel.usd --resolution 32
+python assets/utils/generate_asset.py voxelize --input ./meshes/ --output ./voxels/ --workers 4
 ```
 
 **Key config:** `env.difficulty` (1/2/3 → 40%/60%/80% removal), `env.reveal_fraction` (default 0.1)

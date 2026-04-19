@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 import math
 import random
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-import trimesh
-from pxr import UsdGeom
+from pxr import Usd, UsdGeom
 
-from .common import bind_material, create_material, create_stage, write_manifest, write_mesh
+from ..common import create_stage, write_manifest
+from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive
 
 # ---------------------------------------------------------------------------
 # Constants (must match spatial_relation/constants.py)
@@ -21,37 +22,16 @@ CELL_SIZE: float = 0.10
 TABLE_HEIGHT: float = 0.004
 N_MAX_TARGETS: int = 4
 
-_BG_BOUND = 0.30
-_BG_MIN_DIST = 0.08
-_CELL_CLEARANCE = 0.03
+_BG_BOUND = 0.30           # centres drawn from [-_BG_BOUND, _BG_BOUND]^2
+_BG_MIN_DIST = 0.02        # required edge-to-edge XY gap between background objects
+_CELL_CLEARANCE = 0.015    # required gap from object edge to every reserved cell centre
 _MAX_RETRIES = 200
 
-# ---------------------------------------------------------------------------
-# Vocabulary
-# ---------------------------------------------------------------------------
-
-SHAPES: list[str] = ["sphere", "cube", "cylinder"]
-
-COLORS: dict[str, tuple[float, float, float]] = {
-    "red": (0.85, 0.18, 0.18),
-    "blue": (0.18, 0.28, 0.90),
-    "green": (0.18, 0.78, 0.28),
-    "yellow": (0.90, 0.85, 0.12),
-    "purple": (0.58, 0.22, 0.85),
-    "cyan": (0.18, 0.82, 0.82),
-    "brown": (0.55, 0.30, 0.12),
-    "gray": (0.50, 0.50, 0.52),
-}
-
+# Only two sizes — guarantees an unambiguous larger/smaller comparison when a
+# (shape, color) pair repeats.
 SIZES: dict[str, tuple[float, float]] = {  # (half_extent, half_height)
     "small": (0.015, 0.025),
-    "medium": (0.025, 0.035),
     "large": (0.035, 0.045),
-}
-
-MATERIALS: dict[str, tuple[float, float]] = {  # (roughness, metallic)
-    "metal": (0.10, 0.00),
-    "rubber": (0.85, 0.00),
 }
 
 # difficulty → (min_targets, max_targets, min_backgrounds, max_backgrounds)
@@ -74,12 +54,9 @@ class ObjectSpec:
     material: str
 
     @property
-    def description(self) -> str:
-        return f"{self.color} {self.shape}"
-
-    @property
-    def prim_name(self) -> str:
-        return f"{self.color}_{self.shape}"
+    def xy_radius(self) -> float:
+        """XY half-extent — used for collision / cell-clearance checks."""
+        return SIZES[self.size][0]
 
 
 @dataclass
@@ -89,36 +66,27 @@ class PlacedObject:
 
 
 # ---------------------------------------------------------------------------
-# USD helpers
+# Uniqueness & naming
 # ---------------------------------------------------------------------------
 
-def _write_object(
-    stage: object,
-    prim_path: str,
-    spec: ObjectSpec,
-    base_pos: tuple[float, float, float],
-) -> None:
-    """Write one object mesh at prim_path; origin is at bottom-centre of object."""
-    half_ext, half_h = SIZES[spec.size]
-    roughness, metallic = MATERIALS[spec.material]
-    cx, cy = base_pos[0], base_pos[1]
-    side = half_ext * 2
+def _disambiguate(specs: list[ObjectSpec]) -> tuple[list[str], list[str]]:
+    """Return per-spec ``(prim_name, description)``.
 
-    if spec.shape == "cube":
-        tm = trimesh.creation.box(extents=[side, side, half_h * 2])
-        cz = base_pos[2] + half_h
-    elif spec.shape == "sphere":
-        tm = trimesh.creation.uv_sphere(radius=half_ext, count=[32, 32])
-        cz = base_pos[2] + half_ext
-    else:  # cylinder
-        tm = trimesh.creation.cylinder(radius=half_ext, height=half_h * 2, sections=64)
-        cz = base_pos[2] + half_h
-
-    write_mesh(stage, prim_path, tm, (cx, cy, cz))
-    bind_material(
-        stage.GetPrimAtPath(prim_path),  # type: ignore[attr-defined]
-        create_material(stage, f"{prim_path}/Mat", COLORS[spec.color], roughness, metallic),
-    )
+    When a ``(shape, color)`` pair repeats in ``specs``, ``prim_name`` gets a ``_size``
+    suffix (USD prim uniqueness) and ``description`` gets a ``larger``/``smaller`` prefix
+    (unambiguous because SIZES has exactly two entries).
+    """
+    dup = Counter((s.shape, s.color) for s in specs)
+    names, descs = [], []
+    for s in specs:
+        if dup[(s.shape, s.color)] > 1:
+            names.append(f"{s.color}_{s.shape}_{s.size}")
+            adj = "larger" if s.size == "large" else "smaller"
+            descs.append(f"{adj} {s.color} {s.shape}")
+        else:
+            names.append(f"{s.color}_{s.shape}")
+            descs.append(f"{s.color} {s.shape}")
+    return names, descs
 
 
 # ---------------------------------------------------------------------------
@@ -126,10 +94,10 @@ def _write_object(
 # ---------------------------------------------------------------------------
 
 def _sample_unique(rng: random.Random, n: int) -> list[ObjectSpec]:
+    """Sample ``n`` specs from all (shape, color, size) triples — no two are fully identical."""
     pool = [
-        ObjectSpec(shape=s, color=c,
-                   size=rng.choice(list(SIZES)), material=rng.choice(list(MATERIALS)))
-        for s in SHAPES for c in COLORS
+        ObjectSpec(shape=s, color=c, size=sz, material=rng.choice(list(MATERIALS)))
+        for s in SHAPES for c in COLORS for sz in SIZES
     ]
     rng.shuffle(pool)
     return pool[:n]
@@ -140,26 +108,39 @@ def _place_background(
     objects: list[ObjectSpec],
     grid_size: int,
 ) -> list[PlacedObject] | None:
+    """Sample XY positions s.t. every object's edge clears placed objects and grid-cell centres."""
     cell_centres = [
         ((-grid_size/2 + col + 0.5) * CELL_SIZE, (-grid_size/2 + row + 0.5) * CELL_SIZE)
         for col in range(grid_size) for row in range(grid_size)
     ]
-    placed: list[tuple[float, float]] = []
-    for obj in objects:
-        for _ in range(_MAX_RETRIES):
-            x, y = rng.uniform(-_BG_BOUND, _BG_BOUND), rng.uniform(-_BG_BOUND, _BG_BOUND)
-            if (all(math.hypot(x-px, y-py) >= _BG_MIN_DIST for px, py in placed)
-                    and all(math.hypot(x-cx, y-cy) >= _CELL_CLEARANCE for cx, cy in cell_centres)):
-                placed.append((x, y))
-                break
-        else:
-            return None
-    return [PlacedObject(spec=obj, position=pos) for obj, pos in zip(objects, placed)]
+    cell_ok = lambda x, y, r: all(
+        math.hypot(x - cx, y - cy) - r >= _CELL_CLEARANCE for cx, cy in cell_centres
+    )
+    positions = place_objects(
+        rng, [o.xy_radius for o in objects],
+        bound=_BG_BOUND, min_edge_gap=_BG_MIN_DIST, retries=_MAX_RETRIES,
+        extra_ok=cell_ok,
+    )
+    if positions is None:
+        return None
+    return [PlacedObject(spec=o, position=p) for o, p in zip(objects, positions)]
 
 
 # ---------------------------------------------------------------------------
-# USD export
+# USD helpers
 # ---------------------------------------------------------------------------
+
+def _write_spec(stage: Usd.Stage, prim_path: str, spec: ObjectSpec, base: tuple[float, float, float]) -> None:
+    """Write ``spec`` at bottom-centre ``base`` (origin at bottom of the mesh)."""
+    half_ext, half_h = SIZES[spec.size]
+    roughness, metallic = MATERIALS[spec.material]
+    write_primitive(
+        stage, prim_path,
+        shape=spec.shape, color=COLORS[spec.color],
+        roughness=roughness, metallic=metallic,
+        half_ext=half_ext, half_h=half_h, base_pos=base,
+    )
+
 
 def export_targets_usd(objects: list[ObjectSpec], path: Path) -> None:
     """Write targets.usd with N_MAX_TARGETS xform slots; active slots contain a mesh."""
@@ -168,16 +149,16 @@ def export_targets_usd(objects: list[ObjectSpec], path: Path) -> None:
         slot = f"/Root/target_{i}"
         UsdGeom.Xform.Define(stage, slot)
         if i < len(objects):
-            _write_object(stage, f"{slot}/Geom", objects[i], (0.0, 0.0, 0.0))
+            _write_spec(stage, f"{slot}/Geom", objects[i], (0.0, 0.0, 0.0))
     stage.Save()
 
 
-def export_background_usd(placed: list[PlacedObject], path: Path) -> None:
+def export_background_usd(placed: list[PlacedObject], prim_names: list[str], path: Path) -> None:
     """Write background.usd with one mesh prim per object at its (x, y) position."""
     stage, _ = create_stage(path)
-    for obj in placed:
+    for obj, name in zip(placed, prim_names):
         x, y = obj.position
-        _write_object(stage, f"/Root/{obj.spec.prim_name}", obj.spec, (x, y, TABLE_HEIGHT))
+        _write_spec(stage, f"/Root/{name}", obj.spec, (x, y, TABLE_HEIGHT))
     stage.Save()
 
 
@@ -186,7 +167,7 @@ def export_background_usd(placed: list[PlacedObject], path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 def add_args(parser: argparse.ArgumentParser) -> None:
-    _default = Path(__file__).resolve().parents[2] / "data" / "spatial_relation"
+    _default = Path(__file__).resolve().parents[3] / "data" / "spatial_relation"
     parser.add_argument("-o", "--output", type=Path, default=_default,
                         help=f"Output directory (default: {_default}).")
     parser.add_argument("-n", "--count", type=int, default=20,
@@ -224,9 +205,13 @@ def run(args: argparse.Namespace) -> None:
         if placed_bg is None:
             continue
 
+        # descriptions disambiguated across the whole scene; bg prim_names within background.usd only.
+        _, descs = _disambiguate(all_objs)
+        bg_prim_names, _ = _disambiguate([p.spec for p in placed_bg])
+
         scene_dir.mkdir(parents=True, exist_ok=True)
         export_targets_usd(all_objs[:nt], scene_dir / "targets.usd")
-        export_background_usd(placed_bg, scene_dir / "background.usd")
+        export_background_usd(placed_bg, bg_prim_names, scene_dir / "background.usd")
         entries.append({
             "id": scene_id,
             "usd": {
@@ -234,13 +219,13 @@ def run(args: argparse.Namespace) -> None:
                 "background": f"{scene_id}/background.usd",
             },
             "target_objects": [
-                {"prim_name": f"target_{i}", "description": s.description}
-                for i, s in enumerate(all_objs[:nt])
+                {"prim_name": f"target_{i}", "description": d}
+                for i, d in enumerate(descs[:nt])
             ],
             "background_objects": [
-                {"prim_name": o.spec.prim_name, "description": o.spec.description,
+                {"prim_name": name, "description": d,
                  "position": [round(o.position[0], 4), round(o.position[1], 4)]}
-                for o in placed_bg
+                for o, name, d in zip(placed_bg, bg_prim_names, descs[nt:])
             ],
             "difficulty": difficulty,
         })

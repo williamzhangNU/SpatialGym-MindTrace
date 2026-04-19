@@ -1,19 +1,19 @@
-"""Generator registry for SpatialGym asset generation.
+"""Aggregated generator registry across task categories.
 
-Each generator module exposes ``add_args(parser)`` and ``run(args)``.  To add a
-new generator, drop a module in this package and register it in ``GENERATORS``.
+Generators live under category sub-packages (``figural``, ``environmental``);
+this module merges their ``GENERATORS`` dicts so ``generate_asset.py`` can
+dispatch by type name without caring where each generator lives.
 """
 
 from __future__ import annotations
 
 from types import ModuleType
 
-from . import clevr, random_blocks, spatial_relation
+from . import environmental, figural
 
 GENERATORS: dict[str, tuple[ModuleType, str]] = {
-    "clevr": (clevr, "CLEVR multi-object scenes (perspective-taking / mental-rotation)"),
-    "random_blocks": (random_blocks, "Random connected-block shapes (mental-rotation)"),
-    "spatial_relation": (spatial_relation, "Spatial relation scene pairs (targets + background)"),
+    **figural.GENERATORS,
+    **environmental.GENERATORS,
 }
 
-__all__ = ["GENERATORS", "clevr", "random_blocks", "spatial_relation"]
+__all__ = ["GENERATORS", "figural", "environmental"]
