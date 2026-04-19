@@ -1,8 +1,12 @@
-"""Mid-gray studio booth scene and tiled-floor scene presets.
+"""Mid-gray studio booth scene — enclosed 6-face booth with 3-point lighting.
 
 Suitable for tabletop object tasks.  Task-specific scenes inherit
-``StudioBoothSceneCfg`` or ``TiledFloorSceneCfg`` and add their own assets
-(e.g. target objects, axis bars, grid overlays).
+``StudioBoothSceneCfg`` and add their own assets (e.g. target objects).
+
+All booth/light assets are ``AssetBaseCfg`` with no ``rigid_props`` or
+``collision_props`` — pure visual, static, no collider overhead.
+Per-env static decorations are grouped under ``{ENV_REGEX_NS}/Booth`` and
+``{ENV_REGEX_NS}/Lights`` for a clean USD stage layout.
 """
 
 from __future__ import annotations
@@ -60,67 +64,67 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
         spawn=sim_utils.DomeLightCfg(intensity=350.0, color=(0.95, 0.96, 1.00)),
     )
 
-    # -- Per-env 6-face enclosure --
+    # -- Per-env 6-face enclosure (grouped under Booth/) --
     booth_ground = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Ground",
+        prim_path="{ENV_REGEX_NS}/Booth/Ground",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_FLOOR_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
     ceiling = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Ceiling",
+        prim_path="{ENV_REGEX_NS}/Booth/Ceiling",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, _BOOTH_HEIGHT)),
     )
     left_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/LeftWall",
+        prim_path="{ENV_REGEX_NS}/Booth/LeftWall",
         spawn=sim_utils.CuboidCfg(
             size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(-_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
     )
     right_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RightWall",
+        prim_path="{ENV_REGEX_NS}/Booth/RightWall",
         spawn=sim_utils.CuboidCfg(
             size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
     )
     back_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/BackWall",
+        prim_path="{ENV_REGEX_NS}/Booth/BackWall",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -_BOOTH_HALF, _BOOTH_HEIGHT / 2)),
     )
     front_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/FrontWall",
+        prim_path="{ENV_REGEX_NS}/Booth/FrontWall",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, _BOOTH_HALF, _BOOTH_HEIGHT / 2)),
     )
 
-    # Per-env soft 3-point lighting
+    # -- Per-env soft 3-point lighting (grouped under Lights/) --
     key_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/KeyLight",
+        prim_path="{ENV_REGEX_NS}/Lights/Key",
         spawn=sim_utils.DiskLightCfg(
             intensity=12000.0, color=(1.00, 0.98, 0.96), radius=0.28,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=_KEY_POS, rot=_KEY_ROT),
     )
     fill_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/FillLight",
+        prim_path="{ENV_REGEX_NS}/Lights/Fill",
         spawn=sim_utils.DiskLightCfg(
             intensity=4200.0, color=(0.92, 0.95, 1.00), radius=0.35,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=_FILL_POS, rot=_FILL_ROT),
     )
     rim_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RimLight",
+        prim_path="{ENV_REGEX_NS}/Lights/Rim",
         spawn=sim_utils.DiskLightCfg(
             intensity=6500.0, color=(0.97, 0.98, 1.00), radius=0.18,
         ),
@@ -139,79 +143,3 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
         height=1024,
         data_types=["rgb"],
     )
-
-
-# ---------------------------------------------------------------------------
-# Checkerboard tile materials
-# ---------------------------------------------------------------------------
-
-_TILE_DARK = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.12, 0.12, 0.14), roughness=0.70, metallic=0.0,
-)
-_TILE_LIGHT = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.82, 0.82, 0.78), roughness=0.60, metallic=0.0,
-)
-
-_TILE_THICK = 0.01  # tile slab thickness; top surface sits at z = _TILE_THICK
-
-
-@configclass
-class TiledFloorSceneCfg(BaseSpatialSceneCfg):
-    """Open-sky scene with a procedural checkerboard tile floor.
-
-    Suitable for orbital-camera tasks (no enclosing walls).  Subclasses
-    override ``_build_tiles`` to choose tile count and size; ``__post_init__``
-    calls ``_build_tiles()`` so the tiles are registered as configclass fields
-    before the scene is built.
-
-    Tile slabs have thickness ``_TILE_THICK`` (0.01 m), so their top surface
-    sits at z = 0.01 m.  Cameras must stay above this height — use
-    ``MIN_ELEVATION_DEG >= 30°`` with a typical orbit radius to guarantee it.
-    """
-
-    # No enclosed booth — disable inherited ground/walls/ceiling
-    ground = None
-
-    # Bright sky-like ambient
-    dome_light = AssetBaseCfg(
-        prim_path="/World/AmbientLight",
-        spawn=sim_utils.DomeLightCfg(intensity=900.0, color=(0.90, 0.93, 1.00)),
-    )
-
-    # Directional sun for crisp object shadows
-    sun_light = AssetBaseCfg(
-        prim_path="/World/SunLight",
-        spawn=sim_utils.DistantLightCfg(intensity=2500.0, color=(1.00, 0.97, 0.92), angle=0.5),
-        init_state=AssetBaseCfg.InitialStateCfg(
-            pos=(0.0, 0.0, 0.0),
-            rot=look_at_quat((2.0, -1.5, 3.5), _OBJECT_CENTER),
-        ),
-    )
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        self._build_tiles()
-
-    def _build_tiles(self, n: int = 8, size: float = 0.5) -> None:
-        """Populate n×n checkerboard tile slabs as configclass fields.
-
-        Args:
-            n: Number of tiles along each axis.
-            size: Side length of each square tile (metres).
-        """
-        half = n * size / 2.0
-        for row in range(n):
-            for col in range(n):
-                dark = (row + col) % 2 == 0
-                cx = -half + col * size + size / 2.0
-                cy = -half + row * size + size / 2.0
-                setattr(self, f"tile_{row}_{col}", AssetBaseCfg(
-                    prim_path=f"{{ENV_REGEX_NS}}/Tile_{row}_{col}",
-                    spawn=sim_utils.CuboidCfg(
-                        size=(size, size, _TILE_THICK),
-                        visual_material=_TILE_DARK if dark else _TILE_LIGHT,
-                    ),
-                    init_state=AssetBaseCfg.InitialStateCfg(
-                        pos=(cx, cy, _TILE_THICK / 2),
-                    ),
-                ))

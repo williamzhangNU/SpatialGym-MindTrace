@@ -1,6 +1,9 @@
 """Grid scene — studio booth extended with grid overlay for placement tasks.
 
 Adds a visible grid, staging area, and a north-pointing arrow marker.
+All added assets are ``AssetBaseCfg`` with no ``rigid_props`` or
+``collision_props`` — pure visual, static, no collider overhead.  Grid
+decorations are grouped under ``{ENV_REGEX_NS}/Grid`` for a clean USD stage.
 """
 
 from __future__ import annotations
@@ -71,7 +74,7 @@ class GridSceneCfg(StudioBoothSceneCfg):
 
         # -- Grid table surface (sits on the booth floor, top at TABLE_HEIGHT) --
         self.grid_table = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/GridTable",
+            prim_path="{ENV_REGEX_NS}/Grid/Table",
             spawn=sim_utils.CuboidCfg(
                 size=(grid_extent + table_margin * 2,
                       grid_extent + table_margin * 2,
@@ -88,7 +91,7 @@ class GridSceneCfg(StudioBoothSceneCfg):
         for i in range(gs + 1):
             y = -half + i * cs
             setattr(self, f"grid_h_{i}", AssetBaseCfg(
-                prim_path=f"{{ENV_REGEX_NS}}/GridH{i}",
+                prim_path=f"{{ENV_REGEX_NS}}/Grid/H{i}",
                 spawn=sim_utils.CuboidCfg(
                     size=(grid_extent, _LINE_THICKNESS, _LINE_HEIGHT),
                     visual_material=_GRID_LINE_MATERIAL,
@@ -99,7 +102,7 @@ class GridSceneCfg(StudioBoothSceneCfg):
         for i in range(gs + 1):
             x = -half + i * cs
             setattr(self, f"grid_v_{i}", AssetBaseCfg(
-                prim_path=f"{{ENV_REGEX_NS}}/GridV{i}",
+                prim_path=f"{{ENV_REGEX_NS}}/Grid/V{i}",
                 spawn=sim_utils.CuboidCfg(
                     size=(_LINE_THICKNESS, grid_extent, _LINE_HEIGHT),
                     visual_material=_GRID_LINE_MATERIAL,
@@ -111,7 +114,7 @@ class GridSceneCfg(StudioBoothSceneCfg):
         staging_depth = cs * 2.0
         staging_y = -half - staging_depth / 2 - 0.01  # small gap from grid
         self.staging_area = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/StagingArea",
+            prim_path="{ENV_REGEX_NS}/Grid/StagingArea",
             spawn=sim_utils.CuboidCfg(
                 size=(grid_extent, staging_depth, _TABLE_THICKNESS),
                 visual_material=_STAGING_MATERIAL,
@@ -136,7 +139,7 @@ class GridSceneCfg(StudioBoothSceneCfg):
         shaft_center_y = half + 0.02 + shaft_length / 2
         shaft_z = _TABLE_THICKNESS + shaft_radius
         self.north_arrow_shaft = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/NorthArrowShaft",
+            prim_path="{ENV_REGEX_NS}/Grid/NorthArrowShaft",
             spawn=sim_utils.CylinderCfg(
                 radius=shaft_radius,
                 height=shaft_length,
@@ -150,7 +153,7 @@ class GridSceneCfg(StudioBoothSceneCfg):
 
         head_center_y = shaft_center_y + shaft_length / 2 + head_length / 2
         self.north_arrow_head = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/NorthArrowHead",
+            prim_path="{ENV_REGEX_NS}/Grid/NorthArrowHead",
             spawn=sim_utils.ConeCfg(
                 radius=head_radius,
                 height=head_length,
