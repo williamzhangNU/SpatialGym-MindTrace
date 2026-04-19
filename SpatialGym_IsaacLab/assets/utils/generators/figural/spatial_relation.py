@@ -174,8 +174,9 @@ def add_args(parser: argparse.ArgumentParser) -> None:
                         help="Number of scenes (default: 20).")
     parser.add_argument("--seed", type=int, default=42,
                         help="Random seed (default: 42).")
-    parser.add_argument("-d", "--difficulty", type=int, nargs="+", default=[1, 2, 3],
-                        help="Difficulty levels (default: 1 2 3).")
+    parser.add_argument("-d", "--difficulty", type=int, nargs="+",
+                        choices=sorted(DIFFICULTY_RANGES), default=list(sorted(DIFFICULTY_RANGES)),
+                        help=f"Difficulty levels (choices: {sorted(DIFFICULTY_RANGES)}).")
     parser.add_argument("--num-targets", type=int, nargs=2, metavar=("MIN", "MAX"),
                         help="Override target count range.")
     parser.add_argument("--num-backgrounds", type=int, nargs=2, metavar=("MIN", "MAX"),
@@ -197,10 +198,11 @@ def run(args: argparse.Namespace) -> None:
         lo_t, hi_t, lo_b, hi_b = DIFFICULTY_RANGES[difficulty]
         nt = min(rng.randint(*(args.num_targets or (lo_t, hi_t))), N_MAX_TARGETS)
         nb = rng.randint(*(args.num_backgrounds or (lo_b, hi_b)))
+        assert nt >= 1, f"nt must be >= 1, got {nt} (check --num-targets)"
 
         scene_id = f"scene_{len(entries):04d}"
         scene_dir = out / scene_id
-        all_objs = _sample_unique(rng, max(1, nt) + nb)
+        all_objs = _sample_unique(rng, nt + nb)
         placed_bg = _place_background(rng, all_objs[nt:], args.grid_size)
         if placed_bg is None:
             continue

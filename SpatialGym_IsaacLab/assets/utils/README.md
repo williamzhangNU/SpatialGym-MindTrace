@@ -6,12 +6,10 @@ Manifest format, path resolution, and asset conventions live in
 
 ## Python Environment
 
-```bash
-cd SpatialGym_IsaacLab
-conda activate spatial_gym
-```
-
-Dependencies (`trimesh`, `usd-core`) are installed by `setup_isaac.sh` (`cmd_extras`).
+Asset generation requires `usd-core`, which **conflicts with Isaac Sim's bundled
+pxr/USD runtime**. Do **not** install `usd-core` into the Isaac Sim env — use a
+separate conda env dedicated to asset generation, with `trimesh` and `usd-core`
+installed there.
 
 ---
 
