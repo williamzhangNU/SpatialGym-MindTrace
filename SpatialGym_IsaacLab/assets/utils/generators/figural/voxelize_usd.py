@@ -1,10 +1,7 @@
-"""Offline USD voxelizer: convert mesh USD to PointInstancer voxel USD.
+"""Offline USD voxelizer: convert mesh USD(s) to PointInstancer voxel USD(s).
 
+Routed through the shared ``generate_asset.py`` CLI as the ``voxelize`` type.
 Auto-detects single file vs directory for batch mode.
-
-Usage:
-    python voxelize_usd.py --input in.usd --output out.usd --resolution 32
-    python voxelize_usd.py --input ./select_objects --output ./voxel --workers 4 --count 10
 
 Dependencies: pxr (usd-core), trimesh, numpy. tqdm for batch mode.
 Install usd-core (pxr) in a separate env — it conflicts with Isaac Lab / Omniverse's bundled pxr.
@@ -20,7 +17,9 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
+from pxr import Gf, Usd, UsdGeom, Vt
+
+from ..common import bind_material, create_material, create_stage
 
 
 # ---------------------------------------------------------------------------
@@ -113,56 +112,27 @@ def voxelize_mesh(
 # USD export
 # ---------------------------------------------------------------------------
 
-def _create_default_material(
-    stage: Usd.Stage,
-    path: str,
-    diffuse_color: tuple[float, float, float] = (0.7, 0.7, 0.7),
-    roughness: float = 0.65,
-    metallic: float = 0.0,
-) -> UsdShade.Material:
-    """Create a UsdPreviewSurface material and return it."""
-    material = UsdShade.Material.Define(stage, path)
-    shader = UsdShade.Shader.Define(stage, f"{path}/Shader")
-    shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(
-        Gf.Vec3f(*diffuse_color),
-    )
-    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(roughness)
-    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(metallic)
-    material.CreateSurfaceOutput().ConnectToSource(
-        shader.ConnectableAPI(), "surface",
-    )
-    return material
-
-
 def export_point_instancer(
-    output_path: str,
+    output_path: str | Path,
     centers: np.ndarray,
     cube_size: float,
     diffuse_color: tuple[float, float, float] = (0.7, 0.7, 0.7),
 ) -> None:
     """Write a PointInstancer USD with cube instances at the given centers."""
     n = len(centers)
-    stage = Usd.Stage.CreateNew(output_path)
-    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
-    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+    stage, root = create_stage(output_path)
 
-    root = UsdGeom.Xform.Define(stage, "/Root")
     instancer = UsdGeom.PointInstancer.Define(stage, "/Root/VoxelInstancer")
-
-    # Prototypes: [0] visible cube, [1] null (empty mesh, renders nothing)
     UsdGeom.Scope.Define(stage, "/Root/VoxelInstancer/Prototypes")
+
+    # Prototype [0] — visible cube with material.
     cube = UsdGeom.Cube.Define(stage, "/Root/VoxelInstancer/Prototypes/Cube")
     cube.GetSizeAttr().Set(cube_size)
-
-    material = _create_default_material(
-        stage, "/Root/VoxelInstancer/Prototypes/Material",
-        diffuse_color=diffuse_color,
+    bind_material(
+        cube.GetPrim(),
+        create_material(stage, "/Root/VoxelInstancer/Prototypes/Material", diffuse_color),
     )
-    UsdShade.MaterialBindingAPI.Apply(cube.GetPrim())
-    UsdShade.MaterialBindingAPI(cube.GetPrim()).Bind(material)
-
-    # Null prototype — empty mesh, used to hide instances via protoIndices swap
+    # Prototype [1] — empty mesh, used to hide instances via protoIndices swap.
     UsdGeom.Mesh.Define(stage, "/Root/VoxelInstancer/Prototypes/NullProto")
 
     instancer.GetProtoIndicesAttr().Set(Vt.IntArray([0] * n))
@@ -174,8 +144,6 @@ def export_point_instancer(
 
     root.GetPrim().SetCustomDataByKey("num_voxels", n)
     root.GetPrim().SetCustomDataByKey("cube_size", cube_size)
-
-    stage.SetDefaultPrim(root.GetPrim())
     stage.Save()
 
 
@@ -217,7 +185,7 @@ def voxelize_usd_file(
         combined = _convert_y_up_to_z_up(combined)
 
     centers, cube_size = voxelize_mesh(combined, resolution=resolution, fill=fill)
-    export_point_instancer(str(output_path), centers, cube_size, diffuse_color=diffuse_color)
+    export_point_instancer(output_path, centers, cube_size, diffuse_color=diffuse_color)
     return len(centers)
 
 
@@ -269,6 +237,7 @@ def batch_voxelize(
         count: Process only this many files (randomly sampled). None = all.
         seed: Random seed for file sampling.
         workers: Number of parallel worker processes.
+        diffuse_color: Diffuse RGB applied to every voxel cube prototype.
     """
     from tqdm import tqdm
 
@@ -290,41 +259,47 @@ def batch_voxelize(
 
 
 # ---------------------------------------------------------------------------
-# CLI
+# CLI interface (routed through generate_asset.py)
 # ---------------------------------------------------------------------------
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Voxelize USD mesh assets into PointInstancer USDs.")
-    parser.add_argument("--input", type=str, required=True, help="Input USD file or directory.")
-    parser.add_argument("--output", type=str, required=True, help="Output USD file or directory.")
-    parser.add_argument("--resolution", type=int, default=32, help="Voxel grid resolution (default: 32).")
-    parser.add_argument("--fill", dest="fill", action="store_true", default=True, help="Solid fill (default).")
-    parser.add_argument("--no-fill", dest="fill", action="store_false", help="Surface-only voxels.")
-    parser.add_argument("--color", type=float, nargs=3, default=[0.7, 0.7, 0.7], metavar=("R", "G", "B"), help="Diffuse color for voxel material (default: 0.7 0.7 0.7).")
-    parser.add_argument("--count", type=int, default=None, help="Batch: number of files to process (default: all).")
-    parser.add_argument("--seed", type=int, default=None, help="Batch: random seed for file selection.")
-    parser.add_argument("--workers", type=int, default=max(1, cpu_count() // 2), help="Batch: parallel workers (default: half CPU count).")
-    args = parser.parse_args()
+def add_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--input", type=Path, required=True,
+                        help="Input USD file or directory (directory → batch mode).")
+    parser.add_argument("-o", "--output", type=Path, required=True,
+                        help="Output USD file or directory (matches --input shape).")
+    parser.add_argument("--resolution", type=int, default=32,
+                        help="Voxel grid resolution (default: 32).")
+    parser.add_argument("--fill", dest="fill", action="store_true", default=True,
+                        help="Solid fill (default).")
+    parser.add_argument("--no-fill", dest="fill", action="store_false",
+                        help="Surface-only voxels.")
+    parser.add_argument("--color", type=float, nargs=3, default=[0.7, 0.7, 0.7],
+                        metavar=("R", "G", "B"),
+                        help="Diffuse RGB of the voxel cube prototype (default: 0.7 0.7 0.7).")
+    parser.add_argument("-n", "--count", type=int, default=None,
+                        help="Batch: number of files to process — random sample (default: all).")
+    parser.add_argument("--seed", type=int, default=None,
+                        help="Batch: random seed for file selection.")
+    parser.add_argument("--workers", type=int, default=max(1, cpu_count() // 2),
+                        help="Batch: parallel workers (default: half CPU count).")
 
-    input_path = Path(args.input).resolve()
 
+def run(args: argparse.Namespace) -> None:
+    input_path = args.input.resolve()
+    color = tuple(args.color)
     if input_path.is_file():
-        n = voxelize_usd_file(input_path, args.output, args.resolution, args.fill, diffuse_color=tuple(args.color))
-        print(f"Saved {n} voxels -> {Path(args.output).resolve()}")
+        n = voxelize_usd_file(input_path, args.output, args.resolution, args.fill, diffuse_color=color)
+        print(f"Saved {n} voxels → {args.output.resolve()}")
     elif input_path.is_dir():
         batch_voxelize(
             input_dir=input_path,
-            output_dir=Path(args.output).resolve(),
+            output_dir=args.output.resolve(),
             resolution=args.resolution,
             fill=args.fill,
             count=args.count,
             seed=args.seed,
             workers=args.workers,
-            diffuse_color=tuple(args.color),
+            diffuse_color=color,
         )
     else:
         raise FileNotFoundError(f"Input not found: {input_path}")
-
-
-if __name__ == "__main__":
-    main()

@@ -9,6 +9,7 @@
 #   - Isaac Sim pip pkg    → inside conda env (isaacsim[all,extscache])
 #   - Isaac Lab            → ~/IsaacLab/  (git clone + ./isaaclab.sh --install)
 #   - objaverse, hf_hub    → inside conda env
+#   - trimesh              → inside conda env
 #
 # Log: ./setup_isaac.log
 set -euo pipefail
@@ -162,14 +163,14 @@ cmd_isaaclab() {
 }
 
 ############################################################
-# 5. Extras (objaverse, huggingface_hub)
+# 5. Extras (objaverse, huggingface_hub, trimesh)
 ############################################################
 cmd_extras() {
   ensure_user "extras" || return 0
   _activate_env
-  log_info "Installing objaverse & huggingface_hub"
-  pip install -q -U objaverse huggingface_hub
-  log_ok "objaverse & huggingface_hub installed"
+  log_info "Installing objaverse, huggingface_hub, trimesh"
+  pip install -q -U objaverse huggingface_hub trimesh
+  log_ok "Extras installed (objaverse, huggingface_hub, trimesh)"
 }
 
 ############################################################
@@ -230,7 +231,7 @@ Commands:
   binary         Install Isaac Sim binary
   isaacsim-pip   Conda env + Isaac Sim pip
   isaaclab       Install Isaac Lab
-  extras         Install objaverse & huggingface_hub
+  extras         Install objaverse, huggingface_hub, trimesh
   assets         Download & prepare figural assets
   verify         Verify imports
   all            Full setup

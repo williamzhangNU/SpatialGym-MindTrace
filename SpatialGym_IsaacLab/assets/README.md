@@ -13,8 +13,17 @@ assets/
 │   │       └── textures/
 │   ├── environmental/
 │   └── common/
-└── utils/                   ← manifest generators, etc.
+└── utils/                   ← asset + manifest generators (see utils/README.md)
 ```
+
+### Asset conventions
+
+Every USD under `data/` — hand-authored or generated — must follow these:
+
+- **Origin**: `/Root` Xform is the default prim.
+- **Up axis / units**: Z-up, metres (SI).
+- **No lighting or camera**: provided by the env's `SceneCfg`.
+- **Rigid body**: added at load time via `MultiUsdFileCfg`; assets contain geometry and materials only.
 
 ## Manifest Format
 
@@ -60,7 +69,8 @@ load_manifest("assets/data/figural/objaverse_test/manifest.json")
 
 ## Adding New Assets
 
-1. Place USD files under `assets/data/<scale>/<task>/`.
+1. Place USD files under `assets/data/<scale>/<task>/` — author by hand, or generate with
+   [`utils/README.md`](utils/README.md) (`generate_asset.py clevr | random_blocks | spatial_relation | voxelize`).
 2. Generate or update `manifest.json`:
    ```bash
    # Co-located manifest (default: writes manifest.json in the first dir)
