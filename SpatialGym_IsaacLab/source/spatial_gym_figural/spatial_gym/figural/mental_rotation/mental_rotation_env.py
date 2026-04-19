@@ -288,18 +288,20 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
     def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random rotation action (excludes noop).
+        """Sample a random rotation action (excludes noop and done).
 
-        Example: ``"+y 1"`` or ``"-z 2"``.
+        Example: ``"turntable+"`` or ``"roll- 2"``.
         """
-        direction = random.choice(["+x", "-x", "+y", "-y", "+z", "-z"])
+        directions = [a for a in self.cfg.action_set if a not in ("noop", "done")]
+        direction = random.choice(directions)
         multiplier = random.randint(1, 3)
         return direction if multiplier == 1 else f"{direction} {multiplier}"
 
     def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
         """Convert text actions to ``((N, 2) tensor, parsed_actions)``.
 
-        Example: ``["+x 2", "noop"]`` → ``(tensor([[1, 2], [0, 1]]), ["+x", "noop"])``.
+        Example: ``["turntable+ 2", "noop"]`` →
+        ``(tensor([[1, 2], [0, 1]]), ["turntable+", "noop"])``.
         """
         action_set = self.cfg.action_set
         rows: list[list[float]] = []
