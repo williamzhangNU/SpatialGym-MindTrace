@@ -11,13 +11,12 @@ from dataclasses import dataclass, field
 import isaaclab.sim as sim_utils
 from isaaclab.assets import RigidObjectCfg
 from isaaclab.envs import ViewerCfg
-from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import TiledFloorSceneCfg
 
-from .constants import CAMERA_DISTANCE, SCENE_CENTER
+from .constants import ACTIONS, CAMERA_DISTANCE, SCENE_CENTER
 
 # Fallback object material (used when no manifest is provided)
 _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
@@ -27,10 +26,7 @@ _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
 
 @configclass
 class PerspectiveTakingSceneCfg(TiledFloorSceneCfg):
-    """Tiled-floor scene with CLEVR objects and orbital camera.
-
-    No avatar marker — the target viewpoint is given as a rendered image.
-    """
+    """Tiled-floor scene with CLEVR objects and orbital camera."""
 
     def _build_tiles(self, **_) -> None:  # type: ignore[override]
         # 12×12 tiles of 0.8 m each — matches CAMERA_DISTANCE=3.5 orbit scale
@@ -51,21 +47,18 @@ class PerspectiveTakingSceneCfg(TiledFloorSceneCfg):
         init_state=RigidObjectCfg.InitialStateCfg(pos=(SCENE_CENTER[0], SCENE_CENTER[1], 0.16)),
     )
 
-    camera: TiledCameraCfg = TiledCameraCfg(
-        prim_path="{ENV_REGEX_NS}/camera",
-        offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
-        spawn=sim_utils.PinholeCameraCfg(focal_length=24.0, horizontal_aperture=20.955),
-        width=512,
-        height=512,
-        data_types=["rgb"],
-    )
-
 
 @configclass
 class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
-    """Configuration for the Perspective Taking (T3) environment."""
+    """Configuration for the Perspective Taking (T3) environment.
 
-    action_space = 1
+    Agent-visible elevation range is ``[0°, 90°]`` on a discrete ``step_deg``
+    grid (both endpoints included). Under the hood, ``el = 0°`` is rendered
+    at ``MIN_EL_OFFSET_DEG`` (a tiny positive tilt) so the camera does not
+    clip the floor; this offset is invisible to the agent.
+    """
+
+    action_space = 2  # (direction_index, multiplier)
     observation_space = 1
     state_space = 0
 
@@ -75,6 +68,9 @@ class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
 
     max_episode_steps: int = 20
     difficulty: int = 1   # 1=easy, 2=medium, 3=hard
+
+    # Orbit grid. ``step_deg`` must divide 360° and 90°.
+    step_deg: float = 30.0
 
     viewer: ViewerCfg = ViewerCfg(
         eye=(CAMERA_DISTANCE, 0.0, CAMERA_DISTANCE * 0.6),
@@ -88,6 +84,7 @@ class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
         return {
             "difficulty": self.difficulty,
             "max_episode_steps": self.max_episode_steps,
+            "step_deg": self.step_deg,
         }
 
 
@@ -95,19 +92,16 @@ class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
 class PerspectiveTakingVLMEnvCfg(VLMEnvCfg):
     """VLM env config for Perspective Taking (T3)."""
 
-    action_set: list[str] = field(
-        default_factory=lambda: ["+az", "-az", "+el", "-el", "submit"]
-    )
+    action_set: list[str] = field(default_factory=lambda: list(ACTIONS))
     system_prompt_template: str = (
-        "You are looking at a 3D scene with colored geometric objects on a checkerboard floor.\n\n"
-        "Your task: orbit the camera to find the viewpoint that matches the TARGET IMAGE shown\n"
-        "on the first turn. When your current view matches the target, call submit.\n\n"
-        "Camera controls (orbital, fixed scene centre):\n"
-        "  +az / -az  -- move along a latitude circle (east / west), 30 deg per step\n"
-        "  +el / -el  -- move along a longitude arc (up / down), 30 deg per step\n"
-        "                elevation range: 30 deg (low) to 90 deg (overhead)\n\n"
-        "  submit     -- confirm your current view matches the target\n\n"
-        "First turn shows: TARGET IMAGE then your current view.\n"
-        "Later turns show your current view only.\n"
+        "Orbit a camera around a 3D scene to match the TARGET IMAGE.\n\n"
+        "Angles (discrete grid, all values are multiples of {step_deg}°):\n"
+        "  az (longitude) — 0° looks along +X; increases counter-clockwise seen from above. Wraps at 360°.\n"
+        "  el (latitude)  — range [0°, 90°]; 0° = horizon, 90° = directly overhead.\n\n"
+        "Actions (each unit = {step_deg}°; N is a signed integer, default +1):\n"
+        "  az N — orbit: N>0 west→east (CCW from above), N<0 east→west. Wraps.\n"
+        "  el N — tilt: N>0 up, N<0 down. FAILS (no-op) if el would leave [0°, 90°].\n"
+        "  done — submit when your view matches the target.\n\n"
+        "Examples: az 2 (rotate 2·{step_deg}° west→east), el -1, el 3, done.\n"
         "Reply with exactly one action."
     )

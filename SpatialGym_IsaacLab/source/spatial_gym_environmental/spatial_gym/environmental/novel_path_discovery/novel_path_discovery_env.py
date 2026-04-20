@@ -62,11 +62,10 @@ class NovelPathDiscoveryVLMEnv(BaseVLMEnv):
 
     cfg: NovelPathDiscoveryVLMEnvCfg
 
-    def parse_action(self, text: str) -> dict:
-        """Parse navigation action from VLM response."""
+    def parse_action(self, text: str, env_idx: int) -> dict:
+        """Parse navigation action; no extras (single-col tensor)."""
         text = text.strip().lower()
-        action = text if text in self.cfg.action_set else self.cfg.action_set[0]
-        return {"action": action}
+        return {"action": text if text in self.cfg.action_set else None}
 
     def format_observation(self, env_idx: int, obs: dict) -> str:
         """Format grid observation as text."""

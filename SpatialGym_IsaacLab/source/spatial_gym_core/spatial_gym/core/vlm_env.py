@@ -1,4 +1,4 @@
-"""BaseVLMEnv — wrapper that bridges text/image VLM interface with tensor-based env."""
+"""BaseVLMEnv — text/image VLM wrapper around a tensor-based BaseSpatialEnv."""
 
 from __future__ import annotations
 
@@ -15,68 +15,92 @@ IMAGE_PLACEHOLDER = "<IMAGE>"
 
 
 class BaseVLMEnv:
-    """Wrapper: text/image VLM interface around a tensor-based ``BaseSpatialEnv``.
+    """Text/image VLM wrapper around a tensor-based ``BaseSpatialEnv``.
 
-    Subclasses must implement: ``parse_action``, ``format_observation``,
-    ``sample_random_action``.
+    A hidden ``"noop"`` sits at index 0 of :pyattr:`action_set`. It serves as
+    the ``null_action`` filler for inactive envs and as the parse-failure
+    fallback. Agents are never told about ``noop`` and should never emit it.
+
+    Subclass hooks: ``parse_action``, ``format_observation``,
+    ``sample_random_action``. ``_extract_images`` is also overridable for
+    envs that emit multiple images per step.
     """
+
+    NOOP: str = "noop"
 
     def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
         self.env = env
         self.cfg = cfg
+        self._parse_ok: list[bool] = [True] * self.num_envs
 
     @property
     def num_envs(self) -> int:
-        """Number of parallel environments."""
         return self.env.num_envs
 
     @property
+    def action_set(self) -> list[str]:
+        """``noop`` at index 0, then task actions."""
+        return [self.NOOP, *self.cfg.action_set]
+
+    @property
+    def null_action(self) -> str:
+        return self.NOOP
+
+    @property
     def task_name(self) -> str:
-        """Task name derived from the gym env spec."""
         spec = getattr(self.env, "spec", None)
         if spec is not None and spec.id:
             return spec.id
         return self.env.__class__.__name__
 
-    @property
-    def null_action(self) -> str:
-        """No-op action text (first entry in action_set)."""
-        return self.cfg.action_set[0]
-
     def reset(self) -> tuple[dict, dict]:
-        """Reset env. Returns ``(obs, info)`` where obs has ``"image"`` and ``"text"`` keys.
-
-        ``obs["image"]`` is ``list[list[np.ndarray]]`` — outer=env, inner=images per env.
-        At reset, inner length may be >1 (e.g. goal + initial images).
-        """
+        """Reset env — first obs has no parse history, so always uses ``format_observation``."""
         obs, info = self.env.reset()
-        vlm_obs = {
+        self._parse_ok = [True] * self.num_envs
+        return {
             "image": self._extract_images(obs),
             "text": [self.format_observation(i, info) for i in range(self.num_envs)],
-        }
-        return vlm_obs, info
+        }, info
 
-    def step(self, text_actions: list[str]) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
-        """Step env. Returns ``(obs, rewards, terminated, truncated, info)``."""
-        tensor_actions, parsed_actions = self._text_to_tensor(text_actions)
-        obs, rewards, terminated, truncated, info = self.env.step(tensor_actions)
+    def step(
+        self, text_actions: list[str],
+    ) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
+        tensor, parsed_actions = self._text_to_tensor(text_actions)
+        obs, rewards, terminated, truncated, info = self.env.step(tensor)
         info["parsed_actions"] = parsed_actions
         vlm_obs = {
             "image": self._extract_images(obs),
-            "text": [self.format_observation(i, info) for i in range(self.num_envs)],
+            "text": [self._text_for_env(i, info) for i in range(self.num_envs)],
         }
         return vlm_obs, rewards, terminated, truncated, info
 
+    def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
+        """Convert text actions → ``(tensor, parsed_names)``; fall back to noop on parse failure."""
+        action_set = self.action_set
+        rows: list[list[float]] = []
+        parsed_actions: list[str] = []
+        for i, t in enumerate(text_actions):
+            parsed = self.parse_action(t, i)
+            action = parsed.get("action")
+            if action in action_set:
+                self._parse_ok[i] = True
+                rows.append([float(action_set.index(action)), *map(float, parsed.get("extras", []))])
+                parsed_actions.append(action)
+            else:
+                self._parse_ok[i] = False
+                rows.append([0.0] * self.env.cfg.action_space)
+                parsed_actions.append(self.NOOP)
+        return torch.tensor(rows, device=self.env.device, dtype=torch.float32), parsed_actions
+
+    def _text_for_env(self, env_idx: int, info: dict) -> str:
+        """Pick observation text vs. fail prompt based on this env's last parse."""
+        if self._parse_ok[env_idx]:
+            return self.format_observation(env_idx, info)
+        return self.get_fail_prompt(env_idx, info)
+
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
-        """Extract per-env images from obs dict as ``(N, M, H, W, 3)`` uint8 numpy.
-
-        Args:
-            obs: Observation dict with ``"image"`` key — rank 5 tensor ``(N, M, H, W, 3)``.
-
-        Returns:
-            ``list[list[np.ndarray]]`` — outer=env, inner=M images ``(H, W, 3)`` uint8.
-        """
-        batch = obs["image"]  # (N, M, H, W, 3)
+        """Per-env images from ``obs["image"]`` ``(N, M, H, W, 3)``."""
+        batch = obs["image"]
         if batch.is_floating_point():
             batch = (batch.clamp(0, 1) * 255).to(torch.uint8)
         return [
@@ -84,39 +108,25 @@ class BaseVLMEnv:
             for i in range(self.num_envs)
         ]
 
-    def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
-        """Convert text actions to ``(tensor, parsed_actions)``.
-
-        Returns:
-            Tuple of action index tensor ``(num_envs, 1)`` and list of
-            parsed action strings (one per env).
-        """
-        action_set = self.cfg.action_set
-        indices: list[int] = []
-        parsed_actions: list[str] = []
-        for t in text_actions:
-            parsed = self.parse_action(t)
-            action = parsed.get("action", "")
-            idx = action_set.index(action) if action in action_set else 0
-            indices.append(idx)
-            parsed_actions.append(action_set[idx])
-        tensor = torch.tensor(indices, device=self.env.device, dtype=torch.float32).unsqueeze(-1)
-        return tensor, parsed_actions
-
     # -- Subclass hooks --
 
-    def parse_action(self, text: str) -> dict:
-        """Parse VLM text response into ``{"action": ...}`` dict."""
+    def parse_action(self, text: str, env_idx: int) -> dict:
+        """Parse VLM text → ``{"action": str | None, "extras": list[float]}``.
+
+        ``extras`` (length ``action_space - 1``) fills the tensor columns
+        after the action index. Return ``{"action": None}`` on parse failure.
+        """
         raise NotImplementedError
 
     def format_observation(self, env_idx: int, info: dict) -> str:
-        """Format info from env into a text prompt for the VLM."""
+        """Format info into a text prompt. Called only for parse-ok envs."""
         raise NotImplementedError
 
+    def get_fail_prompt(self, env_idx: int, info: dict) -> str:
+        return "Unparseable. Reply with exactly one valid action."
+
     def get_system_prompt(self) -> str:
-        """Return the system prompt for this task."""
         return self.cfg.system_prompt_template
 
     def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random valid text action for debugging."""
         raise NotImplementedError

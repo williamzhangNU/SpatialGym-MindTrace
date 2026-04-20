@@ -37,9 +37,10 @@ class TiledFloorSceneCfg(BaseSpatialSceneCfg):
     ``__post_init__`` calls it so the tiles are registered as configclass
     fields before the scene is built.
 
-    Tile slabs have thickness ``_TILE_THICK`` (0.01 m), so their top surface
-    sits at z = 0.01 m.  Cameras must stay above this height — use
-    ``MIN_ELEVATION_DEG >= 30°`` with a typical orbit radius to guarantee it.
+    Tile slabs have thickness ``_TILE_THICK`` (0.01 m); their top surface
+    sits at ``z = _TILE_THICK``. Any orbit camera with
+    ``el > arcsin(_TILE_THICK / CAMERA_DISTANCE)`` stays above the floor —
+    trivially satisfied by any practical positive elevation (≈0.16° at 3.5 m).
     """
 
     # No enclosed booth — disable inherited ground/walls/ceiling

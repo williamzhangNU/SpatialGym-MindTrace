@@ -1,16 +1,13 @@
 """Perspective Taking (T3) -- Env and VLM Env.
 
-Agent orbits a camera around a CLEVR scene and finds the viewpoint that
-matches a pre-rendered target image. No avatar marker or candidate images —
-the task is purely image-matching via orbital camera control.
-
-Camera model: azimuth 0-330° (12 steps × 30°) × elevation 30-90° (3 steps × 30°).
+Agent orbits a camera around a scene and finds the viewpoint that matches a
+pre-rendered target image. Camera state lives on a discrete ``(az_idx, el_idx)``
+grid — az wraps, el is bounded.
 """
 
 from __future__ import annotations
 
 import random
-import re
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -24,37 +21,46 @@ from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .constants import (
-    AZ_MINUS_IDX,
-    AZ_PLUS_IDX,
-    AZIMUTH_STEP_DEG,
+    ACT_IDX,
+    ACTION_RE,
     CAMERA_DISTANCE,
     DIFFICULTY_RANGES,
-    EL_MINUS_IDX,
-    EL_PLUS_IDX,
-    ELEVATION_STEP_DEG,
     MAX_ELEVATION_DEG,
-    MIN_ELEVATION_DEG,
+    MIN_EL_OFFSET_DEG,
     SCENE_CENTER,
-    SUBMIT_IDX,
-    spherical_to_cartesian,
 )
 from .perspective_taking_env_cfg import (
     PerspectiveTakingEnvCfg,
     PerspectiveTakingVLMEnvCfg,
 )
+from .perspective_taking_metrics import PerspectiveTakingMetrics
 
 
 class PerspectiveTakingEnv(BaseSpatialEnv):
     """Perspective Taking environment (T3).
 
-    Each episode: pick a random target viewpoint, render a target image from
-    that viewpoint, then let the agent orbit the camera to find and submit
-    the matching viewpoint. Success = agent submits when az/el == target.
+    Each episode picks a random target viewpoint on the discrete ``(az, el)``
+    grid, renders a goal image from it, then lets the agent orbit the camera
+    to find the matching cell and issue ``done``.
     """
 
     cfg: PerspectiveTakingEnvCfg
 
     def __init__(self, cfg: PerspectiveTakingEnvCfg, render_mode: str | None = None, **kwargs) -> None:
+        step_deg = float(cfg.step_deg)
+        assert step_deg > 0.0 and abs(360.0 % step_deg) < 1e-6, (
+            f"step_deg={step_deg} must be positive and divide 360°"
+        )
+        assert abs(MAX_ELEVATION_DEG % step_deg) < 1e-6, (
+            f"step_deg={step_deg} must divide MAX_ELEVATION_DEG={MAX_ELEVATION_DEG}°"
+        )
+        assert 0.0 < MIN_EL_OFFSET_DEG < step_deg, (
+            f"MIN_EL_OFFSET_DEG={MIN_EL_OFFSET_DEG} must lie in (0, step_deg={step_deg})"
+        )
+        # Agent-visible el grid: {0°, step, 2·step, ..., MAX_ELEVATION_DEG} — endpoints included.
+        self._num_az_steps = int(round(360.0 / step_deg))
+        self._num_el_steps = int(round(MAX_ELEVATION_DEG / step_deg)) + 1
+
         self._entries_per_env: list = []
         if cfg.manifest:
             self._entries_per_env, usd_paths = select_and_flatten_assets(
@@ -70,32 +76,47 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         super().__init__(cfg, render_mode, **kwargs)
 
         n = self.num_envs
-        h, w = cfg.camera_height, cfg.camera_width
 
-        # Per-env agent camera state
-        self._agent_az = [60.0] * n
-        self._agent_el = [MIN_ELEVATION_DEG] * n
+        # Per-env grid state (long tensors)
+        self._agent_az_idx = torch.zeros(n, device=self.device, dtype=torch.long)
+        self._agent_el_idx = torch.zeros(n, device=self.device, dtype=torch.long)
+        self._target_az_idx = torch.zeros(n, device=self.device, dtype=torch.long)
+        self._target_el_idx = torch.zeros(n, device=self.device, dtype=torch.long)
+        self._initial_agent_az_idx = torch.zeros(n, device=self.device, dtype=torch.long)
+        self._initial_agent_el_idx = torch.zeros(n, device=self.device, dtype=torch.long)
 
-        # Per-env target viewpoint
-        self._target_az = [0.0] * n
-        self._target_el = [0.0] * n
+        # Goal image captured at reset (N, H, W, 3) uint8
+        self._goal_images = torch.zeros(
+            n, cfg.camera_height, cfg.camera_width, 3,
+            device=self.device, dtype=torch.uint8,
+        )
 
-        # Target image rendered at reset (H, W, 3) uint8 per env
-        self._target_images = torch.zeros(n, h, w, 3, device=self.device, dtype=torch.uint8)
+        # Done-submission flag
+        self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
-        # Whether the agent has submitted this episode
-        self._submitted = [False] * n
+        self._scene_center = torch.tensor(SCENE_CENTER, device=self.device, dtype=torch.float32)
 
-        # Initial agent viewpoint captured at each reset (for episode_info)
-        self._initial_agent_az = list(self._agent_az)
-        self._initial_agent_el = list(self._agent_el)
+        # Precompute the (A, E, 3) sphere offset table — one entry per grid cell.
+        # Real rendered el = agent-visible el (idx * step_deg), except idx=0 which
+        # uses MIN_EL_OFFSET_DEG so the camera stays above the floor.
+        az_rad = torch.deg2rad(
+            torch.arange(self._num_az_steps, device=self.device, dtype=torch.float32) * step_deg
+        )
+        el_real = torch.arange(self._num_el_steps, device=self.device, dtype=torch.float32) * step_deg
+        el_real[0] = MIN_EL_OFFSET_DEG
+        el_rad = torch.deg2rad(el_real)
+        az_g, el_g = torch.meshgrid(az_rad, el_rad, indexing="ij")
+        self._offset_table = CAMERA_DISTANCE * torch.stack([
+            torch.cos(az_g) * torch.cos(el_g),
+            torch.sin(az_g) * torch.cos(el_g),
+            torch.sin(el_g),
+        ], dim=-1)
 
-        # Camera snapshots for trajectory logging
-        self._prev_agent_az = list(self._agent_az)
-        self._prev_agent_el = list(self._agent_el)
-
-        self._rngs = [
-            random.Random(derive_seed(cfg.seed, "pt", self._variation_ids[i].item()))
+        # Per-env pose RNGs — repeats of the same variation share the same seed
+        self._pose_gens = [
+            torch.Generator(device=self.device).manual_seed(
+                derive_seed(cfg.seed, "pt", self._variation_ids[i].item())
+            )
             for i in range(n)
         ]
 
@@ -103,6 +124,9 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 
     def create_vlm_env(self) -> PerspectiveTakingVLMEnv:
         return PerspectiveTakingVLMEnv(self, PerspectiveTakingVLMEnvCfg())
+
+    def create_metrics(self) -> PerspectiveTakingMetrics:
+        return PerspectiveTakingMetrics()
 
     # -- Scene setup --
 
@@ -116,179 +140,144 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
     # -- Step hooks --
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        self.actions = actions.clone()
-        self._prev_agent_az = list(self._agent_az)
-        self._prev_agent_el = list(self._agent_el)
+        """Apply (direction, multiplier): az wraps; el rejected if out of bounds.
 
-        for i in range(self.num_envs):
-            idx = int(actions[i, 0].item())
-            if idx == AZ_PLUS_IDX:
-                self._agent_az[i] = (self._agent_az[i] + AZIMUTH_STEP_DEG) % 360
-            elif idx == AZ_MINUS_IDX:
-                self._agent_az[i] = (self._agent_az[i] - AZIMUTH_STEP_DEG) % 360
-            elif idx == EL_PLUS_IDX:
-                self._agent_el[i] = min(self._agent_el[i] + ELEVATION_STEP_DEG, MAX_ELEVATION_DEG)
-            elif idx == EL_MINUS_IDX:
-                self._agent_el[i] = max(self._agent_el[i] - ELEVATION_STEP_DEG, MIN_ELEVATION_DEG)
-            elif idx == SUBMIT_IDX:
-                self._submitted[i] = True
-            else:
-                raise ValueError(f"Invalid action index {idx} for env {i}; expected 0–{SUBMIT_IDX}.")
+        Action 0 = noop: all ``is_*`` masks below are False and ``multiplier`` is
+        zero-filled by :class:`BaseVLMEnv`, so the agent's grid position is unchanged.
+        """
+        self.actions = actions.clone()
+
+        dir_idx = actions[:, 0].long()
+        mult = actions[:, 1].long()
+
+        is_az = dir_idx == ACT_IDX["az"]
+        is_el = dir_idx == ACT_IDX["el"]
+        is_done = dir_idx == ACT_IDX["done"]
+
+        self._agent_az_idx = (self._agent_az_idx + is_az * mult) % self._num_az_steps
+        new_el = self._agent_el_idx + is_el * mult
+        valid = (new_el >= 0) & (new_el < self._num_el_steps)
+        self._agent_el_idx = torch.where(valid, new_el, self._agent_el_idx)
+
+        # Rejected = attempted an el move whose result is out of bounds.
+        self._step_info["move_rejected"] = is_el & ~valid
+        self._done_requested = self._done_requested | is_done
 
         self._update_camera_poses()
         self._render_warmup()
 
     def _get_observations(self) -> dict:
-        """Always (N, 2, H, W, 3): [target_slot, current]. Target slot zeroed after step 0."""
-        obs = super()._get_observations()  # (N, 1, H, W, 3)
-        first_step = self.episode_length_buf == 0
-        target_slot = self._target_images.unsqueeze(1).clone()  # (N, 1, H, W, 3)
-        target_slot[~first_step] = 0
-        obs["image"] = torch.cat([target_slot, obs["image"]], dim=1)  # (N, 2, H, W, 3)
+        """Always return goal + current images: ``(N, 2, H, W, 3)``."""
+        obs = super()._get_observations()
+        goal = self._goal_images.unsqueeze(1)
+        obs["image"] = torch.cat([goal, obs["image"]], dim=1)
         return obs
 
-    @staticmethod
-    def _az_match(az1: float, az2: float, tol: float = 1.0) -> bool:
-        """Return True if two azimuths are within tol degrees (handles wrap-around)."""
-        return abs(((az1 - az2 + 180) % 360) - 180) < tol
-
-    def _viewpoint_match(self, i: int) -> bool:
+    def _viewpoint_match(self) -> torch.Tensor:
+        """Exact grid-cell equality (integer indices)."""
         return (
-            self._az_match(self._agent_az[i], self._target_az[i])
-            and abs(self._agent_el[i] - self._target_el[i]) < 1.0
+            (self._agent_az_idx == self._target_az_idx)
+            & (self._agent_el_idx == self._target_el_idx)
         )
 
     def _get_rewards(self) -> torch.Tensor:
-        rewards = torch.zeros(self.num_envs, device=self.device)
-        for i in range(self.num_envs):
-            if self._submitted[i]:
-                rewards[i] = 1.0 if self._viewpoint_match(i) else -1.0
-        return rewards
+        """Placeholder reward (0)."""
+        return torch.zeros(self.num_envs, device=self.device)
 
     def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
-        terminated = torch.tensor(self._submitted, device=self.device, dtype=torch.bool)
+        terminated = self._done_requested.clone()
         truncated = self.episode_length_buf >= self.max_episode_length
-
-        success = []
-        for i in range(self.num_envs):
-            if self._submitted[i]:
-                success.append(self._viewpoint_match(i))
-            else:
-                success.append(False)
-        self._step_info["success"] = torch.tensor(success, device=self.device, dtype=torch.bool)
-        self._step_info["camera_az_before"] = torch.tensor(self._prev_agent_az, device=self.device)
-        self._step_info["camera_el_before"] = torch.tensor(self._prev_agent_el, device=self.device)
-        self._step_info["camera_az_after"] = torch.tensor(self._agent_az, device=self.device)
-        self._step_info["camera_el_after"] = torch.tensor(self._agent_el, device=self.device)
+        self._step_info["success"] = self._done_requested & self._viewpoint_match()
         return terminated, truncated
 
     # -- Reset --
 
     def _reset_idx(self, env_ids: Sequence[int] | None) -> None:
+        """Render-twice reset: briefly move to target pose to capture goal, then to agent start."""
         super()._reset_idx(env_ids)
         env_ids = list(range(self.num_envs)) if env_ids is None else list(env_ids)
         if not env_ids:
             return
 
-        for idx in env_ids:
-            rng = self._rngs[idx]
-            min_az, max_az, min_el_steps, max_el_steps = DIFFICULTY_RANGES.get(
-                self.cfg.difficulty, (30, 60, 0, 1),
-            )
+        env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
+        az_min, az_max, el_min, el_max = DIFFICULTY_RANGES[self.cfg.difficulty]
 
-            # 1. Pick target viewpoint
-            self._target_az[idx] = float(rng.choice(range(0, 360, int(AZIMUTH_STEP_DEG))))
-            el_choices = range(int(MIN_ELEVATION_DEG), int(MAX_ELEVATION_DEG) + 1, int(ELEVATION_STEP_DEG))
-            self._target_el[idx] = float(rng.choice(el_choices))
+        # Sample target cell; az wraps so any sign works.
+        t_az = self._sample_ints(env_ids, 0, self._num_az_steps)
+        t_el = self._sample_ints(env_ids, 0, self._num_el_steps)
+        a_az = (t_az + self._sample_ints(env_ids, az_min, az_max + 1)
+                * self._rand_sign(env_ids)) % self._num_az_steps
 
-            # 2. Render target image
-            self._render_target(idx)
+        # El is bounded: try random sign, flip if out of range, clamp as safety net.
+        m_el = self._sample_ints(env_ids, el_min, el_max + 1)
+        s_el = self._rand_sign(env_ids)
+        proposed = t_el + m_el * s_el
+        out = (proposed < 0) | (proposed >= self._num_el_steps)
+        a_el = torch.where(out, t_el - m_el * s_el, proposed).clamp(0, self._num_el_steps - 1)
 
-            # 3. Pick agent start with az + el offsets
-            az_steps = rng.randint(min_az // int(AZIMUTH_STEP_DEG), max_az // int(AZIMUTH_STEP_DEG))
-            az_offset = az_steps * int(AZIMUTH_STEP_DEG)
-            if rng.random() < 0.5:
-                az_offset = -az_offset
-            self._agent_az[idx] = (self._target_az[idx] + az_offset) % 360
+        self._target_az_idx[env_ids_t] = t_az
+        self._target_el_idx[env_ids_t] = t_el
+        self._initial_agent_az_idx[env_ids_t] = a_az
+        self._initial_agent_el_idx[env_ids_t] = a_el
+        self._done_requested[env_ids_t] = False
 
-            el_steps = rng.randint(min_el_steps, max_el_steps)
-            el_offset = el_steps * int(ELEVATION_STEP_DEG)
-            if rng.random() < 0.5:
-                el_offset = -el_offset
-            self._agent_el[idx] = float(
-                max(MIN_ELEVATION_DEG, min(MAX_ELEVATION_DEG, self._target_el[idx] + el_offset))
-            )
-            self._initial_agent_az[idx] = self._agent_az[idx]
-            self._initial_agent_el[idx] = self._agent_el[idx]
-
-            self._submitted[idx] = False
-
+        # Capture goal image at target pose
+        self._agent_az_idx[env_ids_t] = t_az
+        self._agent_el_idx[env_ids_t] = t_el
         self._update_camera_poses()
-        self.scene.write_data_to_sim()
-        self.sim.step(render=True)
-        self.scene.update(self.physics_dt)
+        self._render_warmup()
+        rgb = self.scene["camera"].data.output["rgb"][..., :3]
+        self._goal_images[env_ids_t] = rgb[env_ids_t]
+
+        # Move reset envs to their agent start pose for the first observation.
+        self._agent_az_idx[env_ids_t] = a_az
+        self._agent_el_idx[env_ids_t] = a_el
+        self._update_camera_poses()
         self._render_warmup()
 
-    # -- Target image rendering --
+    # -- Helpers --
 
-    def _render_target(self, env_idx: int) -> None:
-        """Render one frame from the target viewpoint and store in _target_images."""
-        cam_pos = spherical_to_cartesian(
-            self._target_az[env_idx], self._target_el[env_idx],
-            CAMERA_DISTANCE, tuple(SCENE_CENTER),
+    def _sample_ints(self, env_ids: list[int], low: int, high: int) -> torch.Tensor:
+        """One int per env from that env's generator; returns ``(len(env_ids),)`` long tensor."""
+        return torch.tensor(
+            [
+                int(torch.randint(
+                    low, high, (1,), device=self.device, generator=self._pose_gens[i],
+                ).item())
+                for i in env_ids
+            ],
+            device=self.device, dtype=torch.long,
         )
-        idx_t = torch.tensor([env_idx], device=self.device, dtype=torch.long)
-        eye = self.scene.env_origins[env_idx:env_idx + 1].clone()
-        eye[0, 0] += cam_pos[0]
-        eye[0, 1] += cam_pos[1]
-        eye[0, 2] += cam_pos[2]
-        target_pt = self.scene.env_origins[env_idx:env_idx + 1].clone()
-        target_pt[0, 0] += SCENE_CENTER[0]
-        target_pt[0, 1] += SCENE_CENTER[1]
-        target_pt[0, 2] += SCENE_CENTER[2]
 
-        self.scene["camera"].set_world_poses_from_view(eye, target_pt, env_ids=idx_t)
-        self.sim.render()
-        self.scene.update(self.physics_dt)
-        self._render_warmup()
-
-        rgb = self.scene["camera"].data.output["rgb"][env_idx, ..., :3]
-        if rgb.is_floating_point():
-            rgb = (rgb.clamp(0, 1) * 255).to(torch.uint8)
-        self._target_images[env_idx] = rgb
-
-    # -- Camera control --
+    def _rand_sign(self, env_ids: list[int]) -> torch.Tensor:
+        """Uniform ±1 per env (generator-scoped)."""
+        return self._sample_ints(env_ids, 0, 2) * 2 - 1
 
     def _update_camera_poses(self) -> None:
-        """Set all cameras to their per-env (azimuth, elevation) positions."""
-        eyes = []
-        targets = []
-        for i in range(self.num_envs):
-            cam_pos = spherical_to_cartesian(
-                self._agent_az[i], self._agent_el[i],
-                CAMERA_DISTANCE, tuple(SCENE_CENTER),
-            )
-            origin = self.scene.env_origins[i]
-            eyes.append([origin[0].item() + cam_pos[0],
-                         origin[1].item() + cam_pos[1],
-                         origin[2].item() + cam_pos[2]])
-            targets.append([origin[0].item() + SCENE_CENTER[0],
-                            origin[1].item() + SCENE_CENTER[1],
-                            origin[2].item() + SCENE_CENTER[2]])
-        self.scene["camera"].set_world_poses_from_view(
-            torch.tensor(eyes, device=self.device, dtype=torch.float32),
-            torch.tensor(targets, device=self.device, dtype=torch.float32),
-        )
+        """Push all cameras to their current ``(az_idx, el_idx)`` via the cached offset table."""
+        offset = self._offset_table[self._agent_az_idx, self._agent_el_idx]  # (N, 3)
+        center = self.scene.env_origins + self._scene_center
+        self.scene["camera"].set_world_poses_from_view(center + offset, center)
 
     # -- Info --
 
     def episode_info(self) -> dict:
+        """Per-env privileged info (agent-visible degrees + Manhattan shortest path)."""
+        step = self.cfg.step_deg
         return {
-            "target_az": list(self._target_az),
-            "target_el": list(self._target_el),
-            "initial_agent_az": list(self._initial_agent_az),
-            "initial_agent_el": list(self._initial_agent_el),
+            "target_az_deg": (self._target_az_idx.float() * step).tolist(),
+            "target_el_deg": (self._target_el_idx.float() * step).tolist(),
+            "initial_agent_az_deg": (self._initial_agent_az_idx.float() * step).tolist(),
+            "initial_agent_el_deg": (self._initial_agent_el_idx.float() * step).tolist(),
+            "shortest_steps": self._shortest_steps().tolist(),
         }
+
+    def _shortest_steps(self) -> torch.Tensor:
+        """Minimum unit-step cost: Manhattan on cyclic-az × bounded-el + 1 done."""
+        d_az = (self._initial_agent_az_idx - self._target_az_idx).abs()
+        d_az = torch.minimum(d_az, self._num_az_steps - d_az)
+        d_el = (self._initial_agent_el_idx - self._target_el_idx).abs()
+        return d_az + d_el + 1
 
 
 # ---------------------------------------------------------------------------
@@ -297,12 +286,12 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 
 
 class PerspectiveTakingVLMEnv(BaseVLMEnv):
-    """VLM env for Perspective Taking -- parses orbit/submit actions."""
+    """VLM env for Perspective Taking -- parses ``az/el [N]`` or ``done``."""
 
     cfg: PerspectiveTakingVLMEnvCfg
 
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
-        """Step 0: [target, current]; later: [current] only."""
+        """Step 0: ``[goal, current]``; later: ``[current]`` only."""
         all_images = super()._extract_images(obs)
         return [
             imgs if self.env.episode_length_buf[i].item() == 0 else imgs[-1:]
@@ -310,29 +299,45 @@ class PerspectiveTakingVLMEnv(BaseVLMEnv):
         ]
 
     def get_system_prompt(self) -> str:
-        return self.cfg.system_prompt_template
+        env: PerspectiveTakingEnv = self.env  # type: ignore[assignment]
+        return self.cfg.system_prompt_template.format(step_deg=int(env.cfg.step_deg))
 
-    def parse_action(self, text: str) -> dict:
-        _ACTIONS = ("submit", "+az", "-az", "+el", "-el")
-        tokens = {t.strip(".,;:!?\"'") for t in re.split(r"\s+", text.strip().lower())}
-        for action in _ACTIONS:
-            if action in tokens:
-                return {"action": action}
-        return {"action": "+az"}  # fallback: move rather than no-op
+    def parse_action(self, text: str, env_idx: int) -> dict:
+        """Parse ``az/el [N]`` or ``done``; N is a signed int (default +1)."""
+        match = ACTION_RE.search(text.strip())
+        if not match:
+            return {"action": None}
+        name = match.group(1).lower()
+        arg = match.group(2)
+        if name == "done":
+            return {"action": "done", "extras": [0.0]}
+        if name in ("az", "el"):
+            multiplier = int(arg) if arg else 1
+            return {"action": name, "extras": [float(multiplier)]}
+        return {"action": None}
 
     def format_observation(self, env_idx: int, info: dict) -> str:
-        env: PerspectiveTakingEnv = self.env  # type: ignore[assignment]
-        az = env._agent_az[env_idx]
-        el = env._agent_el[env_idx]
         step = self.env.episode_length_buf[env_idx].item()
         if step == 0:
             return (
                 f"Target image: {IMAGE_PLACEHOLDER}\n"
-                f"Your current view (az={az:.0f}, el={el:.0f}): {IMAGE_PLACEHOLDER}"
+                f"Your current view: {IMAGE_PLACEHOLDER}"
             )
-        return f"Current view (az={az:.0f}, el={el:.0f}): {IMAGE_PLACEHOLDER}"
+        prefix = ""
+        rejected = info.get("move_rejected")
+        if rejected is not None and bool(rejected[env_idx].item()):
+            prefix = "(Previous action rejected: elevation out of range — no change applied.) "
+        return f"{prefix}Your current view: {IMAGE_PLACEHOLDER}"
+
+    def get_fail_prompt(self, env_idx: int, info: dict) -> str:
+        """Reminds the agent of the valid grammar."""
+        return f"Unparseable. Use az/el <signed N> or done. Current view: {IMAGE_PLACEHOLDER}"
 
     def sample_random_action(self, env_idx: int) -> str:
-        # 16 move entries vs 1 submit → ~6% submit probability; favours exploration
-        moves = ["+az", "-az", "+el", "-el"]
-        return random.choice(moves * 4 + ["submit"])
+        """~6% done probability; otherwise a signed multi-step move."""
+        axis = random.choice(["az"] * 4 + ["el"] * 4 + ["done"])
+        if axis == "done":
+            return axis
+        multiplier = random.choice([-3, -2, -1, 1, 2, 3])
+        return f"{axis} {multiplier}"
+

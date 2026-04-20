@@ -1,5 +1,9 @@
 """Constants for the Active Closure task."""
 
+from __future__ import annotations
+
+import re
+
 # Scene geometry
 OBJECT_CENTER = (0.0, 0.0, 0.5)
 CAMERA_DISTANCE: float = 3.5
@@ -17,8 +21,18 @@ CAMERA_DIRECTIONS: list[tuple[float, float, float]] = [
 ]
 NUM_VIEWPOINTS = len(CAMERA_DIRECTIONS)
 
-# Action indices — must match action_set: ["noop", "view", "reveal", "submit"]
-ACTION_NOOP, ACTION_VIEW, ACTION_REVEAL, ACTION_SUBMIT = 0, 1, 2, 3
+# Agent-facing actions (``noop`` auto-prepended by BaseVLMEnv at index 0).
+ACTIONS: tuple[str, ...] = ("view", "reveal", "done")
+# Name → 1-based tensor index; the only source of truth for action indices.
+ACT_IDX: dict[str, int] = {a: i + 1 for i, a in enumerate(ACTIONS)}
+
+# Single regex for parsing: captures (action_name, optional_arg).
+# ``view N`` → arg is the viewpoint digit; ``done LETTER`` → arg is the letter;
+# ``reveal`` → arg is None.
+ACTION_RE: re.Pattern = re.compile(
+    rf"\b({'|'.join(ACTIONS)})(?:\s+(\S+))?",
+    re.IGNORECASE,
+)
 
 # Difficulty presets: difficulty → removal_rate
 DIFFICULTY_PRESETS: dict[int, float] = {

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from enum import IntEnum
 
 # ---------------------------------------------------------------------------
 # Grid geometry
@@ -21,13 +21,20 @@ N_MAX_BGS = 4
 
 
 # ---------------------------------------------------------------------------
-# Action types (tensor encoding: column 0 of the (N, 3) action tensor)
+# Action set (tensor encoding: column 0 of the (N, 3) action tensor)
 # ---------------------------------------------------------------------------
 
-class ActionType(IntEnum):
-    NOOP = 0
-    PLACE = 1
-    DONE = 2
+# Agent-facing actions (``noop`` auto-prepended by BaseVLMEnv at index 0).
+ACTIONS: tuple[str, ...] = ("place", "done")
+# Name → 1-based tensor index; the only source of truth for action indices.
+ACT_IDX: dict[str, int] = {a: i + 1 for i, a in enumerate(ACTIONS)}
+
+# Single regex: ``place(desc, cell)`` or ``done``.
+# group(1) = action name; for ``place``, group(2) = desc, group(3) = cell.
+ACTION_RE: re.Pattern = re.compile(
+    rf"\b({'|'.join(ACTIONS)})(?:\s*\(\s*(.+?)\s*,\s*([A-Ga-g]\d+)\s*\))?",
+    re.IGNORECASE,
+)
 
 
 # ---------------------------------------------------------------------------

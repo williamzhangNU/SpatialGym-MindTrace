@@ -87,7 +87,7 @@ evaluate.py
 │  ├─ Filter active envs (skip done ones)
 │  ├─ agent.act(conversations) → text actions
 │  ├─ vlm_env.step(text_actions)
-│  │  ├─ parse_action(): text → tensor
+│  │  ├─ parse_action(text, env_idx): → {"action": name, "extras": [...]}
 │  │  ├─ env.step(): physics + render
 │  │  └─ format_observation(): tensor → text + images
 │  ├─ Update conversations (assistant reply + new obs)
@@ -199,7 +199,7 @@ Rotate a 3D object to match a goal orientation via discrete axis-aligned rotatio
 
 ### Active Closure (`SpatialGym-ActiveClosure-v0`)
 
-Identify a partially-hidden voxelized 3D object by category. Voxels are randomly hidden at reset; the agent can switch viewpoints (`view 3`), reveal more voxels (`reveal`), or submit a guess (`submit A`).
+Identify a partially-hidden voxelized 3D object by category. Voxels are randomly hidden at reset; the agent can switch viewpoints (`view 3`), reveal more voxels (`reveal`), or finalize a guess (`done A`).
 
 **Data:** Requires voxelized USD assets. Download via `bash setup_isaac.sh assets`. To voxelize custom meshes:
 
@@ -237,9 +237,11 @@ Plus add `from . import my_task` to the extension's `__init__.py`.
 - `_pre_physics_step(actions)` — store actions
 
 **VLMEnv** (inherits `BaseVLMEnv`) — must implement:
-- `parse_action(text)` — VLM text → action dict
+- `parse_action(text, env_idx)` — VLM text → `{"action": name | None, "extras": [...]}` (``None`` signals parse failure; base falls back to the hidden noop)
 - `format_observation(env_idx, info)` — env info → text prompt (with `<IMAGE>` placeholders)
 - `sample_random_action(env_idx)` — random valid action string
+
+The ``extras`` list (length ``action_space - 1``) fills tensor columns after the action index. Tasks never declare ``noop``; ``BaseVLMEnv`` prepends it at index 0 and uses it as both the ``null_action`` filler and the parse-failure fallback.
 
 **Optionally**: subclass `BaseTaskMetrics` and override `create_metrics()` / `episode_info()` for task-specific metrics.
 

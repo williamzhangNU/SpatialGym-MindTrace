@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import StudioBoothSceneCfg
 
-from .constants import CAMERA_EYE, OBJECT_CENTER
+from .constants import ACTIONS, CAMERA_EYE, OBJECT_CENTER
 
 # Object material — neutral gray, matte
 _OBJECT_MATERIAL = sim_utils.PreviewSurfaceCfg(
@@ -50,7 +50,7 @@ class MentalRotationSceneCfg(StudioBoothSceneCfg):
 class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     """Configuration for the multi-turn Mental Rotation environment."""
 
-    action_space = 2  # (direction_index, multiplier) — see MentalRotationVLMEnv._text_to_tensor
+    action_space = 2  # (direction_index, multiplier)
     observation_space = 1
     state_space = 0
 
@@ -90,23 +90,17 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
 class MentalRotationVLMEnvCfg(VLMEnvCfg):
     """VLM env config for multi-turn Mental Rotation task."""
 
-    action_set: list[str] = field(
-        default_factory=lambda: [
-            "noop", "turntable+", "turntable-",
-            "tilt+", "tilt-", "roll+", "roll-", "done",
-        ]
-    )
+    action_set: list[str] = field(default_factory=lambda: list(ACTIONS))
     system_prompt_template: str = (
         "Rotate a 3D object to match a goal orientation.\n\n"
         "First turn: two images — GOAL then CURRENT.\n"
         "Later turns: one image — CURRENT after your last action.\n\n"
-        "Actions (each step = {step_deg}°, append N to rotate N steps; default 1):\n"
-        "  turntable+/- — spin the object left/right (around the vertical axis).\n"
-        "  tilt+/-       — tilt the object forward/backward.\n"
-        "  roll+/-       — roll the object clockwise/counterclockwise.\n"
-        "  done          — submit when current matches goal.\n"
-        "  noop          — skip this turn.\n\n"
-        "Cost: each unit step costs 1 (e.g. turntable+ 3 costs 3). Minimize total cost.\n\n"
-        "Examples: turntable+ 2, tilt-, roll+ 3, done, noop\n"
+        "Actions (each unit = {step_deg}°; N is a signed integer, default +1):\n"
+        "  turntable N — spin around the vertical axis (+ = left, − = right).\n"
+        "  tilt N      — tilt around the horizontal axis (+ = forward, − = backward).\n"
+        "  roll N      — roll around the line of sight (+ = clockwise, − = counter-clockwise).\n"
+        "  done        — submit when current matches goal.\n\n"
+        "Cost: |N| per action (e.g. turntable 3 costs 3). Minimize total cost.\n\n"
+        "Examples: turntable 2, tilt -1, roll 3, done\n"
         "Reply with exactly one action."
     )

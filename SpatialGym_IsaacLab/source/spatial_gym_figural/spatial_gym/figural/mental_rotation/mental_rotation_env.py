@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 import random
-import re
 from collections.abc import Sequence
 
 import numpy as np
@@ -18,7 +17,7 @@ from spatial_gym.core.utils.rotation import quat_normalize
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-from .constants import AXES, CAMERA_EYE, DONE_IDX, OBJECT_CENTER, SIGNS
+from .constants import ACT_IDX, ACTION_RE, AXES, CAMERA_EYE, OBJECT_CENTER
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
 from .mental_rotation_metrics import MentalRotationMetrics
 from .rotation_utils import (
@@ -66,9 +65,8 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
-        # Axis/sign lookup on device
+        # Axis lookup on device — direction sign lives in the signed multiplier
         self._axes = AXES.to(self.device)
-        self._signs = SIGNS.to(self.device)
 
         # Per-env pose RNGs — repeats of the same variation share the same seed
         self._pose_gens = [
@@ -110,17 +108,20 @@ class MentalRotationEnv(BaseSpatialEnv):
     # -- Step hooks --
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Apply rotation: actions is (N, 2) — [direction_index, multiplier]."""
+        """Apply rotation: actions is (N, 2) — [axis_index, signed_multiplier].
+
+        Action 0 = noop: ``AXES[0]`` is a dummy unit vector and ``multiplier`` is
+        zero-filled by :class:`BaseVLMEnv`, so the delta quaternion is identity.
+        """
         self.actions = actions.clone()
 
         dir_idx = actions[:, 0].long()
-        multiplier = actions[:, 1]
+        multiplier = actions[:, 1]  # signed — carries direction
 
-        self._done_requested = dir_idx == DONE_IDX
+        self._done_requested = dir_idx == ACT_IDX["done"]
 
-        axis = self._axes[dir_idx]        # (N, 3)
-        sign = self._signs[dir_idx]       # (N,)
-        angle = sign * multiplier * math.radians(self.cfg.rotation_step_deg)
+        axis = self._axes[dir_idx]  # (N, 3)
+        angle = multiplier * math.radians(self.cfg.rotation_step_deg)
 
         delta_quat = quat_from_angle_axis(angle, axis)
         # World-frame rotation: delta applied in world frame
@@ -234,8 +235,6 @@ class MentalRotationVLMEnv(BaseVLMEnv):
 
     cfg: MentalRotationVLMEnvCfg
 
-    _ACTION_RE = re.compile(r'(turntable|tilt|roll)([+-])\s*(\d+)?', re.IGNORECASE)
-
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
         """Step 0: both [goal, current]; step N: [current] only."""
         all_images = super()._extract_images(obs)  # [[goal, current], ...]
@@ -250,27 +249,19 @@ class MentalRotationVLMEnv(BaseVLMEnv):
             step_deg=int(self.env.cfg.rotation_step_deg),
         )
 
-    def parse_action(self, text: str) -> dict:
-        """Parse ``turntable/tilt/roll[±] [N]`` or ``noop`` from VLM response.
-
-        Example: ``"turntable+ 3"`` → ``{"action": "turntable+", "multiplier": 3}``,
-        ``"noop"`` → ``{"action": "noop", "multiplier": 1}``.
-
-        Args:
-            text: Raw VLM output.
-
-        Returns:
-            Dict with ``"action"`` (str) and ``"multiplier"`` (int).
-        """
-        text = text.strip().lower()
-        if "done" in text:
-            return {"action": "done", "multiplier": 1}
-        match = self._ACTION_RE.search(text)
-        if match:
-            direction = f"{match.group(1)}{match.group(2)}"
-            multiplier = int(match.group(3)) if match.group(3) else 1
-            return {"action": direction, "multiplier": multiplier}
-        return {"action": "noop", "multiplier": 1}
+    def parse_action(self, text: str, env_idx: int) -> dict:
+        """Parse ``turntable/tilt/roll [N]`` or ``done``; N is a signed int (default +1)."""
+        match = ACTION_RE.search(text.strip())
+        if not match:
+            return {"action": None}
+        name = match.group(1).lower()
+        arg = match.group(2)
+        if name == "done":
+            return {"action": "done", "extras": [0.0]}
+        if name in ("turntable", "tilt", "roll"):
+            multiplier = int(arg) if arg else 1
+            return {"action": name, "extras": [float(multiplier)]}
+        return {"action": None}
 
     def format_observation(self, env_idx: int, info: dict) -> str:
         """Format text prompt with ``<IMAGE>`` placeholders for image positions.
@@ -288,30 +279,8 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
     def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random rotation action (excludes noop and done).
+        """Sample a random rotation action (excludes done). E.g. ``"turntable 2"`` or ``"roll -1"``."""
+        axis = random.choice([a for a in self.cfg.action_set if a != "done"])
+        multiplier = random.choice([-3, -2, -1, 1, 2, 3])
+        return f"{axis} {multiplier}"
 
-        Example: ``"turntable+"`` or ``"roll- 2"``.
-        """
-        directions = [a for a in self.cfg.action_set if a not in ("noop", "done")]
-        direction = random.choice(directions)
-        multiplier = random.randint(1, 3)
-        return direction if multiplier == 1 else f"{direction} {multiplier}"
-
-    def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
-        """Convert text actions to ``((N, 2) tensor, parsed_actions)``.
-
-        Example: ``["turntable+ 2", "noop"]`` →
-        ``(tensor([[1, 2], [0, 1]]), ["turntable+", "noop"])``.
-        """
-        action_set = self.cfg.action_set
-        rows: list[list[float]] = []
-        parsed_actions: list[str] = []
-        for t in text_actions:
-            parsed = self.parse_action(t)
-            action = parsed["action"]
-            multiplier = parsed["multiplier"]
-            idx = action_set.index(action) if action in action_set else 0
-            rows.append([float(idx), float(multiplier)])
-            parsed_actions.append(action_set[idx])
-        tensor = torch.tensor(rows, device=self.env.device, dtype=torch.float32)
-        return tensor, parsed_actions

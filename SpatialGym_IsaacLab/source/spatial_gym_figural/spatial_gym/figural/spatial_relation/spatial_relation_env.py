@@ -8,7 +8,6 @@ fixed reference points.
 from __future__ import annotations
 
 import random
-import re
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -21,6 +20,8 @@ from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .constants import (
+    ACT_IDX,
+    ACTION_RE,
     CAMERA_EYE,
     CAMERA_TARGET,
     CELL_SIZE,
@@ -28,7 +29,6 @@ from .constants import (
     N_MAX_BGS,
     N_MAX_TARGETS,
     TABLE_HEIGHT,
-    ActionType,
     cell_name,
     cell_to_world,
     name_to_cell,
@@ -177,7 +177,9 @@ class SpatialRelationEnv(BaseSpatialEnv):
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         """Process ``place`` / ``done`` actions.
 
-        Actions tensor ``(N, 3)``: ``[action_type, target_idx, cell_encoded]``.
+        Actions tensor ``(N, 3)``: ``[action_index, target_idx, cell_encoded]``.
+        Action 0 = noop (no-op): branches on ``ACT_IDX["place"]`` / ``ACT_IDX["done"]``
+        skip the noop rows naturally.
         """
         self.actions = actions.clone()
         action_type = actions[:, 0].long()
@@ -185,11 +187,11 @@ class SpatialRelationEnv(BaseSpatialEnv):
         cell_encoded = actions[:, 2].long()
 
         gs = self.cfg.grid_size
-        self._done_requested = action_type == ActionType.DONE
+        self._done_requested = action_type == ACT_IDX["done"]
         self._feedback = [""] * self.num_envs
 
         # ---- process place actions ----
-        (placing_envs,) = (action_type == ActionType.PLACE).nonzero(as_tuple=True)
+        (placing_envs,) = (action_type == ACT_IDX["place"]).nonzero(as_tuple=True)
         placed_by_tidx: dict[int, list[int]] = {}
 
         for eid in placing_envs.tolist():
@@ -353,11 +355,6 @@ class SpatialRelationVLMEnv(BaseVLMEnv):
     cfg: SpatialRelationVLMEnvCfg
     env: SpatialRelationEnv
 
-    _PLACE_RE = re.compile(
-        r"place\s*\(\s*(.+?)\s*,\s*([A-Ga-g]\d+)\s*\)",
-        re.IGNORECASE,
-    )
-
     def get_system_prompt(self) -> str:
         gs = self.env.cfg.grid_size
         return self.cfg.system_prompt_template.format(
@@ -365,19 +362,26 @@ class SpatialRelationVLMEnv(BaseVLMEnv):
             max_col=chr(ord("A") + gs - 1),
         )
 
-    def parse_action(self, text: str) -> dict:
-        """Parse ``place(desc, cell)`` or ``done`` from VLM text."""
-        text = text.strip()
-        if "done" in text.lower():
-            return {"action": "done"}
-        m = self._PLACE_RE.search(text)
-        if m:
-            return {
-                "action": "place",
-                "desc": m.group(1).strip(),
-                "cell": m.group(2).strip(),
-            }
-        return {"action": "noop"}
+    def parse_action(self, text: str, env_idx: int) -> dict:
+        """Parse ``place(desc, cell)`` or ``done``; ``extras = [target_idx, cell_encoded]``."""
+        match = ACTION_RE.search(text.strip())
+        if not match:
+            return {"action": None}
+        name = match.group(1).lower()
+        if name == "done":
+            return {"action": "done", "extras": [0.0, 0.0]}
+        if name == "place":
+            desc, cell_str = match.group(2), match.group(3)
+            if not desc or not cell_str:
+                return {"action": None}
+            gs = self.env.cfg.grid_size
+            tidx = match_target(desc.strip(), self._target_descs(env_idx))
+            cell = name_to_cell(cell_str.strip(), gs)
+            if tidx < 0 or cell is None:
+                return {"action": None}
+            col, row_val = cell
+            return {"action": "place", "extras": [float(tidx), float(col * gs + row_val)]}
+        return {"action": None}
 
     def _target_descs(self, env_idx: int) -> list[str]:
         """Target-only descriptions for one env."""
@@ -442,38 +446,3 @@ class SpatialRelationVLMEnv(BaseVLMEnv):
         col, row = random.randint(0, gs - 1), random.randint(0, gs - 1)
         return f"place({desc}, {cell_name(col, row)})"
 
-    def _text_to_tensor(
-        self, text_actions: list[str],
-    ) -> tuple[torch.Tensor, list[str]]:
-        """Convert text actions to ``(N, 3)`` tensor ``[type, target, cell]``."""
-        gs = self.env.cfg.grid_size
-        rows: list[list[float]] = []
-        parsed_actions: list[str] = []
-
-        for env_idx, t in enumerate(text_actions):
-            parsed = self.parse_action(t)
-            action = parsed["action"]
-
-            if action == "done":
-                rows.append([float(ActionType.DONE), 0.0, 0.0])
-                parsed_actions.append("done")
-            elif action == "place":
-                tidx = match_target(parsed["desc"], self._target_descs(env_idx))
-                cell = name_to_cell(parsed["cell"], gs)
-                if tidx < 0 or cell is None:
-                    rows.append([float(ActionType.NOOP), 0.0, 0.0])
-                    parsed_actions.append("noop")
-                else:
-                    col, row_val = cell
-                    rows.append([
-                        float(ActionType.PLACE),
-                        float(tidx),
-                        float(col * gs + row_val),
-                    ])
-                    parsed_actions.append("place")
-            else:
-                rows.append([float(ActionType.NOOP), 0.0, 0.0])
-                parsed_actions.append("noop")
-
-        tensor = torch.tensor(rows, device=self.env.device, dtype=torch.float32)
-        return tensor, parsed_actions

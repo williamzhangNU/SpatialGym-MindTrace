@@ -22,6 +22,14 @@ class BaseSpatialEnv(DirectRLEnv):
 
     Manages K×B parallel grouping and provides the wrapper factory hook.
 
+    Action convention: :class:`BaseVLMEnv` reserves tensor action index ``0``
+    as ``"noop"`` (used as the ``null_action`` filler for finished envs and
+    as the parse-failure fallback). Extras columns are zero-filled for noop
+    rows. Subclass ``_pre_physics_step`` must therefore leave env state
+    unchanged when ``actions[:, 0] == 0`` — this typically happens for free
+    via conditional dispatch on specific action indices (all ``!= 0``) and
+    lookup tables whose row 0 is a zero-effect dummy.
+
     Subclasses must implement:
         create_vlm_env() -> BaseVLMEnv: factory returning task-specific VLM env.
         _setup_scene(): create scene assets (use InteractiveSceneCfg pattern).

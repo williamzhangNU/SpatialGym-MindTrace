@@ -21,7 +21,7 @@ class NovelPathDiscoverySceneCfg(BaseSpatialSceneCfg):
 class NovelPathDiscoveryEnvCfg(BaseSpatialEnvCfg):
     """Configuration for the Novel Path Discovery environment."""
 
-    action_space = 4  # forward, back, left, right
+    action_space = 1  # single discrete action index (into VLM action_set)
     observation_space = 1
     state_space = 0
 
