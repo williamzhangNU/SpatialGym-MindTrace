@@ -7,9 +7,10 @@ from typing import TYPE_CHECKING
 import numpy as np
 import torch
 
+from .vlm_env_cfg import NOOP, VLMEnvCfg
+
 if TYPE_CHECKING:
     from .base_env import BaseSpatialEnv
-    from .vlm_env_cfg import VLMEnvCfg
 
 IMAGE_PLACEHOLDER = "<IMAGE>"
 
@@ -17,16 +18,14 @@ IMAGE_PLACEHOLDER = "<IMAGE>"
 class BaseVLMEnv:
     """Text/image VLM wrapper around a tensor-based ``BaseSpatialEnv``.
 
-    A hidden ``"noop"`` sits at index 0 of :pyattr:`action_set`. It serves as
+    A hidden ``NOOP`` sits at index 0 of :pyattr:`action_set`. It serves as
     the ``null_action`` filler for inactive envs and as the parse-failure
-    fallback. Agents are never told about ``noop`` and should never emit it.
+    fallback. Agents are never told about ``NOOP`` and should never emit it.
 
     Subclass hooks: ``parse_action``, ``format_observation``,
     ``sample_random_action``. ``_extract_images`` is also overridable for
     envs that emit multiple images per step.
     """
-
-    NOOP: str = "noop"
 
     def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
         self.env = env
@@ -39,12 +38,12 @@ class BaseVLMEnv:
 
     @property
     def action_set(self) -> list[str]:
-        """``noop`` at index 0, then task actions."""
-        return [self.NOOP, *self.cfg.action_set]
+        """``NOOP`` at index 0, then task actions."""
+        return [NOOP, *self.cfg.action_set]
 
     @property
     def null_action(self) -> str:
-        return self.NOOP
+        return NOOP
 
     @property
     def task_name(self) -> str:
@@ -89,7 +88,7 @@ class BaseVLMEnv:
             else:
                 self._parse_ok[i] = False
                 rows.append([0.0] * self.env.cfg.action_space)
-                parsed_actions.append(self.NOOP)
+                parsed_actions.append(NOOP)
         return torch.tensor(rows, device=self.env.device, dtype=torch.float32), parsed_actions
 
     def _text_for_env(self, env_idx: int, info: dict) -> str:

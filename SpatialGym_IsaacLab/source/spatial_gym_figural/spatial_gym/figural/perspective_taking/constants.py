@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import re
 
+from spatial_gym.core import make_act_idx
+
 # Scene geometry
 SCENE_CENTER = (0.0, 0.0, 0.0)
 CAMERA_DISTANCE = 3.5
@@ -21,12 +23,12 @@ MAX_ELEVATION_DEG: float = 90.0
 # so the tilt is imperceptible while still keeping the camera above the floor.
 MIN_EL_OFFSET_DEG: float = 3.0
 
-# Agent-facing actions (``noop`` auto-prepended by BaseVLMEnv at index 0).
+# Agent-facing actions (``NOOP`` auto-prepended by BaseVLMEnv at index 0).
 # Direction sign lives in the text-parsed multiplier
 # (e.g. ``az 2`` → idx=az, mult=+2; ``az -1`` → idx=az, mult=-1).
 ACTIONS: tuple[str, ...] = ("az", "el", "done")
-# Name → 1-based tensor index; the only source of truth for action indices.
-ACT_IDX: dict[str, int] = {a: i + 1 for i, a in enumerate(ACTIONS)}
+# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex: (action_name, optional signed multiplier).
 ACTION_RE: re.Pattern = re.compile(

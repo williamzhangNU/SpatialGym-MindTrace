@@ -35,15 +35,17 @@ class ActiveClosureMetrics(BaseTaskMetrics):
         actions_to_done: list[int] = []
 
         for env_idx, traj in enumerate(trajectories):
-            actions = [t.get("parsed_action", "noop") for t in traj]
+            actions = [t["parsed_action"] for t in traj]
+            real = self.real_turns(traj)
+            real_actions = [t["parsed_action"] for t in real]
 
-            num_views = sum(1 for a in actions if a == "view")
-            num_reveals = sum(1 for a in actions if a == "reveal")
+            num_views = sum(1 for a in real_actions if a == "view")
+            num_reveals = sum(1 for a in real_actions if a == "reveal")
             views_visited = {
                 t.get("raw_text", ""): True
-                for t, a in zip(traj, actions) if a == "view"
+                for t in real if t["parsed_action"] == "view"
             }
-            submitted_done = any(a == "done" for a in actions)
+            submitted_done = "done" in real_actions
             success = submitted_done and traj[-1].get("success", False)
 
             total_views += num_views
@@ -52,7 +54,7 @@ class ActiveClosureMetrics(BaseTaskMetrics):
 
             if submitted_done:
                 done_count += 1
-                actions_to_done.append(next(i for i, a in enumerate(actions) if a == "done"))
+                actions_to_done.append(real_actions.index("done"))
                 if success:
                     correct_count += 1
 

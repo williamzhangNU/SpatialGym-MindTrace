@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from spatial_gym.core import make_act_idx
+
 # Scene geometry
 OBJECT_CENTER = (0.0, 0.0, 0.5)
 CAMERA_DISTANCE: float = 3.5
@@ -21,10 +23,10 @@ CAMERA_DIRECTIONS: list[tuple[float, float, float]] = [
 ]
 NUM_VIEWPOINTS = len(CAMERA_DIRECTIONS)
 
-# Agent-facing actions (``noop`` auto-prepended by BaseVLMEnv at index 0).
+# Agent-facing actions (``NOOP`` auto-prepended by BaseVLMEnv at index 0).
 ACTIONS: tuple[str, ...] = ("view", "reveal", "done")
-# Name → 1-based tensor index; the only source of truth for action indices.
-ACT_IDX: dict[str, int] = {a: i + 1 for i, a in enumerate(ACTIONS)}
+# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex for parsing: captures (action_name, optional_arg).
 # ``view N`` → arg is the viewpoint digit; ``done LETTER`` → arg is the letter;

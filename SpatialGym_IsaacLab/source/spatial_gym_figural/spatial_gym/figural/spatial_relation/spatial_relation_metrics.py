@@ -33,11 +33,12 @@ class SpatialRelationMetrics(BaseTaskMetrics):
         total_constraints = 0
 
         for env_idx, traj in enumerate(trajectories):
-            actions = [t.get("parsed_action", "noop") for t in traj]
-            num_place = sum(1 for a in actions if a == "place")
+            actions = [t["parsed_action"] for t in traj]
+            real_actions = [t["parsed_action"] for t in self.real_turns(traj)]
+            num_place = sum(1 for a in real_actions if a == "place")
             place_counts.append(num_place)
 
-            submitted_done = any(a == "done" for a in actions)
+            submitted_done = "done" in real_actions
             if submitted_done:
                 done_count += 1
 

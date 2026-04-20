@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-import re
-
 from spatial_gym.core.metrics import BaseTaskMetrics, RunMetrics
 
-_MULTIPLIER_RE = re.compile(r'[+-](?:az|el)\s*(\d+)?', re.IGNORECASE)
+from .constants import ACTION_RE
 
 
 class PerspectiveTakingMetrics(BaseTaskMetrics):
     """Metrics for the Perspective Taking task.
 
     Adds scalars: avg_num_actions, avg_cost, done_rate, avg_efficiency.
-    Adds per_env: action_sequence, num_actions, total_cost, submitted_done, shortest_steps.
+    Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
+                  success, shortest_steps.
     """
 
     def compute(
@@ -44,21 +43,19 @@ class PerspectiveTakingMetrics(BaseTaskMetrics):
         done_count = 0
 
         for env_idx, traj in enumerate(trajectories):
-            actions = [t.get("parsed_action", "") for t in traj]
-            moves = [a for a in actions if a != "done"]
-            action_counts.append(len(moves))
+            actions = [t["parsed_action"] for t in traj]
+            real = self.real_turns(traj)
+            move_turns = [t for t in real if t["parsed_action"] != "done"]
+            action_counts.append(len(move_turns))
 
-            # Cost = sum of unit-step multipliers over move actions
+            # Cost = sum of |multiplier| over move actions (each unit = 1 cell).
             env_cost = 0
-            for t in traj:
-                a = t.get("parsed_action", "")
-                if a == "done":
-                    continue
-                m = _MULTIPLIER_RE.search(t.get("raw_text", ""))
-                env_cost += int(m.group(1)) if m and m.group(1) else 1
+            for t in move_turns:
+                m = ACTION_RE.search(t.get("raw_text", ""))
+                env_cost += abs(int(m.group(2))) if m and m.group(2) else 1
             total_costs.append(env_cost)
 
-            submitted_done = any(a == "done" for a in actions)
+            submitted_done = any(t["parsed_action"] == "done" for t in real)
             if submitted_done:
                 done_count += 1
             success = submitted_done and traj[-1].get("success", False)
@@ -67,7 +64,7 @@ class PerspectiveTakingMetrics(BaseTaskMetrics):
             result.per_env.append({
                 "env_id": env_idx,
                 "action_sequence": actions,
-                "num_actions": len(moves),
+                "num_actions": len(move_turns),
                 "total_cost": env_cost,
                 "submitted_done": submitted_done,
                 "success": success,

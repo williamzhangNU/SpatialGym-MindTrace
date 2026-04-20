@@ -17,7 +17,7 @@ from spatial_gym.core.utils.rotation import quat_normalize
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-from .constants import ACT_IDX, ACTION_RE, AXES, CAMERA_EYE, OBJECT_CENTER
+from .constants import ACT_IDX, ACTION_RE, CAMERA_EYE, OBJECT_CENTER
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
 from .mental_rotation_metrics import MentalRotationMetrics
 from .rotation_utils import (
@@ -65,8 +65,9 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
-        # Axis lookup on device — direction sign lives in the signed multiplier
-        self._axes = AXES.to(self.device)
+        # Fallback axis for non-rotation rows — quat_from_angle_axis normalizes
+        # its axis arg, so a zero vector would NaN. Shape (1, 3) for broadcast.
+        self._safe_axis = torch.tensor([[0.0, 0.0, 1.0]], device=self.device)
 
         # Per-env pose RNGs — repeats of the same variation share the same seed
         self._pose_gens = [
@@ -108,10 +109,10 @@ class MentalRotationEnv(BaseSpatialEnv):
     # -- Step hooks --
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Apply rotation: actions is (N, 2) — [axis_index, signed_multiplier].
+        """Apply rotation: actions is (N, 2) — [action_index, signed_multiplier].
 
-        Action 0 = noop: ``AXES[0]`` is a dummy unit vector and ``multiplier`` is
-        zero-filled by :class:`BaseVLMEnv`, so the delta quaternion is identity.
+        Non-rotation rows (NOOP, done) carry multiplier 0 by construction so the
+        delta reduces to identity regardless of axis choice.
         """
         self.actions = actions.clone()
 
@@ -120,9 +121,17 @@ class MentalRotationEnv(BaseSpatialEnv):
 
         self._done_requested = dir_idx == ACT_IDX["done"]
 
-        axis = self._axes[dir_idx]  # (N, 3)
-        angle = multiplier * math.radians(self.cfg.rotation_step_deg)
+        # One canonical axis per rotation action (columns: X, Y, Z).
+        axis = torch.zeros(self.num_envs, 3, device=self.device)
+        axis[:, 0] = (dir_idx == ACT_IDX["roll"]).float()       # X line-of-sight
+        axis[:, 1] = (dir_idx == ACT_IDX["tilt"]).float()       # Y horizontal
+        axis[:, 2] = (dir_idx == ACT_IDX["turntable"]).float()  # Z vertical
+        # Non-rotation rows have zero axis; swap in a unit vector so
+        # quat_from_angle_axis's normalize doesn't NaN. Angle is already 0
+        # for these rows, so the resulting quat is identity regardless.
+        axis = torch.where(axis.any(dim=-1, keepdim=True), axis, self._safe_axis)
 
+        angle = multiplier * math.radians(self.cfg.rotation_step_deg)
         delta_quat = quat_from_angle_axis(angle, axis)
         # World-frame rotation: delta applied in world frame
         self._current_quat = quat_normalize(quat_mul(delta_quat, self._current_quat))

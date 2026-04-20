@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .vlm_env_cfg import NOOP
+
 
 @dataclass
 class TurnRecord:
@@ -78,3 +80,13 @@ class BaseTaskMetrics:
                 "success_rate": successes / len(trajectories),
             },
         )
+
+    @staticmethod
+    def real_turns(traj: list[dict]) -> list[dict]:
+        """Filter ``traj`` to turns whose text parsed into a real action.
+
+        ``BaseVLMEnv`` writes ``NOOP`` for parse failures and as the inactive-env
+        filler. Task-level metrics almost always want stats over real actions
+        only — call this and never spell ``NOOP`` in subclasses.
+        """
+        return [t for t in traj if t.get("parsed_action") != NOOP]
