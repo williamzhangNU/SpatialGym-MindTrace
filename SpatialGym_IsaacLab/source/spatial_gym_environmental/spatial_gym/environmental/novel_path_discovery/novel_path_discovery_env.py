@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import random
 from collections.abc import Sequence
 
 import torch
@@ -73,4 +72,4 @@ class NovelPathDiscoveryVLMEnv(BaseVLMEnv):
 
     def sample_random_action(self, env_idx: int) -> str:
         """Sample a random navigation action."""
-        return random.choice(self.cfg.action_set)
+        return self._rng.choice(self.cfg.action_set)

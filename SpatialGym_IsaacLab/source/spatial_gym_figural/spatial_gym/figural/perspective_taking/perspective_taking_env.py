@@ -7,7 +7,6 @@ grid — az wraps, el is bounded.
 
 from __future__ import annotations
 
-import random
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -335,9 +334,9 @@ class PerspectiveTakingVLMEnv(BaseVLMEnv):
 
     def sample_random_action(self, env_idx: int) -> str:
         """~6% done probability; otherwise a signed multi-step move."""
-        axis = random.choice(["az"] * 4 + ["el"] * 4 + ["done"])
+        axis = self._rng.choice(["az"] * 4 + ["el"] * 4 + ["done"])
         if axis == "done":
             return axis
-        multiplier = random.choice([-3, -2, -1, 1, 2, 3])
+        multiplier = self._rng.choice([-3, -2, -1, 1, 2, 3])
         return f"{axis} {multiplier}"
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import random
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -305,8 +304,8 @@ class ActiveClosureVLMEnv(BaseVLMEnv):
         """Sample a random valid text action."""
         choices = [
             "reveal",
-            f"view {random.randint(1, NUM_VIEWPOINTS)}",
-            f"done {chr(ord('A') + random.randint(0, len(self.env._category_options[env_idx]) - 1))}"
+            f"view {self._rng.randint(1, NUM_VIEWPOINTS)}",
+            f"done {chr(ord('A') + self._rng.randint(0, len(self.env._category_options[env_idx]) - 1))}"
         ]
-        return random.choice(choices)
+        return self._rng.choice(choices)
 

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import random
 from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
 
+from .utils.seed import derive_seed
 from .vlm_env_cfg import NOOP, VLMEnvCfg
 
 if TYPE_CHECKING:
@@ -31,6 +33,8 @@ class BaseVLMEnv:
         self.env = env
         self.cfg = cfg
         self._parse_ok: list[bool] = [True] * self.num_envs
+        # Seeded RNG for sample_random_action — reproducible across runs.
+        self._rng = random.Random(derive_seed(env.cfg.seed, "sample_random_action"))
 
     @property
     def num_envs(self) -> int:

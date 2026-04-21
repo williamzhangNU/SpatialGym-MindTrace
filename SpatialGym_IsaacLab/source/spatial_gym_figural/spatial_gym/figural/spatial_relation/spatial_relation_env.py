@@ -441,8 +441,8 @@ class SpatialRelationVLMEnv(BaseVLMEnv):
         ]
         if not unplaced:
             return "done"
-        tidx = random.choice(unplaced)
+        tidx = self._rng.choice(unplaced)
         desc = env._descriptions[env_idx][tidx]
-        col, row = random.randint(0, gs - 1), random.randint(0, gs - 1)
+        col, row = self._rng.randint(0, gs - 1), self._rng.randint(0, gs - 1)
         return f"place({desc}, {cell_name(col, row)})"
 
