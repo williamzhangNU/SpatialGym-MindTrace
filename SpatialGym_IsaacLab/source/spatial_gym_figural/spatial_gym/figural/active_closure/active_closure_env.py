@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import random
-import re
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -18,9 +16,8 @@ from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 from .active_closure_env_cfg import ActiveClosureEnvCfg, ActiveClosureVLMEnvCfg
 from .active_closure_metrics import ActiveClosureMetrics
 from .constants import (
-    ACTION_REVEAL,
-    ACTION_SUBMIT,
-    ACTION_VIEW,
+    ACT_IDX,
+    ACTION_RE,
     CAMERA_DIRECTIONS,
     CAMERA_DISTANCE,
     DIFFICULTY_PRESETS,
@@ -40,7 +37,7 @@ from .voxel_utils import (
 class ActiveClosureEnv(BaseSpatialEnv):
     """Active Closure environment — identify a partially-hidden voxel object.
 
-    Agent can switch viewpoints, reveal hidden voxels, or submit a category guess.
+    Agent can switch viewpoints, reveal hidden voxels, or finalize a category guess via ``done``.
     """
 
     cfg: ActiveClosureEnvCfg
@@ -109,19 +106,20 @@ class ActiveClosureEnv(BaseSpatialEnv):
     # -- Required overrides --
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Process actions: (N, 2) — [action_index, argument]."""
+        """Process actions: (N, 2) — [action_index, argument]. Action 0 = noop (no-op)."""
         self.actions = actions.clone()
         act = actions[:, 0].long()
         arg = actions[:, 1].long()
 
-        self._current_view[act == ACTION_VIEW] = arg[act == ACTION_VIEW].clamp(0, NUM_VIEWPOINTS - 1)
+        is_view = act == ACT_IDX["view"]
+        self._current_view[is_view] = arg[is_view].clamp(0, NUM_VIEWPOINTS - 1)
 
-        for eid in (act == ACTION_REVEAL).nonzero(as_tuple=True)[0].tolist():
+        for eid in (act == ACT_IDX["reveal"]).nonzero(as_tuple=True)[0].tolist():
             self._do_reveal(eid)
 
-        submit = act == ACTION_SUBMIT
-        self._submitted_label_idx[submit] = arg[submit]
-        self._done_requested[submit] = True
+        is_done = act == ACT_IDX["done"]
+        self._submitted_label_idx[is_done] = arg[is_done]
+        self._done_requested[is_done] = True
 
         self._update_camera_poses()
         self._render_warmup()
@@ -263,41 +261,25 @@ class ActiveClosureEnv(BaseSpatialEnv):
 # ---------------------------------------------------------------------------
 
 class ActiveClosureVLMEnv(BaseVLMEnv):
-    """VLM env for Active Closure — parses view/reveal/submit commands."""
+    """VLM env for Active Closure — parses view/reveal/done commands."""
 
     cfg: ActiveClosureVLMEnvCfg
     env: ActiveClosureEnv
 
-    _VIEW_RE = re.compile(r'view\s+(\d+)', re.IGNORECASE)
-    _SUBMIT_RE = re.compile(r'submit\s+([A-Za-z])', re.IGNORECASE)
-
-    def parse_action(self, text: str) -> dict:
-        """Parse VLM text into action dict.
-
-        Examples:
-            "view 3" → {"action": "view", "argument": 2}  (1-indexed → 0-indexed)
-            "reveal" → {"action": "reveal", "argument": 0}
-            "submit A" → {"action": "submit", "argument": 0}
-        """
-        text = text.strip().lower()
-
-        # Submit
-        m = self._SUBMIT_RE.search(text)
-        if m:
-            letter = m.group(1).upper()
-            return {"action": "submit", "argument": ord(letter) - ord('A')}
-
-        # View
-        m = self._VIEW_RE.search(text)
-        if m:
-            viewpoint = int(m.group(1))
-            return {"action": "view", "argument": max(0, viewpoint - 1)}  # 1-indexed → 0-indexed
-
-        # Reveal
-        if "reveal" in text:
-            return {"action": "reveal", "argument": 0}
-
-        return {"action": "noop", "argument": 0}
+    def parse_action(self, text: str, env_idx: int) -> dict:
+        """Parse ``view N`` / ``reveal`` / ``done LETTER``; ``extras = [argument]``."""
+        match = ACTION_RE.search(text.strip())
+        if not match:
+            return {"action": None}
+        name = match.group(1).lower()
+        arg = match.group(2)
+        if name == "view" and arg and arg.isdigit():
+            return {"action": "view", "extras": [float(max(0, int(arg) - 1))]}
+        if name == "reveal":
+            return {"action": "reveal", "extras": [0.0]}
+        if name == "done" and arg and len(arg) == 1 and arg.isalpha():
+            return {"action": "done", "extras": [float(ord(arg.upper()) - ord("A"))]}
+        return {"action": None}
 
     def format_observation(self, env_idx: int, info: dict) -> str:
         """Format text prompt with image placeholder and status info."""
@@ -322,22 +304,8 @@ class ActiveClosureVLMEnv(BaseVLMEnv):
         """Sample a random valid text action."""
         choices = [
             "reveal",
-            f"view {random.randint(1, NUM_VIEWPOINTS)}",
-            f"submit {chr(ord('A') + random.randint(0, len(self.env._category_options[env_idx]) - 1))}"
+            f"view {self._rng.randint(1, NUM_VIEWPOINTS)}",
+            f"done {chr(ord('A') + self._rng.randint(0, len(self.env._category_options[env_idx]) - 1))}"
         ]
-        return random.choice(choices)
+        return self._rng.choice(choices)
 
-    def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
-        """Convert text actions to (N, 2) tensor — [action_index, argument]."""
-        action_set = self.cfg.action_set
-        rows: list[list[float]] = []
-        parsed_actions: list[str] = []
-        for t in text_actions:
-            parsed = self.parse_action(t)
-            action = parsed["action"]
-            argument = parsed["argument"]
-            idx = action_set.index(action) if action in action_set else 0
-            rows.append([float(idx), float(argument)])
-            parsed_actions.append(action_set[idx])
-        tensor = torch.tensor(rows, device=self.env.device, dtype=torch.float32)
-        return tensor, parsed_actions

@@ -8,9 +8,9 @@ from spatial_gym.core.metrics import BaseTaskMetrics, RunMetrics
 class ActiveClosureMetrics(BaseTaskMetrics):
     """Metrics for the Active Closure task.
 
-    Scalars: accuracy, submit_rate, avg_num_views, avg_num_reveals,
-             view_diversity, avg_actions_to_submit.
-    Per-env: action_sequence, views_visited, num_reveals, submitted, correct, gt_category.
+    Scalars: accuracy, done_rate, avg_num_views, avg_num_reveals,
+             view_diversity, avg_actions_to_done.
+    Per-env: action_sequence, views_visited, num_reveals, submitted_done, correct, gt_category.
     """
 
     def compute(
@@ -30,31 +30,31 @@ class ActiveClosureMetrics(BaseTaskMetrics):
         total_views = 0
         total_reveals = 0
         total_view_diversity = 0.0
-        submit_count = 0
+        done_count = 0
         correct_count = 0
-        actions_to_submit: list[int] = []
+        actions_to_done: list[int] = []
 
         for env_idx, traj in enumerate(trajectories):
-            actions = [t.get("parsed_action", "noop") for t in traj]
+            actions = [t["parsed_action"] for t in traj]
+            real = self.real_turns(traj)
+            real_actions = [t["parsed_action"] for t in real]
 
-            num_views = sum(1 for a in actions if a == "view")
-            num_reveals = sum(1 for a in actions if a == "reveal")
+            num_views = sum(1 for a in real_actions if a == "view")
+            num_reveals = sum(1 for a in real_actions if a == "reveal")
             views_visited = {
                 t.get("raw_text", ""): True
-                for t, a in zip(traj, actions) if a == "view"
+                for t in real if t["parsed_action"] == "view"
             }
-            submitted = any(a == "submit" for a in actions)
-            success = submitted and traj[-1].get("success", False)
+            submitted_done = "done" in real_actions
+            success = submitted_done and traj[-1].get("success", False)
 
             total_views += num_views
             total_reveals += num_reveals
             total_view_diversity += min(len(views_visited), 6) / 6.0
 
-            if submitted:
-                submit_count += 1
-                # Count actions before submit
-                submit_step = next(i for i, a in enumerate(actions) if a == "submit")
-                actions_to_submit.append(submit_step)
+            if submitted_done:
+                done_count += 1
+                actions_to_done.append(real_actions.index("done"))
                 if success:
                     correct_count += 1
 
@@ -63,19 +63,19 @@ class ActiveClosureMetrics(BaseTaskMetrics):
                 "action_sequence": actions,
                 "views_visited": num_views,
                 "num_reveals": num_reveals,
-                "submitted": submitted,
+                "submitted_done": submitted_done,
                 "correct": success,
                 "gt_category": gt_categories[env_idx] if env_idx < len(gt_categories) else "unknown",
             })
 
         n = len(trajectories)
-        result.scalars["accuracy"] = correct_count / max(submit_count, 1)
-        result.scalars["submit_rate"] = submit_count / n
+        result.scalars["accuracy"] = correct_count / max(done_count, 1)
+        result.scalars["done_rate"] = done_count / n
         result.scalars["avg_num_views"] = total_views / n
         result.scalars["avg_num_reveals"] = total_reveals / n
         result.scalars["view_diversity"] = total_view_diversity / n
-        result.scalars["avg_actions_to_submit"] = (
-            sum(actions_to_submit) / len(actions_to_submit) if actions_to_submit else 0.0
+        result.scalars["avg_actions_to_done"] = (
+            sum(actions_to_done) / len(actions_to_done) if actions_to_done else 0.0
         )
 
         return result

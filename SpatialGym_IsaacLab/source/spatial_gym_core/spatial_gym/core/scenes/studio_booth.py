@@ -1,8 +1,12 @@
-"""Mid-gray studio booth scene with soft 3-point lighting.
+"""Mid-gray studio booth scene — enclosed 6-face booth with 3-point lighting.
 
 Suitable for tabletop object tasks.  Task-specific scenes inherit
-``StudioBoothSceneCfg`` and add their own assets (e.g. target objects,
-axis bars, grid overlays).
+``StudioBoothSceneCfg`` and add their own assets (e.g. target objects).
+
+All booth/light assets are ``AssetBaseCfg`` with no ``rigid_props`` or
+``collision_props`` — pure visual, static, no collider overhead.
+Per-env static decorations are grouped under ``{ENV_REGEX_NS}/Booth`` and
+``{ENV_REGEX_NS}/Lights`` for a clean USD stage layout.
 """
 
 from __future__ import annotations
@@ -60,67 +64,67 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
         spawn=sim_utils.DomeLightCfg(intensity=350.0, color=(0.95, 0.96, 1.00)),
     )
 
-    # -- Per-env 6-face enclosure --
+    # -- Per-env 6-face enclosure (grouped under Booth/) --
     booth_ground = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Ground",
+        prim_path="{ENV_REGEX_NS}/Booth/Ground",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_FLOOR_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
     ceiling = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Ceiling",
+        prim_path="{ENV_REGEX_NS}/Booth/Ceiling",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, _BOOTH_HEIGHT)),
     )
     left_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/LeftWall",
+        prim_path="{ENV_REGEX_NS}/Booth/LeftWall",
         spawn=sim_utils.CuboidCfg(
             size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(-_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
     )
     right_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RightWall",
+        prim_path="{ENV_REGEX_NS}/Booth/RightWall",
         spawn=sim_utils.CuboidCfg(
             size=(0.03, _BOOTH_SIZE, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(_BOOTH_HALF, 0.0, _BOOTH_HEIGHT / 2)),
     )
     back_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/BackWall",
+        prim_path="{ENV_REGEX_NS}/Booth/BackWall",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, -_BOOTH_HALF, _BOOTH_HEIGHT / 2)),
     )
     front_wall = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/FrontWall",
+        prim_path="{ENV_REGEX_NS}/Booth/FrontWall",
         spawn=sim_utils.CuboidCfg(
             size=(_BOOTH_SIZE, 0.03, _BOOTH_HEIGHT), visual_material=_WALL_MATERIAL,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, _BOOTH_HALF, _BOOTH_HEIGHT / 2)),
     )
 
-    # Per-env soft 3-point lighting
+    # -- Per-env soft 3-point lighting (grouped under Lights/) --
     key_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/KeyLight",
+        prim_path="{ENV_REGEX_NS}/Lights/Key",
         spawn=sim_utils.DiskLightCfg(
             intensity=12000.0, color=(1.00, 0.98, 0.96), radius=0.28,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=_KEY_POS, rot=_KEY_ROT),
     )
     fill_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/FillLight",
+        prim_path="{ENV_REGEX_NS}/Lights/Fill",
         spawn=sim_utils.DiskLightCfg(
             intensity=4200.0, color=(0.92, 0.95, 1.00), radius=0.35,
         ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=_FILL_POS, rot=_FILL_ROT),
     )
     rim_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/RimLight",
+        prim_path="{ENV_REGEX_NS}/Lights/Rim",
         spawn=sim_utils.DiskLightCfg(
             intensity=6500.0, color=(0.97, 0.98, 1.00), radius=0.18,
         ),
