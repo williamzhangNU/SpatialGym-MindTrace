@@ -2,7 +2,7 @@
 
 from .rotation import look_at_quat, quat_normalize, random_quaternions
 from .seed import derive_seed
-from .usd import ensure_rigid_body_api
+from .usd import XformCfg, ensure_rigid_body_api
 from .visualization import (
     compute_axes_poses,
     create_axes_markers,
@@ -19,4 +19,5 @@ __all__ = [
     "preview_scene",
     "quat_normalize",
     "random_quaternions",
+    "XformCfg",
 ]

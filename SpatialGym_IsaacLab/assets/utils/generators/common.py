@@ -48,14 +48,22 @@ def write_mesh(
     prim_path: str,
     mesh: trimesh.Trimesh,
     position: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    rot_z: float = 0.0,
 ) -> UsdGeom.Mesh:
-    """Write a trimesh as a flat-shaded UsdGeom.Mesh prim translated to ``position``."""
+    """Write a trimesh as a flat-shaded UsdGeom.Mesh prim.
+
+    Composes as ``T * R`` — rotate around the mesh origin, then translate. USD
+    applies the LAST op in xformOpOrder first, so rotate must be appended AFTER
+    translate; swapping the order rotates the world-space position (bug).
+    """
     usd_mesh = UsdGeom.Mesh.Define(stage, prim_path)
     usd_mesh.GetPointsAttr().Set(Vt.Vec3fArray([Gf.Vec3f(*v) for v in mesh.vertices.tolist()]))
     usd_mesh.GetFaceVertexIndicesAttr().Set(Vt.IntArray(mesh.faces.flatten().tolist()))
     usd_mesh.GetFaceVertexCountsAttr().Set(Vt.IntArray([3] * len(mesh.faces)))
     usd_mesh.GetSubdivisionSchemeAttr().Set("bilinear")
     usd_mesh.AddTranslateOp().Set(Gf.Vec3d(*position))
+    if rot_z != 0.0:
+        usd_mesh.AddRotateZOp().Set(float(rot_z))
     return usd_mesh
 
 

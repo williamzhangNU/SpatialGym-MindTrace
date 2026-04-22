@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import isaaclab.sim as sim_utils
-from isaaclab.assets import RigidObjectCfg
+from isaaclab.assets import AssetBaseCfg
 from isaaclab.envs import ViewerCfg
 from isaaclab.utils import configclass
 
@@ -23,28 +23,27 @@ _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.6, 0.6, 0.6), roughness=0.65, metallic=0.0,
 )
 
+# Tiny lift above the tile top (z=0) to avoid z-fighting with objects resting on the floor.
+_EPS = 1e-3
+
 
 @configclass
 class PerspectiveTakingSceneCfg(TiledFloorSceneCfg):
     """Tiled-floor scene with CLEVR objects and orbital camera."""
 
     def _build_tiles(self, **_) -> None:  # type: ignore[override]
-        # 12×12 tiles of 0.8 m each — matches CAMERA_DISTANCE=3.5 orbit scale
-        super()._build_tiles(n=12, size=0.8)
+        # 16×16 tiles of 0.5 m each — floor extends ±4 m, contains the 3.5 m camera orbit
+        super()._build_tiles(n=16, size=0.5)
 
-    # CLEVR objects — fallback is a single cube; manifest overrides with MultiUsdFileCfg
-    target_scene: RigidObjectCfg = RigidObjectCfg(
+    # CLEVR objects — fallback is a single static cube; 
+    # No RigidBodyAPI is needed. 
+    # Tile top is at z=0; _EPS lifts the root
+    target_scene: AssetBaseCfg = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/target_scene",
-        spawn=sim_utils.MultiAssetSpawnerCfg(
-            assets_cfg=[
-                sim_utils.CuboidCfg(size=(0.3, 0.3, 0.3), visual_material=_FALLBACK_MATERIAL),
-            ],
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-            mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
-            random_choice=False,
+        spawn=sim_utils.CuboidCfg(size=(0.3, 0.3, 0.3), visual_material=_FALLBACK_MATERIAL),
+        init_state=AssetBaseCfg.InitialStateCfg(
+            pos=(SCENE_CENTER[0], SCENE_CENTER[1], _EPS),
         ),
-        # z=0.16 — tile top is at 0.01 m, cube half-height is 0.15 m
-        init_state=RigidObjectCfg.InitialStateCfg(pos=(SCENE_CENTER[0], SCENE_CENTER[1], 0.16)),
     )
 
 
@@ -63,7 +62,7 @@ class PerspectiveTakingEnvCfg(BaseSpatialEnvCfg):
     state_space = 0
 
     scene: PerspectiveTakingSceneCfg = PerspectiveTakingSceneCfg(
-        num_envs=1, env_spacing=500.0, replicate_physics=False,
+        num_envs=1, env_spacing=16.0, replicate_physics=False,
     )
 
     max_episode_steps: int = 20

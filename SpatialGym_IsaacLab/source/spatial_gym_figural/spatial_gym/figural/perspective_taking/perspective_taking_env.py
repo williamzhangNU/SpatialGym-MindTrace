@@ -16,7 +16,6 @@ import torch
 from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.seed import derive_seed
-from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .constants import (
@@ -68,8 +67,6 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
             cfg.scene.target_scene.spawn = sim_utils.MultiUsdFileCfg(
                 usd_path=usd_paths,
                 random_choice=False,
-                rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
-                mass_props=sim_utils.MassPropertiesCfg(mass=1.0),
             )
 
         super().__init__(cfg, render_mode, **kwargs)
@@ -126,15 +123,6 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 
     def create_metrics(self) -> PerspectiveTakingMetrics:
         return PerspectiveTakingMetrics()
-
-    # -- Scene setup --
-
-    def _setup_scene(self) -> None:
-        super()._setup_scene()
-        ensure_rigid_body_api(
-            self.cfg.scene.target_scene.prim_path,
-            self.cfg.scene.target_scene.spawn.rigid_props,
-        )
 
     # -- Step hooks --
 

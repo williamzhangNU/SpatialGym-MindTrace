@@ -13,20 +13,21 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialSceneCfg
-from spatial_gym.core.utils import look_at_quat
+from spatial_gym.core.utils import XformCfg, look_at_quat
 
 # Scene center used for sun-light orientation
 _SCENE_CENTER = (0.0, 0.0, 0.5)
 
-# Checkerboard tile materials
+# Checkerboard tile materials — light tile deliberately mid-gray (not near-white) so it
+# reads as a tile even under bright lights and does not wash out pale-coloured objects.
 _TILE_DARK = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.12, 0.12, 0.14), roughness=0.70, metallic=0.0,
 )
 _TILE_LIGHT = sim_utils.PreviewSurfaceCfg(
-    diffuse_color=(0.82, 0.82, 0.78), roughness=0.60, metallic=0.0,
+    diffuse_color=(0.55, 0.55, 0.52), roughness=0.65, metallic=0.0,
 )
 
-_TILE_THICK = 0.01  # tile slab thickness; top surface sits at z = _TILE_THICK
+_TILE_THICK = 0.01  # tile slab thickness; tile extends from z = 0 down to z = -_TILE_THICK
 
 
 @configclass
@@ -37,29 +38,37 @@ class TiledFloorSceneCfg(BaseSpatialSceneCfg):
     ``__post_init__`` calls it so the tiles are registered as configclass
     fields before the scene is built.
 
-    Tile slabs have thickness ``_TILE_THICK`` (0.01 m); their top surface
-    sits at ``z = _TILE_THICK``. Any orbit camera with
-    ``el > arcsin(_TILE_THICK / CAMERA_DISTANCE)`` stays above the floor —
-    trivially satisfied by any practical positive elevation (≈0.16° at 3.5 m).
+    Tile slabs have thickness ``_TILE_THICK`` (0.01 m) and extend downward:
+    top surface at ``z = 0``, bottom at ``z = -_TILE_THICK``. Objects whose
+    bottoms rest at ``z = 0`` therefore sit flush on the floor. Any orbit
+    camera with ``el > 0°`` stays above the floor by construction.
     """
 
     # No enclosed booth — disable inherited ground/walls/ceiling
     ground = None
 
-    # Bright sky-like ambient
+    # Sky-like ambient — kept moderate so saturated object colours don't clip to white.
     dome_light = AssetBaseCfg(
         prim_path="/World/AmbientLight",
-        spawn=sim_utils.DomeLightCfg(intensity=900.0, color=(0.90, 0.93, 1.00)),
+        spawn=sim_utils.DomeLightCfg(intensity=500.0, color=(0.90, 0.93, 1.00)),
     )
 
-    # Directional sun for crisp object shadows
+    # Directional sun for crisp object shadows — per-env so each env's shadow map
+    # is local to its camera frustum, ensuring identical shadow direction regardless
+    # of env_spacing.
     sun_light = AssetBaseCfg(
-        prim_path="/World/SunLight",
-        spawn=sim_utils.DistantLightCfg(intensity=2500.0, color=(1.00, 0.97, 0.92), angle=0.5),
+        prim_path="{ENV_REGEX_NS}/SunLight",
+        spawn=sim_utils.DistantLightCfg(intensity=1400.0, color=(1.00, 0.97, 0.92), angle=0.5),
         init_state=AssetBaseCfg.InitialStateCfg(
             pos=(0.0, 0.0, 0.0),
             rot=look_at_quat((2.0, -1.5, 3.5), _SCENE_CENTER),
         ),
+    )
+
+    # Hierarchy root — must precede any `{ENV_REGEX_NS}/Tiles/...` child
+    tiles_root = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Tiles",
+        spawn=XformCfg(),
     )
 
     # Default camera — tasks may override resolution via EnvCfg
@@ -99,6 +108,6 @@ class TiledFloorSceneCfg(BaseSpatialSceneCfg):
                         visual_material=_TILE_DARK if dark else _TILE_LIGHT,
                     ),
                     init_state=AssetBaseCfg.InitialStateCfg(
-                        pos=(cx, cy, _TILE_THICK / 2),
+                        pos=(cx, cy, -_TILE_THICK / 2),
                     ),
                 ))

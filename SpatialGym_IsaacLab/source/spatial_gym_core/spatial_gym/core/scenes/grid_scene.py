@@ -14,6 +14,8 @@ import isaaclab.sim as sim_utils
 from isaaclab.assets import AssetBaseCfg
 from isaaclab.utils import configclass
 
+from spatial_gym.core.utils import XformCfg
+
 from .studio_booth import StudioBoothSceneCfg
 
 # Materials
@@ -49,6 +51,12 @@ class GridSceneCfg(StudioBoothSceneCfg):
     which prevents the thin grid table and lines from being buried in the floor.
     All grid assets use ``{ENV_REGEX_NS}`` and are therefore cloned per-env.
     """
+
+    # Hierarchy root — must precede any `{ENV_REGEX_NS}/Grid/...` child
+    grid_root = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Grid",
+        spawn=XformCfg(),
+    )
 
     def __post_init__(self) -> None:
         super().__post_init__()

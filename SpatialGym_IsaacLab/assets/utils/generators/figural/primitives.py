@@ -15,7 +15,7 @@ from pxr import Usd, UsdGeom
 
 from ..common import bind_material, create_material, write_mesh
 
-SHAPES: list[str] = ["cube", "sphere", "cylinder"]
+SHAPES: list[str] = ["cube", "cuboid", "sphere", "cylinder", "cone"]
 
 COLORS: dict[str, tuple[float, float, float]] = {
     "red":    (0.85, 0.20, 0.20),
@@ -36,15 +36,44 @@ MATERIALS: dict[str, tuple[float, float]] = {  # (roughness, metallic)
 }
 
 
-def make_primitive(shape: str, half_ext: float, half_h: float | None = None) -> trimesh.Trimesh:
-    """Build a centred trimesh primitive. ``half_h`` controls cube/cylinder Z; sphere uses ``half_ext``."""
+def xy_bounding_radius(shape: str, half_ext: float | tuple[float, float]) -> float:
+    """XY circumscribed-circle radius for gap/overlap checks.
+
+    Pass ``(hx, hy)`` for asymmetric cuboids; scalar for everything else.
+    """
+    if isinstance(half_ext, tuple):
+        return math.hypot(*half_ext)
+    if shape in ("cube", "cuboid"):
+        return half_ext * math.sqrt(2)
+    return half_ext
+
+
+def make_primitive(
+    shape: str,
+    half_ext: float | tuple[float, float],
+    half_h: float | None = None,
+) -> trimesh.Trimesh:
+    """Build a centred trimesh primitive.
+
+    ``half_ext`` is the XY half-extent (radius for round shapes, half side-length for boxes).
+    Pass ``(hx, hy)`` for asymmetric cuboids. ``half_h`` defaults to ``half_ext`` (or
+    ``max(hx, hy)`` for tuple inputs).
+    """
+    if isinstance(half_ext, tuple):
+        if shape != "cuboid":
+            raise ValueError(f"Tuple half_ext only supported for cuboid, got {shape!r}")
+        hx, hy = half_ext
+        hh = max(hx, hy) if half_h is None else half_h
+        return trimesh.creation.box(extents=[hx * 2, hy * 2, hh * 2])
     hh = half_ext if half_h is None else half_h
-    if shape == "cube":
+    if shape in ("cube", "cuboid"):
         return trimesh.creation.box(extents=[half_ext * 2, half_ext * 2, hh * 2])
     if shape == "sphere":
         return trimesh.creation.uv_sphere(radius=half_ext, count=[32, 32])
     if shape == "cylinder":
         return trimesh.creation.cylinder(radius=half_ext, height=hh * 2, sections=64)
+    if shape == "cone":
+        return trimesh.creation.cone(radius=half_ext, height=hh * 2, sections=64)
     raise ValueError(f"Unknown shape: {shape!r}")
 
 
@@ -55,15 +84,20 @@ def write_primitive(
     color: tuple[float, float, float],
     roughness: float,
     metallic: float,
-    half_ext: float,
+    half_ext: float | tuple[float, float],
     half_h: float | None = None,
     base_pos: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    rot_z: float = 0.0,
 ) -> UsdGeom.Mesh:
-    """Write a coloured primitive whose bottom rests at ``base_pos.z``."""
+    """Write a coloured primitive whose bottom rests at ``base_pos.z``.
+
+    Shifts by the mesh's actual Z-min so cone (base at z=0, apex at z=h in trimesh)
+    and Z-centred shapes (box/sphere/cylinder) both land flush on ``base_pos.z``.
+    """
     mesh = make_primitive(shape, half_ext, half_h)
-    cz_offset = half_ext if shape == "sphere" else (half_ext if half_h is None else half_h)
+    cz_offset = -float(mesh.bounds[0][2])
     cx, cy, bz = base_pos
-    usd_mesh = write_mesh(stage, prim_path, mesh, (cx, cy, bz + cz_offset))
+    usd_mesh = write_mesh(stage, prim_path, mesh, (cx, cy, bz + cz_offset), rot_z=rot_z)
     bind_material(
         usd_mesh.GetPrim(),
         create_material(stage, f"{prim_path}/Mat", color, roughness, metallic),
@@ -84,7 +118,8 @@ def place_objects(
 
     Args:
         rng: Random generator.
-        radii: Per-object XY half-extent used for both gap and ``extra_ok`` checks.
+        radii: Per-object XY bounding-circle radius used for gap and ``extra_ok`` checks.
+            Pass ``xy_bounding_radius(shape, half_ext)`` to handle non-circular footprints.
         bound: Centres are drawn from ``[-bound, bound]^2``.
         min_edge_gap: Required edge-to-edge gap between any two placed objects.
         retries: Max sampling attempts per object.

@@ -17,7 +17,7 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialSceneCfg
-from spatial_gym.core.utils import look_at_quat
+from spatial_gym.core.utils import XformCfg, look_at_quat
 
 # Object center — used for computing light orientations
 _OBJECT_CENTER = (0.0, 0.0, 0.5)
@@ -62,6 +62,16 @@ class StudioBoothSceneCfg(BaseSpatialSceneCfg):
     dome_light = AssetBaseCfg(
         prim_path="/World/AmbientLight",
         spawn=sim_utils.DomeLightCfg(intensity=350.0, color=(0.95, 0.96, 1.00)),
+    )
+
+    # Hierarchy roots — must precede any `{ENV_REGEX_NS}/<Name>/...` child
+    booth_root = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Booth",
+        spawn=XformCfg(),
+    )
+    lights_root = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Lights",
+        spawn=XformCfg(),
     )
 
     # -- Per-env 6-face enclosure (grouped under Booth/) --
