@@ -46,6 +46,14 @@ _FORWARD_DY = [0, 1, 0, -1]
 _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 _MAX_PATH_LEN = 30  # skip pairs with BFS path longer than this
 
+# Difficulty D-score brackets. Kept in sync with
+# ``source/spatial_gym_environmental/.../camera_relocalization/constants.py::DIFFICULTY_D_RANGES``.
+_D_RANGES: dict[int, tuple[float, float]] = {
+    1: (0.0, 2.0),    # Easy
+    2: (2.0, 5.0),    # Medium
+    3: (5.0, 30.0),   # Hard
+}
+
 
 def _reverse_bfs(
     goal_ix: int, goal_iy: int, goal_yaw: int,
@@ -159,7 +167,7 @@ def precompute_difficulty(
     h_fov_deg: float = 90.0,
     v_fov_deg: float = 90.0,
     move_step: float = 0.5,
-    min_fov_score: float = 0.0,
+    min_fov_score: float = 150.0,
     min_open_depth: int = 2,
 ) -> int:
     """Pre-compute difficulty scores for one scene.
@@ -399,9 +407,9 @@ def precompute_difficulty(
         "p50": round(d_values[len(d_values) // 2], 3),
         "p75": round(d_values[3 * len(d_values) // 4], 3),
         "max": round(d_values[-1], 3),
-        "count_d1": sum(1 for d in d_values if 0 <= d < 5),
-        "count_d2": sum(1 for d in d_values if 5 <= d < 10),
-        "count_d3": sum(1 for d in d_values if 10 <= d < 50),
+        "count_d1": sum(1 for d in d_values if _D_RANGES[1][0] <= d < _D_RANGES[1][1]),
+        "count_d2": sum(1 for d in d_values if _D_RANGES[2][0] <= d < _D_RANGES[2][1]),
+        "count_d3": sum(1 for d in d_values if _D_RANGES[3][0] <= d < _D_RANGES[3][1]),
     }
 
     # Write output
@@ -465,8 +473,9 @@ def main() -> None:
     parser.add_argument("--h-fov", type=float, default=90.0)
     parser.add_argument("--v-fov", type=float, default=90.0)
     parser.add_argument("--move-step", type=float, default=0.5)
-    parser.add_argument("--min-fov-score", type=float, default=0.0,
-                        help="Minimum FOV score for valid goals (0=no filter).")
+    parser.add_argument("--min-fov-score", type=float, default=150.0,
+                        help="Minimum omni-FOV score for valid goals (calibrated for "
+                             "exp(-d/20) weight formula).")
     args = parser.parse_args()
 
     if args.scene_dir is None and args.dataset_dir is None:

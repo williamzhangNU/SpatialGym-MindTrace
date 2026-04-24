@@ -10,14 +10,14 @@ from spatial_gym.core import make_act_idx
 # Difficulty -> D score range.
 # D = path_length * (1 - weighted_coverage_auc) * (1 - weighted_relevance_auc)
 DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
-    1: (0.0, 5.0),    # Easy
-    2: (5.0, 10.0),   # Medium
-    3: (10.0, 50.0),  # Hard
+    1: (0.0, 2.0),    # Easy
+    2: (2.0, 5.0),    # Medium
+    3: (5.0, 30.0),   # Hard
 }
 
 # Per-difficulty env step budget. Sized from the measured BFS-path distribution
 # of precomputed (init, goal) pairs: ~2× p50 / ~1.3-1.4× p95 of optimal steps
-# (d1 p50/p95 = 7/12, d2 = 14/19, d3 = 22/29).
+# (d1 p50/p95 = 7/18, d2 = 12/22, d3 = 21/29).
 DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 15, 2: 25, 3: 40}
 
 # 4 cardinal yaw directions, 90-degree increments (East / North / West / South).

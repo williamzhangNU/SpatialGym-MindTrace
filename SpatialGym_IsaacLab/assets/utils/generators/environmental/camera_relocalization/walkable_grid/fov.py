@@ -22,7 +22,7 @@ def weighted_visible_cells(
 ) -> dict[tuple[int, int], float]:
     """3D ray casting visibility from (ix, iy) facing yaw_idx.
 
-    Weight = (fraction of rays reaching cell) / distance.
+    Weight = exp(-d / 20) for any cell reached by at least one ray.
     """
     yaw_angles = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
     center = yaw_angles[yaw_idx]
@@ -41,7 +41,7 @@ def weighted_visible_cells(
                 if (cix, ciy) not in walkable:
                     break
                 if step > skip_near:
-                    w = 1.0 / step
+                    w = math.exp(-step / 20.0)
                     if (cix, ciy) not in vis or vis[(cix, ciy)] < w:
                         vis[(cix, ciy)] = w
         return vis
@@ -106,9 +106,7 @@ def weighted_visible_cells(
                         ray_dists[cell] = d
 
     vis: dict[tuple[int, int], float] = {}
-    total_rays = h_rays * v_rays
-    for cell, count in ray_counts.items():
-        d = ray_dists.get(cell, 1.0)
-        vis[cell] = (count / total_rays) / max(d, 1.0)
+    for cell in ray_counts:
+        vis[cell] = math.exp(-ray_dists[cell] / 20.0)
 
     return vis

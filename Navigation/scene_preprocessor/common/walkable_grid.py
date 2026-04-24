@@ -1146,7 +1146,7 @@ def weighted_visible_cells(
                 if (cix, ciy) not in walkable:
                     break
                 if step > skip_near:
-                    w = 1.0 / step
+                    w = math.exp(-step / 20.0)
                     if (cix, ciy) not in vis or vis[(cix, ciy)] < w:
                         vis[(cix, ciy)] = w
         return vis
@@ -1220,12 +1220,10 @@ def weighted_visible_cells(
                     if cell not in ray_dists or d < ray_dists[cell]:
                         ray_dists[cell] = d
 
-    # Convert ray counts to weights: (ray_fraction) / distance
+    # Convert ray counts to weights: exp(-d / 20) for cells hit by any ray
     vis: dict[tuple[int, int], float] = {}
-    total_rays = h_rays * v_rays
-    for cell, count in ray_counts.items():
-        d = ray_dists.get(cell, 1.0)
-        vis[cell] = (count / total_rays) / max(d, 1.0)
+    for cell in ray_counts:
+        vis[cell] = math.exp(-ray_dists[cell] / 20.0)
 
     return vis
 

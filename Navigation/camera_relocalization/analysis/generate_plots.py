@@ -22,10 +22,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Difficulty ranges (must match camera_relocalization_env_cfg.py)
-_D_RANGES = {1: (0.0, 5.0), 2: (5.0, 10.0), 3: (10.0, 50.0)}
+# Difficulty ranges (must match camera_relocalization constants.py DIFFICULTY_D_RANGES)
+_D_RANGES = {1: (0.0, 2.0), 2: (2.0, 5.0), 3: (5.0, 30.0)}
 _D_COLORS = {1: "#2ecc71", 2: "#e67e22", 3: "#e74c3c"}
-_D_LABELS = {1: "D1 Easy [0,5)", 2: "D2 Medium [5,10)", 3: "D3 Hard [10,50)"}
+_D_LABELS = {1: "D1 Easy [0,2)", 2: "D2 Medium [2,5)", 3: "D3 Hard [5,30)"}
 
 
 def find_scenes(data_dir: Path) -> list[tuple[str, Path]]:
@@ -41,6 +41,75 @@ def load_d_scores(json_path: Path) -> list[float]:
     """Load all D score values from a difficulty_scores.json file."""
     data = json.loads(json_path.read_text())
     return [pair["d"] for pair in data.get("pairs", [])]
+
+
+def load_omni_vis_values(scene_dir: Path) -> list[float]:
+    """Per-position omni_vis = sum of W_sums across 4 yaws at that (ix, iy).
+
+    Returns empty list if visibility.json is missing.
+    """
+    vis_path = scene_dir / "visibility.json"
+    if not vis_path.exists():
+        return []
+    data = json.loads(vis_path.read_text())
+    states = data.get("states", [])
+    w_sums = data.get("W_sums", [])
+    if len(states) != len(w_sums):
+        return []
+    by_pos: dict[tuple[int, int], float] = {}
+    for (ix, iy, _), w in zip(states, w_sums):
+        by_pos[(ix, iy)] = by_pos.get((ix, iy), 0.0) + float(w)
+    return list(by_pos.values())
+
+
+def plot_omni_vis_hist(values: list[float], scene_name: str, out_path: Path,
+                       x_max: float | None = None) -> None:
+    """Histogram of per-position omni_vis with percentile markers."""
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    if values:
+        vals = np.array(values)
+        hi = x_max if x_max is not None else float(np.percentile(vals, 99))
+        ax.hist(vals, bins=60, range=(0, hi), color="#7b68ae", alpha=0.85, edgecolor="none")
+        for q, color in [(5, "#e74c3c"), (10, "#e67e22"), (25, "#2ecc71")]:
+            v = float(np.percentile(vals, q))
+            ax.axvline(v, color=color, linestyle="--", linewidth=1.2, alpha=0.9,
+                       label=f"p{q}={v:.2f}")
+        ax.set_title(f"{scene_name} — {len(vals):,} positions, "
+                     f"min={vals.min():.2f} p50={np.median(vals):.2f} max={vals.max():.2f}",
+                     fontsize=10)
+    else:
+        ax.set_title(f"{scene_name} — no visibility data", fontsize=10)
+    ax.set_xlabel("omni_vis (sum of 4 yaw W_sums)")
+    ax.set_ylabel("Positions")
+    ax.legend(fontsize=8, loc="upper right")
+    plt.tight_layout()
+    fig.savefig(out_path, dpi=110, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_overall_omni_vis_hist(all_values: dict[str, list[float]], out_path: Path) -> None:
+    """Overall histogram across all scenes with percentile markers."""
+    flat = [v for vs in all_values.values() for v in vs]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    if flat:
+        vals = np.array(flat)
+        hi = float(np.percentile(vals, 99))
+        ax.hist(vals, bins=80, range=(0, hi), color="#7b68ae", alpha=0.85, edgecolor="none")
+        for q, color in [(5, "#e74c3c"), (10, "#e67e22"), (15, "#f39c12"),
+                         (20, "#27ae60"), (25, "#16a085")]:
+            v = float(np.percentile(vals, q))
+            ax.axvline(v, color=color, linestyle="--", linewidth=1.3, alpha=0.9,
+                       label=f"p{q}={v:.2f}")
+        n = len(all_values)
+        ax.set_title(f"All {n} scenes — {len(vals):,} positions  "
+                     f"min={vals.min():.2f} p50={np.median(vals):.2f} max={vals.max():.2f}",
+                     fontsize=10)
+    ax.set_xlabel("omni_vis (sum of 4 yaw W_sums)")
+    ax.set_ylabel("Positions")
+    ax.legend(fontsize=9, loc="upper right")
+    plt.tight_layout()
+    fig.savefig(out_path, dpi=110, bbox_inches="tight")
+    plt.close(fig)
 
 
 def load_omni_vis(json_path: Path) -> list[float]:
@@ -112,9 +181,9 @@ def plot_per_scene_comparison(all_scores: dict[str, list[float]], out_path: Path
     d1_pct, d2_pct, d3_pct = [], [], []
     for scene, scores in all_scores.items():
         total = len(scores) or 1
-        d1_pct.append(100 * sum(1 for d in scores if 0 <= d < 5) / total)
-        d2_pct.append(100 * sum(1 for d in scores if 5 <= d < 10) / total)
-        d3_pct.append(100 * sum(1 for d in scores if 10 <= d < 50) / total)
+        d1_pct.append(100 * sum(1 for d in scores if _D_RANGES[1][0] <= d < _D_RANGES[1][1]) / total)
+        d2_pct.append(100 * sum(1 for d in scores if _D_RANGES[2][0] <= d < _D_RANGES[2][1]) / total)
+        d3_pct.append(100 * sum(1 for d in scores if _D_RANGES[3][0] <= d < _D_RANGES[3][1]) / total)
 
     x = np.arange(len(scenes))
     fig, ax = plt.subplots(figsize=(max(8, len(scenes) * 0.8), 4))
@@ -169,18 +238,18 @@ def generate_d_score_website(
 ) -> None:
     total_pairs = sum(len(v) for v in all_scores.values())
     all_d = [d for v in all_scores.values() for d in v]
-    d1 = sum(1 for d in all_d if 0 <= d < 5)
-    d2 = sum(1 for d in all_d if 5 <= d < 10)
-    d3 = sum(1 for d in all_d if 10 <= d < 50)
+    d1 = sum(1 for d in all_d if _D_RANGES[1][0] <= d < _D_RANGES[1][1])
+    d2 = sum(1 for d in all_d if _D_RANGES[2][0] <= d < _D_RANGES[2][1])
+    d3 = sum(1 for d in all_d if _D_RANGES[3][0] <= d < _D_RANGES[3][1])
     n_scenes = len(all_scores)
 
     per_scene_rows = ""
     for scene, png in per_scene_png.items():
         scores = all_scores[scene]
         total = len(scores) or 1
-        c1 = sum(1 for d in scores if 0 <= d < 5)
-        c2 = sum(1 for d in scores if 5 <= d < 10)
-        c3 = sum(1 for d in scores if 10 <= d < 50)
+        c1 = sum(1 for d in scores if _D_RANGES[1][0] <= d < _D_RANGES[1][1])
+        c2 = sum(1 for d in scores if _D_RANGES[2][0] <= d < _D_RANGES[2][1])
+        c3 = sum(1 for d in scores if _D_RANGES[3][0] <= d < _D_RANGES[3][1])
         per_scene_rows += f"""
 <div class="section">
   <h2>{scene}</h2>
@@ -203,7 +272,7 @@ img{{max-width:100%;border:1px solid #ddd;border-radius:6px;margin:8px 0}}
 </style></head><body>
 <h1>D Score Distribution — {n_scenes} Scenes</h1>
 <div class="note">
-<b>Difficulty Ranges:</b> D1 [0, 5) Easy | D2 [5, 10) Medium | D3 [10, 50) Hard<br>
+<b>Difficulty Ranges:</b> D1 [{_D_RANGES[1][0]:.0f}, {_D_RANGES[1][1]:.0f}) Easy | D2 [{_D_RANGES[2][0]:.0f}, {_D_RANGES[2][1]:.0f}) Medium | D3 [{_D_RANGES[3][0]:.0f}, {_D_RANGES[3][1]:.0f}) Hard<br>
 <b>Goal/Init yaw:</b> best-FOV direction per position (omni-vis filter applied)<br>
 Total pairs: <b>{total_pairs:,}</b> &nbsp;|&nbsp; D1: {d1:,} ({100*d1//(total_pairs or 1)}%) &nbsp;|&nbsp; D2: {d2:,} ({100*d2//(total_pairs or 1)}%) &nbsp;|&nbsp; D3: {d3:,} ({100*d3//(total_pairs or 1)}%)
 </div>
@@ -224,17 +293,44 @@ def generate_vis_website(
     vis_stats: dict[str, dict],
     overall_png: str,
     out_dir: Path,
+    overall_hist_png: str = "",
+    per_scene_vis_png: dict[str, str] | None = None,
+    all_omni: dict[str, list[float]] | None = None,
 ) -> None:
     n_scenes = len(vis_stats)
+    per_scene_vis_png = per_scene_vis_png or {}
+    all_omni = all_omni or {}
+
+    overall_hist_block = ""
+    if overall_hist_png:
+        overall_hist_block = f"""
+<div class="section">
+  <h2>Overall Histogram — use this to pick min_fov_score</h2>
+  <img src="{overall_hist_png}">
+</div>"""
+
     rows = ""
     for scene, stats in vis_stats.items():
+        vals = all_omni.get(scene, [])
+        pcts = ""
+        if vals:
+            arr = np.array(vals)
+            pcts = (f"p5={np.percentile(arr,5):.2f} "
+                    f"p10={np.percentile(arr,10):.2f} "
+                    f"p15={np.percentile(arr,15):.2f} "
+                    f"p20={np.percentile(arr,20):.2f} "
+                    f"p25={np.percentile(arr,25):.2f}")
+        vpng = per_scene_vis_png.get(scene, "")
+        hist_img = f'<img src="{vpng}">' if vpng else ""
         rows += f"""
 <div class="section">
   <h2>{scene}</h2>
   <div class="stats">
     Omni-vis: min={stats.get('min',0):.2f} p25={stats.get('p25',0):.2f}
-    p50={stats.get('p50',0):.2f} p75={stats.get('p75',0):.2f} max={stats.get('max',0):.2f}
+    p50={stats.get('p50',0):.2f} p75={stats.get('p75',0):.2f} max={stats.get('max',0):.2f}<br>
+    Low-tail: {pcts}
   </div>
+  {hist_img}
 </div>"""
 
     html = f"""<!DOCTYPE html><html><head><title>Vis Score Distribution</title>
@@ -249,10 +345,11 @@ img{{max-width:100%;border:1px solid #ddd;border-radius:6px;margin:8px 0}}
 <div class="note">
 <b>Omni Vis</b> = sum of FOV scores across 4 yaw directions (360° visibility)<br>
 Positions with low omni-vis are filtered out as valid goals/inits.
-{n_scenes} scenes loaded.
+{n_scenes} scenes loaded. Dashed lines on histograms mark p5/p10/p15/p20/p25 — pick a min_fov_score that drops the bottom tail.
 </div>
+{overall_hist_block}
 <div class="section">
-  <h2>Per-Scene Summary</h2>
+  <h2>Per-Scene Summary (percentile bars)</h2>
   <img src="{overall_png}">
 </div>
 {rows}
@@ -279,6 +376,8 @@ def main() -> None:
     all_scores: dict[str, list[float]] = {}
     vis_stats: dict[str, dict] = {}
     per_scene_png: dict[str, str] = {}
+    all_omni: dict[str, list[float]] = {}
+    per_scene_vis_png: dict[str, str] = {}
 
     for scene_name, json_path in scenes:
         print(f"  Loading {scene_name}...")
@@ -291,18 +390,29 @@ def main() -> None:
         png_name = f"{scene_name}_d.png"
         plot_d_histogram(d_scores, scene_name, d_out / png_name)
         per_scene_png[scene_name] = png_name
-        print(f"    {len(d_scores):,} pairs, saved {png_name}")
+
+        # Per-scene omni_vis histogram from visibility.json
+        omni_vals = load_omni_vis_values(json_path.parent)
+        all_omni[scene_name] = omni_vals
+        vpng = f"{scene_name}_vis.png"
+        plot_omni_vis_hist(omni_vals, scene_name, v_out / vpng)
+        per_scene_vis_png[scene_name] = vpng
+        print(f"    {len(d_scores):,} pairs, {len(omni_vals)} positions, saved {png_name}, {vpng}")
 
     # Overall plots
     print("Generating overall plots...")
     plot_overall_d(all_scores, d_out / "overall_d.png")
     plot_per_scene_comparison(all_scores, d_out / "per_scene_comparison.png")
     plot_omni_vis_bars(vis_stats, v_out / "overall_vis.png")
+    plot_overall_omni_vis_hist(all_omni, v_out / "overall_vis_hist.png")
 
     # HTML
     generate_d_score_website(all_scores, per_scene_png,
                               "overall_d.png", "per_scene_comparison.png", d_out)
-    generate_vis_website(vis_stats, "overall_vis.png", v_out)
+    generate_vis_website(vis_stats, "overall_vis.png", v_out,
+                         overall_hist_png="overall_vis_hist.png",
+                         per_scene_vis_png=per_scene_vis_png,
+                         all_omni=all_omni)
 
     print(f"\nDone.")
     print(f"  D score:  http://localhost:8889/jingwen/Data/d_score_distribution/index.html")

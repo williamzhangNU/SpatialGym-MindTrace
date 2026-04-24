@@ -207,7 +207,7 @@ def main() -> None:
     parser.add_argument("--h-fov", type=float, default=90.0)
     parser.add_argument("--v-fov", type=float, default=90.0)
     parser.add_argument("--move-step", type=float, default=0.5)
-    parser.add_argument("--min-fov-score", type=float, default=0.0)
+    parser.add_argument("--min-fov-score", type=float, default=150.0)
     parser.add_argument("--force", action="store_true",
                         help="Force regenerate even if output files exist.")
     args = parser.parse_args()
