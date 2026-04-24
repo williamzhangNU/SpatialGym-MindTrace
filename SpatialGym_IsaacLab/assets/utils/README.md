@@ -28,7 +28,6 @@ assets/utils/
       spatial_relation.py
       voxelize_usd.py               ← mesh-USD → voxel-USD converter
     environmental/                  ← navigation-asset generators  (→ see environmental/README.md)
-      bake_scene_lighting.py        ← bake dataset-specific lights into 3rd-party scene USDs
       camera_relocalization/        ← Camera Relocalization task-specific preprocessing (not a generator)
 ```
 
@@ -60,7 +59,6 @@ python assets/utils/generate_asset.py <type> [options]
 | `random_blocks` | figural | mental-rotation | [figural/README.md](generators/figural/README.md#random_blocks) |
 | `spatial_relation` | figural | spatial-relation | [figural/README.md](generators/figural/README.md#spatial_relation) |
 | `voxelize` | figural | mesh → voxel USD conversion | [figural/README.md](generators/figural/README.md#voxelize) |
-| `bake_scene_lighting` | environmental | bake lights into 3rd-party scene USDs | [environmental/README.md](generators/environmental/README.md#bake_scene_lighting) |
 
 Run `python assets/utils/generate_asset.py <type> --help` for full per-type option listings.
 

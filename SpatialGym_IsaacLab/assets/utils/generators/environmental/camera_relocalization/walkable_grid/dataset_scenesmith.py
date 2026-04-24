@@ -152,18 +152,11 @@ def _bbox_from_gltf(gltf_path: Path) -> tuple[float, float, float] | None:
     return None
 
 
-def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
-    """Extract furniture footprints with height from ``house.dmd.yaml`` + SDF/GLTF files."""
-    yaml_path = scene_dir / "combined_house" / "house.dmd.yaml"
-    if not yaml_path.exists():
-        return []
+ModelPose = tuple[str, list[float], float, list[float]]
 
-    with open(yaml_path) as f:
-        yaml_text = f.read()
 
-    frame_offsets = _parse_frame_offsets(yaml_text)
-
-    # -- Collect all models: name -> sdf_path --
+def _collect_model_files(yaml_text: str) -> dict[str, str]:
+    """Parse ``name -> sdf_path`` from both inline and compact ``add_model`` entries."""
     model_files: dict[str, str] = {}
 
     # Pattern 1: inline add_model (multi-line with base_frame)
@@ -183,8 +176,11 @@ def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
     for m in compact_pattern.finditer(yaml_text):
         model_files[m.group(1)] = m.group(2)
 
-    # -- Collect poses: name -> (room_name, translation, angle_deg, axis) --
-    ModelPose = tuple[str, list[float], float, list[float]]
+    return model_files
+
+
+def _collect_model_poses(yaml_text: str) -> dict[str, ModelPose]:
+    """Parse ``name -> (room, translation, angle_deg, axis)`` from inline poses + welds."""
     model_poses: dict[str, ModelPose] = {}
 
     # Source 1: inline pose with base_frame
@@ -232,7 +228,72 @@ def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
         axis = [float(x.strip()) for x in m.group(5).split(",")]
         model_poses[name] = (room, trans, angle, axis)
 
-    # -- Build obstacles with height --
+    return model_poses
+
+
+def _resolve_obstacle_size(
+    sdf_path: Path,
+) -> tuple[tuple[float, float] | None, float | None]:
+    """Try SDF ``<box>`` → collision OBJ bbox → GLTF accessor bbox, return ``(size_xy, z_height)``."""
+    if not sdf_path.exists():
+        return None, None
+
+    try:
+        tree = ET.parse(sdf_path)
+        sdf_root = tree.getroot()
+    except ET.ParseError:
+        return None, None
+
+    scale_factor = 1.0
+    for mesh_elem in sdf_root.iter("mesh"):
+        scale_elem = mesh_elem.find("scale")
+        if scale_elem is not None and scale_elem.text:
+            s_parts = scale_elem.text.strip().split()
+            if s_parts:
+                scale_factor = float(s_parts[0])
+            break
+
+    # Try 1: <box> collision element
+    for box_elem in sdf_root.iter("box"):
+        size_elem = box_elem.find("size")
+        if size_elem is not None and size_elem.text:
+            parts = size_elem.text.strip().split()
+            if len(parts) >= 2:
+                size_xy = (float(parts[0]), float(parts[1]))
+                z_height = float(parts[2]) if len(parts) >= 3 else None
+                return size_xy, z_height
+
+    # Try 2: collision OBJ bounding box
+    bbox = _bbox_from_collision_objs(sdf_path.parent)
+    if bbox:
+        return (bbox[0] * scale_factor, bbox[1] * scale_factor), bbox[2] * scale_factor
+
+    # Try 3: GLTF visual mesh bounding box
+    for mesh_elem in sdf_root.iter("mesh"):
+        uri_elem = mesh_elem.find("uri")
+        if uri_elem is not None and uri_elem.text:
+            uri = uri_elem.text.strip()
+            if uri.endswith(".gltf"):
+                bbox = _bbox_from_gltf(sdf_path.parent / uri)
+                if bbox:
+                    return (bbox[0] * scale_factor, bbox[1] * scale_factor), bbox[2] * scale_factor
+
+    return None, None
+
+
+def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
+    """Extract furniture footprints with height from ``house.dmd.yaml`` + SDF/GLTF files."""
+    yaml_path = scene_dir / "combined_house" / "house.dmd.yaml"
+    if not yaml_path.exists():
+        return []
+
+    with open(yaml_path) as f:
+        yaml_text = f.read()
+
+    frame_offsets = _parse_frame_offsets(yaml_text)
+    model_files = _collect_model_files(yaml_text)
+    model_poses = _collect_model_poses(yaml_text)
+
     obstacles: list[Obstacle] = []
     n_total = 0
     n_skip = 0
@@ -248,7 +309,7 @@ def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
 
         n_total += 1
 
-        # Skip non-obstacle items
+        # Skip non-obstacle items (lights, wall art, rugs, etc.)
         name_no_room = re.sub(r"^[a-z_]+?_(?=[a-z])", "", name, count=1)
         if _SCENESMITH_SKIP.search(name_no_room):
             n_skip += 1
@@ -257,7 +318,6 @@ def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
         if name not in model_poses:
             continue
         room, trans, angle_deg, axis = model_poses[name]
-
         if room not in frame_offsets:
             continue
 
@@ -265,67 +325,10 @@ def extract_obstacles(scene_dir: Path) -> list[Obstacle]:
         wx = tx + trans[0]
         wy = ty + trans[1]
         wz = trans[2] if len(trans) > 2 else 0.0
+        angle_rad = math.radians(angle_deg * axis[2] if axis else 0.0)
 
-        z_angle_deg = angle_deg * axis[2] if axis else 0.0
-        angle_rad = math.radians(z_angle_deg)
-
-        # -- Get size from SDF/GLTF --
-        sdf_path_str = sdf_rel.replace("package://scene/", "")
-        sdf_path = scene_dir / sdf_path_str
-        size_xy: tuple[float, float] | None = None
-        z_height: float | None = None
-
-        if sdf_path.exists():
-            try:
-                tree = ET.parse(sdf_path)
-                sdf_root = tree.getroot()
-
-                scale_factor = 1.0
-                for mesh_elem in sdf_root.iter("mesh"):
-                    scale_elem = mesh_elem.find("scale")
-                    if scale_elem is not None and scale_elem.text:
-                        s_parts = scale_elem.text.strip().split()
-                        if s_parts:
-                            scale_factor = float(s_parts[0])
-                        break
-
-                # Try 1: <box> collision element
-                for box_elem in sdf_root.iter("box"):
-                    size_elem = box_elem.find("size")
-                    if size_elem is not None and size_elem.text:
-                        parts = size_elem.text.strip().split()
-                        if len(parts) >= 2:
-                            size_xy = (float(parts[0]), float(parts[1]))
-                            if len(parts) >= 3:
-                                z_height = float(parts[2])
-                            break
-
-                # Try 2: collision OBJ bounding box
-                if size_xy is None:
-                    bbox = _bbox_from_collision_objs(sdf_path.parent)
-                    if bbox:
-                        size_xy = (bbox[0] * scale_factor,
-                                   bbox[1] * scale_factor)
-                        z_height = bbox[2] * scale_factor
-
-                # Try 3: GLTF visual mesh bounding box
-                if size_xy is None:
-                    for mesh_elem in sdf_root.iter("mesh"):
-                        uri_elem = mesh_elem.find("uri")
-                        if uri_elem is not None and uri_elem.text:
-                            uri = uri_elem.text.strip()
-                            if uri.endswith(".gltf"):
-                                gltf_path = sdf_path.parent / uri
-                                bbox = _bbox_from_gltf(gltf_path)
-                                if bbox:
-                                    size_xy = (bbox[0] * scale_factor,
-                                               bbox[1] * scale_factor)
-                                    z_height = bbox[2] * scale_factor
-                                    break
-
-            except ET.ParseError:
-                pass
-
+        sdf_path = scene_dir / sdf_rel.replace("package://scene/", "")
+        size_xy, z_height = _resolve_obstacle_size(sdf_path)
         z_top = wz + (z_height if z_height is not None else 1.0)
 
         if size_xy:

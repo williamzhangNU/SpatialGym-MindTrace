@@ -8,14 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..common import create_stage, write_manifest
-from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive
+from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive, xy_bounding_radius
 
 DIFFICULTY_OBJECTS: dict[int, tuple[int, int]] = {1: (3, 4), 2: (5, 6), 3: (7, 8)}
 
-_R_MIN, _R_MAX = 0.15, 0.30   # object half-extent (uniform random per object)
+_R_MIN, _R_MAX = 0.15, 0.30   # object XY half-extent (uniform random per object)
 _MIN_DIST = 0.20              # edge-to-edge XY gap between any two objects
-_BOUND = 1.0                  # centres drawn from [-_BOUND, _BOUND]^2
-_RETRIES = 80
+_BOUND = 1.20                 # centres drawn from [-_BOUND, _BOUND]^2 (fits within the 3.5 m camera orbit)
+_RETRIES = 200
 
 
 @dataclass
@@ -24,17 +24,36 @@ class SceneObject:
     shape: str
     material: str
     color: str
-    radius: float
-    position: tuple[float, float, float]   # bottom-centre (x, y, 0)
+    radius: float | tuple[float, float]  # XY half-extent; (hx, hy) for asymmetric cuboid
+    half_h: float                        # Z half-extent
+    rot_z: float                         # rotation around Z axis (degrees)
+    position: tuple[float, float, float] # bottom-centre (x, y, 0)
 
 
-def _sample_specs(rng: random.Random, n: int) -> list[tuple[str, str, str, float]]:
-    """Sample n per-object specs: (shape, material, color, radius)."""
-    return [
-        (rng.choice(SHAPES), rng.choice(list(MATERIALS)), rng.choice(list(COLORS)),
-         rng.uniform(_R_MIN, _R_MAX))
-        for _ in range(n)
-    ]
+_Spec = tuple[str, str, str, "float | tuple[float, float]", float, float]
+
+
+def _sample_specs(rng: random.Random, n: int) -> list[_Spec]:
+    """Sample n per-object specs: (shape, material, color, half_ext, half_h, rot_z).
+
+    Cuboid draws independent (hx, hy) XY half-extents so it reads as rectangular;
+    heights are drawn from the same range as other shapes so no object looks
+    disproportionately tall.
+    """
+    specs: list[_Spec] = []
+    for _ in range(n):
+        shape = rng.choice(SHAPES)
+        material = rng.choice(list(MATERIALS))
+        color = rng.choice(list(COLORS))
+        if shape == "cuboid":
+            half_ext = (rng.uniform(_R_MIN, _R_MAX), rng.uniform(_R_MIN, _R_MAX))
+            half_h = rng.uniform(_R_MIN, _R_MAX)
+        else:
+            half_ext = rng.uniform(_R_MIN, _R_MAX)
+            half_h = half_ext
+        rot_z = rng.uniform(0.0, 360.0)
+        specs.append((shape, material, color, half_ext, half_h, rot_z))
+    return specs
 
 
 def generate_scene(seed: int, difficulty: int) -> list[SceneObject]:
@@ -43,13 +62,16 @@ def generate_scene(seed: int, difficulty: int) -> list[SceneObject]:
     lo, hi = DIFFICULTY_OBJECTS.get(difficulty, (3, 8))
     for _ in range(100):
         specs = _sample_specs(rng, rng.randint(lo, hi))
+        # Use circumscribed-circle radius so rotated cube/cuboid corners don't overlap.
         positions = place_objects(
-            rng, [r for *_, r in specs],
+            rng, [xy_bounding_radius(s, r) for s, _, _, r, _, _ in specs],
             bound=_BOUND, min_edge_gap=_MIN_DIST, retries=_RETRIES,
         )
         if positions is not None:
-            return [SceneObject(i, s, m, c, r, (x, y, 0.0))
-                    for i, ((s, m, c, r), (x, y)) in enumerate(zip(specs, positions))]
+            return [
+                SceneObject(i, s, m, c, r, hh, rz, (x, y, 0.0))
+                for i, ((s, m, c, r, hh, rz), (x, y)) in enumerate(zip(specs, positions))
+            ]
     raise RuntimeError(f"Cannot place objects (seed={seed}, difficulty={difficulty})")
 
 
@@ -62,7 +84,9 @@ def export_usd(objects: list[SceneObject], path: Path) -> None:
             stage, f"/Root/obj_{obj.index}",
             shape=obj.shape, color=COLORS[obj.color],
             roughness=roughness, metallic=metallic,
-            half_ext=obj.radius, base_pos=obj.position,
+            half_ext=obj.radius, half_h=obj.half_h,
+            base_pos=obj.position,
+            rot_z=obj.rot_z,
         )
     root.GetPrim().SetCustomDataByKey("num_objects", len(objects))
     stage.Save()

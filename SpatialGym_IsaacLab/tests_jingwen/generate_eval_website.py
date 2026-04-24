@@ -20,7 +20,7 @@ import shutil
 from pathlib import Path
 
 
-def find_latest_run(log_dir: Path, task: str = "SpatialGym-CameraReloc-v0") -> Path | None:
+def find_latest_run(log_dir: Path, task: str = "SpatialGym-CameraRelocalization-v0") -> Path | None:
     task_safe = task.replace("/", "_")
     runs = sorted(log_dir.glob(f"{task_safe}/*/run_*"))
     return runs[-1] if runs else None
@@ -64,9 +64,16 @@ def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
     success = bool(metrics.get("success", False)) if metrics else False
     bfs_dist = metrics.get("bfs_distance", "?") if metrics else "?"
     action_seq = metrics.get("action_sequence", []) if metrics else []
+    fov_iou = metrics.get("fov_iou") if metrics else None
+    total_cost = metrics.get("total_cost") if metrics else None
+    submitted_done = metrics.get("submitted_done", False) if metrics else False
 
     badge_cls = "badge-ok" if success else "badge-fail"
     badge_txt = "SUCCESS" if success else "FAIL"
+
+    fov_iou_str = f"{fov_iou:.3f}" if isinstance(fov_iou, (int, float)) else "—"
+    cost_str = str(total_cost) if total_cost is not None else "—"
+    done_str = "✓" if submitted_done else "✗"
 
     system_prompt = ""
     turns: list[tuple[str, list[dict]]] = []  # (role, content)
@@ -113,7 +120,7 @@ def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
   <div class="ep-header">
     <span class="ep-title">Env {env_id}</span>
     <span class="badge {badge_cls}">{badge_txt}</span>
-    <span class="ep-meta">BFS dist: {bfs_dist} &nbsp;|&nbsp; Steps: {step - 1}</span>
+    <span class="ep-meta">FOV IoU: <b>{fov_iou_str}</b> &nbsp;|&nbsp; done: {done_str} &nbsp;|&nbsp; BFS: {bfs_dist} &nbsp;|&nbsp; Cost: {cost_str} &nbsp;|&nbsp; Steps: {step - 1}</span>
   </div>
   <div class="ep-actions">Actions: <code>{action_str}</code></div>
 
@@ -129,9 +136,22 @@ def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
 
 
 def generate_html(episodes: list[str], summary: dict, out_dir: Path, task: str) -> None:
-    sr = summary.get("success_rate", "—")
-    sr_str = f"{sr*100:.1f}%" if isinstance(sr, float) else str(sr)
     n_ep = summary.get("n_episodes", len(episodes))
+
+    def _fmt_pct(k: str) -> str:
+        v = summary.get(k)
+        return f"{v*100:.1f}%" if isinstance(v, (int, float)) else "—"
+
+    def _fmt_num(k: str, prec: int = 3) -> str:
+        v = summary.get(k)
+        return f"{v:.{prec}f}" if isinstance(v, (int, float)) else "—"
+
+    sr_str = _fmt_pct("success_rate")
+    iou_str = _fmt_num("avg_fov_iou")
+    cost_str = _fmt_num("avg_cost", 1)
+    done_str = _fmt_pct("done_rate")
+    eff_str = _fmt_num("avg_efficiency")
+    nact_str = _fmt_num("avg_num_actions", 1)
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -183,7 +203,7 @@ body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;
 <body>
 <div class="header">
   <h1>SpatialGym — Camera Relocalization: Full Agent Conversation</h1>
-  <div class="stats">Task: {task} &nbsp;|&nbsp; Episodes: {n_ep} &nbsp;|&nbsp; Success rate: {sr_str}</div>
+  <div class="stats">Task: {task} &nbsp;|&nbsp; Episodes: {n_ep} &nbsp;|&nbsp; Success: <b>{sr_str}</b> &nbsp;|&nbsp; avg FOV IoU: <b>{iou_str}</b> &nbsp;|&nbsp; done rate: {done_str} &nbsp;|&nbsp; avg cost: {cost_str} &nbsp;|&nbsp; avg #actions: {nact_str} &nbsp;|&nbsp; avg efficiency (succ): {eff_str}</div>
 </div>
 <div class="grid">{"".join(episodes)}</div>
 </body>
@@ -199,7 +219,7 @@ def main() -> None:
     parser.add_argument("--run-dir", type=Path, default=None)
     parser.add_argument("--latest", action="store_true")
     parser.add_argument("--log-dir", type=Path, default=Path("logs"))
-    parser.add_argument("--task", type=str, default="SpatialGym-CameraReloc-v0")
+    parser.add_argument("--task", type=str, default="SpatialGym-CameraRelocalization-v0")
     parser.add_argument("--out-dir", type=Path, default=None)
     args = parser.parse_args()
 

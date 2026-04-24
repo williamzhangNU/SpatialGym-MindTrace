@@ -1,24 +1,13 @@
 """Pre-compute difficulty scores for all valid (init, goal) state pairs.
 
-Generates a ``difficulty_scores.json`` file per scene containing:
-- All valid states (position × 4 yaws) in the main walkable component.
-- Pre-computed FOV visibility for each state.
-- For each valid goal, the D score to every reachable init.
+Writes ``difficulty_scores.json`` per scene so the runtime env can sample
+task pairs by difficulty without any online BFS or FOV computation.
 
-This allows the camera relocalization env to sample task pairs by
-difficulty without any runtime BFS or FOV computation.
-
-Usage::
-
-    python3 precompute_difficulty.py \\
-        --scene-dir /path/to/scene \\
-        --camera-height 1.6 --h-fov 90 --v-fov 90 \\
-        --move-step 0.5 --min-fov-score 0.5
-
-    # Batch mode
-    python3 precompute_difficulty.py \\
-        --dataset-dir /path/to/dataset --dataset-type internscenes-gen \\
-        --camera-height 1.6 --h-fov 90 --v-fov 90
+``precompute_difficulty`` is a single large function by design: the six
+steps form a strict linear pipeline where each step consumes the numpy
+matrices produced by earlier steps. Splitting into helpers would require
+threading ~6 arrays through each signature, which hurts readability more
+than the length does.
 """
 
 from __future__ import annotations
@@ -104,6 +93,91 @@ def _reconstruct_path(
         cur = parent_map[cur]
         path.append(cur)
     return path
+
+
+def _write_visibility(
+    out_path: Path,
+    states: list[tuple[int, int, int]],
+    W_sums: np.ndarray,
+    overlap_matrix: np.ndarray,
+    config: dict,
+    sparsity_threshold: float = 1e-4,
+) -> None:
+    """Write ``visibility.json``: per-state view weight + sparse pairwise overlap.
+
+    Enables O(1) weighted-FOV-IOU lookup at runtime:
+
+        iou(i, j) = overlap[i,j] / (W_sums[i] + W_sums[j] - overlap[i,j])
+
+    where ``overlap[i, j] = Σ_c min(W_i[c], W_j[c])`` (symmetric). Only the
+    upper triangle (``i < j``) of the overlap matrix is stored and zeros
+    below ``sparsity_threshold`` are dropped — most cross-room state pairs
+    have zero overlap.
+
+    Args:
+        out_path: Output JSON path.
+        states: ``(ix, iy, yaw)`` tuples in index order.
+        W_sums: Per-state total visible-cell weight, shape ``(N,)``.
+        overlap_matrix: Pairwise overlap, shape ``(N, N)`` symmetric.
+        config: FOV / grid config block to embed (mirrors difficulty_scores.json).
+        sparsity_threshold: Drop entries with overlap below this value.
+    """
+    N = len(states)
+    assert W_sums.shape == (N,), f"W_sums shape mismatch: {W_sums.shape} vs ({N},)"
+    assert overlap_matrix.shape == (N, N), (
+        f"overlap_matrix shape mismatch: {overlap_matrix.shape} vs ({N}, {N})"
+    )
+
+    # Collect sparse upper-triangle entries.
+    overlap_entries: list[tuple[int, int, float]] = []
+    for i in range(N):
+        row = overlap_matrix[i, i + 1 :]
+        nz = np.where(row >= sparsity_threshold)[0]
+        for offset in nz:
+            j = int(i + 1 + offset)
+            overlap_entries.append((i, j, float(row[offset])))
+
+    with open(out_path, "w") as f:
+        f.write("{\n")
+        f.write('  "config": ' + json.dumps(config, indent=2).replace("\n", "\n  ") + ",\n")
+        f.write('  "n_states": ' + str(N) + ',\n')
+        f.write('  "n_overlap_entries": ' + str(len(overlap_entries)) + ',\n')
+        f.write('  "states": [\n')
+        for i, s in enumerate(states):
+            suffix = "," if i < N - 1 else ""
+            f.write(f"    [{s[0]},{s[1]},{s[2]}]{suffix}\n")
+        f.write("  ],\n")
+        f.write('  "W_sums": [\n')
+        for i in range(N):
+            suffix = "," if i < N - 1 else ""
+            f.write(f"    {round(float(W_sums[i]), 4)}{suffix}\n")
+        f.write("  ],\n")
+        f.write('  "overlap": {\n')
+        for k, (i, j, v) in enumerate(overlap_entries):
+            suffix = "," if k < len(overlap_entries) - 1 else ""
+            f.write(f'    "{i},{j}": {round(v, 4)}{suffix}\n')
+        f.write("  }\n")
+        f.write("}\n")
+
+
+def _write_difficulty_scores(out_path: Path, output: dict) -> None:
+    """Write ``difficulty_scores.json`` with a pretty header and compact per-line pairs.
+
+    Layout: ``config`` and ``stats`` use ``indent=2`` for human inspection;
+    ``pairs`` are compact one-per-line so ``grep`` / ``jq`` / diffs work
+    element-wise. Disk overhead vs fully compact is ~1.5 % (one newline per
+    pair); vs full pretty is ~3× smaller.
+    """
+    with open(out_path, "w") as f:
+        f.write("{\n")
+        f.write('  "config": ' + json.dumps(output["config"], indent=2).replace("\n", "\n  ") + ",\n")
+        f.write('  "stats": ' + json.dumps(output["stats"], indent=2).replace("\n", "\n  ") + ",\n")
+        f.write('  "pairs": [\n')
+        pairs = output["pairs"]
+        for i, p in enumerate(pairs):
+            suffix = "," if i < len(pairs) - 1 else ""
+            f.write("    " + json.dumps(p, separators=(",", ":")) + suffix + "\n")
+        f.write("  ]\n}\n")
 
 
 def _compute_d_score_numpy(
@@ -308,14 +382,16 @@ def precompute_difficulty(
         print(f"  [SKIP] No valid goals in {scene_dir}")
         return -1
 
-    # Pre-compute N×N relevance matrix: rel_matrix[goal_idx, init_idx]
-    # Step 3: Pre-compute N×N relevance matrix
-    print("  Step 3: Pre-computing N×N relevance matrix...")
+    # Step 3: Pre-compute N×N relevance matrix (rel_matrix[goal_idx, init_idx])
+    # and N×N raw overlap_matrix (symmetric) for runtime weighted-FOV-IOU.
+    print("  Step 3: Pre-computing N×N relevance + overlap matrices...")
     t1b = time.time()
     safe_sums = np.where(W_sums > 1e-6, W_sums, 1.0)
     rel_matrix = np.zeros((N_states, N_states), dtype=np.float32)
+    overlap_matrix = np.zeros((N_states, N_states), dtype=np.float32)
     for gi in range(N_states):
         overlap = np.minimum(W_matrix, W_matrix[gi][None, :]).sum(axis=1)
+        overlap_matrix[gi] = overlap
         rel_matrix[gi] = np.where(W_sums > 1e-6, overlap / safe_sums, 0.0)
     print(f"  Step 3 done: {time.time() - t1b:.1f}s, "
           f"rel_matrix: ({N_states}, {N_states}), {rel_matrix.nbytes / 1024 / 1024:.1f} MB")
@@ -371,7 +447,7 @@ def precompute_difficulty(
 
     print(f"  Step 4 done: {time.time() - t2:.1f}s, {len(pairs)} total pairs")
 
-    # Step 4: Compute FOV / vis stats for threshold tuning
+    # Step 5: Compute FOV / vis stats for threshold tuning.
     fov_values = sorted(fov_scores.values())
     fov_stats = {
         "min": round(fov_values[0], 4),
@@ -389,7 +465,7 @@ def precompute_difficulty(
         "max": round(omni_values[-1], 4),
     }
 
-    # Step 5: D score distribution
+    # Step 6: D score distribution.
     d_values = sorted(p["d"] for p in pairs) if pairs else [0]
     d_stats = {
         "min": round(d_values[0], 3),
@@ -429,8 +505,20 @@ def precompute_difficulty(
     }
 
     out_path = scene_dir / "difficulty_scores.json"
-    with open(out_path, "w") as f:
-        json.dump(output, f, separators=(",", ":"))
+    _write_difficulty_scores(out_path, output)
+
+    # Write pairwise visibility for runtime weighted-FOV-IOU metric.
+    vis_config = {
+        "camera_height": camera_height,
+        "h_fov_deg": h_fov_deg,
+        "v_fov_deg": v_fov_deg,
+        "grid_step": step,
+        "use_3d_fov": use_3d,
+    }
+    _write_visibility(
+        scene_dir / "visibility.json",
+        all_states, W_sums, overlap_matrix, vis_config,
+    )
 
     elapsed = time.time() - t0
     print(

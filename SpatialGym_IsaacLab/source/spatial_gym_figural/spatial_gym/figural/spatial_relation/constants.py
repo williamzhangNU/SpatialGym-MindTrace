@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from enum import IntEnum
+
+from spatial_gym.core import make_act_idx
 
 # ---------------------------------------------------------------------------
 # Grid geometry
@@ -21,13 +23,22 @@ N_MAX_BGS = 4
 
 
 # ---------------------------------------------------------------------------
-# Action types (tensor encoding: column 0 of the (N, 3) action tensor)
+# Action set (tensor encoding: column 0 of the (N, 3) action tensor)
 # ---------------------------------------------------------------------------
 
-class ActionType(IntEnum):
-    NOOP = 0
-    PLACE = 1
-    DONE = 2
+# Agent-facing actions (``NOOP`` auto-prepended by BaseVLMEnv at index 0).
+ACTIONS: tuple[str, ...] = ("place", "done")
+# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
+
+# Single regex: ``place(desc, cell)`` or ``done``.
+# group(1) = action name; for ``place``, group(2) = desc, group(3) = cell.
+# Cell column is matched as any letter — ``name_to_cell`` enforces ``grid_size``
+# bounds, so this regex stays correct regardless of ``grid_size``.
+ACTION_RE: re.Pattern = re.compile(
+    rf"\b({'|'.join(ACTIONS)})(?:\s*\(\s*(.+?)\s*,\s*([A-Za-z]\d+)\s*\))?",
+    re.IGNORECASE,
+)
 
 
 # ---------------------------------------------------------------------------

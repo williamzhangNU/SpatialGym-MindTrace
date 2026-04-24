@@ -1,0 +1,9 @@
+1. SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/batch_precompute.py
+Line 55
+Original file line number	Diff line number	Diff line change
+    from PIL import Image, ImageDraw
+williamzhangNU commented 5 hours ago
+Put all imports at the top
+
+2. SpatialGym_IsaacLab/assets/utils/generators/environmental/bake_scene_lighting.py
+can we only keep necessary codes? For lighting, I think we will remove all global lighting and background fromt each scene and turn it into a scene cfg. So baking may be unnecessary?

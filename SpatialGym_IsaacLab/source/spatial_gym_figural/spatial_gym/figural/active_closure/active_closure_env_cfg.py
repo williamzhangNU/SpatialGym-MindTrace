@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import StudioBoothSceneCfg
 
-from .constants import OBJECT_CENTER
+from .constants import ACTIONS, OBJECT_CENTER
 
 
 @configclass
@@ -72,15 +72,13 @@ class ActiveClosureEnvCfg(BaseSpatialEnvCfg):
 class ActiveClosureVLMEnvCfg(VLMEnvCfg):
     """VLM env config for Active Closure task."""
 
-    action_set: list[str] = field(
-        default_factory=lambda: ["noop", "view", "reveal", "submit"]
-    )
+    action_set: list[str] = field(default_factory=lambda: list(ACTIONS))
     system_prompt_template: str = (
         "A voxelized 3D object is shown with some cubes hidden.\n"
         "Identify its category from the options provided.\n\n"
         "Actions:\n"
         "  view <N> — switch to viewpoint N (1-6)\n"
         "  reveal — show more hidden cubes\n"
-        "  submit <LETTER> — submit answer (e.g. 'submit A')\n\n"
+        "  done <LETTER> — submit answer (e.g. 'done A')\n\n"
         "Reply with exactly one action."
     )

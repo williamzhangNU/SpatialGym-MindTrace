@@ -14,13 +14,6 @@ from __future__ import annotations
 
 from types import ModuleType
 
-from . import bake_scene_lighting
+GENERATORS: dict[str, tuple[ModuleType, str]] = {}
 
-GENERATORS: dict[str, tuple[ModuleType, str]] = {
-    "bake_scene_lighting": (
-        bake_scene_lighting,
-        "Bake per-dataset lighting prims into 3rd-party scene USDs (interioragent / internscenes-gen / scenesmith).",
-    ),
-}
-
-__all__ = ["GENERATORS", "bake_scene_lighting"]
+__all__ = ["GENERATORS"]

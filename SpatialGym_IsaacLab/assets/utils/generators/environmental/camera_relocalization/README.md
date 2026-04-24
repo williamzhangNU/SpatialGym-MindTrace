@@ -3,81 +3,70 @@
 Offline preprocessing pipeline for the Camera Relocalization task.
 Must be run once per dataset before launching the environment.
 
-## Full Pipeline (run in order)
+These scripts are **not** registered as asset generators (they produce
+walkable grids and scores, not USDs) — invoke them directly.
+
+## Pipeline
 
 ### 1. Download data
 
+Per the project convention (see [`assets/README.md`](../../../README.md)),
+scene data lives under `assets/data/environmental/camera_relocalization/`.
+The HF dataset ships with preprocessed `walkable_cells.json` +
+`difficulty_scores.json` per scene, so step 2 below is only needed when
+regenerating from raw geometry.
+
 ```bash
-cd SpatialGym_IsaacLab/assets/environmental/camera_relocalization/
+mkdir -p SpatialGym_IsaacLab/assets/data/environmental/camera_relocalization/
+cd SpatialGym_IsaacLab/assets/data/environmental/camera_relocalization/
 hf auth login          # one-time token login
 hf download bibabooo/SpatialGym-Nav \
   --repo-type dataset \
   --local-dir . \
   --include "test_subset.tar.gz"
 tar -xzf test_subset.tar.gz --strip-components=1 -C .
-rm test_subset.tar.gz  # optional: free up space
+rm test_subset.tar.gz  # optional
 ```
 
-The full 311 GB dataset (InteriorAgent / InternScenes / SceneSmith) can be downloaded
-by omitting `--include`.
+Omit `--include` to fetch the full 311 GB dataset (InteriorAgent +
+InternScenes + SceneSmith). Large data is git-ignored under `assets/data/`.
 
-### 2. Bake lighting into USDs (non-InteriorAgent scenes only)
-
-InteriorAgent scenes have built-in lights. InternScenes and SceneSmith scenes need
-lights added once, in-place, before use with Isaac Lab's RTX renderer.
-
-Invoke the cross-task `bake_scene_lighting` generator from the repo root:
-
-```bash
-conda activate spatial_gym
-
-# Dry-run first to see what will be added
-python assets/utils/generate_asset.py bake_scene_lighting --data-dir /path/to/test_subset --dry-run
-
-# Bake all non-InteriorAgent scenes
-python assets/utils/generate_asset.py bake_scene_lighting --data-dir /path/to/test_subset
-```
-
-Lighting values and flag reference live in
-[`../README.md`](../README.md#bake_scene_lighting). This step is **idempotent** —
-safe to re-run.
-
-### 3. Compute walkable grids and difficulty scores
+### 2. Preprocess + manifest (end-to-end)
 
 ```bash
 cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/
 
-# All scenes (auto-detect dataset types)
-./run_preprocess.sh /path/to/test_subset
-
-# With options
-./run_preprocess.sh /path/to/test_subset --scene-workers 8 --force
-./run_preprocess.sh /path/to/test_subset --dataset-type internscenes-gen
+./run_preprocess.sh /path/to/test_subset                                   # all scenes
+./run_preprocess.sh /path/to/test_subset --scene-workers 8 --force         # parallel, force
+./run_preprocess.sh /path/to/test_subset --dataset-type internscenes-gen   # one dataset only
 ```
 
-Requires `conda activate spatial_gym` (pxr needed for InteriorAgent obstacle extraction).
+`run_preprocess.sh` does both the per-scene preprocessing **and** writes
+the runtime manifests to `<data-dir>/`. Four manifests are emitted:
+`manifest.json` (all datasets) plus `manifest_{interioragent,internscenes-gen,scenesmith}.json`
+(single-dataset). Runs cannot mix datasets at runtime (shared `/World/` lights
+would contaminate neighbours), so benchmark entry points typically use the
+per-dataset manifests.
+
+Requires a conda env with `usd-core` (pxr) — InteriorAgent obstacle
+extraction imports `pxr`. Do **not** run inside the Isaac Sim env; see
+[`../../README.md`](../../README.md) for the env separation rule.
 
 Output per scene:
 
 | File | Description |
 |------|-------------|
-| `walkable_cells.json` | Walkable grid, adjacency |
+| `walkable_cells.json` | Walkable grid, room IDs, adjacency, height map |
 | `difficulty_scores.json` | All valid (init, goal) pairs with D scores |
+| `visibility.json` | Pairwise weighted-FOV overlap (enables the `fov_iou` metric) |
 | `walkable_grid.png` | Grid visualization |
 
-### 4. Generate manifest
+#### Re-generating the manifest with filters (optional)
 
-The manifest is a single JSON file that the environment reads at startup to discover
-scenes, filter by difficulty, and locate per-scene data files.
+To keep only scenes with at least N pairs per difficulty, re-run the
+manifest generator directly:
 
 ```bash
-cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/
-
-python generate_camera_reloc_manifest.py \
-    --data-dir /path/to/test_subset \
-    -o /path/to/manifest.json
-
-# Minimum pair counts per difficulty (optional quality filter)
 python generate_camera_reloc_manifest.py \
     --data-dir /path/to/test_subset \
     -o /path/to/manifest.json \
@@ -85,6 +74,7 @@ python generate_camera_reloc_manifest.py \
 ```
 
 Manifest entry format:
+
 ```json
 {
   "id": "kujiale_0003",
@@ -92,49 +82,60 @@ Manifest entry format:
   "dataset_type": "interioragent",
   "walkable_cells": "/abs/path/to/walkable_cells.json",
   "difficulty_scores": "/abs/path/to/difficulty_scores.json",
+  "visibility": "/abs/path/to/visibility.json",
   "d1_count": 10908,
   "d2_count": 11447,
   "d3_count": 31701
 }
 ```
 
-The `usd` path is relative to the manifest file; `walkable_cells` / `difficulty_scores`
-are absolute. Re-generate the manifest if you move the data directory.
+The `visibility` field is optional — entries without it still load, but the
+`fov_iou` metric will be reported as 0 for those scenes.
 
-### 5. Upload preprocessed data (optional)
+`usd` is relative to the manifest file; `walkable_cells` and
+`difficulty_scores` are absolute. Re-generate the manifest if the data
+directory moves.
 
-After preprocessing, re-upload baked USDs + JSON files to HuggingFace so other
-users skip steps 2–3:
+## Runtime usage
 
-```bash
-hf upload bibabooo/SpatialGym-Nav \
-  --repo-type dataset \
-  /path/to/test_subset test_subset/
-```
-
-## Runtime Usage
-
-Pass the manifest path via Hydra config override:
+Activate the Isaac Lab conda env (the one set up by `setup_isaac.sh`, not
+`spatial_gym`), then point `env.manifest` at the single-dataset manifest
+you want to evaluate on:
 
 ```bash
-/home/user/isaacsim/python.sh SpatialGym_IsaacLab/scripts/evaluate.py \
+python SpatialGym_IsaacLab/scripts/evaluate.py \
   --task SpatialGym-CameraRelocalization-v0 \
   --agent random \
   --headless \
-  env.manifest=/path/to/manifest.json \
+  env.manifest=SpatialGym_IsaacLab/assets/data/environmental/camera_relocalization/test_subset/manifest_interioragent.json \
   env.difficulty=1 \
   env.num_variations=4
 ```
 
-## Supported Datasets
+Swap the manifest filename to `manifest_internscenes-gen.json` or
+`manifest_scenesmith.json` for the other datasets — never mix them in one run.
+
+## Supported datasets
 
 | Dataset | Room source | Obstacle source | Door detection |
-|---------|------------|-----------------|----------------|
+|---------|-------------|-----------------|----------------|
 | InteriorAgent | `rooms.json` | USDA + pxr mesh bbox | USDA `door_NNNN` |
-| InternScenes | `StructureMesh/boundary_points.json` | `layout.json` | N/A (single room) |
-| SceneSmith | `room_geometry/*.sdf` + YAML | YAML + SDF/OBJ/GLTF | SDF wall gaps |
+| InternScenes  | `StructureMesh/boundary_points.json` | `layout.json` | N/A (single room) |
+| SceneSmith    | `room_geometry/*.sdf` + YAML | YAML + SDF/OBJ/GLTF | SDF wall gaps |
 
 ## Performance
 
-Test subset (15 scenes): ~2 min preprocessing with 4 workers.
+Test subset (15 scenes): ~2 min with 4 workers.
 Full dataset (353 scenes): ~1.7 hr sequential, ~25 min with 4 workers.
+
+## Uploading preprocessed data (optional)
+
+After a successful run you can push the scene dirs back to HuggingFace so
+other users skip step 2:
+
+```bash
+hf upload bibabooo/SpatialGym-Nav \
+  --repo-type dataset \
+  SpatialGym_IsaacLab/assets/data/environmental/camera_relocalization/test_subset \
+  test_subset/
+```

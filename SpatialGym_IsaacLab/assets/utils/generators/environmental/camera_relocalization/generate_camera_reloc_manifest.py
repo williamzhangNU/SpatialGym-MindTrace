@@ -1,38 +1,8 @@
-"""Generate a manifest JSON for camera relocalization scenes.
+"""Generate the runtime manifest JSON for camera relocalization scenes.
 
-Scans a data directory for scenes that have been preprocessed
-(walkable_cells.json + difficulty_scores.json), then writes a manifest.json
-that the CameraRelocalizationEnv can consume at runtime.
-
-Output format::
-
-    {
-      "scenes": [
-        {
-          "id": "kujiale_0003",
-          "usd": "interioragent/kujiale_0003/kujiale_0003.usda",  // relative to manifest
-          "dataset_type": "interioragent",
-          "walkable_cells": "/abs/path/to/walkable_cells.json",
-          "difficulty_scores": "/abs/path/to/difficulty_scores.json",
-          "d1_count": 10908,
-          "d2_count": 11447,
-          "d3_count": 31701
-        },
-        ...
-      ]
-    }
-
-Usage::
-
-    python generate_camera_reloc_manifest.py \\
-        --data-dir /home/user/jingwen/Data/test_subset \\
-        -o /home/user/jingwen/Data/manifest.json
-
-    # Only include scenes that have at least N difficulty-1 pairs:
-    python generate_camera_reloc_manifest.py \\
-        --data-dir /path/to/data \\
-        -o manifest.json \\
-        --min-d1 100 --min-d2 50 --min-d3 10
+Scans a data directory for preprocessed scenes (walkable_cells.json +
+difficulty_scores.json) and writes a manifest the env consumes at startup.
+See ``README.md`` for the manifest schema and CLI options.
 """
 
 from __future__ import annotations
@@ -79,7 +49,6 @@ def find_all_scenes(data_dir: Path) -> list[tuple[Path, str]]:
         if p.is_dir() and (p.parent / "combined_house" / "house.dmd.yaml").exists():
             scenes.append((p.parent, "scenesmith"))
 
-    # Deduplicate by scene_dir
     seen: set[Path] = set()
     unique: list[tuple[Path, str]] = []
     for sd, dt in scenes:
@@ -110,6 +79,7 @@ def build_entry(
     """
     walkable_json = scene_dir / "walkable_cells.json"
     diff_json = scene_dir / "difficulty_scores.json"
+    vis_json = scene_dir / "visibility.json"
 
     if not walkable_json.exists() or not diff_json.exists():
         return None
@@ -135,7 +105,7 @@ def build_entry(
     except ValueError:
         usd_rel = usd  # fallback: absolute path (cross-drive or outside manifest dir)
 
-    return {
+    entry: dict = {
         "id": scene_dir.name,
         "usd": str(usd_rel),
         "dataset_type": dataset_type,
@@ -145,6 +115,10 @@ def build_entry(
         "d2_count": d2,
         "d3_count": d3,
     }
+    # Visibility is optional — enables the fov_iou metric when present.
+    if vis_json.exists():
+        entry["visibility"] = str(vis_json.resolve())
+    return entry
 
 
 def main() -> None:

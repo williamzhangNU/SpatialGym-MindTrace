@@ -12,7 +12,7 @@ from pathlib import Path
 from pxr import Usd, UsdGeom
 
 from ..common import create_stage, write_manifest
-from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive
+from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive, xy_bounding_radius
 
 # ---------------------------------------------------------------------------
 # Constants (must match spatial_relation/constants.py)
@@ -32,6 +32,14 @@ _MAX_RETRIES = 200
 SIZES: dict[str, tuple[float, float]] = {  # (half_extent, half_height)
     "small": (0.015, 0.025),
     "large": (0.035, 0.045),
+}
+
+# Cuboid uses distinct XY half-extents to be visually rectangular; heights match
+# SIZES so it isn't disproportionately tall. "large" still strictly dominates
+# "small" on all three axes (hx, hy, hh).
+CUBOID_SIZES: dict[str, tuple[float, float, float]] = {  # (half_x, half_y, half_h)
+    "small": (0.015, 0.025, 0.025),
+    "large": (0.040, 0.055, 0.045),
 }
 
 # difficulty → (min_targets, max_targets, min_backgrounds, max_backgrounds)
@@ -55,8 +63,11 @@ class ObjectSpec:
 
     @property
     def xy_radius(self) -> float:
-        """XY half-extent — used for collision / cell-clearance checks."""
-        return SIZES[self.size][0]
+        """XY circumscribed-circle radius — used for collision / cell-clearance checks."""
+        if self.shape == "cuboid":
+            hx, hy, _ = CUBOID_SIZES[self.size]
+            return xy_bounding_radius(self.shape, (hx, hy))
+        return xy_bounding_radius(self.shape, SIZES[self.size][0])
 
 
 @dataclass
@@ -132,7 +143,11 @@ def _place_background(
 
 def _write_spec(stage: Usd.Stage, prim_path: str, spec: ObjectSpec, base: tuple[float, float, float]) -> None:
     """Write ``spec`` at bottom-centre ``base`` (origin at bottom of the mesh)."""
-    half_ext, half_h = SIZES[spec.size]
+    if spec.shape == "cuboid":
+        hx, hy, half_h = CUBOID_SIZES[spec.size]
+        half_ext: float | tuple[float, float] = (hx, hy)
+    else:
+        half_ext, half_h = SIZES[spec.size]
     roughness, metallic = MATERIALS[spec.material]
     write_primitive(
         stage, prim_path,

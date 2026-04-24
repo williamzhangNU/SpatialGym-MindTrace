@@ -12,6 +12,8 @@ from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 
+from .constants import ACTIONS
+
 
 @configclass
 class CameraRelocalizationSceneCfg(BaseSpatialSceneCfg):
@@ -32,9 +34,8 @@ class CameraRelocalizationSceneCfg(BaseSpatialSceneCfg):
         spawn=sim_utils.UsdFileCfg(usd_path="__placeholder__"),
     )
 
-    # TiledCameraCfg requires width/height (MISSING in isaaclab); these
-    # placeholders are overwritten by BaseSpatialEnv.__init__ using
-    # cfg.camera_width / cfg.camera_height.
+    # width/height are required by TiledCameraCfg dataclass; BaseSpatialEnv.__init__
+    # overwrites them from cfg.camera_width / cfg.camera_height at runtime.
     camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
@@ -50,7 +51,7 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
     """Configuration for the Camera Relocalization environment.
 
     Actions (tensor shape ``(N, 2)`` — ``[action_idx, multiplier]``):
-        noop, move_forward [N], turn_left, turn_right, turnaround, done.
+        move_forward [N], turn_left, turn_right, turnaround, done.
 
     The agent observes a goal image and navigates to match that viewpoint.
     Difficulty is based on D score combining path length and FOV overlap.
@@ -79,7 +80,9 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
     # Lighting: backdrop visibility (True = white/textured bg, False = black bg)
     visible_in_primary_ray: bool = True
 
-    max_episode_steps: int = 60
+    # Overridden per-difficulty in the env ctor via DIFFICULTY_MAX_STEPS
+    # (matches the spatial_relation pattern — field value is a safe fallback).
+    max_episode_steps: int = 15
 
     viewer: ViewerCfg = ViewerCfg(
         eye=(0.0, 0.0, 30.0),
@@ -107,14 +110,7 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
 class CameraRelocalizationVLMEnvCfg(VLMEnvCfg):
     """VLM env config for Camera Relocalization task."""
 
-    action_set: list[str] = field(default_factory=lambda: [
-        "noop",
-        "move_forward",
-        "turn_left",
-        "turn_right",
-        "turnaround",
-        "done",
-    ])
+    action_set: list[str] = field(default_factory=lambda: list(ACTIONS))
     system_prompt_template: str = (
         "You are a camera agent navigating an indoor scene to match a target viewpoint.\n\n"
         "Objective: Move to the exact position and facing direction shown in the GOAL image.\n\n"
@@ -126,8 +122,7 @@ class CameraRelocalizationVLMEnvCfg(VLMEnvCfg):
         "  turn_left        — rotate 90° counterclockwise\n"
         "  turn_right       — rotate 90° clockwise\n"
         "  turnaround       — rotate 180°\n"
-        "  done             — declare your current view matches the goal\n"
-        "  noop             — do nothing (avoid using)\n\n"
+        "  done             — declare your current view matches the goal\n\n"
         "Note: Walls and furniture are physical obstacles. "
         "If move_forward is blocked, you stay in place.\n\n"
         "Strategy:\n"

@@ -1,16 +1,4 @@
-"""Camera Relocalization task metrics.
-
-Computes navigation-specific metrics from trajectory data:
-- Success rate: exact position + yaw match (from trajectory).
-- Done rate: fraction of envs where the agent called ``done``.
-- Action efficiency: optimal BFS steps / actual steps taken.
-
-Note:
-    Position / heading errors require final agent state, which is not
-    available in the current orchestrator data flow (``episode_info`` is
-    called at reset, not at episode end). These can be added once the
-    orchestrator supports end-of-episode info collection.
-"""
+"""Camera Relocalization task metrics — extends base with navigation stats."""
 
 from __future__ import annotations
 
@@ -18,9 +6,17 @@ from typing import Any
 
 from spatial_gym.core.metrics import BaseTaskMetrics, RunMetrics
 
+from .constants import ACTION_RE
+
 
 class CameraRelocalizationMetrics(BaseTaskMetrics):
-    """Metrics for the Camera Relocalization task."""
+    """Metrics for the Camera Relocalization task.
+
+    Adds scalars: avg_num_actions, avg_cost, done_rate, avg_efficiency,
+                  avg_fov_iou.
+    Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
+                  success, bfs_distance, fov_iou.
+    """
 
     def compute(
         self,
@@ -31,15 +27,11 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
         """Compute Camera Relocalization metrics from trajectories.
 
         Args:
-            trajectories: Per-env turn dicts. Each turn has ``parsed_action``,
-                ``reward``, ``terminated``, ``truncated``, ``success``.
+            trajectories: Per-env turn dicts. Each turn has raw_text,
+                parsed_action, reward, terminated, truncated, success.
             task_settings: Static task config (unused).
             episode_info: Per-env privileged info with keys
                 ``goal_pos``, ``goal_yaw_idx``, ``bfs_distance``.
-
-        Returns:
-            Populated :class:`RunMetrics` with per-env entries and aggregate
-            scalars.
         """
         result = super().compute(trajectories, task_settings, episode_info)
         if not trajectories:
@@ -47,40 +39,68 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
 
         env_infos: list[dict[str, Any]] = (episode_info or {}).get("per_env", [])
 
-        efficiencies: list[float] = []
+        action_counts: list[int] = []
+        total_cost: list[int] = []
+        successes: list[bool] = []
+        fov_ious: list[float] = []
         done_count = 0
 
         for i, traj in enumerate(trajectories):
             info = env_infos[i] if i < len(env_infos) else {}
+            actions = [t["parsed_action"] for t in traj]
+            real = self.real_turns(traj)
+            nav_turns = [t for t in real if t["parsed_action"] != "done"]
+            action_counts.append(len(nav_turns))
 
-            # Success from trajectory (env computes exact pos + yaw match)
-            success = traj[-1].get("success", False) if traj else False
+            # Cost = sum of |multiplier| over nav actions
+            # (move_forward N = N; rotations = 1).
+            env_cost = 0
+            for t in nav_turns:
+                m = ACTION_RE.search(t.get("raw_text", ""))
+                env_cost += abs(int(m.group(2))) if m and m.group(2) else 1
+            total_cost.append(env_cost)
 
-            # Done rate: did the agent call "done"?
-            actions = [t.get("parsed_action", "noop") for t in traj]
-            called_done = "done" in actions
-            if called_done:
+            submitted_done = any(t["parsed_action"] == "done" for t in real)
+            if submitted_done:
                 done_count += 1
 
-            # Action efficiency: optimal / actual steps
-            bfs_dist = info.get("bfs_distance", 1)
-            actual_steps = len(traj)
-            efficiency = bfs_dist / max(actual_steps, 1)
-            efficiencies.append(efficiency)
+            success = submitted_done and traj[-1].get("success", False)
+            successes.append(success)
+
+            # fov_iou is written in-place into env_infos[i] by the env's
+            # _get_dones at end-of-episode (mutable-reference pattern).
+            fov_iou = float(info.get("fov_iou", 0.0))
+            fov_ious.append(fov_iou)
 
             result.per_env.append({
-                "success": success,
-                "called_done": called_done,
-                "bfs_distance": bfs_dist,
-                "actual_steps": actual_steps,
-                "action_efficiency": round(efficiency, 3),
+                "env_id": i,
                 "action_sequence": actions,
+                "num_actions": len(nav_turns),
+                "total_cost": env_cost,
+                "submitted_done": submitted_done,
+                "success": success,
+                "bfs_distance": info.get("bfs_distance"),
+                "fov_iou": fov_iou,
             })
 
         n = len(trajectories)
-        result.scalars.update({
-            "avg_action_efficiency": sum(efficiencies) / n,
-            "done_rate": done_count / n,
-        })
+        result.scalars["avg_num_actions"] = sum(action_counts) / n
+        result.scalars["avg_cost"] = sum(total_cost) / n
+        result.scalars["done_rate"] = done_count / n
+        result.scalars["avg_fov_iou"] = sum(fov_ious) / n
+
+        # Efficiency: optimal BFS cost / actual total cost, only for successful
+        # envs with a recorded shortest path (1.0 = perfect).
+        efficiencies = [
+            env_infos[i]["bfs_distance"] / total_cost[i]
+            for i in range(n)
+            if successes[i]
+            and i < len(env_infos)
+            and env_infos[i].get("bfs_distance") is not None
+            and total_cost[i] > 0
+        ]
+        result.scalars["avg_efficiency"] = (
+            sum(efficiencies) / len(efficiencies) if efficiencies else 0.0
+        )
 
         return result

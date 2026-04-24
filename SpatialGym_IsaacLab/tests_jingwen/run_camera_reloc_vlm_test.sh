@@ -17,8 +17,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ISAACLABROOT="$HOME/IsaacLab"
 SGROOT="$(cd "$SCRIPT_DIR/../.." && pwd)/SpatialGym_IsaacLab"
 
-# ── API key ────────────────────────────────────────────────────────────────────
-export OPENAI_API_KEY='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'
+# ── API key (env override wins; fallback to /home/user/openai_api.txt) ─────────
+if [ -z "${OPENAI_API_KEY:-}" ]; then
+    if [ -f /home/user/openai_api.txt ]; then
+        export OPENAI_API_KEY="$(tr -d '[:space:]' < /home/user/openai_api.txt)"
+    else
+        echo "ERROR: OPENAI_API_KEY not set and /home/user/openai_api.txt missing" >&2
+        exit 1
+    fi
+fi
 
 # ── PYTHONPATH ─────────────────────────────────────────────────────────────────
 export PYTHONPATH="\

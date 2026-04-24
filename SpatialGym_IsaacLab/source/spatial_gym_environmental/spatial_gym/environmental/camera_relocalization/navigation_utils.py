@@ -3,6 +3,8 @@
 - ``WalkableData`` / ``load_walkable_data``: load pre-computed walkable grid
   and difficulty-pair tables produced offline by
   ``assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh``.
+- ``VisibilityData`` / ``load_visibility``: load pairwise weighted-FOV-overlap
+  table used by the ``fov_iou`` metric at episode end.
 - ``configure_lighting``: attach dataset-appropriate lights to the SceneCfg.
 - ``euler_xyz_to_quat``: convert intrinsic XYZ Euler angles (degrees) to a
   ``(w, x, y, z)`` tuple for use in ``AssetBaseCfg.InitialStateCfg.rot``.
@@ -17,6 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import isaaclab.sim as sim_utils
+import numpy as np
 from isaaclab.assets import AssetBaseCfg
 
 if TYPE_CHECKING:
@@ -91,6 +94,86 @@ def load_walkable_data(walkable_path: Path, diff_path: Path) -> WalkableData:
         for p in diff_data.get("pairs", [])
     ]
     return WalkableData(cells=cells, adjacency=adjacency, pairs=pairs, step=wdata["step"])
+
+
+# -- Pairwise visibility (weighted-FOV-IOU metric) -----------------------------
+
+@dataclass
+class VisibilityData:
+    """Pairwise weighted-FOV overlap between all reachable camera states.
+
+    Attributes:
+        state_to_idx: ``(ix, iy, yaw) → index`` lookup. Covers
+            ``open_positions × 4 yaws`` from preprocessing.
+        W_sums: Per-state total visible-cell weight, shape ``(N,)``.
+        overlap: Sparse upper-triangle overlap map keyed by ``(i, j)`` with
+            ``i < j``. Missing keys → overlap 0.
+    """
+
+    state_to_idx: dict[tuple[int, int, int], int]
+    W_sums: np.ndarray
+    overlap: dict[tuple[int, int], float]
+
+    def weighted_iou(
+        self,
+        state_a: tuple[int, int, int],
+        state_b: tuple[int, int, int],
+    ) -> float:
+        """Weighted-FOV IOU between two states.
+
+        ``iou = Σ_c min(W_a[c], W_b[c]) / Σ_c max(W_a[c], W_b[c])``, computed
+        from the stored overlap and ``W_sums`` via ``max = a + b - min``.
+
+        Returns ``1.0`` for identical states, ``0.0`` if either state has
+        empty view or is missing from ``state_to_idx`` (defensive fallback —
+        the forward-move invariant should keep agent/goal states inside the
+        table, but a stale ``visibility.json`` or preprocessing mismatch
+        would otherwise crash the eval mid-run).
+        """
+        ia = self.state_to_idx.get(state_a)
+        ib = self.state_to_idx.get(state_b)
+        if ia is None or ib is None:
+            return 0.0
+        if ia == ib:
+            return 1.0
+        key = (min(ia, ib), max(ia, ib))
+        inter = self.overlap.get(key, 0.0)
+        union = float(self.W_sums[ia] + self.W_sums[ib] - inter)
+        return inter / union if union > 1e-9 else 0.0
+
+
+def load_visibility(path: Path) -> VisibilityData:
+    """Load ``visibility.json`` produced by preprocessing.
+
+    Args:
+        path: Path to ``visibility.json``.
+
+    Returns:
+        Populated :class:`VisibilityData`.
+
+    Raises:
+        FileNotFoundError: File does not exist.
+    """
+    if not path.exists():
+        raise FileNotFoundError(
+            f"visibility.json not found: {path}. "
+            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
+        )
+
+    with open(path) as f:
+        data = json.load(f)
+
+    state_to_idx: dict[tuple[int, int, int], int] = {
+        (int(s[0]), int(s[1]), int(s[2])): i
+        for i, s in enumerate(data["states"])
+    }
+    W_sums = np.asarray(data["W_sums"], dtype=np.float32)
+    overlap: dict[tuple[int, int], float] = {}
+    for key, v in data.get("overlap", {}).items():
+        i_str, j_str = key.split(",")
+        overlap[(int(i_str), int(j_str))] = float(v)
+
+    return VisibilityData(state_to_idx=state_to_idx, W_sums=W_sums, overlap=overlap)
 
 
 # -- Lighting configuration ----------------------------------------------------

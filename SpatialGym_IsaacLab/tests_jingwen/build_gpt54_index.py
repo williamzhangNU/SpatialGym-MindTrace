@@ -61,10 +61,12 @@ for ds, run_dir, summary in entries:
     ds_site = args.root / ds / "index.html"
     link = f"{ds}/index.html" if ds_site.exists() else None
 
-    n_ep = summary.get("n_episodes", "—")
     sr = summary.get("success_rate")
-    avg_steps = summary.get("avg_steps")
-    avg_reward = summary.get("avg_reward")
+    iou = summary.get("avg_fov_iou")
+    done_rate = summary.get("done_rate")
+    avg_cost = summary.get("avg_cost")
+    avg_eff = summary.get("avg_efficiency")
+    avg_nact = summary.get("avg_num_actions")
 
     sr_badge_cls = "sr-none"
     if isinstance(sr, (int, float)):
@@ -86,14 +88,18 @@ for ds, run_dir, summary in entries:
   <h2>{html.escape(ds)}</h2>
   <div class="run-path">{html.escape(str(run_dir))}</div>
   <div class="stats">
-    <div class="stat"><div class="k">success_rate</div>
+    <div class="stat"><div class="k">success rate</div>
       <div class="v {sr_badge_cls}">{fmt_rate(sr) if sr is not None else '—'}</div></div>
-    <div class="stat"><div class="k">n_episodes</div>
-      <div class="v">{html.escape(str(n_ep))}</div></div>
-    <div class="stat"><div class="k">avg_steps</div>
-      <div class="v">{fmt_num(avg_steps) if avg_steps is not None else '—'}</div></div>
-    <div class="stat"><div class="k">avg_reward</div>
-      <div class="v">{fmt_num(avg_reward) if avg_reward is not None else '—'}</div></div>
+    <div class="stat"><div class="k">avg FOV IoU</div>
+      <div class="v">{fmt_num(iou) if iou is not None else '—'}</div></div>
+    <div class="stat"><div class="k">done rate</div>
+      <div class="v">{fmt_rate(done_rate) if done_rate is not None else '—'}</div></div>
+    <div class="stat"><div class="k">avg cost</div>
+      <div class="v">{fmt_num(avg_cost) if avg_cost is not None else '—'}</div></div>
+    <div class="stat"><div class="k">avg #actions</div>
+      <div class="v">{fmt_num(avg_nact) if avg_nact is not None else '—'}</div></div>
+    <div class="stat"><div class="k">avg efficiency</div>
+      <div class="v">{fmt_num(avg_eff) if avg_eff is not None else '—'}</div></div>
   </div>
   {link_html}
 </div>""")
@@ -112,7 +118,7 @@ body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;
   box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:10px}}
 .card h2{{font-size:16px;color:#1a1a2e}}
 .run-path{{font-size:11px;color:#888;word-break:break-all;font-family:ui-monospace,monospace}}
-.stats{{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:6px 0}}
+.stats{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin:6px 0}}
 .stat .k{{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px}}
 .stat .v{{font-size:18px;font-weight:600;color:#222}}
 .sr-good{{color:#2e7d32}}

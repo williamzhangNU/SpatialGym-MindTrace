@@ -4,31 +4,46 @@
 # One Isaac Sim process per dataset (can't mix lighting presets), then
 # generate a per-run HTML viewer + a top-level index.
 
-set -e
+set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export ISAACLAB_PYTHONPATH="/root/IsaacLab/source/isaaclab:/root/IsaacLab/source/isaaclab_tasks:/root/IsaacLab/source/isaaclab_assets:/root/IsaacLab/source/isaaclab_rl"
 export SPATIALGYM_PYTHONPATH="$(pwd)/source/spatial_gym_core:$(pwd)/source/spatial_gym_environmental:$(pwd)/source/spatial_gym_figural"
 export PYTHONPATH="${ISAACLAB_PYTHONPATH}:${SPATIALGYM_PYTHONPATH}:${PYTHONPATH}"
 
-if [ -z "${OPENAI_API_KEY}" ]; then
-    echo "ERROR: OPENAI_API_KEY not set" >&2
-    exit 1
+if [ -z "${OPENAI_API_KEY:-}" ]; then
+    if [ -f /home/user/openai_api.txt ]; then
+        export OPENAI_API_KEY="$(tr -d '[:space:]' < /home/user/openai_api.txt)"
+    else
+        echo "ERROR: OPENAI_API_KEY not set and /home/user/openai_api.txt missing" >&2
+        exit 1
+    fi
 fi
 
 PYTHON=/home/user/isaacsim/python.sh
 TASK=SpatialGym-CameraRelocalization-v0
 MODEL=gpt-5.4
 LOG_DIR=/home/user/jingwen/SpatialGym/logs
-MAX_TURNS=15
-NUM_VAR=1
-NUM_REP=2
+MAX_TURNS=40
 CAM_RES=384
 
 declare -A MANIFESTS=(
     [interioragent]=/home/user/jingwen/Data/manifest_test_ia.json
     [internscenes-gen]=/home/user/jingwen/Data/manifest_test_intern.json
     [scenesmith]=/home/user/jingwen/Data/manifest_test_scenesmith.json
+)
+# Per-dataset (num_variations, num_repeats) — K×B = parallel envs in that
+# Isaac Sim run. Use every scene in the manifest once (B=1) so each eval
+# image comes from a distinct scene, maximising visual diversity.
+declare -A NUM_VAR=(
+    [interioragent]=2
+    [internscenes-gen]=7
+    [scenesmith]=4
+)
+declare -A NUM_REP=(
+    [interioragent]=1
+    [internscenes-gen]=1
+    [scenesmith]=1
 )
 
 RUN_STAMP=$(date +%Y%m%d_%H%M%S)
@@ -48,10 +63,9 @@ for ds in interioragent internscenes-gen scenesmith; do
         --max_turns "$MAX_TURNS" \
         --save_trajectories \
         --log_dir "$LOG_DIR" \
-        --log_image_envs 4 \
         env.manifest="${MANIFESTS[$ds]}" \
-        env.num_variations="$NUM_VAR" \
-        env.num_repeats="$NUM_REP" \
+        env.num_variations="${NUM_VAR[$ds]}" \
+        env.num_repeats="${NUM_REP[$ds]}" \
         env.difficulty=1 \
         env.camera_width="$CAM_RES" \
         env.camera_height="$CAM_RES" \

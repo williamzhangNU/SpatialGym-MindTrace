@@ -1,57 +1,55 @@
 #!/bin/bash
-# ============================================================
-# SpatialGym Navigation — Scene Preprocessing Pipeline
-# ============================================================
+# SpatialGym navigation — end-to-end preprocessing + runtime manifest.
 #
-# One-command preprocessing for all scene datasets.
-# Generates per-scene: walkable_cells.json, difficulty_scores.json, walkable_grid.png
+# Runs two stages:
+#   1. Scene preprocessing (walkable_cells.json, difficulty_scores.json,
+#      walkable_grid.png per scene) via batch_precompute.py.
+#   2. Runtime manifest generation at <data-dir>/manifest.json via
+#      generate_camera_reloc_manifest.py (no min-pair filtering).
+#
+# Must run in a conda env with usd-core (pxr) installed — do not use the
+# Isaac Sim env. See README.md for details.
 #
 # Usage:
-#   ./run_preprocess.sh /path/to/data
-#   ./run_preprocess.sh /path/to/data --scene-workers 8 --force
-#   ./run_preprocess.sh /path/to/data --dataset-type internscenes-gen
+#   ./run_preprocess.sh <data-dir> [batch_precompute.py flags...]
 #
-# Requirements:
-#   - conda environment "spatial_gym" (has pxr for InteriorAgent mesh bbox)
-#   - PIL/Pillow (for walkable_grid.png)
-#
-# ============================================================
+# Any flags after <data-dir> are forwarded to batch_precompute.py (e.g.
+# --scene-workers, --force, --dataset-type). For manifest-level filtering
+# (--min-d1 / --min-d2 / --min-d3), re-run generate_camera_reloc_manifest.py
+# directly.
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
 if [ $# -lt 1 ]; then
-    echo "Usage: $0 <data-dir> [--scene-workers N] [--force] [--dataset-type TYPE]"
-    echo ""
-    echo "Example:"
-    echo "  $0 /path/to/data"
-    echo "  $0 /path/to/data --scene-workers 8 --force"
+    echo "Usage: $0 <data-dir> [batch_precompute.py flags...]" >&2
     exit 1
 fi
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA_DIR="$1"
-shift  # remaining args passed to batch_precompute.py
+shift
 
-# Activate conda environment (try common locations)
-if command -v conda &>/dev/null; then
-    eval "$(conda shell.bash hook)"
-elif [ -f "$HOME/miniconda3/bin/conda" ]; then
-    eval "$("$HOME/miniconda3/bin/conda" shell.bash hook)"
-else
-    echo "ERROR: conda not found. Please activate the spatial_gym environment manually."
+if ! command -v conda &>/dev/null; then
+    echo "ERROR: conda not found; activate an env with usd-core manually." >&2
     exit 1
 fi
+eval "$(conda shell.bash hook)"
 conda activate spatial_gym
 
-echo "============================================================"
-echo "SpatialGym Navigation — Scene Preprocessing"
-echo "============================================================"
-echo "Data dir:    $DATA_DIR"
-echo "Python:      $(which python) ($(python --version 2>&1))"
-echo "pxr:         $(python -c 'from pxr import Usd; print("OK")' 2>&1)"
-echo "============================================================"
-echo ""
-
 cd "$SCRIPT_DIR"
+
+echo "[1/2] Preprocessing scenes under $DATA_DIR..."
 python batch_precompute.py --data-dir "$DATA_DIR" "$@"
+
+echo "[2/2] Generating runtime manifests..."
+# One mixed manifest (all datasets) plus one per-dataset manifest — runs cannot
+# mix datasets at runtime (global /World/ lights would contaminate neighbours),
+# so single-dataset manifests are the typical entry point for benchmark runs.
+python generate_camera_reloc_manifest.py --data-dir "$DATA_DIR" -o "$DATA_DIR/manifest.json"
+for DS in interioragent internscenes-gen scenesmith; do
+    python generate_camera_reloc_manifest.py \
+        --data-dir "$DATA_DIR" --dataset-type "$DS" \
+        -o "$DATA_DIR/manifest_${DS}.json" || true
+done
+
+echo "Done. Manifests written under $DATA_DIR/"

@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import GridSceneCfg
 
-from .constants import CAMERA_EYE, CAMERA_TARGET
+from .constants import ACTIONS, CAMERA_EYE, CAMERA_TARGET
 
 
 def _target_slot(idx: int) -> RigidObjectCfg:
@@ -94,9 +94,7 @@ class SpatialRelationEnvCfg(BaseSpatialEnvCfg):
 class SpatialRelationVLMEnvCfg(VLMEnvCfg):
     """VLM env config for Spatial Relation task."""
 
-    action_set: list[str] = field(
-        default_factory=lambda: ["noop", "place", "done"],
-    )
+    action_set: list[str] = field(default_factory=lambda: list(ACTIONS))
     system_prompt_template: str = (
         "Place target objects on a grid to satisfy spatial constraints.\n\n"
         "You see a top-down view of a {grid_size}x{grid_size} grid "

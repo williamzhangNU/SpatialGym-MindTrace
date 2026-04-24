@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import math
+import re
+
+from spatial_gym.core import make_act_idx
 
 # Difficulty -> D score range.
 # D = path_length * (1 - weighted_coverage_auc) * (1 - weighted_relevance_auc)
@@ -12,6 +15,11 @@ DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
     3: (10.0, 50.0),  # Hard
 }
 
+# Per-difficulty env step budget. Sized from the measured BFS-path distribution
+# of precomputed (init, goal) pairs: ~2× p50 / ~1.3-1.4× p95 of optimal steps
+# (d1 p50/p95 = 7/12, d2 = 14/19, d3 = 22/29).
+DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 15, 2: 25, 3: 40}
+
 # 4 cardinal yaw directions, 90-degree increments (East / North / West / South).
 YAW_ANGLES = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
 
@@ -19,20 +27,24 @@ YAW_ANGLES = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
 FORWARD_DX = [1, 0, -1,  0]
 FORWARD_DY = [0, 1,  0, -1]
 
-# Action indices (must match CameraRelocalizationVLMEnvCfg.action_set order):
-# ["noop", "move_forward", "turn_left", "turn_right", "turnaround", "done"]
-FORWARD_IDX = 1
-TURN_LEFT_IDX = 2
-TURN_RIGHT_IDX = 3
-TURNAROUND_IDX = 4
-DONE_IDX = 5
+# Direction index mapping for adjacency: East=0, North=1, West=2, South=3.
+DIR_MAP: dict[tuple[int, int], int] = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
+
+# Agent-facing actions. Movement multiplier (unsigned) folds into the text regex
+# (e.g. ``move_forward 3`` → mult=3). Turns ignore the multiplier.
+ACTIONS: tuple[str, ...] = ("move_forward", "turn_left", "turn_right", "turnaround", "done")
+# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
+
+# Single regex: (action_name, optional unsigned multiplier).
+ACTION_RE: re.Pattern = re.compile(
+    rf"\b({'|'.join(ACTIONS)})(?:\s*(\d+))?",
+    re.IGNORECASE,
+)
 
 # Yaw index delta for rotation actions (mod 4).
 TURN_DELTA: dict[int, int] = {
-    TURN_LEFT_IDX: 1,
-    TURN_RIGHT_IDX: -1,
-    TURNAROUND_IDX: 2,
+    ACT_IDX["turn_left"]: 1,
+    ACT_IDX["turn_right"]: -1,
+    ACT_IDX["turnaround"]: 2,
 }
-
-# Direction index mapping for adjacency: East=0, North=1, West=2, South=3.
-DIR_MAP: dict[tuple[int, int], int] = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}

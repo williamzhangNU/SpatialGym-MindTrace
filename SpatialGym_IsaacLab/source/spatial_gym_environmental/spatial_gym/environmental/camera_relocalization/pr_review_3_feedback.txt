@@ -1,0 +1,35 @@
+待讨论（不一定改）
+gym.register 的 entry_point 风格与 CLAUDE.md 文字不一致，但与 mental_rotation 模板一致
+路径：camera_relocalization/__init__.py
+你用的是 f"{__name__}.camera_relocalization_env:CameraRelocalizationEnv"；CLAUDE.md 文案更偏向 f"{__name__}:ClassName"。
+这项我给 ⚠️（文档/约定一致性问题），不建议单独为它打断 PR，因为模板本身就是你当前写法。
+tests_jingwen/generate_eval_website.py 默认 task 名是旧字符串
+路径：tests_jingwen/generate_eval_website.py
+默认值是 SpatialGym-CameraReloc-v0，而当前真实 ID 是 SpatialGym-CameraRelocalization-v0。你在 run_gpt54_eval.sh 里显式传了 --task，所以当前脚本链路能跑；但默认行为会踩坑。
+（jingwen-only，不阻塞 PR，但建议修。）
+优秀实践（值得保留）
+红线达成：core/orchestrator 未被污染
+我对比了 main：base_env.py、orchestrator.py、metrics.py 与 main一致；scripts/ 也是 0 差异。
+core/figural 相对 main只剩 namespace extend_path 差异，符合你第三轮要求。
+pr_comment_3 两条都落实了
+batch_precompute.py 不再有函数内 PIL import（实际上整个文件无 PIL import）。
+bake_scene_lighting.py 已删除，environmental/__init__.py 的 GENERATORS 为空 dict。
+fov_iou 方案设计是对的
+preprocessing 写 visibility.json（states/W_sums/稀疏 overlap）
+runtime optional load（无文件不崩）
+metrics 从 episode_info["per_env"] 读取 fov_iou
+mutable reference 机制有注释解释，且 orchestrator 侧未 deepcopy。
+VLM 层已对齐新版 base 约定
+parse_action(text, env_idx) 返回 {"action": None} 走 base 的 NOOP fallback
+不再 override _text_to_tensor
+action_set 不含 noop，用 make_act_idx(ACTIONS) 构索引表。
+遗留关注点（下轮可做）
+camera_relocalization 里 public API 的 docstring 还不是完全“Google full-form”风格（现在是可读但偏简）。
+run_preprocess.sh 用了 set -euo pipefail 很好，但 run_gpt54_eval.sh 仍是 set -e（非阻塞）。
+Section 快速打分（按你 pr_review_3）
+Section 1/3/19 红线（main 对齐、core 不改、scripts 不改）：✅
+Section 2（模板对齐）：✅ 主体通过，⚠️ entry_point 文案一致性
+Section 5/6/7（历史评论 1/2/3）：✅ 基本都已覆盖
+Section 11（fov_iou）：⚠️ 机制正确，❌ 缺 KeyError fallback
+Section 13（预处理树）：✅（拆包、无 compat alias、半角分隔线、visibility 输出均到位）
+Section 14（jingwen-only 脚本）：✅ 主体正确，⚠️ website 默认 task 名过时
