@@ -22,6 +22,8 @@ import isaaclab.sim as sim_utils
 import numpy as np
 from isaaclab.assets import AssetBaseCfg
 
+from .constants import FOV_IOU_THRESHOLD
+
 if TYPE_CHECKING:
     from .camera_relocalization_env_cfg import CameraRelocalizationEnvCfg
 
@@ -119,10 +121,13 @@ class VisibilityData:
         state_a: tuple[int, int, int],
         state_b: tuple[int, int, int],
     ) -> float:
-        """Weighted-FOV IOU between two states.
+        """Weighted-FOV IOU between two states, thresholded and rescaled.
 
-        ``iou = Σ_c min(W_a[c], W_b[c]) / Σ_c max(W_a[c], W_b[c])``, computed
-        from the stored overlap and ``W_sums`` via ``max = a + b - min``.
+        Raw IOU = ``Σ_c min(W_a[c], W_b[c]) / Σ_c max(W_a[c], W_b[c])``,
+        computed from the stored overlap and ``W_sums`` via the identity
+        ``max = a + b - min``. The raw value is then mapped through
+        :data:`FOV_IOU_THRESHOLD`: values below the threshold collapse to
+        ``0``, the rest is linearly rescaled to ``[0, 1]``.
 
         Returns ``1.0`` for identical states, ``0.0`` if either state has
         empty view or is missing from ``state_to_idx`` (defensive fallback —
@@ -139,7 +144,12 @@ class VisibilityData:
         key = (min(ia, ib), max(ia, ib))
         inter = self.overlap.get(key, 0.0)
         union = float(self.W_sums[ia] + self.W_sums[ib] - inter)
-        return inter / union if union > 1e-9 else 0.0
+        if union <= 1e-9:
+            return 0.0
+        raw = inter / union
+        if raw < FOV_IOU_THRESHOLD:
+            return 0.0
+        return (raw - FOV_IOU_THRESHOLD) / (1.0 - FOV_IOU_THRESHOLD)
 
 
 def load_visibility(path: Path) -> VisibilityData:

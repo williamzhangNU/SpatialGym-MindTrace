@@ -20,6 +20,12 @@ DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
 # (d1 p50/p95 = 7/18, d2 = 12/22, d3 = 21/29).
 DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 15, 2: 25, 3: 40}
 
+# Weighted-FOV-IoU metric: raw IoUs below this threshold are treated as 0;
+# values above are linearly rescaled to ``[0, 1]``. Calibrated from the
+# all-pair IoU distribution of test_subset (T=0.5 ≈ p95 of stored pairs):
+# below this the views barely overlap, so we don't reward partial credit.
+FOV_IOU_THRESHOLD: float = 0.5
+
 # 4 cardinal yaw directions, 90-degree increments (East / North / West / South).
 YAW_ANGLES = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
 
