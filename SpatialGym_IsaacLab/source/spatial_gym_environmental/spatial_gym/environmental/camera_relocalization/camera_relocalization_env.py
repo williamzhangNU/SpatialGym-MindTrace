@@ -315,7 +315,11 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
     def _sample_pair(
         self, var_id: int, d_min: float, d_max: float, generator: torch.Generator,
     ) -> dict:
-        """Sample one (init, goal) pair with difficulty in ``[d_min, d_max]``.
+        """Sample one (init, goal) pair with difficulty in ``[d_min, d_max)``.
+
+        Half-open bracket matches ``DIFFICULTY_D_RANGES`` and the
+        ``count_d{N}`` partitioning in ``precompute_difficulty.py`` so a pair
+        at exactly ``d_max`` (e.g. ``d=2.0``) is counted in only one tier.
 
         Falls back to the 100 pairs closest to the midpoint of the range if
         no precomputed pair lies inside the bracket.
@@ -326,7 +330,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
                 f"No precomputed pairs for variation {var_id}. "
                 f"Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
             )
-        matching = [p for p in precomputed if d_min <= p["d"] <= d_max]
+        matching = [p for p in precomputed if d_min <= p["d"] < d_max]
         if not matching:
             d_mid = (d_min + d_max) / 2
             matching = sorted(precomputed, key=lambda p: abs(p["d"] - d_mid))[:100]
