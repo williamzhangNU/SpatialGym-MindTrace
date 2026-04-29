@@ -1,22 +1,41 @@
 # SpatialGym Assets
 
-## Directory Structure
-
 ```
 assets/
-├── README.md
-├── data/                    ← USDs, textures, manifests
+├── README.md         ← you are here
+├── download.sh       ← fetch figural USDs / camera_relocalization scenes (HuggingFace)
+├── data/             ← USDs, textures, manifests (gitignored)
 │   ├── figural/
-│   │   └── objaverse_test/
-│   │       ├── manifest.json
-│   │       ├── *.usd
-│   │       └── textures/
 │   ├── environmental/
 │   └── common/
-└── utils/                   ← asset + manifest generators (see utils/README.md)
+└── utils/            ← asset + manifest generators (see utils/README.md)
 ```
 
-### Asset conventions
+## Download pre-built assets
+
+`download.sh` fetches assets from HuggingFace; pass a sub-command to pick
+what you want (must run inside the `spatial_gym` conda env):
+
+```bash
+bash SpatialGym_IsaacLab/assets/download.sh                              # default: figural
+bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization        # nav scenes, test_subset
+bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization --full # nav scenes, full 311 GB
+bash SpatialGym_IsaacLab/assets/download.sh all                          # figural + nav test_subset
+bash setup_isaac.sh assets                                               # wrapper: activates env, runs default
+```
+
+| Sub-command | Source | Lands at | Notes |
+|---|---|---|---|
+| `figural` | `spatialgym/assets` | `data/figural/` | Extracts archives, writes merged `manifest.json`. Prints per-subdir USD counts as a sanity check (`0` = bad archive). |
+| `camera_relocalization` | `bibabooo/SpatialGym-Nav` | `data/environmental/camera_relocalization/test_subset/` | Preprocessed walkable grids + difficulty + visibility JSONs per scene. May require `huggingface-cli login`. |
+
+## Generate assets locally
+
+For procedurally generated tasks (CLEVR, random blocks, spatial relation, voxelisation),
+see [`utils/README.md`](utils/README.md). Generation uses ``usd-core`` and **must**
+be run in a separate env from Isaac Sim — the bundled ``pxr`` runtimes conflict.
+
+## Asset conventions
 
 Every USD under `data/` — hand-authored or generated — must follow these:
 
@@ -25,9 +44,10 @@ Every USD under `data/` — hand-authored or generated — must follow these:
 - **No lighting or camera**: provided by the env's `SceneCfg`.
 - **Rigid body**: added at load time via `MultiUsdFileCfg`; assets contain geometry and materials only.
 
-## Manifest Format
+## Manifest format
 
-Each task's assets are described by a `manifest.json` co-located with the USD files under `data/<scale>/<task>/manifest.json`.
+Each task's assets are described by a `manifest.json` co-located with the USD files
+under `data/<scale>/<task>/manifest.json`.
 
 ```json
 {
@@ -41,8 +61,6 @@ Each task's assets are described by a `manifest.json` co-located with the USD fi
 }
 ```
 
-### Reserved group keys
-
 | Key | Purpose |
 |:---|:---|
 | `objects` | Task objects spawned per env via `MultiUsdFileCfg` |
@@ -50,9 +68,8 @@ Each task's assets are described by a `manifest.json` co-located with the USD fi
 
 Other group keys are free-form per task.
 
-### Path resolution
-
-`usd` values are **relative to the manifest file's parent directory**. `load_manifest()` resolves them to absolute paths.
+`usd` values are **relative to the manifest file's parent directory**.
+`load_manifest()` resolves them to absolute paths:
 
 ```
 load_manifest("assets/data/figural/objaverse_test/manifest.json")
@@ -61,26 +78,15 @@ load_manifest("assets/data/figural/objaverse_test/manifest.json")
     -> /repo/assets/data/figural/objaverse_test/block_01.usd  (absolute)
 ```
 
-### Fields
+Required entry fields are `id` and `usd`; any extra fields land in
+`AssetEntry.meta`.
 
-- `id` (required): Unique identifier within the group.
-- `usd` (required): Relative path to the USD file.
-- Any extra fields become `AssetEntry.meta` dict entries.
+## Adding new assets
 
-## Adding New Assets
-
-1. Place USD files under `assets/data/<scale>/<task>/` — author by hand, or generate with
-   [`utils/README.md`](utils/README.md) (`generate_asset.py clevr | random_blocks | spatial_relation | voxelize`).
-2. Generate or update `manifest.json`:
+1. Place USD files under `assets/data/<scale>/<task>/` — author by hand, or
+   generate with the tooling under [`utils/`](utils/README.md).
+2. Build / refresh `manifest.json`:
    ```bash
-   # Co-located manifest (default: writes manifest.json in the first dir)
    python assets/utils/generate_manifest.py assets/data/figural/random_shapes_usd
-
-   # Custom output location
-   python assets/utils/generate_manifest.py assets/data/figural/random_shapes_usd \
-       --output assets/data/figural/manifest.json
-
-   # Multiple source directories merged into one manifest
-   python assets/utils/generate_manifest.py dir1 dir2 --output out/manifest.json
    ```
 3. Pass the manifest path to the env: `env.manifest=assets/data/figural/manifest.json`.

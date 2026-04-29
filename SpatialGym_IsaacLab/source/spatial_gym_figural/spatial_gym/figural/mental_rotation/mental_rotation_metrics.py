@@ -13,6 +13,11 @@ class MentalRotationMetrics(BaseTaskMetrics):
     Adds scalars: avg_num_actions, avg_cost, done_rate, avg_efficiency.
     Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
                   success, shortest_steps.
+
+    Consumes ``episode_info`` keys (provided by ``MentalRotationEnv.episode_info``):
+        | Key | Type | Meaning |
+        |---|---|---|
+        | ``shortest_steps`` | ``list[int]`` | Optimal grid-step count from initial → goal pose. |
     """
 
     def compute(

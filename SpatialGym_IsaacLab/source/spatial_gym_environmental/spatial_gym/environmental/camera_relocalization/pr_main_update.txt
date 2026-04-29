@@ -1,0 +1,107 @@
+- 学长又改main了
+    
+    确认 camera_reloc 的 `_done_requested` 在 camera_relocalization_env.py:217 是单步式 —— 需要跟 main 一起改。先看 PR-bound 的 `assets/utils/README.md` 全文有没有冲突点：
+    
+    **Read** README.md
+    
+    **Read** README.md
+    
+    audit 全部跑完了。下面是结论 —— 我按 "需要做什么" 分组，**不重复 jingwen 已经领先 main 的部分**（GRPO orchestrator、namespace `extend_path`、PR 内容这些 jingwen 单方向更先进的，main 没有的，不需要 sync）：
+    
+    ---
+    
+    ## A. main 完全没有 → jingwen 缺失的文件
+    
+    | 文件 | 内容 | 优先级 |
+    | --- | --- | --- |
+    | `SpatialGym_IsaacLab/TODO.md` | 顶层 asset/task verification checklist | 中（jingwen 已有 `Task_TODO.md` 不一样名字 —— 要不要保留两份？） |
+    | `SpatialGym_IsaacLab/assets/download.sh` | HuggingFace 资产下载脚本 | 高 |
+    | `SpatialGym_IsaacLab/tests/__init__.py` + `inspect_usd.py` + `run_smoke.sh` + `smoke_test.py` | 顶层验证脚本（USD inspect + smoke 测试） | 高（CLAUDE.md 的 TODO.md 引用 `tests/inspect_usd.py`） |
+    
+    ## B. main 改了但 jingwen 还是旧版本 → 需要同步的代码改动
+    
+    ### B.1 ⭐ `_done_requested` 改累积式（**bug fix pattern**）
+    
+    main 把 mental_rotation / spatial_relation 的 `_done_requested` 改成累积式 —— 一旦置 True 保持到 reset：
+    
+    `# main
+    # Accumulate: once an env requests `done`, the flag stays set until reset.
+    self._done_requested = self._done_requested | (action_type == ACT_IDX["done"])
+    
+    # jingwen 当前
+    self._done_requested = action_type == ACT_IDX["done"]`
+    
+    **影响 3 个文件：**
+    
+    - mental_rotation_env.py:121
+    - spatial_relation_env.py:190
+    - ⭐ camera_relocalization_env.py:217 ← **camera_reloc 也要跟改！**
+    
+    ### B.2 `active_closure_env.py` —— 严格 meta key 校验
+    
+    main 把 `meta.get("options", [0,1,2,3])` 这种 fallback 换成 `raise KeyError(missing keys)`。要同步到 jingwen active_closure_env.py:81-96。
+    **注**：camera_reloc 已经走严格校验（`difficulty_counts` missing 时 raise）✅，方向一致。
+    
+    ### B.3 4 个 figural metrics 文件加 docstring 表
+    
+    main 在 4 个 `*_metrics.py` 顶部 docstring 里加了一个统一格式的 "Consumes `episode_info` keys" 表。jingwen 全是没有这表的旧版本：
+    
+    - mental_rotation_metrics.py（缺 `shortest_steps` 表）
+    - active_closure_metrics.py（缺 `gt_category`, `category_options` 表）
+    - perspective_taking_metrics.py（缺 5 个 az/el 字段表）
+    - spatial_relation_metrics.py（缺 `constraint_texts`, `num_constraints` 表）
+    - ⭐ **camera_relocalization_metrics.py 也应该跟加**（`bfs_distance`, `fov_iou` 表）
+    
+    ### B.4 `even_difficulties` 确定性分配（替代 `rng.choice`）
+    
+    main 加了 `assets/utils/generators/common.py::even_difficulties(difficulties, count) → list[int]`：把 `-n` 个 sample 确定性平均分到 `-d 1 2 3` 各档（余数给前面的 difficulty）。例：`even_difficulties([1,2,3], 10) == [1,1,1,1, 2,2,2, 3,3,3]`。
+    
+    需要同步 3 个文件：
+    
+    - `assets/utils/generators/common.py`：加函数
+    - `assets/utils/generators/figural/clevr.py:113`：`for i, difficulty in enumerate(even_difficulties(...))` 替代 `rng.choice`
+    - `assets/utils/generators/figural/random_blocks.py:223`：同上
+    
+    **注意**：这是**行为变更**（`rng.choice` 是随机，`even_difficulties` 是确定）。会影响已经生成的 figural 数据集再次跑时的输出。
+    
+    ### B.5 文档小改（低优先级）
+    
+    - `assets/utils/generate_asset.py`：docstring 简化（把 usage 命令搬走）
+    - `assets/README.md`：jingwen 缺 `download.sh` 引用 + 整体段落顺序不同 —— jingwen 改过 README 但没跟上 download.sh 逻辑
+    - `assets/utils/generators/environmental/README.md`：jingwen 已经是 PR 提交的 superset 版本（有 camera_relocalization 完整说明），main 是 placeholder，**不需要 sync**
+    
+    ### B.6 PR-bound 文件冲突点
+    
+    `assets/utils/README.md` 是 PR-bound。jingwen 的版本是**更详细的 superset**（有 Python Environment、Code Structure 表）。main 的更简短。merge 时我们的版本会替换 main，所以不需要改回 main 的简单版。**唯一缺的**是 main 那句 "When `-d` lists multiple difficulties, `clevr` and `random_blocks` deterministically distribute `-n` evenly across them" —— 如果同步 B.4 进来，这行说明也应当补到 README。
+    
+    ---
+    
+    ## C. ⭐ camera_relocalization 需要跟进的改动
+    
+    基于 main 的新 patterns，camera_reloc 应该镜像两处：
+    
+    | 文件 | 改动 | 来源 pattern |
+    | --- | --- | --- |
+    | `camera_relocalization_env.py:217` | `_done_requested` 改累积式（带 `# Accumulate:` 注释） | mental_rotation_env.py:121, spatial_relation_env.py:190 |
+    | `camera_relocalization_metrics.py` | docstring 顶部加 "Consumes `episode_info` keys" 表（`bfs_distance`, `fov_iou`） | 4 个 figural metrics 一致 |
+    
+    这两个是**当前 PR 之外**的小补丁。如果 PR 还没有被 review，可以塞进同一次 force-push。如果学长已经在 review 了，发个 comment 解释 + 之后单独 amend。
+    
+    ---
+    
+    ## D. 我建议的执行顺序
+    
+    | 优先级 | 内容 |
+    | --- | --- |
+    | **D1（必须）** | C.1 + C.2：camera_reloc 的 `_done_requested` 累积式 + metrics docstring 表。理由：mirror main 的 bug-fix / doc-improvement pattern，PR 一致性 |
+    | **D2（强烈建议）** | B.1 + B.2 + B.3：同步 figural 三个 task 的 `_done_requested` fix、active_closure 严格校验、4 个 metrics docstring 表 |
+    | **D3（建议）** | A：拉 `tests/`、`download.sh`、`TODO.md` 进来。理由：CLAUDE.md 已引用，工具断档 |
+    | **D4（可选）** | B.4：`even_difficulties` 同步（行为变更，需重新生成 figural 数据吗？要先确认） |
+    | **D5（可选）** | B.5：assets/README.md 等小 doc 同步 |
+    
+    **两个 fork 需要你定**：
+    
+    1. `Task_TODO.md` 和 main 的 `TODO.md` —— 是 jingwen 重命名了（保留 jingwen 名字）还是要并存？
+    2. B.4 的 `even_difficulties` 行为变更 —— figural assets 已经生成过了，是否需要重新生成？还是先不动 generators 这块？
+    
+    你说 D1+D2+D3 全做？还是你想分批？我等你确认就开干（plan mode 解掉就动手）。

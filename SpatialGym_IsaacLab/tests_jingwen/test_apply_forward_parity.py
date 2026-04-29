@@ -211,16 +211,13 @@ def run_case(
     move_t = torch.tensor(is_move, dtype=torch.bool, device=device)
     var_t = torch.tensor(var_ids, dtype=torch.long, device=device)
 
-    fdx_t = torch.tensor(FORWARD_DX, dtype=torch.long, device=device)
-    fdy_t = torch.tensor(FORWARD_DY, dtype=torch.long, device=device)
-
     stack, offsets, adj_dicts = build_stack(variations, device)
 
     ref_pos, ref_blocked = reference_apply_forward(
         pos_t, yaw_t, mul_t, move_t, var_t, adj_dicts,
     )
     new_pos, new_blocked = apply_forward_tensor(
-        pos_t, yaw_t, mul_t, move_t, var_t, stack, offsets, fdx_t, fdy_t,
+        pos_t, yaw_t, mul_t, move_t, var_t, stack, offsets,
     )
 
     pos_match = torch.equal(ref_pos, new_pos)

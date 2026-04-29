@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pxr import Gf, Usd, UsdGeom, UsdShade, Vt
 
-from ..common import bind_material, create_material, create_stage, write_manifest
+from ..common import bind_material, create_material, create_stage, even_difficulties, write_manifest
 
 DIRECTIONS: list[tuple[int, int, int]] = [
     (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
@@ -220,8 +220,7 @@ def run(args: argparse.Namespace) -> None:
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
     entries: list[dict] = []
-    for i in range(args.count):
-        difficulty = rng.choice(args.difficulty)
+    for i, difficulty in enumerate(even_difficulties(args.difficulty, args.count)):
         shape_seed = rng.randint(0, 2**31)
         positions = generate_positions(shape_seed, difficulty)
         filename = f"d{difficulty}_sample{i:04d}.usd"

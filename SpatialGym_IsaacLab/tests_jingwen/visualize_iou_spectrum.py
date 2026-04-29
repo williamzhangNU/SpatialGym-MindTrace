@@ -128,7 +128,7 @@ def sample_pairs(
         if ia == ib:
             continue
         sa, sb = states[ia], states[ib]
-        iou = visibility.weighted_iou(sa, sb)
+        iou = visibility.score(sa, sb)
         for lo, hi in _BUCKETS:
             if lo <= iou < hi and len(buckets[(lo, hi)]) < want_per_bucket:
                 buckets[(lo, hi)].append((sa, sb, iou))

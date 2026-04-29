@@ -118,7 +118,8 @@ class MentalRotationEnv(BaseSpatialEnv):
         dir_idx = actions[:, 0].long()
         multiplier = actions[:, 1]  # signed — carries direction
 
-        self._done_requested = dir_idx == ACT_IDX["done"]
+        # Accumulate: once an env requests `done`, the flag stays set until reset.
+        self._done_requested = self._done_requested | (dir_idx == ACT_IDX["done"])
 
         # One canonical axis per rotation action (columns: X, Y, Z).
         axis = torch.zeros(self.num_envs, 3, device=self.device)

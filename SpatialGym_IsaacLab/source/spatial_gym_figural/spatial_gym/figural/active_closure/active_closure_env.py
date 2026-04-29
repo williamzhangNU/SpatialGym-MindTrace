@@ -78,20 +78,22 @@ class ActiveClosureEnv(BaseSpatialEnv):
         self._instancer_paths: list[str] = []
         self._instancers_cached = False
 
-        # Read category options from manifest meta per env.
-        # Preprocessing must include: meta.options (list[str]), meta.answer_idx (int)
-        # self._category_options: list[list[str]] = [
-        #     e.meta["options"] for e in self._entries_per_env
-        # ]
-        # self._target_label_idx = torch.tensor(
-        #     [e.meta["answer_idx"] for e in self._entries_per_env],
-        #     device=self.device, dtype=torch.long,
-        # )
+        # Read category options from manifest meta per env. Required keys:
+        #   meta["options"]    — list[str], 2-26 candidate labels (A, B, …).
+        #   meta["answer_idx"] — int, 0-based index into ``options``.
+        for e in self._entries_per_env:
+            missing = [k for k in ("options", "answer_idx") if k not in e.meta]
+            if missing:
+                raise KeyError(
+                    f"ActiveClosureEnv: manifest entry {e.id!r} is missing required "
+                    f"meta keys {missing}. Re-run preprocessing so each entry has "
+                    f"`options: list[str]` and `answer_idx: int`."
+                )
         self._category_options: list[list[str]] = [
-            e.meta.get("options", [0, 1, 2, 3]) for e in self._entries_per_env
+            e.meta["options"] for e in self._entries_per_env
         ]
         self._target_label_idx = torch.tensor(
-            [e.meta.get("answer_idx", 0) for e in self._entries_per_env],
+            [e.meta["answer_idx"] for e in self._entries_per_env],
             device=self.device, dtype=torch.long,
         )
 

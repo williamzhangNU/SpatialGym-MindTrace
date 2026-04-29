@@ -16,6 +16,15 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
                   avg_fov_iou.
     Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
                   success, bfs_distance, fov_iou.
+
+    Consumes ``episode_info`` keys (provided by ``CameraRelocalizationEnv.episode_info``):
+        | Key | Type | Meaning |
+        |---|---|---|
+        | ``per_env`` | ``list[dict]`` | One dict per env with the keys below. |
+        | ``per_env[i].goal_pos`` | ``tuple[float, float]`` | Goal ``(x, y)`` in metres. |
+        | ``per_env[i].goal_yaw_idx`` | ``int`` | Goal yaw bucket (0–3). |
+        | ``per_env[i].bfs_distance`` | ``int`` | Optimal grid-step count from initial → goal pose. |
+        | ``per_env[i].fov_iou`` | ``float`` | Weighted-FOV overlap at episode end (mutated in place by ``_get_dones``). |
     """
 
     def compute(
@@ -30,8 +39,7 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
             trajectories: Per-env turn dicts. Each turn has raw_text,
                 parsed_action, reward, terminated, truncated, success.
             task_settings: Static task config (unused).
-            episode_info: Per-env privileged info with keys
-                ``goal_pos``, ``goal_yaw_idx``, ``bfs_distance``.
+            episode_info: Per-env privileged info (e.g. bfs_distance, fov_iou).
         """
         result = super().compute(trajectories, task_settings, episode_info)
         if not trajectories:

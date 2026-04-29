@@ -174,39 +174,17 @@ cmd_extras() {
 }
 
 ############################################################
-# 6. Assets (download + extract + generate manifests)
+# 6. Assets — delegates to SpatialGym_IsaacLab/assets/download.sh
 ############################################################
 cmd_assets() {
   ensure_user "assets" || return 0
   _activate_env
 
-  local repo_root
-  repo_root="$(cd "$(dirname "$0")" && pwd)"
-  local asset_dir="${repo_root}/SpatialGym_IsaacLab/assets/data/figural"
-
-  mkdir -p "${asset_dir}"
-  cd "${asset_dir}"
-
-  log_info "Downloading figural assets from HuggingFace"
-  huggingface-cli download spatialgym/assets --repo-type dataset --local-dir .
-  [[ -d assets ]] && mv assets/* . && rmdir assets
-
-  for archive in random_shapes_usd.tar.gz select_objects.tar.gz; do
-    if [[ -f "${archive}" ]]; then
-      log_info "Extracting ${archive}"
-      tar xzf "${archive}"
-    fi
-  done
-
-  log_info "Generating manifests"
-  local gen_script="${repo_root}/SpatialGym_IsaacLab/assets/utils/generate_manifest.py"
-  local dirs=()
-  for d in "${asset_dir}"/*/; do
-    [[ -d "$d" ]] && dirs+=("$d")
-  done
-  python "${gen_script}" "${dirs[@]}" --output "${asset_dir}/manifest.json"
-
-  log_ok "Assets ready at ${asset_dir}"
+  local download_sh
+  download_sh="$(cd "$(dirname "$0")" && pwd)/SpatialGym_IsaacLab/assets/download.sh"
+  log_info "Running ${download_sh}"
+  bash "${download_sh}"
+  log_ok "Assets prepared"
 }
 
 ############################################################

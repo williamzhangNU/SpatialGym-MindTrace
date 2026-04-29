@@ -8,9 +8,8 @@ and dataset-aware lighting. Runtime sampling + tensor kinematics live in
 Public API:
 
 - ``WalkableData`` / ``VisibilityData``: per-variation dataclasses.
-  ``VisibilityData.weighted_iou`` is the core threshold-and-rescale FOV
-  IoU computation (kept on the dataclass because it operates on its own
-  fields).
+  ``VisibilityData.score`` returns a similarity score between two camera
+  states (current implementation: thresholded weighted FOV-IoU).
 - ``load_walkable_data`` / ``load_visibility``: low-level JSON loaders.
 - ``load_variation`` / ``load_visibility_for_variation``: convenience
   wrappers that resolve manifest entry paths.
@@ -75,15 +74,9 @@ def load_walkable_data(walkable_path: Path, diff_path: Path) -> WalkableData:
         FileNotFoundError: Either file does not exist.
     """
     if not walkable_path.exists():
-        raise FileNotFoundError(
-            f"walkable_cells.json not found: {walkable_path}. "
-            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
-        )
+        raise FileNotFoundError(f"walkable_cells.json not found: {walkable_path}")
     if not diff_path.exists():
-        raise FileNotFoundError(
-            f"difficulty_scores.json not found: {diff_path}. "
-            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
-        )
+        raise FileNotFoundError(f"difficulty_scores.json not found: {diff_path}")
 
     with open(walkable_path) as f:
         wdata = json.load(f)
@@ -157,24 +150,19 @@ class VisibilityData:
     W_sums: np.ndarray
     overlap: dict[tuple[int, int], float]
 
-    def weighted_iou(
+    def score(
         self,
         state_a: tuple[int, int, int],
         state_b: tuple[int, int, int],
     ) -> float:
-        """Weighted-FOV IOU between two states, thresholded and rescaled.
+        """Similarity score between two camera states in ``[0, 1]``.
 
-        Raw IOU = ``Σ_c min(W_a[c], W_b[c]) / Σ_c max(W_a[c], W_b[c])``,
-        computed from the stored overlap and ``W_sums`` via the identity
-        ``max = a + b - min``. The raw value is then mapped through
-        :data:`FOV_IOU_THRESHOLD`: values below the threshold collapse to
-        ``0``, the rest is linearly rescaled to ``[0, 1]``.
+        Current implementation: weighted FOV-IoU thresholded by
+        :data:`FOV_IOU_THRESHOLD` and linearly rescaled. Swap this method
+        out (e.g. exact match) without touching call sites.
 
-        Returns ``1.0`` for identical states, ``0.0`` if either state has
-        empty view or is missing from ``state_to_idx`` (defensive fallback —
-        the forward-move invariant should keep agent/goal states inside the
-        table, but a stale ``visibility.json`` or preprocessing mismatch
-        would otherwise crash the eval mid-run).
+        Returns ``0.0`` if either state is missing from ``state_to_idx``
+        (defensive: a stale ``visibility.json`` would otherwise crash mid-run).
         """
         ia = self.state_to_idx.get(state_a)
         ib = self.state_to_idx.get(state_b)
@@ -206,10 +194,7 @@ def load_visibility(path: Path) -> VisibilityData:
         FileNotFoundError: File does not exist.
     """
     if not path.exists():
-        raise FileNotFoundError(
-            f"visibility.json not found: {path}. "
-            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
-        )
+        raise FileNotFoundError(f"visibility.json not found: {path}")
 
     with open(path) as f:
         data = json.load(f)

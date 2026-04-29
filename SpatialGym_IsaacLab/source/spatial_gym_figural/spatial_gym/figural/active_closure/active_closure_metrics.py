@@ -11,6 +11,12 @@ class ActiveClosureMetrics(BaseTaskMetrics):
     Scalars: accuracy, done_rate, avg_num_views, avg_num_reveals,
              view_diversity, avg_actions_to_done.
     Per-env: action_sequence, views_visited, num_reveals, submitted_done, correct, gt_category.
+
+    Consumes ``episode_info`` keys (provided by ``ActiveClosureEnv.episode_info``):
+        | Key | Type | Meaning |
+        |---|---|---|
+        | ``gt_category`` | ``list[str]`` | Correct category label for each env. |
+        | ``category_options`` | ``list[list[str]]`` | Candidate labels (A, B, …) shown to the agent. |
     """
 
     def compute(

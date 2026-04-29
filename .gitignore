@@ -1,16 +1,18 @@
-
 # Output directories
 mental_rotation_output/
-# **output**/
+**output**/
 downloaded_glbs/
+
+# Run logs
+**/logs/
 
 # Assets — data/ contains USDs, textures, manifests (not version-controlled)
 **/assets/data/
 
-# # Images
-# *.png
-# *.jpg
-# *.jpeg
+# Images
+*.png
+*.jpg
+*.jpeg
 
 # Python
 **/__pycache__/
@@ -51,16 +53,5 @@ htmlcov/
 .idea/
 *.iml
 
-# # JSON outputs (not config/manifest files)
-# **/*output*/**/*.json
-
-.env.example
-vlm_scores/
-
-__pycache__/
-init.md
-
-# pr_comments*.txt
-logs/
-outputs/
-# tests_jingwen/
+# JSON outputs (not config/manifest files)
+**/*output*/**/*.json
