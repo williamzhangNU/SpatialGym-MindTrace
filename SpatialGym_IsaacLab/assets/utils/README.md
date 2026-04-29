@@ -1,79 +1,62 @@
 # Asset Generation
 
-Unified CLI + category-organised generator packages for SpatialGym USD assets.
-Manifest format, path resolution, and asset conventions live in
-[`../README.md`](../README.md) — this README only covers the tooling.
+CLI dispatcher + category-organised generator packages for SpatialGym USD assets.
+Manifest format and asset conventions live in [`../README.md`](../README.md).
 
-## Python Environment
-
-Asset generation requires `usd-core`, which **conflicts with Isaac Sim's bundled
-pxr/USD runtime**. Do **not** install `usd-core` into the Isaac Sim env — use a
-separate conda env dedicated to asset generation, with `trimesh` and `usd-core`
-installed there.
-
----
-
-## Code Structure
-
-```
-assets/utils/
-  generate_asset.py                 ← unified CLI dispatcher
-  generate_manifest.py              ← build manifest.json from a directory of USDs
-  generators/
-    common.py                       ← cross-category USD helpers (stage / material / mesh / manifest)
-    figural/                        ← tabletop-asset generators  (→ see figural/README.md)
-      primitives.py                 ← shared shape/color/material vocabulary + placement
-      clevr.py
-      random_blocks.py
-      spatial_relation.py
-      voxelize_usd.py               ← mesh-USD → voxel-USD converter
-    environmental/                  ← navigation-asset generators (placeholder)
-```
-
-Dependencies: generators → `common`; figural generators → `figural/primitives`; never cross categories.
-
-**`generators/common.py`** — low-level USD API helpers; no Isaac Lab / Omniverse dependencies.
-
-| Symbol | Description |
-|---|---|
-| `create_stage(path)` | Create a Z-up, SI-unit stage with `/Root` Xform. Returns `(stage, root)`. |
-| `create_material(stage, path, color, roughness, metallic)` | Define a `UsdPreviewSurface` material. |
-| `write_mesh(stage, prim_path, trimesh, position)` | Write a flat-shaded `UsdGeom.Mesh` from a trimesh. |
-| `bind_material(prim, material)` | Apply `MaterialBindingAPI` and bind. |
-| `write_manifest(output_dir, entries)` | Write `manifest.json`. Returns the path. |
-
----
+> ``usd-core`` (the ``pxr`` used here) **conflicts** with Isaac Sim's bundled
+> runtime. Run generation in a separate conda env with ``trimesh`` + ``usd-core``.
 
 ## Usage
 
-All asset types share one entry point:
+All asset types share one entry point (run from `SpatialGym_IsaacLab/`):
 
 ```bash
 python assets/utils/generate_asset.py <type> [options]
+python assets/utils/generate_asset.py <type> --help     # per-type flags
 ```
 
 | Type | Category | Task | Docs |
 |---|---|---|---|
-| `clevr` | figural | perspective-taking / mental-rotation | [figural/README.md](generators/figural/README.md#clevr) |
-| `random_blocks` | figural | mental-rotation | [figural/README.md](generators/figural/README.md#random_blocks) |
-| `spatial_relation` | figural | spatial-relation | [figural/README.md](generators/figural/README.md#spatial_relation) |
-| `voxelize` | figural | mesh → voxel USD conversion | [figural/README.md](generators/figural/README.md#voxelize) |
+| `clevr` | figural | perspective-taking / mental-rotation | [figural](generators/figural/README.md#clevr) |
+| `random_blocks` | figural | mental-rotation | [figural](generators/figural/README.md#random_blocks) |
+| `spatial_relation` | figural | spatial-relation | [figural](generators/figural/README.md#spatial_relation) |
+| `voxelize` | figural | mesh → voxel USD conversion | [figural](generators/figural/README.md#voxelize) |
 
-Run `python assets/utils/generate_asset.py <type> --help` for full per-type option listings.
+```bash
+python assets/utils/generate_asset.py clevr            -o assets/data/clevr_objects    -n 150 -d 1 2 3 --manifest
+python assets/utils/generate_asset.py random_blocks    -o assets/data/random_shapes    -n 50  -d 1     --manifest
+python assets/utils/generate_asset.py spatial_relation -o assets/data/spatial_relation -n 100
+python assets/utils/generate_asset.py voxelize         -o assets/data/figural/voxel    --input assets/data/figural/assets --workers 4
+```
 
-### Building a manifest from existing USDs
+When `-d` lists multiple difficulties, `clevr` and `random_blocks` deterministically
+distribute `-n` evenly across them (any remainder goes to the first listed difficulty).
+
+Build a manifest from a directory of existing USDs:
 
 ```bash
 python assets/utils/generate_manifest.py <dir> [<dir> ...] [-o manifest.json]
 ```
 
----
+## Layout
 
-## Adding a New Generator
+```
+utils/
+  generate_asset.py            ← CLI dispatcher
+  generate_manifest.py         ← scan dirs → manifest.json
+  generators/
+    common.py                  ← shared USD helpers (stage / mesh / material / manifest)
+    figural/                   ← tabletop generators  → figural/README.md
+    environmental/             ← navigation tooling   → environmental/README.md
+```
 
-1. Pick the right category sub-package (`figural/` for tabletop, `environmental/` for navigation).
-2. Drop in a module exposing `add_args(parser: argparse.ArgumentParser) -> None` and `run(args: argparse.Namespace) -> None`.
-3. Register it in that category's `__init__.py::GENERATORS` dict.
-4. Document flags/vocabulary in the category's `README.md`.
+Per-category READMEs document the generator vocabulary, flags, and example
+commands. ``generators/common.py`` is the only cross-category dependency;
+generators never import across categories.
 
-The top-level `generators/__init__.py` merges category dicts automatically — no change needed there.
+## Adding a new generator
+
+1. Pick the category sub-package (`figural/` or `environmental/`).
+2. Add a module exposing `add_args(parser)` and `run(args)`.
+3. Register it in that category's `__init__.py::GENERATORS`.
+4. Document flags in the category README.

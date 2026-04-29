@@ -187,7 +187,8 @@ class SpatialRelationEnv(BaseSpatialEnv):
         cell_encoded = actions[:, 2].long()
 
         gs = self.cfg.grid_size
-        self._done_requested = action_type == ACT_IDX["done"]
+        # Accumulate: once an env requests `done`, the flag stays set until reset.
+        self._done_requested = self._done_requested | (action_type == ACT_IDX["done"])
         self._feedback = [""] * self.num_envs
 
         # ---- process place actions ----

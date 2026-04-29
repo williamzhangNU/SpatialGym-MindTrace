@@ -7,7 +7,7 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..common import create_stage, write_manifest
+from ..common import create_stage, even_difficulties, write_manifest
 from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive, xy_bounding_radius
 
 DIFFICULTY_OBJECTS: dict[int, tuple[int, int]] = {1: (3, 4), 2: (5, 6), 3: (7, 8)}
@@ -110,8 +110,7 @@ def run(args: argparse.Namespace) -> None:
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
     entries: list[dict] = []
-    for i in range(args.count):
-        difficulty = rng.choice(args.difficulty)
+    for i, difficulty in enumerate(even_difficulties(args.difficulty, args.count)):
         scene_seed = rng.randint(0, 2**31)
         objects = generate_scene(scene_seed, difficulty)
         filename = f"d{difficulty}_sample{i:04d}.usd"

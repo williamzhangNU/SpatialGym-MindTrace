@@ -1,6 +1,9 @@
-"""Shared USD authoring and manifest helpers for SpatialGym asset generators.
+"""Shared helpers for SpatialGym asset generators.
 
-All functions operate on an open ``Usd.Stage``.
+USD authoring + manifest writing operate on an open ``Usd.Stage``;
+``even_difficulties`` is a pure-Python scheduling utility used by every
+generator that supports a multi-valued ``-d / --difficulty`` flag.
+
 No Isaac Lab or Omniverse runtime dependencies — only ``pxr`` and ``trimesh``.
 """
 
@@ -11,6 +14,27 @@ from pathlib import Path
 
 import trimesh
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
+
+
+def even_difficulties(difficulties: list[int], count: int) -> list[int]:
+    """Spread ``count`` samples evenly across ``difficulties``.
+
+    The remainder ``count % len(difficulties)`` is assigned to the difficulties
+    listed first, so the order of ``-d 1 2 3`` is preserved deterministically::
+
+        even_difficulties([1, 2, 3], 10) == [1,1,1,1, 2,2,2, 3,3,3]
+        even_difficulties([1, 2, 3], 9)  == [1,1,1,    2,2,2, 3,3,3]
+
+    Args:
+        difficulties: Difficulty levels in user-supplied order. Must be non-empty.
+        count: Total number of samples to produce.
+
+    Returns:
+        A flat list of length ``count``; difficulty ``d`` appears
+        ``floor(count / k) + (1 if d is among the first count % k else 0)`` times.
+    """
+    base, rem = divmod(count, len(difficulties))
+    return [d for i, d in enumerate(difficulties) for _ in range(base + (1 if i < rem else 0))]
 
 
 def create_stage(output_path: str | Path) -> tuple[Usd.Stage, UsdGeom.Xform]:

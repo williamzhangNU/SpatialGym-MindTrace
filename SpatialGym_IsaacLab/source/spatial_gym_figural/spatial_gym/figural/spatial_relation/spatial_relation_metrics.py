@@ -12,6 +12,12 @@ class SpatialRelationMetrics(BaseTaskMetrics):
              avg_efficiency, done_rate.
     Per-env: action_sequence, num_place, constraints_satisfied,
              total_constraints, submitted_done, success.
+
+    Consumes ``episode_info`` keys (provided by ``SpatialRelationEnv.episode_info``):
+        | Key | Type | Meaning |
+        |---|---|---|
+        | ``constraint_texts`` | ``list[list[str]]`` | Natural-language constraints per env. |
+        | ``num_constraints`` | ``list[int]`` | Number of constraints per env. |
     """
 
     def compute(

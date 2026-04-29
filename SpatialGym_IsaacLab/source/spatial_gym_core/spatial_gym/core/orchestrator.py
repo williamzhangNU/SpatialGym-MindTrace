@@ -47,7 +47,7 @@ def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageCont
 
 
 class MultiTurnOrchestrator:
-    """Multi-turn VLM evaluation/training loop. Done envs receive null actions."""
+    """Multi-turn VLM evaluation loop. Done envs receive null actions."""
 
     def __init__(self, cfg: OrchestratorCfg, vlm_env: BaseVLMEnv, agent: VLMAgent) -> None:
         self.cfg = cfg
@@ -146,7 +146,6 @@ class MultiTurnOrchestrator:
                 "agent_class": self.agent.__class__.__name__,
                 "task_settings": task_settings,
                 "episode_info": episode_info,
-                "mode": self.cfg.mode,
                 "max_turns": self.cfg.max_turns,
                 "num_envs": num_envs,
                 "started_at": started_at.isoformat(),
@@ -165,20 +164,4 @@ class MultiTurnOrchestrator:
             )
             results["run_dir"] = str(run_dir)
 
-        if self.cfg.mode == "train":
-            results["rollout_data"] = self._pack_grpo_rollout(conversations, trajectories)
-
         return results
-
-    def _pack_grpo_rollout(self, conversations: list[Conversation], trajectories: list[list[dict]]) -> dict:
-        """Pack conversation + reward data for GRPO training.
-
-        Args:
-            conversations: Per-env conversation histories.
-            trajectories: Per-env trajectory records.
-
-        Returns:
-            Dict with conversations and rewards for GRPO.
-        """
-        # TODO: implement GRPO rollout packing
-        return {"conversations": conversations, "trajectories": trajectories}

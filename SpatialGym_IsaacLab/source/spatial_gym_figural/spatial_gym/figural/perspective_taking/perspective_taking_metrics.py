@@ -13,6 +13,15 @@ class PerspectiveTakingMetrics(BaseTaskMetrics):
     Adds scalars: avg_num_actions, avg_cost, done_rate, avg_efficiency.
     Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
                   success, shortest_steps.
+
+    Consumes ``episode_info`` keys (provided by ``PerspectiveTakingEnv.episode_info``):
+        | Key | Type | Meaning |
+        |---|---|---|
+        | ``target_az_deg`` | ``list[float]`` | Goal azimuth (agent-visible degrees). |
+        | ``target_el_deg`` | ``list[float]`` | Goal elevation (agent-visible degrees). |
+        | ``initial_agent_az_deg`` | ``list[float]`` | Agent's start azimuth. |
+        | ``initial_agent_el_deg`` | ``list[float]`` | Agent's start elevation. |
+        | ``shortest_steps`` | ``list[int]`` | Manhattan(az, el) + 1 for the ``done`` action. |
     """
 
     def compute(
