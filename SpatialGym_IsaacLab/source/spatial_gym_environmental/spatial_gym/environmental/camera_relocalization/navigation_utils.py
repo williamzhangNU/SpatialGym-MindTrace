@@ -1,29 +1,25 @@
 """Runtime navigation helpers for Camera Relocalization.
 
 Per-step / per-episode-event helpers used inside the env's hot path:
-pair sampling, FOV-IOU lookup, and tensor-batched forward kinematics.
-Scene-time data structures, JSON loaders, and lighting config live in
-:mod:`scene_utils`.
+pair sampling and tensor-batched forward kinematics. Scene-time loaders
+and lighting config live in :mod:`scene_utils`.
 
 Public API:
 
 - ``sample_pair_in_range``: sample one (init, goal) pair within a difficulty
-  bracket; raises if the bracket is empty (no silent fallback).
-- ``compute_fov_iou``: thin wrapper around :meth:`VisibilityData.weighted_iou`
-  used at episode end.
+  bracket.
 - ``build_adjacency_tensor``: convert a variation's adjacency dict to a
-  dense ``(W, H, 4)`` bool tensor for batched gather. Called once per
-  variation at env init.
+  dense ``(W, H, 4)`` bool tensor.
 - ``apply_forward_tensor``: tensor multi-step forward with all-or-nothing
-  blocked-revert. Equivalent to the original per-env Python loop, applied
-  in parallel across all envs.
+  blocked-revert.
 """
 
 from __future__ import annotations
 
 import torch
 
-from .scene_utils import VisibilityData, WalkableData
+from .constants import FORWARD_DX, FORWARD_DY
+from .scene_utils import WalkableData
 
 
 # -- Pair sampling -------------------------------------------------------------
@@ -57,37 +53,14 @@ def sample_pair_in_range(
             happens when the manifest's ``difficulty_counts`` is stale).
     """
     if not pairs:
-        raise RuntimeError(
-            "No precomputed pairs available. "
-            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
-        )
+        raise RuntimeError("No precomputed pairs available.")
     matching = [p for p in pairs if d_min <= p["d"] < d_max]
     if not matching:
-        raise RuntimeError(
-            f"No pairs in difficulty range [{d_min}, {d_max}). "
-            f"Manifest 'difficulty_counts' may be stale — regenerate with "
-            f"generate_camera_reloc_manifest.py."
-        )
+        raise RuntimeError(f"No pairs in difficulty range [{d_min}, {d_max}).")
     pi = int(torch.randint(
         0, len(matching), (1,), device=device, generator=generator,
     ).item())
     return matching[pi]
-
-
-# -- FOV-IOU lookup ------------------------------------------------------------
-
-def compute_fov_iou(
-    vis: VisibilityData,
-    goal_state: tuple[int, int, int],
-    final_state: tuple[int, int, int],
-) -> float:
-    """Compute weighted-FOV IOU between final and goal states.
-
-    Thin wrapper around :meth:`VisibilityData.weighted_iou`. Lives here
-    instead of in the env class because the underlying lookup is pure
-    data — env.py should only host base-class hooks.
-    """
-    return vis.weighted_iou(goal_state, final_state)
 
 
 # -- Tensor-batched forward kinematics -----------------------------------------
@@ -96,25 +69,13 @@ def build_adjacency_tensor(
     walkable_data: WalkableData,
     device: torch.device,
 ) -> tuple[torch.Tensor, tuple[int, int]]:
-    """Convert a variation's adjacency dict to a dense ``(W, H, 4)`` bool tensor.
+    """Convert adjacency dict to dense ``(W, H, 4)`` bool tensor + offset.
 
-    Used by :func:`apply_forward_tensor` for batched gather. Cells absent
-    from ``walkable_data.adjacency`` are filled with ``False`` (= blocked
-    in every direction), so out-of-bounds lookups during forward stepping
-    return ``False`` and abort the move.
-
-    Args:
-        walkable_data: Source data; ``adjacency`` keys are ``(ix, iy)``,
-            values are ``[east, north, west, south]`` bool/int lists.
-        device: Torch device for the output tensor.
-
-    Returns:
-        ``(adj_tensor, offset)`` where ``adj_tensor`` has shape
-        ``(W, H, 4)`` (``W = max_x - min_x + 1``, similarly for ``H``)
-        and ``offset = (min_x, min_y)`` lets callers convert world-frame
-        cell coords to local indices via ``local = world - offset``.
-        For an empty adjacency (no cells), returns a ``(1, 1, 4)`` zeros
-        tensor with offset ``(0, 0)``.
+    Last-dim order matches ``FORWARD_DX/DY`` (East/N/W/S). Cells absent
+    from the dict are ``False`` in every direction, so out-of-bounds
+    lookups during stepping safely abort the move. World-frame coords
+    map to local via ``local = world - offset``. Empty adjacency → ``(1,1,4)``
+    zeros, offset ``(0,0)``.
     """
     if not walkable_data.adjacency:
         return torch.zeros((1, 1, 4), dtype=torch.bool, device=device), (0, 0)
@@ -143,41 +104,25 @@ def apply_forward_tensor(
     variation_ids: torch.Tensor,
     adj_t_stack: torch.Tensor,
     adj_offsets: torch.Tensor,
-    forward_dx_t: torch.Tensor,
-    forward_dy_t: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Tensor-batched multi-step forward with all-or-nothing blocked-revert.
 
-    Equivalent to the original per-env Python loop ``_apply_forward``: for
-    each move env, advance ``multiplier`` cells along its yaw, checking
+    For each move env, advance ``multiplier`` cells along its yaw, checking
     2-edge adjacency at each step (cur→mid→end). If any step is blocked,
-    revert that env's position to the pre-move snapshot and flag it as
-    blocked. Non-move envs are untouched.
-
-    The step loop is a Python ``for`` — each step depends on the previous
-    one — but every step's adjacency lookup, mask combine, and position
-    update is fully vectorized via batched tensor indexing.
+    revert position and flag the env. Non-move envs are untouched.
 
     Args:
-        pos_idx: Per-env grid position, shape ``(N, 2)`` long.
-        yaw_idx: Per-env yaw index 0–3, shape ``(N,)`` long.
-        multiplier: Per-env unsigned move count, shape ``(N,)`` long.
-        is_move: Per-env boolean — only these envs attempt to move.
-        variation_ids: Per-env variation index into ``adj_t_stack``,
-            shape ``(N,)`` long.
-        adj_t_stack: Padded adjacency stack, shape ``(V, max_W, max_H, 4)``
-            bool. Out-of-variation cells must be ``False``.
-        adj_offsets: Per-variation offset, shape ``(V, 2)`` long. Local
-            coords ``= pos - adj_offsets[variation]``.
-        forward_dx_t: ``[1, 0, -1, 0]`` long tensor (East/N/W/S).
-        forward_dy_t: ``[0, 1, 0, -1]`` long tensor.
+        pos_idx: ``(N, 2)`` long, per-env grid position.
+        yaw_idx: ``(N,)`` long, per-env yaw 0–3 (East/N/W/S, matches
+            :data:`FORWARD_DX` / :data:`FORWARD_DY`).
+        multiplier: ``(N,)`` long, unsigned forward step count.
+        is_move: ``(N,)`` bool — only these envs attempt to move.
+        variation_ids: ``(N,)`` long, index into ``adj_t_stack``.
+        adj_t_stack: ``(V, max_W, max_H, 4)`` bool, padded adjacency.
+        adj_offsets: ``(V, 2)`` long, local coords ``= pos - offset``.
 
     Returns:
-        ``(new_pos, blocked)`` — ``new_pos`` is ``pos_idx`` shape with
-        successful moves applied; blocked envs' positions are reverted to
-        the input. ``blocked`` is a bool mask, ``True`` only for move envs
-        whose intended path was obstructed (matches the original
-        ``self._move_blocked[i] = True`` semantics).
+        ``(new_pos, blocked)`` — blocked envs revert to input ``pos_idx``.
     """
     n = pos_idx.shape[0]
     device = pos_idx.device
@@ -189,10 +134,14 @@ def apply_forward_tensor(
     if not is_move.any():
         return pos, blocked
 
+    forward_dx_t = torch.tensor(FORWARD_DX, dtype=torch.long, device=device)
+    forward_dy_t = torch.tensor(FORWARD_DY, dtype=torch.long, device=device)
     dx = forward_dx_t[yaw_idx]
     dy = forward_dy_t[yaw_idx]
     delta = torch.stack([dx, dy], dim=-1)
-    d_idx = yaw_idx  # DIR_MAP order matches yaw_idx (East=0, North=1, West=2, South=3)
+    # adj_t_stack's last dim (4) and yaw_idx share order East=0/N=1/W=2/S=3,
+    # so querying adj_t_stack[..., yaw_idx] returns "can advance along heading".
+    d_idx = yaw_idx
 
     offsets = adj_offsets[variation_ids]  # (n, 2)
     max_W = adj_t_stack.shape[1]
