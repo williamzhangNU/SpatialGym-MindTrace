@@ -80,7 +80,7 @@ pre_hashes = {p.name: sha256_of(p) for p in (wj, dj, png) if p.exists()}
 
 name, n_pairs, elapsed, status = run_scene((
     scene_dir, args.dataset,
-    0.25, 1.6, 90.0, 90.0, 0.5, 0.0,  # step, cam_h, h_fov, v_fov, move_step, min_fov
+    0.25, 1.6, 90.0, 90.0, 0.5, 150.0,  # step, cam_h, h_fov, v_fov, move_step, min_fov
     True,  # force
 ))
 print(f"[preprocess]   {name}: {status} ({elapsed:.1f}s)")
@@ -105,7 +105,7 @@ stats = diff_json.get("stats", {})
 d_scores = stats.get("d_scores", {})
 pairs = diff_json.get("pairs", [])
 
-first_d1 = next((p for p in pairs if 0.0 <= p["d"] <= 1.0), None)
+first_d1 = next((p for p in pairs if 0.0 <= p["d"] < 2.0), None)
 if first_d1 is None:
     print(f"[preprocess]   WARNING: no d1 pair found, using first pair")
     first_d1 = pairs[0] if pairs else None

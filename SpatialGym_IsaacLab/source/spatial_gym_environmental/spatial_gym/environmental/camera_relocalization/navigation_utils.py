@@ -1,283 +1,239 @@
-"""Task-local utilities for Camera Relocalization.
+"""Runtime navigation helpers for Camera Relocalization.
 
-- ``WalkableData`` / ``load_walkable_data``: load pre-computed walkable grid
-  and difficulty-pair tables produced offline by
-  ``assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh``.
-- ``VisibilityData`` / ``load_visibility``: load pairwise weighted-FOV-overlap
-  table used by the ``fov_iou`` metric at episode end.
-- ``configure_lighting``: attach dataset-appropriate lights to the SceneCfg.
-- ``euler_xyz_to_quat``: convert intrinsic XYZ Euler angles (degrees) to a
-  ``(w, x, y, z)`` tuple for use in ``AssetBaseCfg.InitialStateCfg.rot``.
+Per-step / per-episode-event helpers used inside the env's hot path:
+pair sampling, FOV-IOU lookup, and tensor-batched forward kinematics.
+Scene-time data structures, JSON loaders, and lighting config live in
+:mod:`scene_utils`.
+
+Public API:
+
+- ``sample_pair_in_range``: sample one (init, goal) pair within a difficulty
+  bracket; raises if the bracket is empty (no silent fallback).
+- ``compute_fov_iou``: thin wrapper around :meth:`VisibilityData.weighted_iou`
+  used at episode end.
+- ``build_adjacency_tensor``: convert a variation's adjacency dict to a
+  dense ``(W, H, 4)`` bool tensor for batched gather. Called once per
+  variation at env init.
+- ``apply_forward_tensor``: tensor multi-step forward with all-or-nothing
+  blocked-revert. Equivalent to the original per-env Python loop, applied
+  in parallel across all envs.
 """
 
 from __future__ import annotations
 
-import json
-import math
-from dataclasses import dataclass
-from pathlib import Path
-from typing import TYPE_CHECKING
+import torch
 
-import isaaclab.sim as sim_utils
-import numpy as np
-from isaaclab.assets import AssetBaseCfg
-
-from .constants import FOV_IOU_THRESHOLD
-
-if TYPE_CHECKING:
-    from .camera_relocalization_env_cfg import CameraRelocalizationEnvCfg
+from .scene_utils import VisibilityData, WalkableData
 
 
-# -- Walkable grid loading -----------------------------------------------------
+# -- Pair sampling -------------------------------------------------------------
 
-@dataclass
-class WalkableData:
-    """Pre-computed navigation data for a single scene variation.
+def sample_pair_in_range(
+    pairs: list[dict],
+    d_min: float,
+    d_max: float,
+    generator: torch.Generator,
+    device: torch.device,
+) -> dict:
+    """Sample one (init, goal) pair with difficulty in ``[d_min, d_max)``.
 
-    Attributes:
-        cells: Walkable grid cells as ``(ix, iy)`` integer indices.
-        adjacency: Per-cell adjacency mask ``{(ix, iy): [east, north, west, south]}``
-            where each bool indicates whether moving one cell in that
-            direction stays inside the walkable region.
-        pairs: Precomputed (init, goal) navigation pairs. Each entry has
-            keys ``goal``, ``init`` (lists ``[ix, iy, yaw_idx]``),
-            ``d`` (difficulty score), ``len`` (BFS length), ``turns``.
-        step: Grid cell size in metres.
-    """
-
-    cells: set[tuple[int, int]]
-    adjacency: dict[tuple[int, int], list[int]]
-    pairs: list[dict]
-    step: float
-
-
-def load_walkable_data(walkable_path: Path, diff_path: Path) -> WalkableData:
-    """Load walkable cells + difficulty pairs from preprocessed JSON files.
+    Half-open bracket matches ``DIFFICULTY_D_RANGES`` and the
+    ``count_d{N}`` partitioning in ``precompute_difficulty.py`` so a pair
+    at exactly ``d_max`` (e.g. ``d=2.0``) is counted in only one tier.
 
     Args:
-        walkable_path: Path to ``walkable_cells.json`` (cells + adjacency + step).
-        diff_path: Path to ``difficulty_scores.json`` (precomputed pairs).
+        pairs: Precomputed pairs from ``WalkableData.pairs``.
+        d_min: Inclusive lower difficulty bound.
+        d_max: Exclusive upper difficulty bound.
+        generator: Per-env :class:`torch.Generator` for reproducibility.
+        device: Torch device for sampling.
 
     Returns:
-        Populated ``WalkableData``.
+        One pair dict (with ``goal``, ``init``, ``d``, ``len``, ``turns``).
 
     Raises:
-        FileNotFoundError: Either file does not exist.
+        RuntimeError: If ``pairs`` is empty or no pair lies in
+            ``[d_min, d_max)`` (the env precheck guarantees this only
+            happens when the manifest's ``difficulty_counts`` is stale).
     """
-    if not walkable_path.exists():
-        raise FileNotFoundError(
-            f"walkable_cells.json not found: {walkable_path}. "
+    if not pairs:
+        raise RuntimeError(
+            "No precomputed pairs available. "
             "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
         )
-    if not diff_path.exists():
-        raise FileNotFoundError(
-            f"difficulty_scores.json not found: {diff_path}. "
-            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
+    matching = [p for p in pairs if d_min <= p["d"] < d_max]
+    if not matching:
+        raise RuntimeError(
+            f"No pairs in difficulty range [{d_min}, {d_max}). "
+            f"Manifest 'difficulty_counts' may be stale — regenerate with "
+            f"generate_camera_reloc_manifest.py."
         )
-
-    with open(walkable_path) as f:
-        wdata = json.load(f)
-    with open(diff_path) as f:
-        diff_data = json.load(f)
-
-    cells = {(c[0], c[1]) for c in wdata["cells"]}
-    adjacency = {
-        (int(k.split(",")[0]), int(k.split(",")[1])): v
-        for k, v in wdata.get("adjacency", {}).items()
-    }
-    pairs = [
-        {
-            "goal": [p["goal"][0], p["goal"][1], p["goal"][2]],
-            "init": [p["init"][0], p["init"][1], p["init"][2]],
-            "d": p["d"],
-            "len": p["len"],
-            "turns": p.get("turns", 0),
-        }
-        for p in diff_data.get("pairs", [])
-    ]
-    return WalkableData(cells=cells, adjacency=adjacency, pairs=pairs, step=wdata["step"])
+    pi = int(torch.randint(
+        0, len(matching), (1,), device=device, generator=generator,
+    ).item())
+    return matching[pi]
 
 
-# -- Pairwise visibility (weighted-FOV-IOU metric) -----------------------------
+# -- FOV-IOU lookup ------------------------------------------------------------
 
-@dataclass
-class VisibilityData:
-    """Pairwise weighted-FOV overlap between all reachable camera states.
+def compute_fov_iou(
+    vis: VisibilityData,
+    goal_state: tuple[int, int, int],
+    final_state: tuple[int, int, int],
+) -> float:
+    """Compute weighted-FOV IOU between final and goal states.
 
-    Attributes:
-        state_to_idx: ``(ix, iy, yaw) → index`` lookup. Covers
-            ``open_positions × 4 yaws`` from preprocessing.
-        W_sums: Per-state total visible-cell weight, shape ``(N,)``.
-        overlap: Sparse upper-triangle overlap map keyed by ``(i, j)`` with
-            ``i < j``. Missing keys → overlap 0.
+    Thin wrapper around :meth:`VisibilityData.weighted_iou`. Lives here
+    instead of in the env class because the underlying lookup is pure
+    data — env.py should only host base-class hooks.
     """
-
-    state_to_idx: dict[tuple[int, int, int], int]
-    W_sums: np.ndarray
-    overlap: dict[tuple[int, int], float]
-
-    def weighted_iou(
-        self,
-        state_a: tuple[int, int, int],
-        state_b: tuple[int, int, int],
-    ) -> float:
-        """Weighted-FOV IOU between two states, thresholded and rescaled.
-
-        Raw IOU = ``Σ_c min(W_a[c], W_b[c]) / Σ_c max(W_a[c], W_b[c])``,
-        computed from the stored overlap and ``W_sums`` via the identity
-        ``max = a + b - min``. The raw value is then mapped through
-        :data:`FOV_IOU_THRESHOLD`: values below the threshold collapse to
-        ``0``, the rest is linearly rescaled to ``[0, 1]``.
-
-        Returns ``1.0`` for identical states, ``0.0`` if either state has
-        empty view or is missing from ``state_to_idx`` (defensive fallback —
-        the forward-move invariant should keep agent/goal states inside the
-        table, but a stale ``visibility.json`` or preprocessing mismatch
-        would otherwise crash the eval mid-run).
-        """
-        ia = self.state_to_idx.get(state_a)
-        ib = self.state_to_idx.get(state_b)
-        if ia is None or ib is None:
-            return 0.0
-        if ia == ib:
-            return 1.0
-        key = (min(ia, ib), max(ia, ib))
-        inter = self.overlap.get(key, 0.0)
-        union = float(self.W_sums[ia] + self.W_sums[ib] - inter)
-        if union <= 1e-9:
-            return 0.0
-        raw = inter / union
-        if raw < FOV_IOU_THRESHOLD:
-            return 0.0
-        return (raw - FOV_IOU_THRESHOLD) / (1.0 - FOV_IOU_THRESHOLD)
+    return vis.weighted_iou(goal_state, final_state)
 
 
-def load_visibility(path: Path) -> VisibilityData:
-    """Load ``visibility.json`` produced by preprocessing.
+# -- Tensor-batched forward kinematics -----------------------------------------
+
+def build_adjacency_tensor(
+    walkable_data: WalkableData,
+    device: torch.device,
+) -> tuple[torch.Tensor, tuple[int, int]]:
+    """Convert a variation's adjacency dict to a dense ``(W, H, 4)`` bool tensor.
+
+    Used by :func:`apply_forward_tensor` for batched gather. Cells absent
+    from ``walkable_data.adjacency`` are filled with ``False`` (= blocked
+    in every direction), so out-of-bounds lookups during forward stepping
+    return ``False`` and abort the move.
 
     Args:
-        path: Path to ``visibility.json``.
+        walkable_data: Source data; ``adjacency`` keys are ``(ix, iy)``,
+            values are ``[east, north, west, south]`` bool/int lists.
+        device: Torch device for the output tensor.
 
     Returns:
-        Populated :class:`VisibilityData`.
-
-    Raises:
-        FileNotFoundError: File does not exist.
+        ``(adj_tensor, offset)`` where ``adj_tensor`` has shape
+        ``(W, H, 4)`` (``W = max_x - min_x + 1``, similarly for ``H``)
+        and ``offset = (min_x, min_y)`` lets callers convert world-frame
+        cell coords to local indices via ``local = world - offset``.
+        For an empty adjacency (no cells), returns a ``(1, 1, 4)`` zeros
+        tensor with offset ``(0, 0)``.
     """
-    if not path.exists():
-        raise FileNotFoundError(
-            f"visibility.json not found: {path}. "
-            "Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
+    if not walkable_data.adjacency:
+        return torch.zeros((1, 1, 4), dtype=torch.bool, device=device), (0, 0)
+
+    keys = list(walkable_data.adjacency.keys())
+    min_x = min(k[0] for k in keys)
+    min_y = min(k[1] for k in keys)
+    max_x = max(k[0] for k in keys)
+    max_y = max(k[1] for k in keys)
+    W = max_x - min_x + 1
+    H = max_y - min_y + 1
+
+    adj_t = torch.zeros((W, H, 4), dtype=torch.bool, device=device)
+    for (ix, iy), mask in walkable_data.adjacency.items():
+        adj_t[ix - min_x, iy - min_y] = torch.tensor(
+            [bool(m) for m in mask], dtype=torch.bool, device=device,
         )
-
-    with open(path) as f:
-        data = json.load(f)
-
-    state_to_idx: dict[tuple[int, int, int], int] = {
-        (int(s[0]), int(s[1]), int(s[2])): i
-        for i, s in enumerate(data["states"])
-    }
-    W_sums = np.asarray(data["W_sums"], dtype=np.float32)
-    overlap: dict[tuple[int, int], float] = {}
-    for key, v in data.get("overlap", {}).items():
-        i_str, j_str = key.split(",")
-        overlap[(int(i_str), int(j_str))] = float(v)
-
-    return VisibilityData(state_to_idx=state_to_idx, W_sums=W_sums, overlap=overlap)
+    return adj_t, (min_x, min_y)
 
 
-# -- Lighting configuration ----------------------------------------------------
+def apply_forward_tensor(
+    pos_idx: torch.Tensor,
+    yaw_idx: torch.Tensor,
+    multiplier: torch.Tensor,
+    is_move: torch.Tensor,
+    variation_ids: torch.Tensor,
+    adj_t_stack: torch.Tensor,
+    adj_offsets: torch.Tensor,
+    forward_dx_t: torch.Tensor,
+    forward_dy_t: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Tensor-batched multi-step forward with all-or-nothing blocked-revert.
 
-def euler_xyz_to_quat(
-    rx_deg: float, ry_deg: float, rz_deg: float,
-) -> tuple[float, float, float, float]:
-    """Convert intrinsic XYZ Euler angles (degrees) to ``(w, x, y, z)``.
+    Equivalent to the original per-env Python loop ``_apply_forward``: for
+    each move env, advance ``multiplier`` cells along its yaw, checking
+    2-edge adjacency at each step (cur→mid→end). If any step is blocked,
+    revert that env's position to the pre-move snapshot and flag it as
+    blocked. Non-move envs are untouched.
 
-    Used to build static ``AssetBaseCfg.InitialStateCfg.rot`` values from
-    DCC-style euler angles without importing torch at config time.
-    """
-    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
-    cx, sx = math.cos(rx / 2), math.sin(rx / 2)
-    cy, sy = math.cos(ry / 2), math.sin(ry / 2)
-    cz, sz = math.cos(rz / 2), math.sin(rz / 2)
-    return (
-        cx * cy * cz - sx * sy * sz,
-        sx * cy * cz + cx * sy * sz,
-        cx * sy * cz - sx * cy * sz,
-        cx * cy * sz + sx * sy * cz,
-    )
-
-
-def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> None:
-    """Attach dataset-appropriate lights to ``cfg.scene``.
-
-    Three lighting presets match the three supported scene sources:
-
-    - ``interioragent``: USDs ship with their own lights — leave the scene dark.
-    - ``internscenes-gen``: neutral dome + warm distant sun for procedural rooms.
-    - ``scenesmith``: warm dome + a per-env sphere point light for authored rooms.
-
-    The choice is dataset-wide, so mixing dataset types within one run is not
-    supported (global dome / distant lights contaminate neighbouring envs).
-    Parallel envs from the *same* dataset are fine.
+    The step loop is a Python ``for`` — each step depends on the previous
+    one — but every step's adjacency lookup, mask combine, and position
+    update is fully vectorized via batched tensor indexing.
 
     Args:
-        cfg: Environment config, modified in-place before ``super().__init__``.
-        dataset_type: One of ``"interioragent"``, ``"internscenes-gen"``,
-            ``"scenesmith"``.
+        pos_idx: Per-env grid position, shape ``(N, 2)`` long.
+        yaw_idx: Per-env yaw index 0–3, shape ``(N,)`` long.
+        multiplier: Per-env unsigned move count, shape ``(N,)`` long.
+        is_move: Per-env boolean — only these envs attempt to move.
+        variation_ids: Per-env variation index into ``adj_t_stack``,
+            shape ``(N,)`` long.
+        adj_t_stack: Padded adjacency stack, shape ``(V, max_W, max_H, 4)``
+            bool. Out-of-variation cells must be ``False``.
+        adj_offsets: Per-variation offset, shape ``(V, 2)`` long. Local
+            coords ``= pos - adj_offsets[variation]``.
+        forward_dx_t: ``[1, 0, -1, 0]`` long tensor (East/N/W/S).
+        forward_dy_t: ``[0, 1, 0, -1]`` long tensor.
 
-    Raises:
-        ValueError: ``dataset_type`` is not one of the three supported presets.
+    Returns:
+        ``(new_pos, blocked)`` — ``new_pos`` is ``pos_idx`` shape with
+        successful moves applied; blocked envs' positions are reverted to
+        the input. ``blocked`` is a bool mask, ``True`` only for move envs
+        whose intended path was obstructed (matches the original
+        ``self._move_blocked[i] = True`` semantics).
     """
-    if dataset_type not in ("interioragent", "internscenes-gen", "scenesmith"):
-        raise ValueError(
-            f"Unknown dataset_type: {dataset_type!r}. "
-            "Expected one of: 'interioragent', 'internscenes-gen', 'scenesmith'."
-        )
+    n = pos_idx.shape[0]
+    device = pos_idx.device
 
-    vipr = cfg.visible_in_primary_ray
+    orig_pos = pos_idx.clone()
+    blocked = torch.zeros(n, dtype=torch.bool, device=device)
+    pos = pos_idx.clone()
 
-    if dataset_type == "interioragent":
-        cfg.scene.dome_light = None
-        cfg.scene.distant_light = None
-        cfg.scene.point_light = None
+    if not is_move.any():
+        return pos, blocked
 
-    elif dataset_type == "internscenes-gen":
-        cfg.scene.dome_light = AssetBaseCfg(
-            prim_path="/World/CameraRelocalization_DomeLight",
-            spawn=sim_utils.DomeLightCfg(
-                intensity=2.0, exposure=10.0,
-                color=(1.0, 1.0, 1.0),
-                visible_in_primary_ray=vipr,
-            ),
-        )
-        cfg.scene.distant_light = AssetBaseCfg(
-            prim_path="/World/CameraRelocalization_DistantLight",
-            spawn=sim_utils.DistantLightCfg(
-                intensity=2.5, exposure=11.0, angle=0.53,
-                color=(1.0, 1.0, 1.0),
-            ),
-            init_state=AssetBaseCfg.InitialStateCfg(
-                rot=euler_xyz_to_quat(25.0, 0.0, 160.0),
-            ),
-        )
+    dx = forward_dx_t[yaw_idx]
+    dy = forward_dy_t[yaw_idx]
+    delta = torch.stack([dx, dy], dim=-1)
+    d_idx = yaw_idx  # DIR_MAP order matches yaw_idx (East=0, North=1, West=2, South=3)
 
-    elif dataset_type == "scenesmith":
-        cfg.scene.dome_light = AssetBaseCfg(
-            prim_path="/World/CameraRelocalization_DomeLight",
-            spawn=sim_utils.DomeLightCfg(
-                intensity=1.3, exposure=9.5,
-                color=(1.0, 0.855, 0.725),
-                visible_in_primary_ray=vipr,
-            ),
+    offsets = adj_offsets[variation_ids]  # (n, 2)
+    max_W = adj_t_stack.shape[1]
+    max_H = adj_t_stack.shape[2]
+
+    max_steps = int(multiplier.max().item())
+    for s in range(max_steps):
+        active = is_move & (multiplier > s) & ~blocked
+        if not active.any():
+            break
+
+        cur_local = pos - offsets
+        mid = pos + delta
+        mid_local = mid - offsets
+        end = mid + delta
+
+        cur_in = (
+            (cur_local[:, 0] >= 0) & (cur_local[:, 0] < max_W)
+            & (cur_local[:, 1] >= 0) & (cur_local[:, 1] < max_H)
         )
-        cfg.scene.point_light = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/CameraRelocalization_PointLight",
-            spawn=sim_utils.SphereLightCfg(
-                intensity=100000.0,
-                color=(1.0, 1.0, 1.0),
-                treat_as_point=True,
-                radius=0.02,
-            ),
-            init_state=AssetBaseCfg.InitialStateCfg(pos=(4.0, 1.0, 6.0)),
+        mid_in = (
+            (mid_local[:, 0] >= 0) & (mid_local[:, 0] < max_W)
+            & (mid_local[:, 1] >= 0) & (mid_local[:, 1] < max_H)
         )
+        in_bounds = cur_in & mid_in
+
+        cur_lx = cur_local[:, 0].clamp(0, max_W - 1)
+        cur_ly = cur_local[:, 1].clamp(0, max_H - 1)
+        mid_lx = mid_local[:, 0].clamp(0, max_W - 1)
+        mid_ly = mid_local[:, 1].clamp(0, max_H - 1)
+
+        cur_pass = adj_t_stack[variation_ids, cur_lx, cur_ly, d_idx]
+        mid_pass = adj_t_stack[variation_ids, mid_lx, mid_ly, d_idx]
+
+        can_advance = active & in_bounds & cur_pass & mid_pass
+        will_block = active & ~can_advance
+
+        pos = torch.where(can_advance.unsqueeze(-1), end, pos)
+        blocked = blocked | will_block
+
+    # All-or-nothing: revert blocked envs' positions to the pre-move snapshot.
+    pos = torch.where(blocked.unsqueeze(-1), orig_pos, pos)
+    # Only move envs can be blocked; non-move envs always have blocked=False.
+    return pos, blocked & is_move

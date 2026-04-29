@@ -20,6 +20,12 @@ parser.add_argument("--root", type=Path,
 args = parser.parse_args()
 
 
+def _format_difficulty_counts(manifest_entry: dict) -> str:
+    """Read d1/d2/d3 counts from new ``difficulty_counts`` nested dict."""
+    counts = manifest_entry.get("difficulty_counts") or {}
+    return f"{counts.get('d1', '?')} / {counts.get('d2', '?')} / {counts.get('d3', '?')}"
+
+
 def render_scene_card(ds: str, scene_dir: Path) -> str:
     info_path = scene_dir / "pair_info.json"
     if not info_path.exists():
@@ -33,10 +39,7 @@ def render_scene_card(ds: str, scene_dir: Path) -> str:
         ("scene_id", info.get("scene_id")),
         ("n_pairs_total", f"{info.get('n_pairs_total'):,}"
             if isinstance(info.get("n_pairs_total"), int) else info.get("n_pairs_total")),
-        ("d1 / d2 / d3",
-            f"{manifest_entry.get('d1_count')} / "
-            f"{manifest_entry.get('d2_count')} / "
-            f"{manifest_entry.get('d3_count')}"),
+        ("d1 / d2 / d3", _format_difficulty_counts(manifest_entry)),
         ("preprocess", info.get("preprocess_status")),
         ("preprocess (s)", info.get("preprocess_elapsed_sec")),
     ]

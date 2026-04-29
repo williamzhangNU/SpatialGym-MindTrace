@@ -83,9 +83,7 @@ Manifest entry format:
   "walkable_cells": "/abs/path/to/walkable_cells.json",
   "difficulty_scores": "/abs/path/to/difficulty_scores.json",
   "visibility": "/abs/path/to/visibility.json",
-  "d1_count": 10908,
-  "d2_count": 11447,
-  "d3_count": 31701
+  "difficulty_counts": {"d1": 10908, "d2": 11447, "d3": 31701}
 }
 ```
 

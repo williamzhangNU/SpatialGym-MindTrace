@@ -15,10 +15,10 @@ DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
     3: (5.0, 30.0),   # Hard
 }
 
-# Per-difficulty env step budget. Sized from the measured BFS-path distribution
-# of precomputed (init, goal) pairs: ~2× p50 / ~1.3-1.4× p95 of optimal steps
-# (d1 p50/p95 = 7/18, d2 = 12/22, d3 = 21/29).
-DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 15, 2: 25, 3: 40}
+# Per-difficulty env step budget. Comfortably above the p95 BFS-path length
+# of precomputed (init, goal) pairs (d1 p50/p95 = 7/18, d2 = 12/22, d3 = 21/29)
+# so an optimal agent has slack to solve any sampled pair within budget.
+DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 20, 2: 30, 3: 40}
 
 # Weighted-FOV-IoU metric: raw IoUs below this threshold are treated as 0;
 # values above are linearly rescaled to ``[0, 1]``. Calibrated from the

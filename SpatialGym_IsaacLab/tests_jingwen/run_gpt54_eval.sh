@@ -9,15 +9,15 @@ cd "$(dirname "$0")/.."
 
 export ISAACLAB_PYTHONPATH="/root/IsaacLab/source/isaaclab:/root/IsaacLab/source/isaaclab_tasks:/root/IsaacLab/source/isaaclab_assets:/root/IsaacLab/source/isaaclab_rl"
 export SPATIALGYM_PYTHONPATH="$(pwd)/source/spatial_gym_core:$(pwd)/source/spatial_gym_environmental:$(pwd)/source/spatial_gym_figural"
-export PYTHONPATH="${ISAACLAB_PYTHONPATH}:${SPATIALGYM_PYTHONPATH}:${PYTHONPATH}"
+export PYTHONPATH="${ISAACLAB_PYTHONPATH}:${SPATIALGYM_PYTHONPATH}:${PYTHONPATH:-}"
 
+if [ -f /home/user/api_keys.sh ]; then
+    # shellcheck disable=SC1091
+    source /home/user/api_keys.sh
+fi
 if [ -z "${OPENAI_API_KEY:-}" ]; then
-    if [ -f /home/user/openai_api.txt ]; then
-        export OPENAI_API_KEY="$(tr -d '[:space:]' < /home/user/openai_api.txt)"
-    else
-        echo "ERROR: OPENAI_API_KEY not set and /home/user/openai_api.txt missing" >&2
-        exit 1
-    fi
+    echo "ERROR: OPENAI_API_KEY not set. Add it to /home/user/api_keys.sh or export it." >&2
+    exit 1
 fi
 
 PYTHON=/home/user/isaacsim/python.sh

@@ -1,0 +1,75 @@
+1. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.visible_in_primary_ray
+line 247-262
+        for j, idx in enumerate(env_ids):
+            var_id = int(self._variation_ids[idx].item())
+            if var_id not in self._walkable_sets:
+                self._load_walkable_grid(var_id)
+
+            pair = self._sample_pair(var_id, d_min, d_max, self._pose_gens[idx])
+            goal_ix, goal_iy, goal_yaw = pair["goal"]
+            init_ix, init_iy, init_yaw = pair["init"]
+
+            self._bfs_distance[idx] = pair["len"]
+            self._goal_pos_idx[idx, 0] = goal_ix
+            self._goal_pos_idx[idx, 1] = goal_iy
+            self._goal_yaw_idx[idx] = goal_yaw
+            init_pos_idx[j, 0] = init_ix
+            init_pos_idx[j, 1] = init_iy
+            init_yaw_idx[j] = init_yaw
+Better to use tensor operation (run env_ids in tensor operation instead of for loop)
+Same to other situations
+
+2. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.py
+line 371
+    def _compute_fov_iou(self, ending: torch.Tensor) -> torch.Tensor:
+For the main env.py it's better to only contain function the base class defined, like step, reset, ...
+(Helper) Functions like compute_fov_iou can be moved into utilities files, also _load_walkable_grid and others
+write_camera can be left here
+
+3. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.py
+line 418-419
+        eye[:, 0] += pos_x
+        eye[:, 1] += pos_y
+same here, always prefer tensor operation not element-wise
+
+4. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.py
+line 433
+class CameraRelocalizationVLMEnv(BaseVLMEnv):
+get_fail_prompt missing
+
+5. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/navigation_utils.py
+Lines 191 - 208
+def euler_xyz_to_quat(
+    rx_deg: float, ry_deg: float, rz_deg: float,
+) -> tuple[float, float, float, float]:
+    """Convert intrinsic XYZ Euler angles (degrees) to ``(w, x, y, z)``.
+    Used to build static ``AssetBaseCfg.InitialStateCfg.rot`` values from
+    DCC-style euler angles without importing torch at config time.
+    """
+    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
+    cx, sx = math.cos(rx / 2), math.sin(rx / 2)
+    cy, sy = math.cos(ry / 2), math.sin(ry / 2)
+    cz, sz = math.cos(rz / 2), math.sin(rz / 2)
+    return (
+        cx * cy * cz - sx * sy * sz,
+        sx * cy * cz + cx * sy * sz,
+        cx * sy * cz - sx * cy * sz,
+        cx * cy * sz + sx * sy * cz,
+    )
+Better to move euler_xyz_to_quat into spatial_gym_core/utils/rotation.py
+
+6. SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/camera_relocalization_env.py
+里面发现有好几个地方学长和bot进行了多轮对话的comment 应该可以看得到？
+
+7. Comment view
+        self._pose_gens = [
+Comment on line R128
+williamzhangNU commented 
+
+williamzhangNU
+change a name for this gen, not for pose. Also please use variation id to generate random gen
+self._pose_gens = [ torch.Generator(device=self.device).manual_seed( derive_seed(cfg.seed, "pose", self._variation_ids[i].item()) ) for i in range(n) ]
+
+8. always prefer tensor in isaaclab env
+Better to use tensor operation (run env_ids in tensor operation instead of for loop)
+Same to other situations

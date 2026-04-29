@@ -111,9 +111,7 @@ def build_entry(
         "dataset_type": dataset_type,
         "walkable_cells": str(walkable_json.resolve()),
         "difficulty_scores": str(diff_json.resolve()),
-        "d1_count": d1,
-        "d2_count": d2,
-        "d3_count": d3,
+        "difficulty_counts": {"d1": d1, "d2": d2, "d3": d3},
     }
     # Visibility is optional — enables the fov_iou metric when present.
     if vis_json.exists():
@@ -175,9 +173,10 @@ def main() -> None:
             skipped += 1
             continue
         entries.append(entry)
+        counts = entry["difficulty_counts"]
         print(
             f"  {entry['id']} ({dataset_type})"
-            f"  d1={entry['d1_count']}  d2={entry['d2_count']}  d3={entry['d3_count']}"
+            f"  d1={counts['d1']}  d2={counts['d2']}  d3={counts['d3']}"
         )
 
     manifest = {"scenes": entries}
@@ -187,9 +186,9 @@ def main() -> None:
     print(f"\n{len(entries)} scenes written to {output}  ({skipped} skipped)")
     print(
         f"Total pairs:"
-        f"  d1={sum(e['d1_count'] for e in entries)}"
-        f"  d2={sum(e['d2_count'] for e in entries)}"
-        f"  d3={sum(e['d3_count'] for e in entries)}"
+        f"  d1={sum(e['difficulty_counts']['d1'] for e in entries)}"
+        f"  d2={sum(e['difficulty_counts']['d2'] for e in entries)}"
+        f"  d3={sum(e['difficulty_counts']['d3'] for e in entries)}"
     )
 
 

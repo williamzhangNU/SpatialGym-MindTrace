@@ -82,7 +82,7 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
 
     # Overridden per-difficulty in the env ctor via DIFFICULTY_MAX_STEPS
     # (matches the spatial_relation pattern — field value is a safe fallback).
-    max_episode_steps: int = 15
+    max_episode_steps: int = 20
 
     viewer: ViewerCfg = ViewerCfg(
         eye=(0.0, 0.0, 30.0),

@@ -140,10 +140,17 @@ def main() -> None:
     t0 = time.time()
     total_pairs = 0
     results: list[tuple[str, int, float, str]] = []
+    failed: list[tuple[str, str]] = []
 
     if args.scene_workers <= 1:
         for task in tasks:
-            name, n, elapsed, status = run_scene(task)
+            scene_name = task[0].name
+            try:
+                name, n, elapsed, status = run_scene(task)
+            except Exception as e:
+                print(f"  [ERROR] {scene_name}: {type(e).__name__}: {e}")
+                failed.append((scene_name, f"{type(e).__name__}: {e}"))
+                continue
             results.append((name, n, elapsed, status))
             total_pairs += n
             print(f"  {name}: {status} ({elapsed:.1f}s)")
@@ -151,7 +158,13 @@ def main() -> None:
         with ProcessPoolExecutor(max_workers=args.scene_workers) as executor:
             futures = {executor.submit(run_scene, t): t[0].name for t in tasks}
             for future in as_completed(futures):
-                name, n, elapsed, status = future.result()
+                scene_name = futures[future]
+                try:
+                    name, n, elapsed, status = future.result()
+                except Exception as e:
+                    print(f"  [ERROR] {scene_name}: {type(e).__name__}: {e}")
+                    failed.append((scene_name, f"{type(e).__name__}: {e}"))
+                    continue
                 results.append((name, n, elapsed, status))
                 total_pairs += n
                 print(f"  {name}: {status} ({elapsed:.1f}s)")
@@ -159,6 +172,10 @@ def main() -> None:
     total_time = time.time() - t0
     print(f"\nDONE: {len(results)} scenes, {total_pairs:,} total pairs "
           f"({total_time:.1f}s = {total_time/60:.1f}min)")
+    if failed:
+        print(f"\nFAILED ({len(failed)}):")
+        for name, msg in failed:
+            print(f"  {name}: {msg}")
 
 
 if __name__ == "__main__":

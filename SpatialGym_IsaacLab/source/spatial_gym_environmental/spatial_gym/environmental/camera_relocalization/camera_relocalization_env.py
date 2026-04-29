@@ -24,17 +24,22 @@ from .constants import (
     ACTION_RE,
     DIFFICULTY_D_RANGES,
     DIFFICULTY_MAX_STEPS,
-    DIR_MAP,
     FORWARD_DX,
     FORWARD_DY,
-    TURN_DELTA,
     YAW_ANGLES,
 )
 from .navigation_utils import (
+    apply_forward_tensor,
+    build_adjacency_tensor,
+    compute_fov_iou,
+    sample_pair_in_range,
+)
+from .scene_utils import (
     VisibilityData,
+    WalkableData,
     configure_lighting,
-    load_visibility,
-    load_walkable_data,
+    load_variation,
+    load_visibility_for_variation,
 )
 
 
@@ -50,6 +55,9 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
     Actions ``(N, 2)`` — ``[action_idx, multiplier]``:
         move_forward [N], turn_left, turn_right, turnaround, done.
+
+    Per-variation walkable grid + visibility data live in
+    :mod:`navigation_utils`; this class only orchestrates the DirectRL hooks.
     """
 
     cfg: CameraRelocalizationEnvCfg
@@ -73,10 +81,28 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
                 f"Run generate_camera_reloc_manifest.py to generate one."
             )
 
-        # Validate difficulty availability (dedupe by id; AssetEntry holds an unhashable dict).
-        unique_entries = {e.id: e for e in self._entries_per_env}.values()
+        # Reject mixed-dataset manifests: lighting presets are dataset-wide and
+        # global lights from one preset would contaminate envs of another.
+        unique_entries = list({e.id: e for e in self._entries_per_env}.values())
+        dataset_types = {e.meta.get("dataset_type", "") for e in unique_entries}
+        if len(dataset_types) > 1:
+            raise RuntimeError(
+                f"Manifest contains multiple dataset types: {dataset_types}. "
+                "Use a single-dataset manifest (e.g. manifest_interioragent.json, "
+                "manifest_internscenes-gen.json, or manifest_scenesmith.json)."
+            )
+
+        # Validate difficulty availability against the manifest's per-tier counts.
         for entry in unique_entries:
-            if entry.meta.get(f"d{cfg.difficulty}_count", 0) <= 0:
+            counts = entry.meta.get("difficulty_counts")
+            if not counts:
+                raise RuntimeError(
+                    f"Manifest entry {entry.id} missing 'difficulty_counts' field. "
+                    f"Old manifest format detected — regenerate with "
+                    f"assets/utils/generators/environmental/camera_relocalization/"
+                    f"generate_camera_reloc_manifest.py"
+                )
+            if counts.get(f"d{cfg.difficulty}", 0) <= 0:
                 raise RuntimeError(
                     f"Scene {entry.id} has no difficulty-{cfg.difficulty} pairs. "
                     f"Regenerate manifest or choose a different difficulty."
@@ -86,9 +112,8 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             usd_path=usd_paths, random_choice=False,
         )
 
-        # Dataset-driven lighting preset (same for all variations in this run).
-        dataset_type = self._entries_per_env[0].meta.get("dataset_type", "")
-        configure_lighting(cfg, dataset_type)
+        # Dataset-driven lighting preset (dataset is uniform after the check above).
+        configure_lighting(cfg, next(iter(dataset_types)))
 
         super().__init__(cfg, render_mode, **kwargs)
 
@@ -108,12 +133,12 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         self._bfs_distance = torch.zeros(n, device=device, dtype=torch.long)
         self._move_blocked = torch.zeros(n, device=device, dtype=torch.bool)
 
-        # Per-variation walkable grid (populated lazily from JSON on first reset).
-        self._walkable_sets: dict[int, set[tuple[int, int]]] = {}
-        self._adjacency: dict[int, dict[tuple[int, int], list[int]]] = {}
-        self._precomputed_pairs: dict[int, list[dict]] = {}
+        # Per-variation data + adjacency tensor stack — pre-load all variations
+        # at __init__ so the runtime hot path can use batched tensor gather.
+        self._var_data: dict[int, WalkableData] = {}
         self._visibility: dict[int, VisibilityData] = {}
         self._grid_step: float = 0.25
+        self._adj_t_stack, self._adj_offsets = self._preload_variations(unique_entries)
 
         # Mutable per-env info dicts — returned by ``episode_info`` and mutated
         # in-place by ``_get_dones`` so the orchestrator's captured reference
@@ -121,12 +146,18 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         # lazily on the first ``episode_info`` call.
         self._episode_info_per_env: list[dict] | None = None
 
+        # Cached constants as tensors (avoid list-to-tensor conversion in hot path)
         self._yaw_angles = torch.tensor(YAW_ANGLES, device=device, dtype=torch.float32)
+        self._forward_dx_t = torch.tensor(FORWARD_DX, device=device, dtype=torch.long)
+        self._forward_dy_t = torch.tensor(FORWARD_DY, device=device, dtype=torch.long)
 
-        # Per-env reproducible RNGs (seeded per env, not per variation, so that
-        # B repeats of the same scene sample different (init, goal) pairs).
+        # Per-env reproducible RNGs — repeats of the same variation share the
+        # same seed (= same (init, goal) pair), matching the K×B convention
+        # used by mental_rotation / perspective_taking.
         self._pose_gens = [
-            torch.Generator(device=device).manual_seed(derive_seed(cfg.seed, "pose", i))
+            torch.Generator(device=device).manual_seed(
+                derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
+            )
             for i in range(n)
         ]
 
@@ -167,23 +198,36 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         """Apply navigation action: ``(N, 2)`` — ``[action_idx, multiplier]``.
 
-        NOOP rows (index 0, from parse-error fallback) leave state untouched.
+        Tensor-batched: action dispatch via masked ops, forward kinematics
+        via :func:`navigation_utils.apply_forward_tensor` (same all-or-nothing
+        revert semantics as the original Python loop).
+
+        NOOP rows (index 0, from parse-error fallback) leave state untouched
+        because all of ``is_move`` / ``is_left`` / ``is_right`` / ``is_around``
+        are False at index 0.
         """
         self.actions = actions.clone()
         act_idx = actions[:, 0].long()
-        multiplier = actions[:, 1].long()
+        multiplier = actions[:, 1].long().clamp(min=0)
 
+        is_move = act_idx == ACT_IDX["move_forward"]
+        is_left = act_idx == ACT_IDX["turn_left"]
+        is_right = act_idx == ACT_IDX["turn_right"]
+        is_around = act_idx == ACT_IDX["turnaround"]
         self._done_requested = act_idx == ACT_IDX["done"]
-        self._move_blocked[:] = False
 
-        for i in range(self.num_envs):
-            a = int(act_idx[i].item())
-            yaw = int(self._yaw_idx[i].item())
+        # Apply forward using the *pre-update* yaw (matches original if-elif
+        # semantics: move and turn are mutually exclusive per env).
+        old_yaw = self._yaw_idx
+        self._pos_idx, self._move_blocked = apply_forward_tensor(
+            self._pos_idx, old_yaw, multiplier, is_move,
+            self._variation_ids, self._adj_t_stack, self._adj_offsets,
+            self._forward_dx_t, self._forward_dy_t,
+        )
 
-            if a == ACT_IDX["move_forward"]:
-                self._apply_forward(i, yaw, int(multiplier[i].item()))
-            elif a in TURN_DELTA:
-                self._yaw_idx[i] = (yaw + TURN_DELTA[a]) % 4
+        # Update yaw via masked combine (only one branch active per env).
+        delta = is_left.long() - is_right.long() + 2 * is_around.long()
+        self._yaw_idx = (old_yaw + delta) % 4
 
         self._write_camera_poses()
         self._render_warmup()
@@ -217,22 +261,42 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         yaw_match = self._yaw_idx == self._goal_yaw_idx
         self._step_info["success"] = terminated & pos_match & yaw_match
 
-        # Write fov_iou into the per-env info dicts for ending envs. Uses the
-        # mutable-reference pattern: the orchestrator captured this list once
-        # at reset, so the in-place mutation propagates to metrics.compute.
+        # Write fov_iou for ending envs. Visibility lookup is per-variation
+        # and uses Python dicts of varying sizes, so the per-env loop here is
+        # not a candidate for batching.
         if self._episode_info_per_env is not None:
             ending = terminated | truncated
-            ious = self._compute_fov_iou(ending)
             for i in range(self.num_envs):
-                if bool(ending[i].item()):
-                    self._episode_info_per_env[i]["fov_iou"] = float(ious[i].item())
+                if not bool(ending[i].item()):
+                    continue
+                vis = self._visibility.get(int(self._variation_ids[i].item()))
+                if vis is None:
+                    continue
+                goal = (
+                    int(self._goal_pos_idx[i, 0].item()),
+                    int(self._goal_pos_idx[i, 1].item()),
+                    int(self._goal_yaw_idx[i].item()),
+                )
+                final = (
+                    int(self._pos_idx[i, 0].item()),
+                    int(self._pos_idx[i, 1].item()),
+                    int(self._yaw_idx[i].item()),
+                )
+                self._episode_info_per_env[i]["fov_iou"] = float(
+                    compute_fov_iou(vis, goal, final)
+                )
 
         return terminated, truncated
 
     # -- Reset --
 
     def _reset_idx(self, env_ids: Sequence[int] | None) -> None:
-        """Render-twice reset: capture goal image, then set initial camera pose."""
+        """Render-twice reset: capture goal image, then set initial camera pose.
+
+        Per-env pair sampling uses each env's own ``torch.Generator`` so the
+        Python loop is unavoidable, but state writes are batched into a single
+        tensor scatter after the loop.
+        """
         super()._reset_idx(env_ids)
         env_ids = list(range(self.num_envs)) if env_ids is None else list(env_ids)
         if not env_ids:
@@ -241,25 +305,26 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
         d_min, d_max = DIFFICULTY_D_RANGES[self.cfg.difficulty]
 
-        init_pos_idx = torch.zeros(len(env_ids), 2, device=self.device, dtype=torch.long)
-        init_yaw_idx = torch.zeros(len(env_ids), device=self.device, dtype=torch.long)
-
-        for j, idx in enumerate(env_ids):
+        goals_list: list[list[int]] = []
+        inits_list: list[list[int]] = []
+        lens_list: list[int] = []
+        for idx in env_ids:
             var_id = int(self._variation_ids[idx].item())
-            if var_id not in self._walkable_sets:
-                self._load_walkable_grid(var_id)
+            pair = sample_pair_in_range(
+                self._var_data[var_id].pairs,
+                d_min, d_max, self._pose_gens[idx], self.device,
+            )
+            goals_list.append(pair["goal"])
+            inits_list.append(pair["init"])
+            lens_list.append(pair["len"])
 
-            pair = self._sample_pair(var_id, d_min, d_max, self._pose_gens[idx])
-            goal_ix, goal_iy, goal_yaw = pair["goal"]
-            init_ix, init_iy, init_yaw = pair["init"]
+        goals_t = torch.tensor(goals_list, device=self.device, dtype=torch.long)
+        inits_t = torch.tensor(inits_list, device=self.device, dtype=torch.long)
+        lens_t = torch.tensor(lens_list, device=self.device, dtype=torch.long)
 
-            self._bfs_distance[idx] = pair["len"]
-            self._goal_pos_idx[idx, 0] = goal_ix
-            self._goal_pos_idx[idx, 1] = goal_iy
-            self._goal_yaw_idx[idx] = goal_yaw
-            init_pos_idx[j, 0] = init_ix
-            init_pos_idx[j, 1] = init_iy
-            init_yaw_idx[j] = init_yaw
+        self._bfs_distance[env_ids_t] = lens_t
+        self._goal_pos_idx[env_ids_t] = goals_t[:, :2]
+        self._goal_yaw_idx[env_ids_t] = goals_t[:, 2]
 
         # Pass 1: render goal viewpoints.
         self._pos_idx[env_ids_t] = self._goal_pos_idx[env_ids_t]
@@ -271,135 +336,49 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
 
         # Pass 2: set initial positions and render.
-        self._pos_idx[env_ids_t] = init_pos_idx
-        self._yaw_idx[env_ids_t] = init_yaw_idx
+        self._pos_idx[env_ids_t] = inits_t[:, :2]
+        self._yaw_idx[env_ids_t] = inits_t[:, 2]
         self._write_camera_poses(env_ids_t)
         self._sync_and_render()
 
         self._done_requested[env_ids_t] = False
 
-    # -- Helpers --
+    # -- Helpers (kept here because they touch ``self.scene``) --
 
-    def _apply_forward(self, env_idx: int, yaw: int, steps: int) -> None:
-        """Move forward by ``steps`` grid cells along the current yaw.
+    def _preload_variations(
+        self, unique_entries: list,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Load all variations + build padded ``(V, max_W, max_H, 4)`` adjacency stack.
 
-        Each forward unit crosses two adjacency edges (start→mid→end) to
-        enforce the precomputed walkable topology; any blocked edge aborts
-        the move and restores the original position.
+        Eager (not lazy) so :func:`apply_forward_tensor` can batch-gather
+        over every env's variation in the hot path.
         """
-        orig_x = int(self._pos_idx[env_idx, 0].item())
-        orig_y = int(self._pos_idx[env_idx, 1].item())
-        var_id = int(self._variation_ids[env_idx].item())
-        var_adj = self._adjacency.get(var_id, {})
-
-        for _ in range(steps):
-            dix, diy = FORWARD_DX[yaw], FORWARD_DY[yaw]
-            cur_ix = int(self._pos_idx[env_idx, 0].item())
-            cur_iy = int(self._pos_idx[env_idx, 1].item())
-            d_idx = DIR_MAP.get((dix, diy))
-            if d_idx is None:
-                break
-            mid_ix, mid_iy = cur_ix + dix, cur_iy + diy
-            adj1 = var_adj.get((cur_ix, cur_iy))
-            adj2 = var_adj.get((mid_ix, mid_iy))
-            if (adj1 is not None and adj1[d_idx]
-                    and adj2 is not None and adj2[d_idx]):
-                self._pos_idx[env_idx, 0] = mid_ix + dix
-                self._pos_idx[env_idx, 1] = mid_iy + diy
-            else:
-                self._pos_idx[env_idx, 0] = orig_x
-                self._pos_idx[env_idx, 1] = orig_y
-                self._move_blocked[env_idx] = True
-                return
-
-    def _sample_pair(
-        self, var_id: int, d_min: float, d_max: float, generator: torch.Generator,
-    ) -> dict:
-        """Sample one (init, goal) pair with difficulty in ``[d_min, d_max)``.
-
-        Half-open bracket matches ``DIFFICULTY_D_RANGES`` and the
-        ``count_d{N}`` partitioning in ``precompute_difficulty.py`` so a pair
-        at exactly ``d_max`` (e.g. ``d=2.0``) is counted in only one tier.
-
-        Falls back to the 100 pairs closest to the midpoint of the range if
-        no precomputed pair lies inside the bracket.
-        """
-        precomputed = self._precomputed_pairs.get(var_id)
-        if not precomputed:
-            raise RuntimeError(
-                f"No precomputed pairs for variation {var_id}. "
-                f"Run assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh"
-            )
-        matching = [p for p in precomputed if d_min <= p["d"] < d_max]
-        if not matching:
-            d_mid = (d_min + d_max) / 2
-            matching = sorted(precomputed, key=lambda p: abs(p["d"] - d_mid))[:100]
-        pi = int(torch.randint(
-            0, len(matching), (1,), device=self.device, generator=generator,
-        ).item())
-        return matching[pi]
-
-    def _load_walkable_grid(self, var_id: int) -> None:
-        """Load preprocessed walkable grid, difficulty pairs, and visibility table."""
-        entry = self._entries_per_env[var_id * self.cfg.num_repeats]
         manifest_dir = Path(self.cfg.manifest).parent
+        per_var_adj: dict[int, tuple[torch.Tensor, tuple[int, int]]] = {}
 
-        def _resolve(raw: str) -> Path:
-            p = Path(raw)
-            return p if p.is_absolute() else (manifest_dir / p).resolve()
+        for var_id, entry in enumerate(unique_entries):
+            wd = load_variation(entry, manifest_dir)
+            self._var_data[var_id] = wd
+            self._grid_step = wd.step
+            vis = load_visibility_for_variation(entry, manifest_dir)
+            if vis is not None:
+                self._visibility[var_id] = vis
+            per_var_adj[var_id] = build_adjacency_tensor(wd, self.device)
 
-        data = load_walkable_data(
-            _resolve(entry.meta.get("walkable_cells", "")),
-            _resolve(entry.meta.get("difficulty_scores", "")),
-        )
-        self._walkable_sets[var_id] = data.cells
-        self._adjacency[var_id] = data.adjacency
-        self._precomputed_pairs[var_id] = data.pairs
-        self._grid_step = data.step
+        # variation_ids are 0..K-1 (BaseSpatialEnvCfg: env_id // num_repeats);
+        # unique_entries in dict-insertion order matches that range.
+        assert len(unique_entries) == self.cfg.num_variations
 
-        # Visibility table for the fov_iou metric. Optional so older manifests
-        # without the field still load; fov_iou defaults to 0 in that case.
-        vis_raw = entry.meta.get("visibility", "")
-        if vis_raw:
-            self._visibility[var_id] = load_visibility(_resolve(vis_raw))
+        V = self.cfg.num_variations
+        max_W = max(t.shape[0] for t, _ in per_var_adj.values())
+        max_H = max(t.shape[1] for t, _ in per_var_adj.values())
+        stack = torch.zeros((V, max_W, max_H, 4), dtype=torch.bool, device=self.device)
+        offsets = torch.zeros((V, 2), dtype=torch.long, device=self.device)
+        for var_id, (t, off) in per_var_adj.items():
+            stack[var_id, :t.shape[0], :t.shape[1]] = t
+            offsets[var_id] = torch.tensor(off, dtype=torch.long, device=self.device)
 
-        print(
-            f"[CameraRelocalization] var {var_id}: "
-            f"{len(data.cells)} walkable, {len(data.pairs)} pairs (step={data.step}m)"
-        )
-
-    def _compute_fov_iou(self, ending: torch.Tensor) -> torch.Tensor:
-        """Weighted-FOV IOU between final and goal states for ending envs.
-
-        Looks up the preprocessed pairwise overlap table; non-ending envs and
-        variations without a loaded visibility table get ``0.0``.
-
-        Args:
-            ending: Bool mask of envs whose episode terminates or truncates.
-
-        Returns:
-            Tensor of shape ``(num_envs,)``, ``float32``, values in ``[0, 1]``.
-        """
-        iou = torch.zeros(self.num_envs, device=self.device, dtype=torch.float32)
-        for i in range(self.num_envs):
-            if not bool(ending[i].item()):
-                continue
-            var_id = int(self._variation_ids[i].item())
-            vis = self._visibility.get(var_id)
-            if vis is None:
-                continue
-            goal = (
-                int(self._goal_pos_idx[i, 0].item()),
-                int(self._goal_pos_idx[i, 1].item()),
-                int(self._goal_yaw_idx[i].item()),
-            )
-            final = (
-                int(self._pos_idx[i, 0].item()),
-                int(self._pos_idx[i, 1].item()),
-                int(self._yaw_idx[i].item()),
-            )
-            iou[i] = vis.weighted_iou(goal, final)
-        return iou
+        return stack, offsets
 
     def _write_camera_poses(self, env_ids: torch.Tensor | None = None) -> None:
         """Set TiledCamera world poses from current ``_pos_idx`` and ``_yaw_idx``.
@@ -407,7 +386,10 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         Args:
             env_ids: Env indices to update. Defaults to all envs.
         """
-        ids = torch.arange(self.num_envs, device=self.device) if env_ids is None else env_ids.long()
+        ids = (
+            torch.arange(self.num_envs, device=self.device)
+            if env_ids is None else env_ids.long()
+        )
 
         origins = self.scene.env_origins[ids]
         pos_x = self._pos_idx[ids, 0].float() * self._grid_step
@@ -415,8 +397,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         yaw = self._yaw_angles[self._yaw_idx[ids]]
 
         eye = origins.clone()
-        eye[:, 0] += pos_x
-        eye[:, 1] += pos_y
+        eye[:, :2] += torch.stack([pos_x, pos_y], dim=-1)
         eye[:, 2] = origins[:, 2] + self.cfg.nav_height
 
         lookat = eye.clone()
@@ -431,7 +412,14 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 # ---------------------------------------------------------------------------
 
 class CameraRelocalizationVLMEnv(BaseVLMEnv):
-    """VLM env for Camera Relocalization — parses navigation text commands."""
+    """VLM env for Camera Relocalization — parses navigation text commands.
+
+    Uses base ``get_fail_prompt``: when the agent's last reply was
+    unparseable, the orchestrator's ``_build_user_content`` fallback (no
+    ``<IMAGE>`` placeholders → append all images first, then text)
+    ensures the agent still sees the current view. Matches the
+    mental_rotation / spatial_relation / active_closure precedent.
+    """
 
     cfg: CameraRelocalizationVLMEnvCfg
 

@@ -17,14 +17,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ISAACLABROOT="$HOME/IsaacLab"
 SGROOT="$(cd "$SCRIPT_DIR/../.." && pwd)/SpatialGym_IsaacLab"
 
-# ── API key (env override wins; fallback to /home/user/openai_api.txt) ─────────
+# ── API keys (centralised at /home/user/api_keys.sh; env vars win if set) ─────
+if [ -f /home/user/api_keys.sh ]; then
+    # shellcheck disable=SC1091
+    source /home/user/api_keys.sh
+fi
 if [ -z "${OPENAI_API_KEY:-}" ]; then
-    if [ -f /home/user/openai_api.txt ]; then
-        export OPENAI_API_KEY="$(tr -d '[:space:]' < /home/user/openai_api.txt)"
-    else
-        echo "ERROR: OPENAI_API_KEY not set and /home/user/openai_api.txt missing" >&2
-        exit 1
-    fi
+    echo "ERROR: OPENAI_API_KEY not set. Add it to /home/user/api_keys.sh or export it." >&2
+    exit 1
 fi
 
 # ── PYTHONPATH ─────────────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ cd "$(dirname "$SGROOT")"   # cd to /home/user/jingwen/SpatialGym
 
 # ── Run evaluation ─────────────────────────────────────────────────────────────
 /home/user/isaacsim/python.sh "$SGROOT/scripts/evaluate.py" \
-  --task SpatialGym-CameraReloc-v0 \
+  --task SpatialGym-CameraRelocalization-v0 \
   --agent api \
   --headless \
   --save_trajectories \
