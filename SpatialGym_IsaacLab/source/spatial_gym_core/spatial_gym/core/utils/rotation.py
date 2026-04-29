@@ -10,6 +10,8 @@ For standard quaternion ops, import directly from ``isaaclab.utils.math``::
 This module only provides functions that Isaac Lab lacks:
 - ``quat_normalize``: re-normalize after repeated multiplications.
 - ``random_quaternions``: uniform SO(3) sampling with ``torch.Generator``.
+- ``euler_xyz_to_quat``: build static rotations from DCC-style Euler angles
+  without importing torch (for use in ``AssetBaseCfg.InitialStateCfg.rot``).
 """
 
 from __future__ import annotations
@@ -91,3 +93,31 @@ def random_quaternions(
         sqrt_u1 * two_pi_u3.sin(),
         sqrt_u1 * two_pi_u3.cos(),
     ], dim=-1)
+
+
+def euler_xyz_to_quat(
+    rx_deg: float, ry_deg: float, rz_deg: float,
+) -> tuple[float, float, float, float]:
+    """Convert intrinsic XYZ Euler angles (degrees) to ``(w, x, y, z)``.
+
+    Used to build static ``AssetBaseCfg.InitialStateCfg.rot`` values from
+    DCC-style euler angles without importing torch at config time.
+
+    Args:
+        rx_deg: Rotation about X axis in degrees.
+        ry_deg: Rotation about Y axis in degrees.
+        rz_deg: Rotation about Z axis in degrees.
+
+    Returns:
+        Unit quaternion (w, x, y, z) as a 4-tuple of floats.
+    """
+    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
+    cx, sx = math.cos(rx / 2), math.sin(rx / 2)
+    cy, sy = math.cos(ry / 2), math.sin(ry / 2)
+    cz, sz = math.cos(rz / 2), math.sin(rz / 2)
+    return (
+        cx * cy * cz - sx * sy * sz,
+        sx * cy * cz + cx * sy * sz,
+        cx * sy * cz - sx * cy * sz,
+        cx * cy * sz + sx * sy * cz,
+    )
