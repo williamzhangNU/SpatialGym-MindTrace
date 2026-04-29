@@ -33,24 +33,15 @@ assets/utils/
 
 Dependencies: generators → `common`; figural generators → `figural/primitives`; never cross categories.
 
-**`generators/common.py`** — low-level USD API helpers; no Isaac Lab / Omniverse dependencies.
-
-| Symbol | Description |
-|---|---|
-| `create_stage(path)` | Create a Z-up, SI-unit stage with `/Root` Xform. Returns `(stage, root)`. |
-| `create_material(stage, path, color, roughness, metallic)` | Define a `UsdPreviewSurface` material. |
-| `write_mesh(stage, prim_path, trimesh, position)` | Write a flat-shaded `UsdGeom.Mesh` from a trimesh. |
-| `bind_material(prim, material)` | Apply `MaterialBindingAPI` and bind. |
-| `write_manifest(output_dir, entries)` | Write `manifest.json`. Returns the path. |
-
 ---
 
 ## Usage
 
-All asset types share one entry point:
+All asset types share one entry point (run from `SpatialGym_IsaacLab/`):
 
 ```bash
 python assets/utils/generate_asset.py <type> [options]
+python assets/utils/generate_asset.py <type> --help     # per-type flags
 ```
 
 | Type | Category | Task | Docs |
@@ -60,13 +51,34 @@ python assets/utils/generate_asset.py <type> [options]
 | `spatial_relation` | figural | spatial-relation | [figural/README.md](generators/figural/README.md#spatial_relation) |
 | `voxelize` | figural | mesh → voxel USD conversion | [figural/README.md](generators/figural/README.md#voxelize) |
 
-Run `python assets/utils/generate_asset.py <type> --help` for full per-type option listings.
+```bash
+python assets/utils/generate_asset.py clevr            -o assets/data/clevr_objects    -n 150 -d 1 2 3 --manifest
+python assets/utils/generate_asset.py random_blocks    -o assets/data/random_shapes    -n 50  -d 1     --manifest
+python assets/utils/generate_asset.py spatial_relation -o assets/data/spatial_relation -n 100
+python assets/utils/generate_asset.py voxelize         -o assets/data/figural/voxel    --input assets/data/figural/assets --workers 4
+```
 
 ### Building a manifest from existing USDs
 
 ```bash
 python assets/utils/generate_manifest.py <dir> [<dir> ...] [-o manifest.json]
 ```
+
+### Environmental scene preprocessing
+
+The Camera Relocalization task ships an offline preprocessing pipeline
+(walkable grids, difficulty-scored (init, goal) pairs, runtime manifest)
+instead of a generator. Raw scene data is fetched via
+[`assets/download.sh`](../README.md#download-pre-built-assets):
+
+```bash
+bash assets/download.sh camera_relocalization           # test_subset
+bash assets/download.sh camera_relocalization --full    # full 311 GB
+```
+
+Then run the preprocessing pipeline — see
+[`generators/environmental/camera_relocalization/README.md`](generators/environmental/camera_relocalization/README.md)
+for the full workflow and JSON output schemas.
 
 ---
 

@@ -214,7 +214,8 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         is_left = act_idx == ACT_IDX["turn_left"]
         is_right = act_idx == ACT_IDX["turn_right"]
         is_around = act_idx == ACT_IDX["turnaround"]
-        self._done_requested = act_idx == ACT_IDX["done"]
+        # Accumulate: once an env requests `done`, the flag stays set until reset.
+        self._done_requested = self._done_requested | (act_idx == ACT_IDX["done"])
 
         # Apply forward using the *pre-update* yaw (matches original if-elif
         # semantics: move and turn are mutually exclusive per env).
@@ -225,7 +226,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             self._forward_dx_t, self._forward_dy_t,
         )
 
-        # Update yaw via masked combine (only one branch active per env).
+        # Update yaw via masked combine (only one branch (move/turn) active per env).
         delta = is_left.long() - is_right.long() + 2 * is_around.long()
         self._yaw_idx = (old_yaw + delta) % 4
 
@@ -343,7 +344,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
         self._done_requested[env_ids_t] = False
 
-    # -- Helpers (kept here because they touch ``self.scene``) --
+    # -- Helpers --
 
     def _preload_variations(
         self, unique_entries: list,
