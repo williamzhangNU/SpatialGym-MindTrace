@@ -437,5 +437,3 @@ LOOK_YAW_DELTAS = torch.tensor([1, -1, 2])  # left=+90 CCW, right=-90 CW, back=+
 | 9 | C 难度档阈值 [0.85 / 0.70 / 0.55] | 经验起点 (Round 2 §7) | 真实 vis 分布可能让某档没数据 |
 | 10 | F4 route_fallback_rate 精确定义 | 最长公共子串/agent_len | 也可以 # subseq matches 或 hamming-style |
 | 11 | H 代码组织：先发 refactor PR 还是 novel_path 先复制 | refactor PR 先 (Round 1 §H) | 学长还在 update main，时机问题 |
-
-等 jingwen feedback。
