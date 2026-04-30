@@ -3,7 +3,7 @@
 ```
 assets/
 ├── README.md         ← you are here
-├── download.sh       ← fetch figural USDs + build manifest (HuggingFace)
+├── download.sh       ← fetch figural USDs / camera_relocalization scenes (HuggingFace)
 ├── data/             ← USDs, textures, manifests (gitignored)
 │   ├── figural/
 │   ├── environmental/
@@ -13,20 +13,21 @@ assets/
 
 ## Download pre-built assets
 
-Fetches figural USDs from `huggingface.co/datasets/spatialgym/assets`, extracts
-archives, and writes a merged `manifest.json` under `data/figural/`:
+`download.sh` fetches assets from HuggingFace; pass a sub-command to pick
+what you want (must run inside the `spatial_gym` conda env):
 
 ```bash
-# from repo root — must be run inside the spatial_gym conda env
-bash SpatialGym_IsaacLab/assets/download.sh
-# or, equivalently, via the wrapper that activates the env for you
-bash setup_isaac.sh assets
+bash SpatialGym_IsaacLab/assets/download.sh                              # default: figural
+bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization        # nav scenes, test_subset
+bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization --full # nav scenes, full 311 GB
+bash SpatialGym_IsaacLab/assets/download.sh all                          # figural + nav test_subset
+bash setup_isaac.sh assets                                               # wrapper: activates env, runs default
 ```
 
-After the script finishes you should see one subdir per archive (e.g.
-`random_shapes_usd/`, `select_objects/`) plus a top-level
-`data/figural/manifest.json`. The script prints a USD count per subdir as a
-quick sanity check; if a count is ``0`` the archive failed to extract.
+| Sub-command | Source | Lands at | Notes |
+|---|---|---|---|
+| `figural` | `spatialgym/assets` | `data/figural/` | Extracts archives, writes merged `manifest.json`. Prints per-subdir USD counts as a sanity check (`0` = bad archive). |
+| `camera_relocalization` | `bibabooo/SpatialGym-Nav` | `data/environmental/camera_relocalization/test_subset/` | Preprocessed walkable grids + difficulty + visibility JSONs per scene. May require `huggingface-cli login`. |
 
 ## Generate assets locally
 
