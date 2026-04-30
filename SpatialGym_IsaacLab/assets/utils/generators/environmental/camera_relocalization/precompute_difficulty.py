@@ -31,7 +31,6 @@ from walkable_grid import (
 _FORWARD_DX = [1, 0, -1, 0]
 _FORWARD_DY = [0, 1, 0, -1]
 _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
-_MAX_PATH_LEN = 30  # skip pairs with BFS path longer than this
 
 # Tier constraints — kept in sync with ``constants.py::DIFFICULTY_CONSTRAINTS``.
 _CONSTRAINTS: dict[int, dict[str, tuple]] = {
@@ -39,6 +38,8 @@ _CONSTRAINTS: dict[int, dict[str, tuple]] = {
     2: {"d_range": (1.5, 2.5),  "len_range": (7, 11)},
     3: {"d_range": (2.5, 5.0),  "len_range": (12, 20)},
 }
+
+_MAX_PATH_LEN = max(c["len_range"][1] for c in _CONSTRAINTS.values())  # BFS cap
 
 
 def _assign_tier(d_score: float, path_len: int) -> int | None:
