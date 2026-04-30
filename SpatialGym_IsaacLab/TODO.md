@@ -60,9 +60,37 @@ Before pushing a new or updated archive to `spatialgym/assets`:
 - [ ] Once all archives ship with bundled manifests: drop `generate_manifest` from
       `assets/download.sh` (lines 18 / 35–40) and delete `assets/utils/generate_manifest.py`
 
+### 1.4 Camera relocalization — preprocess + manifest
+
+Run **outside** the Isaac Sim env (uses `usd-core`/`pxr`):
+
+```bash
+cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/
+./run_preprocess.sh /path/to/test_subset --scene-workers 4
+./run_preprocess.sh /path/to/test_subset --dataset-type internscenes-gen --force
+```
+
+- [ ] Per-scene outputs exist: `walkable_cells.json`, `difficulty_scores.json`,
+      `visibility.json`, `walkable_grid.png`
+- [ ] Top-level manifests written next to the data dir: `manifest.json` plus one
+      per dataset (`manifest_{interioragent,internscenes-gen,scenesmith}.json`)
+- [ ] Each manifest entry has `id`, `usd`, `dataset_type`, `walkable_cells`,
+      `difficulty_scores`, `difficulty_counts={d1, d2, d3}`; `visibility` optional
+- [ ] `difficulty_scores.json::pairs[*].tier` ∈ {1, 2, 3} after the joint
+      `(d_range, len_range)` filter in `constants.DIFFICULTY_CONSTRAINTS` —
+      pairs matching no tier are dropped
+- [ ] `walkable_cells.json::components` has ≥ 1 connected component;
+      `room_cells` ⊆ `cells`; `step` matches `--grid-step`
+- [ ] `visibility.json::states` and `W_sums` both length `n_states`;
+      `overlap` keys are `"i,j"` strings with `i < j`
+- [ ] Mixed-dataset top-level `manifest.json` is informational only — runtime must
+      use a per-dataset manifest (env raises on mixed `dataset_type`)
+- [ ] `--min-d1 / --min-d2 / --min-d3` filters drop scenes lacking enough pairs
+      at that tier; `--force` re-runs even when outputs already exist
+
 ---
 
-## 2. Functional verification — figural tasks
+## 2. Functional verification — tasks
 
 ### 2.0 Common per-task checklist
 
@@ -158,3 +186,36 @@ python scripts/evaluate.py --task SpatialGym-SpatialRelation-v0 --agent random -
 - [ ] `DIFFICULTY_CONFIGS[d].max_episode_steps` overrides cfg `max_episode_steps` (verify by setting `difficulty=3`)
 - [ ] `extract_constraints` honours `DIFFICULTY_TYPES[d]` allow-list (no out-of-set relation types)
 - [ ] Background object positions read from manifest meta (length matches `num_bgs`)
+
+### 2.5 Camera Relocalization — `SpatialGym-CameraRelocalization-v0`
+
+```bash
+python scripts/evaluate.py --task SpatialGym-CameraRelocalization-v0 --agent random --headless \
+    env.difficulty=1 env.num_variations=2 env.num_repeats=2 \
+    env.manifest=assets/data/environmental/camera_relocalization/test_subset/manifest_interioragent.json
+```
+
+- [ ] `move_forward [N]` / `turn_left` / `turn_right` / `turn_back` / `done` parse via
+      `ACTION_RE` (case-insensitive; multiplier on `move_forward` is unsigned, defaults to 1)
+- [ ] Move blocked by adjacency → env stays in place; `_move_blocked=True` produces
+      `"Your last move was blocked."` prefix in the next obs
+- [ ] All-or-nothing multi-step: `move_forward 3` reverts to the original cell if any
+      sub-step is blocked (`apply_forward_tensor`)
+- [ ] 4 cardinal yaws: `turn_left` then `turn_right` round-trips; `turn_back` flips by 180°
+- [ ] Reset captures GOAL viewpoint then renders INIT pose — step 0 obs has both
+      `[goal, current]`; subsequent turns expose only `current`
+- [ ] `done` terminates immediately; success iff `pos_idx == goal_pos_idx` AND
+      `yaw_idx == goal_yaw_idx`; `_done_requested` accumulates so a stray `done` ends the episode
+- [ ] `DIFFICULTY_MAX_STEPS[d]` (15 / 20 / 30) overrides cfg `max_episode_steps` post
+      Hydra overrides (verify via `episode_length_buf` truncation point)
+- [ ] Manifest must be single-dataset — env raises on mixed `dataset_type`; use the
+      per-dataset manifests emitted by `run_preprocess.sh`
+- [ ] Manifest entries missing `difficulty_counts`, or with `d{difficulty} <= 0`,
+      raise on init
+- [ ] `episode_info()['per_env']` populates `goal_pos`, `goal_yaw_idx`, `bfs_distance`,
+      `fov_iou` (length == `num_envs`); `fov_iou` is filled at terminate/truncate via
+      `VisibilityData.score`, defaulting to 0 when `visibility.json` is absent
+- [ ] Repeats of the same variation share the (init, goal) pair (per-variation seed
+      via `derive_seed(seed, "pose", var_id)`)
+- [ ] Lighting matches `dataset_type`: `interioragent` uses scene's own lights only;
+      `internscenes-gen` adds dome + distant; `scenesmith` adds dome + per-env point
