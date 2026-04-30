@@ -72,6 +72,7 @@ python generate_camera_reloc_manifest.py --data-dir /path/to/test_subset \
 | `pairs[i].d` | Difficulty score (`len × (1 − w_cov) × (1 − w_rel)`). |
 | `pairs[i].len` | BFS path length in grid steps. |
 | `pairs[i].turns` | Yaw-change count along the BFS path. |
+| `pairs[i].tier` | Difficulty tier `1`/`2`/`3` after joint (D, len) filter (see ``constants.py::DIFFICULTY_CONSTRAINTS``). Pairs matching no tier are dropped from the output. |
 
 #### `visibility.json` — pairwise weighted-FOV overlap
 

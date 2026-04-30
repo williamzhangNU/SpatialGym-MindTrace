@@ -7,18 +7,17 @@ import re
 
 from spatial_gym.core import make_act_idx
 
-# Difficulty -> D score range.
-# D = path_length * (1 - weighted_coverage_auc) * (1 - weighted_relevance_auc)
-DIFFICULTY_D_RANGES: dict[int, tuple[float, float]] = {
-    1: (0.0, 2.0),    # Easy
-    2: (2.0, 5.0),    # Medium
-    3: (5.0, 30.0),   # Hard
+# Joint (D-score, BFS-path-length) tier filter. Preprocess tags each pair with
+# the first tier matching both ``d_range`` and ``len_range``; mismatches dropped.
+# D = path_length * (1 - weighted_coverage_auc) * (1 - weighted_relevance_auc).
+DIFFICULTY_CONSTRAINTS: dict[int, dict[str, tuple]] = {
+    1: {"d_range": (0.0, 1.5),  "len_range": (1, 6)},
+    2: {"d_range": (1.5, 2.5),  "len_range": (7, 11)},
+    3: {"d_range": (2.5, 5.0),  "len_range": (12, 20)},
 }
 
-# Per-difficulty env step budget. Comfortably above the p95 BFS-path length
-# of precomputed (init, goal) pairs (d1 p50/p95 = 7/18, d2 = 12/22, d3 = 21/29)
-# so an optimal agent has slack to solve any sampled pair within budget.
-DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 20, 2: 30, 3: 40}
+# Per-tier env step budget; sized above each tier's p95 BFS path length.
+DIFFICULTY_MAX_STEPS: dict[int, int] = {1: 15, 2: 20, 3: 30}
 
 # Weighted-FOV-IoU metric: raw IoUs below this threshold are treated as 0;
 # values above are linearly rescaled to ``[0, 1]``. Calibrated from the
@@ -38,7 +37,7 @@ DIR_MAP: dict[tuple[int, int], int] = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1)
 
 # Agent-facing actions. Movement multiplier (unsigned) folds into the text regex
 # (e.g. ``move_forward 3`` → mult=3). Turns ignore the multiplier.
-ACTIONS: tuple[str, ...] = ("move_forward", "turn_left", "turn_right", "turnaround", "done")
+ACTIONS: tuple[str, ...] = ("move_forward", "turn_left", "turn_right", "turn_back", "done")
 # Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
 ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
@@ -52,5 +51,5 @@ ACTION_RE: re.Pattern = re.compile(
 TURN_DELTA: dict[int, int] = {
     ACT_IDX["turn_left"]: 1,
     ACT_IDX["turn_right"]: -1,
-    ACT_IDX["turnaround"]: 2,
+    ACT_IDX["turn_back"]: 2,
 }

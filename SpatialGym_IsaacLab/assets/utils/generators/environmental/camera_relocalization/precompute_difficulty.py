@@ -33,13 +33,22 @@ _FORWARD_DY = [0, 1, 0, -1]
 _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 _MAX_PATH_LEN = 30  # skip pairs with BFS path longer than this
 
-# Difficulty D-score brackets. Kept in sync with
-# ``source/spatial_gym_environmental/.../camera_relocalization/constants.py::DIFFICULTY_D_RANGES``.
-_D_RANGES: dict[int, tuple[float, float]] = {
-    1: (0.0, 2.0),    # Easy
-    2: (2.0, 5.0),    # Medium
-    3: (5.0, 30.0),   # Hard
+# Tier constraints — kept in sync with ``constants.py::DIFFICULTY_CONSTRAINTS``.
+_CONSTRAINTS: dict[int, dict[str, tuple]] = {
+    1: {"d_range": (0.0, 1.5),  "len_range": (1, 6)},
+    2: {"d_range": (1.5, 2.5),  "len_range": (7, 11)},
+    3: {"d_range": (2.5, 5.0),  "len_range": (12, 20)},
 }
+
+
+def _assign_tier(d_score: float, path_len: int) -> int | None:
+    """Return tier 1/2/3 if (d_score, path_len) matches a constraint, else None."""
+    for tier, cons in _CONSTRAINTS.items():
+        d_lo, d_hi = cons["d_range"]
+        l_lo, l_hi = cons["len_range"]
+        if d_lo <= d_score < d_hi and l_lo <= path_len <= l_hi:
+            return tier
+    return None
 
 
 def _reverse_bfs(
@@ -409,6 +418,9 @@ def precompute_difficulty(
     t2 = time.time()
 
     pairs: list[dict] = []
+    # Pre-filter log for "before vs after" viz; binned into stats below.
+    pre_d_values: list[float] = []
+    pre_len_values: list[int] = []
     n_goals_done = 0
 
     for goal_state in valid_goals:
@@ -435,6 +447,11 @@ def precompute_difficulty(
             d_score, path_len = _compute_d_score_numpy(
                 path_indices, gi, W_matrix, W_sums, rel_lookup,
             )
+            pre_d_values.append(d_score)
+            pre_len_values.append(path_len)
+            tier = _assign_tier(d_score, path_len)
+            if tier is None:
+                continue   # Joint (D, len) didn't match any tier — drop pair.
             num_turns = sum(
                 1 for i in range(1, len(path_states))
                 if path_states[i][2] != path_states[i - 1][2]
@@ -446,6 +463,7 @@ def precompute_difficulty(
                 "d": round(d_score, 3),
                 "len": path_len,
                 "turns": num_turns,
+                "tier": tier,
             })
 
         n_goals_done += 1
@@ -473,7 +491,7 @@ def precompute_difficulty(
         "max": round(omni_values[-1], 4),
     }
 
-    # Step 6: D score distribution.
+    # Step 6: D score distribution + per-tier counts (post joint-filter).
     d_values = sorted(p["d"] for p in pairs) if pairs else [0]
     d_stats = {
         "min": round(d_values[0], 3),
@@ -481,9 +499,23 @@ def precompute_difficulty(
         "p50": round(d_values[len(d_values) // 2], 3),
         "p75": round(d_values[3 * len(d_values) // 4], 3),
         "max": round(d_values[-1], 3),
-        "count_d1": sum(1 for d in d_values if _D_RANGES[1][0] <= d < _D_RANGES[1][1]),
-        "count_d2": sum(1 for d in d_values if _D_RANGES[2][0] <= d < _D_RANGES[2][1]),
-        "count_d3": sum(1 for d in d_values if _D_RANGES[3][0] <= d < _D_RANGES[3][1]),
+        "count_d1": sum(1 for p in pairs if p["tier"] == 1),
+        "count_d2": sum(1 for p in pairs if p["tier"] == 2),
+        "count_d3": sum(1 for p in pairs if p["tier"] == 3),
+    }
+
+    # Pre-filter D / path-length histograms for "before vs after" viz.
+    d_edges = np.arange(0.0, 30.5, 0.5)
+    len_edges = np.arange(0.5, 31.5, 1.0)
+    d_hist = np.histogram(pre_d_values, bins=d_edges)[0] if pre_d_values else np.zeros(60, dtype=int)
+    len_hist = np.histogram(pre_len_values, bins=len_edges)[0] if pre_len_values else np.zeros(30, dtype=int)
+    pre_filter_stats = {
+        "n_total": len(pre_d_values),
+        "n_kept": len(pairs),
+        "d_bin_edges": [round(float(x), 2) for x in d_edges],
+        "d_bin_counts": [int(c) for c in d_hist],
+        "len_bin_edges": [int(x) for x in len_edges],
+        "len_bin_counts": [int(c) for c in len_hist],
     }
 
     # Write output
@@ -505,6 +537,7 @@ def precompute_difficulty(
             "n_goals": len(valid_goals),
             "n_goal_positions": len(valid_goal_positions),
             "n_pairs": len(pairs),
+            "pre_filter": pre_filter_stats,
             "fov_scores": fov_stats,
             "omni_vis": omni_stats,
             "d_scores": d_stats,
