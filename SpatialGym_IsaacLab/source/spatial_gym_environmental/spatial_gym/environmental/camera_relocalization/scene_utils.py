@@ -95,6 +95,7 @@ def load_walkable_data(walkable_path: Path, diff_path: Path) -> WalkableData:
             "d": p["d"],
             "len": p["len"],
             "turns": p.get("turns", 0),
+            "tier": p["tier"],
         }
         for p in diff_data.get("pairs", [])
     ]

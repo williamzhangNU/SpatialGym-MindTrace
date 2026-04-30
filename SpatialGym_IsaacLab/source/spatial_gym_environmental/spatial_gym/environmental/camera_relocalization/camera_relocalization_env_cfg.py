@@ -51,7 +51,7 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
     """Configuration for the Camera Relocalization environment.
 
     Actions (tensor shape ``(N, 2)`` — ``[action_idx, multiplier]``):
-        move_forward [N], turn_left, turn_right, turnaround, done.
+        move_forward [N], turn_left, turn_right, turn_back, done.
 
     The agent observes a goal image and navigates to match that viewpoint.
     Difficulty is based on D score combining path length and FOV overlap.
@@ -121,7 +121,7 @@ class CameraRelocalizationVLMEnvCfg(VLMEnvCfg):
         "  move_forward [N] — move N×{step}m forward (default 1)\n"
         "  turn_left        — rotate 90° counterclockwise\n"
         "  turn_right       — rotate 90° clockwise\n"
-        "  turnaround       — rotate 180°\n"
+        "  turn_back        — rotate 180°\n"
         "  done             — declare your current view matches the goal\n\n"
         "Note: Walls and furniture are physical obstacles. "
         "If move_forward is blocked, you stay in place.\n\n"
@@ -130,6 +130,6 @@ class CameraRelocalizationVLMEnvCfg(VLMEnvCfg):
         "  2. Compare GOAL to CURRENT — determine your approximate location and facing.\n"
         "  3. Navigate step by step toward the goal viewpoint.\n"
         "  4. Use done only when both position and facing direction match the GOAL.\n\n"
-        "Examples: move_forward, move_forward 3, turn_left, turnaround, done\n"
+        "Examples: move_forward, move_forward 3, turn_left, turn_back, done\n"
         "Reply with exactly one action."
     )

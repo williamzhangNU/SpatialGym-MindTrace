@@ -86,8 +86,9 @@ for ds in interioragent internscenes-gen scenesmith; do
 done
 
 # Top-level HTML linking the three
-python3 tests_jingwen/build_gpt54_index.py \
+python3 tests_jingwen/build_eval_index.py \
     --root "$TOP_OUT" \
+    --model-label "GPT-5.4" \
     --runs "interioragent=${RUN_DIRS[interioragent]}" \
            "internscenes-gen=${RUN_DIRS[internscenes-gen]}" \
            "scenesmith=${RUN_DIRS[scenesmith]}"

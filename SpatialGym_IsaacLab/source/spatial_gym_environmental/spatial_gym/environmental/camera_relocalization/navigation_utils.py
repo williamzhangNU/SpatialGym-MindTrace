@@ -6,8 +6,7 @@ and lighting config live in :mod:`scene_utils`.
 
 Public API:
 
-- ``sample_pair_in_range``: sample one (init, goal) pair within a difficulty
-  bracket.
+- ``sample_pair_for_tier``: sample one (init, goal) pair from a difficulty tier.
 - ``build_adjacency_tensor``: convert a variation's adjacency dict to a
   dense ``(W, H, 4)`` bool tensor.
 - ``apply_forward_tensor``: tensor multi-step forward with all-or-nothing
@@ -24,39 +23,36 @@ from .scene_utils import WalkableData
 
 # -- Pair sampling -------------------------------------------------------------
 
-def sample_pair_in_range(
+def sample_pair_for_tier(
     pairs: list[dict],
-    d_min: float,
-    d_max: float,
+    tier: int,
     generator: torch.Generator,
     device: torch.device,
 ) -> dict:
-    """Sample one (init, goal) pair with difficulty in ``[d_min, d_max)``.
+    """Sample one (init, goal) pair tagged with ``tier``.
 
-    Half-open bracket matches ``DIFFICULTY_D_RANGES`` and the
-    ``count_d{N}`` partitioning in ``precompute_difficulty.py`` so a pair
-    at exactly ``d_max`` (e.g. ``d=2.0``) is counted in only one tier.
+    Joint (D-score, path-length) filter is applied in preprocess
+    (``precompute_difficulty.py::_assign_tier``); pairs carry a ``tier`` field,
+    so this is a simple equality filter.
 
     Args:
         pairs: Precomputed pairs from ``WalkableData.pairs``.
-        d_min: Inclusive lower difficulty bound.
-        d_max: Exclusive upper difficulty bound.
+        tier: Difficulty tier (1, 2, or 3).
         generator: Per-env :class:`torch.Generator` for reproducibility.
         device: Torch device for sampling.
 
     Returns:
-        One pair dict (with ``goal``, ``init``, ``d``, ``len``, ``turns``).
+        One pair dict with keys ``goal``, ``init``, ``d``, ``len``, ``turns``, ``tier``.
 
     Raises:
-        RuntimeError: If ``pairs`` is empty or no pair lies in
-            ``[d_min, d_max)`` (the env precheck guarantees this only
-            happens when the manifest's ``difficulty_counts`` is stale).
+        RuntimeError: ``pairs`` empty or no pair has ``tier`` (env precheck
+            guarantees this only happens with a stale manifest).
     """
     if not pairs:
         raise RuntimeError("No precomputed pairs available.")
-    matching = [p for p in pairs if d_min <= p["d"] < d_max]
+    matching = [p for p in pairs if p["tier"] == tier]
     if not matching:
-        raise RuntimeError(f"No pairs in difficulty range [{d_min}, {d_max}).")
+        raise RuntimeError(f"No pairs for difficulty tier {tier}.")
     pi = int(torch.randint(
         0, len(matching), (1,), device=device, generator=generator,
     ).item())

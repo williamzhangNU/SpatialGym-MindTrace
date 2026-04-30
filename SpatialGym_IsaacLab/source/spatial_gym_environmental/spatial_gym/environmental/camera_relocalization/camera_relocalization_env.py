@@ -22,14 +22,13 @@ from .camera_relocalization_metrics import CameraRelocalizationMetrics
 from .constants import (
     ACT_IDX,
     ACTION_RE,
-    DIFFICULTY_D_RANGES,
     DIFFICULTY_MAX_STEPS,
     YAW_ANGLES,
 )
 from .navigation_utils import (
     apply_forward_tensor,
     build_adjacency_tensor,
-    sample_pair_in_range,
+    sample_pair_for_tier,
 )
 from .scene_utils import (
     VisibilityData,
@@ -51,7 +50,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
     offline via ``assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh``.
 
     Actions ``(N, 2)`` — ``[action_idx, multiplier]``:
-        move_forward [N], turn_left, turn_right, turnaround, done.
+        move_forward [N], turn_left, turn_right, turn_back, done.
 
     Per-variation walkable grid + visibility data live in
     :mod:`navigation_utils`; this class only orchestrates the DirectRL hooks.
@@ -169,7 +168,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         """Apply navigation action ``(N, 2) = [action_idx, multiplier]``.
 
         NOOP rows (index 0, parse-error fallback) leave state untouched
-        because all is_move/is_left/is_right/is_around are False at index 0.
+        because all is_move/is_left/is_right/is_back are False at index 0.
         """
         self.actions = actions.clone()
         act_idx = actions[:, 0].long()
@@ -178,7 +177,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         is_move = act_idx == ACT_IDX["move_forward"]
         is_left = act_idx == ACT_IDX["turn_left"]
         is_right = act_idx == ACT_IDX["turn_right"]
-        is_around = act_idx == ACT_IDX["turnaround"]
+        is_back = act_idx == ACT_IDX["turn_back"]
         # Accumulate: once an env requests `done`, the flag stays set until reset.
         self._done_requested = self._done_requested | (act_idx == ACT_IDX["done"])
 
@@ -190,7 +189,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         )
 
         # Update yaw via masked combine (only one branch (move/turn) active per env).
-        delta = is_left.long() - is_right.long() + 2 * is_around.long()
+        delta = is_left.long() - is_right.long() + 2 * is_back.long()
         self._yaw_idx = (old_yaw + delta) % 4
 
         self._write_camera_poses()
@@ -254,16 +253,16 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             return
 
         env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
-        d_min, d_max = DIFFICULTY_D_RANGES[self.cfg.difficulty]
+        tier = self.cfg.difficulty
 
         goals_list: list[list[int]] = []
         inits_list: list[list[int]] = []
         lens_list: list[int] = []
         for idx in env_ids:
             var_id = int(self._variation_ids[idx].item())
-            pair = sample_pair_in_range(
+            pair = sample_pair_for_tier(
                 self._var_data[var_id].pairs,
-                d_min, d_max, self._pose_gens[idx], self.device,
+                tier, self._pose_gens[idx], self.device,
             )
             goals_list.append(pair["goal"])
             inits_list.append(pair["init"])
@@ -381,7 +380,7 @@ class CameraRelocalizationVLMEnv(BaseVLMEnv):
         return self.cfg.system_prompt_template.format(step=self.env.cfg.move_step)
 
     def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``move_forward [N]`` / ``turn_left`` / ``turn_right`` / ``turnaround`` / ``done``.
+        """Parse ``move_forward [N]`` / ``turn_left`` / ``turn_right`` / ``turn_back`` / ``done``.
 
         Multiplier is unsigned (backward motion not supported); defaults to 1.
         Returns ``{"action": None}`` on parse failure so the base can fall back

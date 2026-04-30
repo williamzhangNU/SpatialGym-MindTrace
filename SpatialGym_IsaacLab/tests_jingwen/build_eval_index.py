@@ -1,12 +1,13 @@
-"""Top-level index for a GPT-5.4 evaluation run across 3 datasets.
+"""Top-level index for a CameraRelocalization evaluation run across 3 datasets.
 
 Reads each per-dataset run directory's ``summary.json`` for headline stats
 and writes ``<root>/index.html`` linking to each dataset's viewer page
 (produced by ``generate_eval_website.py``).
 
 Usage:
-    python3 tests_jingwen/build_gpt54_index.py \\
-        --root /home/user/jingwen/SpatialGym/logs/gpt54_eval_YYYYMMDD_HHMMSS \\
+    python3 tests_jingwen/build_eval_index.py \\
+        --root /home/user/jingwen/SpatialGym/logs/<MODEL>_eval_YYYYMMDD_HHMMSS \\
+        --model-label "GPT-5.4" \\
         --runs interioragent=/path/to/run_A \\
                internscenes-gen=/path/to/run_B \\
                scenesmith=/path/to/run_C
@@ -42,6 +43,8 @@ def fmt_num(x) -> str:
 parser = argparse.ArgumentParser()
 parser.add_argument("--root", type=Path, required=True,
                     help="Top-level output dir (contains <dataset>/index.html).")
+parser.add_argument("--model-label", type=str, default="Model",
+                    help='Display label for title/header, e.g. "GPT-5.4" or "Gemini 2.5 Flash".')
 parser.add_argument("--runs", nargs="+", required=True,
                     help="<dataset>=<run_dir> entries, one per dataset.")
 args = parser.parse_args()
@@ -106,7 +109,7 @@ for ds, run_dir, summary in entries:
 
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>GPT-5.4 CameraRelocalization evaluation</title>
+<title>{html.escape(args.model_label)} CameraRelocalization evaluation</title>
 <style>
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;padding:0 0 60px}}
@@ -132,7 +135,7 @@ body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;
 .no-site{{font-size:12px;color:#c62828;font-style:italic}}
 </style></head><body>
 <div class="header">
-  <h1>GPT-5.4 · CameraRelocalization evaluation</h1>
+  <h1>{html.escape(args.model_label)} · CameraRelocalization evaluation</h1>
   <div class="sub">Per-dataset runs with separate Isaac Sim processes (lighting presets don't mix). Click a card to open the full conversation viewer.</div>
 </div>
 <div class="grid">{"".join(cards)}</div>
