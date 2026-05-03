@@ -11,8 +11,11 @@ from pathlib import Path
 
 from pxr import Usd, UsdGeom
 
-from ..common import create_stage, write_manifest
-from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive, xy_bounding_radius
+from ..common import create_stage, even_difficulties, with_retries, write_manifest
+from .primitives import (
+    COLORS, MATERIALS, NAMED_COLOR_POOLS, SHAPES,
+    place_objects, round_robin_sample, write_primitive, xy_bounding_radius,
+)
 
 # ---------------------------------------------------------------------------
 # Constants (must match spatial_relation/constants.py)
@@ -26,6 +29,7 @@ _BG_BOUND = 0.30           # centres drawn from [-_BG_BOUND, _BG_BOUND]^2
 _BG_MIN_DIST = 0.02        # required edge-to-edge XY gap between background objects
 _CELL_CLEARANCE = 0.015    # required gap from object edge to every reserved cell centre
 _MAX_RETRIES = 200
+
 
 # Only two sizes — guarantees an unambiguous larger/smaller comparison when a
 # (shape, color) pair repeats.
@@ -44,9 +48,9 @@ CUBOID_SIZES: dict[str, tuple[float, float, float]] = {  # (half_x, half_y, half
 
 # difficulty → (min_targets, max_targets, min_backgrounds, max_backgrounds)
 DIFFICULTY_RANGES: dict[int, tuple[int, int, int, int]] = {
-    1: (2, 2, 2, 3),
-    2: (2, 3, 2, 4),
-    3: (3, 4, 3, 4),
+    1: (2, 2, 2, 2),
+    2: (3, 3, 3, 3),
+    3: (4, 4, 4, 5),
 }
 
 
@@ -105,13 +109,20 @@ def _disambiguate(specs: list[ObjectSpec]) -> tuple[list[str], list[str]]:
 # ---------------------------------------------------------------------------
 
 def _sample_unique(rng: random.Random, n: int) -> list[ObjectSpec]:
-    """Sample ``n`` specs from all (shape, color, size) triples — no two are fully identical."""
-    pool = [
-        ObjectSpec(shape=s, color=c, size=sz, material=rng.choice(list(MATERIALS)))
-        for s in SHAPES for c in COLORS for sz in SIZES
+    """Sample ``n`` specs from all (shape, color, size) triples — no two are fully identical.
+
+    Picks one ``NAMED_COLOR_POOLS`` palette per scene (varying across scenes
+    while keeping intra-scene colors unambiguous) and round-robin assigns
+    materials from ``MATERIALS`` for finish variety.
+    """
+    color_pool = rng.choice(NAMED_COLOR_POOLS)
+    triples = [(s, c, sz) for s in SHAPES for c in color_pool for sz in SIZES]
+    rng.shuffle(triples)
+    materials = round_robin_sample(rng, MATERIALS, n)
+    return [
+        ObjectSpec(shape=s, color=c, size=sz, material=m)
+        for (s, c, sz), m in zip(triples[:n], materials)
     ]
-    rng.shuffle(pool)
-    return pool[:n]
 
 
 def _place_background(
@@ -200,27 +211,33 @@ def add_args(parser: argparse.ArgumentParser) -> None:
                         help="Grid size for cell-clearance check (default: 7).")
 
 
+@with_retries(100)
+def _try_sample(
+    rng: random.Random, args: argparse.Namespace, difficulty: int,
+) -> tuple[int, list[ObjectSpec], list[PlacedObject]] | None:
+    """One sample attempt; ``None`` when background placement fails (decorator retries)."""
+    lo_t, hi_t, lo_b, hi_b = DIFFICULTY_RANGES[difficulty]
+    nt = min(rng.randint(*(args.num_targets or (lo_t, hi_t))), N_MAX_TARGETS)
+    nb = rng.randint(*(args.num_backgrounds or (lo_b, hi_b)))
+    assert nt >= 1, f"nt must be >= 1, got {nt} (check --num-targets)"
+    all_objs = _sample_unique(rng, nt + nb)
+    placed_bg = _place_background(rng, all_objs[nt:], args.grid_size)
+    if placed_bg is None:
+        return None
+    return nt, all_objs, placed_bg
+
+
 def run(args: argparse.Namespace) -> None:
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
     entries: list[dict] = []
-    attempts = 0
 
-    while len(entries) < args.count and attempts < args.count * 10:
-        attempts += 1
-        difficulty = rng.choice(args.difficulty)
-        lo_t, hi_t, lo_b, hi_b = DIFFICULTY_RANGES[difficulty]
-        nt = min(rng.randint(*(args.num_targets or (lo_t, hi_t))), N_MAX_TARGETS)
-        nb = rng.randint(*(args.num_backgrounds or (lo_b, hi_b)))
-        assert nt >= 1, f"nt must be >= 1, got {nt} (check --num-targets)"
+    for difficulty in even_difficulties(args.difficulty, args.count):
+        nt, all_objs, placed_bg = _try_sample(rng, args, difficulty)
 
         scene_id = f"scene_{len(entries):04d}"
         scene_dir = out / scene_id
-        all_objs = _sample_unique(rng, nt + nb)
-        placed_bg = _place_background(rng, all_objs[nt:], args.grid_size)
-        if placed_bg is None:
-            continue
 
         # descriptions disambiguated across the whole scene; bg prim_names within background.usd only.
         _, descs = _disambiguate(all_objs)
@@ -247,7 +264,5 @@ def run(args: argparse.Namespace) -> None:
             "difficulty": difficulty,
         })
 
-    if len(entries) < args.count:
-        print(f"Warning: generated {len(entries)}/{args.count} scenes after {attempts} attempts.")
     print(f"Manifest: {write_manifest(out, entries)}")
     print(f"Generated {len(entries)} scenes → {out}")
