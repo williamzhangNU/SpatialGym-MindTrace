@@ -58,7 +58,6 @@ def main(env_cfg, agent_cfg) -> None:
         agent = APIAgent(agent_cfg)
 
     orch_cfg = OrchestratorCfg(
-        mode="eval",
         max_turns=args_cli.max_turns,
         save_trajectories=args_cli.save_trajectories,
         log_dir=args_cli.log_dir,
