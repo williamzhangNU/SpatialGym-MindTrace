@@ -7,8 +7,10 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..common import create_stage, even_difficulties, write_manifest
-from .primitives import COLORS, MATERIALS, SHAPES, place_objects, write_primitive, xy_bounding_radius
+from ..common import create_stage, even_difficulties, with_retries, write_manifest
+from .primitives import (
+    COLORS, MATERIALS, SHAPES, place_objects, round_robin_sample, write_primitive, xy_bounding_radius,
+)
 
 DIFFICULTY_OBJECTS: dict[int, tuple[int, int]] = {1: (3, 4), 2: (5, 6), 3: (7, 8)}
 
@@ -36,15 +38,17 @@ _Spec = tuple[str, str, str, "float | tuple[float, float]", float, float]
 def _sample_specs(rng: random.Random, n: int) -> list[_Spec]:
     """Sample n per-object specs: (shape, material, color, half_ext, half_h, rot_z).
 
-    Cuboid draws independent (hx, hy) XY half-extents so it reads as rectangular;
-    heights are drawn from the same range as other shapes so no object looks
+    Shape/material/color are drawn round-robin so every scene shows multiple
+    variants of each attribute (avoids all-rubber or all-sphere scenes at low
+    difficulty). Cuboid draws independent (hx, hy) XY half-extents so it reads
+    as rectangular; heights match XY half-extent so no object looks
     disproportionately tall.
     """
+    shapes = round_robin_sample(rng, SHAPES, n)
+    materials = round_robin_sample(rng, MATERIALS, n)
+    colors = round_robin_sample(rng, COLORS, n)
     specs: list[_Spec] = []
-    for _ in range(n):
-        shape = rng.choice(SHAPES)
-        material = rng.choice(list(MATERIALS))
-        color = rng.choice(list(COLORS))
+    for shape, material, color in zip(shapes, materials, colors):
         if shape == "cuboid":
             half_ext = (rng.uniform(_R_MIN, _R_MAX), rng.uniform(_R_MIN, _R_MAX))
             half_h = rng.uniform(_R_MIN, _R_MAX)
@@ -56,23 +60,22 @@ def _sample_specs(rng: random.Random, n: int) -> list[_Spec]:
     return specs
 
 
-def generate_scene(seed: int, difficulty: int) -> list[SceneObject]:
-    """Sample and place objects for one CLEVR scene."""
+def generate_scene(seed: int, difficulty: int) -> list[SceneObject] | None:
+    """Sample and place objects for one CLEVR scene; ``None`` if placement fails."""
     rng = random.Random(seed)
     lo, hi = DIFFICULTY_OBJECTS.get(difficulty, (3, 8))
-    for _ in range(100):
-        specs = _sample_specs(rng, rng.randint(lo, hi))
-        # Use circumscribed-circle radius so rotated cube/cuboid corners don't overlap.
-        positions = place_objects(
-            rng, [xy_bounding_radius(s, r) for s, _, _, r, _, _ in specs],
-            bound=_BOUND, min_edge_gap=_MIN_DIST, retries=_RETRIES,
-        )
-        if positions is not None:
-            return [
-                SceneObject(i, s, m, c, r, hh, rz, (x, y, 0.0))
-                for i, ((s, m, c, r, hh, rz), (x, y)) in enumerate(zip(specs, positions))
-            ]
-    raise RuntimeError(f"Cannot place objects (seed={seed}, difficulty={difficulty})")
+    specs = _sample_specs(rng, rng.randint(lo, hi))
+    # Use circumscribed-circle radius so rotated cube/cuboid corners don't overlap.
+    positions = place_objects(
+        rng, [xy_bounding_radius(s, r) for s, _, _, r, _, _ in specs],
+        bound=_BOUND, min_edge_gap=_MIN_DIST, retries=_RETRIES,
+    )
+    if positions is None:
+        return None
+    return [
+        SceneObject(i, s, m, c, r, hh, rz, (x, y, 0.0))
+        for i, ((s, m, c, r, hh, rz), (x, y)) in enumerate(zip(specs, positions))
+    ]
 
 
 def export_usd(objects: list[SceneObject], path: Path) -> None:
@@ -105,14 +108,24 @@ def add_args(parser: argparse.ArgumentParser) -> None:
                         help="Write manifest.json to the output directory.")
 
 
+@with_retries(100)
+def _attempt_scene(rng: random.Random, difficulty: int) -> tuple[int, list[SceneObject]] | None:
+    """One scene attempt: ``(seed, objects)`` or ``None`` (decorator retries).
+
+    Returns the *successful* seed so it can be recorded in the manifest for reproducibility.
+    """
+    seed = rng.randint(0, 2**31)
+    objs = generate_scene(seed, difficulty)
+    return (seed, objs) if objs is not None else None
+
+
 def run(args: argparse.Namespace) -> None:
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
     entries: list[dict] = []
     for i, difficulty in enumerate(even_difficulties(args.difficulty, args.count)):
-        scene_seed = rng.randint(0, 2**31)
-        objects = generate_scene(scene_seed, difficulty)
+        scene_seed, objects = _attempt_scene(rng, difficulty)
         filename = f"d{difficulty}_sample{i:04d}.usd"
         export_usd(objects, out / filename)
         entries.append({

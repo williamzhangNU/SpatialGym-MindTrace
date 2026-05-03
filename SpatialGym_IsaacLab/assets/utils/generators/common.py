@@ -9,9 +9,10 @@ No Isaac Lab or Omniverse runtime dependencies — only ``pxr`` and ``trimesh``.
 
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
-
+from typing import Callable
 import trimesh
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
 
@@ -35,6 +36,27 @@ def even_difficulties(difficulties: list[int], count: int) -> list[int]:
     """
     base, rem = divmod(count, len(difficulties))
     return [d for i, d in enumerate(difficulties) for _ in range(base + (1 if i < rem else 0))]
+
+
+def with_retries(max_retries: int = 100) -> Callable[[Callable], Callable]:
+    """Decorator: re-call the wrapped fn while it returns ``None``.
+
+    Wrapped fn must mutate external state (e.g. an outer RNG) so retries differ;
+    raises ``RuntimeError`` after ``max_retries`` failures. The single-attempt
+    fn remains accessible via ``__wrapped__``.
+    """
+    def decorator(fn: Callable) -> Callable:
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for _ in range(max_retries):
+                result = fn(*args, **kwargs)
+                if result is not None:
+                    return result
+            raise RuntimeError(
+                f"{fn.__name__} returned None for {max_retries} consecutive attempts"
+            )
+        return wrapper
+    return decorator
 
 
 def create_stage(output_path: str | Path) -> tuple[Usd.Stage, UsdGeom.Xform]:

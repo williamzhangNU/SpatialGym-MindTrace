@@ -63,6 +63,7 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         if cfg.manifest:
             self._entries_per_env, usd_paths = select_and_flatten_assets(
                 cfg.manifest, cfg.num_variations, cfg.num_repeats, cfg.seed,
+                filter_fn=lambda e: e.meta.get("difficulty") == cfg.difficulty,
             )
             cfg.scene.target_scene.spawn = sim_utils.MultiUsdFileCfg(
                 usd_path=usd_paths,

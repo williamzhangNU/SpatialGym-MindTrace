@@ -11,7 +11,7 @@ asset conventions.
 
 | Symbol | Description |
 |---|---|
-| `SHAPES`, `COLORS`, `MATERIALS` | Primitive vocabulary (cube / sphere / cylinder · 10 colors · rubber / metal). |
+| `SHAPES`, `COLORS`, `MATERIALS` | Primitive vocabulary (5 shapes · 10 colors · 2 PBR presets: metal / rubber). |
 | `make_primitive(shape, half_ext, half_h=None)` | Build a centred trimesh primitive. |
 | `write_primitive(stage, prim_path, shape, color, roughness, metallic, half_ext, half_h, base_pos)` | Write a coloured primitive whose bottom rests at `base_pos.z`. |
 | `place_objects(rng, radii, *, bound, min_edge_gap, retries, extra_ok)` | Rejection-sample XY centres with edge-to-edge clearance; `extra_ok` gates per-candidate constraints. |

@@ -69,9 +69,8 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         self._entries_per_env, usd_paths = select_and_flatten_assets(
             cfg.manifest, cfg.num_variations, cfg.num_repeats, cfg.seed,
             group="scenes",
+            filter_fn=lambda e: e.meta["difficulty_counts"][f"d{cfg.difficulty}"] > 0,
         )
-        if not self._entries_per_env:
-            raise RuntimeError(f"No scenes found in manifest {cfg.manifest!r}.")
 
         # Lighting presets are dataset-wide; mixing would contaminate envs.
         unique_entries = list({e.id: e for e in self._entries_per_env}.values())
@@ -80,17 +79,6 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             raise RuntimeError(
                 f"Mixed dataset types {dataset_types}; manifest must be single-dataset."
             )
-
-        for entry in unique_entries:
-            counts = entry.meta.get("difficulty_counts")
-            if not counts:
-                raise RuntimeError(
-                    f"Manifest entry {entry.id} missing 'difficulty_counts'."
-                )
-            if counts.get(f"d{cfg.difficulty}", 0) <= 0:
-                raise RuntimeError(
-                    f"Scene {entry.id} has no d{cfg.difficulty} pairs."
-                )
 
         cfg.scene.scene_asset.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths, random_choice=False,

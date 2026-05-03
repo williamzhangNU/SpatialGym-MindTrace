@@ -63,9 +63,9 @@ python assets/utils/generate_asset.py clevr \
 
 跑完检查：
 
-- [ ] `$TMP_DIR/clevr_smoke/` 下有 USD 文件，并且按 difficulty 分桶后总数 = 10
-- [ ] **分桶规则**：`-d 1 2 3 -n 10` → `4 / 3 / 3`
-- [ ] 目录下有 `manifest.json`，`objects` 字段非空
+- [x] `$TMP_DIR/clevr_smoke/` 下有 USD 文件，并且按 difficulty 分桶后总数 = 10
+- [x] **分桶规则**：`-d 1 2 3 -n 10` → `4 / 3 / 3`
+- [x] 目录下有 `manifest.json`，`objects` 字段非空
 
 ### 2) random_blocks
 
@@ -76,8 +76,8 @@ python assets/utils/generate_asset.py random_blocks \
 
 跑完检查：
 
-- [ ] `$TMP_DIR/rb_smoke/` 有 10 个 USD（单 difficulty 不分桶）
-- [ ] 有 `manifest.json` 且 `objects` 非空
+- [x] `$TMP_DIR/rb_smoke/` 有 10 个 USD（单 difficulty 不分桶）
+- [x] 有 `manifest.json` 且 `objects` 非空
 
 ### 3) spatial_relation
 
@@ -88,8 +88,8 @@ python assets/utils/generate_asset.py spatial_relation \
 
 跑完检查：
 
-- [ ] `$TMP_DIR/sr_smoke/` 有 10 个 USD
-- [ ] 有 `manifest.json`，每条 entry 含 `target_objects` / `background_objects`，target 那条还含 `goal_cell`
+- [x] `$TMP_DIR/sr_smoke/` 有 10 个 USD
+- [x] 有 `manifest.json`，每条 entry 含 `target_objects` / `background_objects`，target 那条还含 `goal_cell`
 
 ### 4) voxelize（单文件）
 
@@ -102,8 +102,8 @@ python tests/inspect_usd.py "$TMP_DIR/voxel.usd" --check-voxel
 
 跑完检查：
 
-- [ ] `$TMP_DIR/voxel.usd` 存在
-- [ ] `inspect_usd.py --check-voxel` 输出全是 `[OK]`：`/Root/VoxelInstancer` 是 PointInstancer，点云中心在原点附近、坐标都在 `[-0.5, 0.5]` 内；`/Root` 上的 customData 含 `num_voxels` 和 `cube_size`
+- [x] `$TMP_DIR/voxel.usd` 存在
+- [x] `inspect_usd.py --check-voxel` 输出全是 `[OK]`：`/Root/VoxelInstancer` 是 PointInstancer，点云中心在原点附近、坐标都在 `[-0.5, 0.5]` 内；`/Root` 上的 customData 含 `num_voxels` 和 `cube_size`
 
 ### 5) voxelize（批量）
 
@@ -116,8 +116,8 @@ python tests/inspect_usd.py "$TMP_DIR/objaverse_voxels/" --check-voxel --workers
 
 跑完检查：
 
-- [ ] `$TMP_DIR/objaverse_voxels/` 中 USD 数量与输入目录中 `*.usd` 数量一致
-- [ ] `inspect_usd.py --check-voxel` 全部 `[OK]`，没有 fail
+- [x] `$TMP_DIR/objaverse_voxels/` 中 USD 数量与输入目录中 `*.usd` 数量一致
+- [x] `inspect_usd.py --check-voxel` 全部 `[OK]`，没有 fail
 
 ### 6) 复现性（同 seed 跑两次必须完全一样）
 
@@ -129,7 +129,7 @@ diff -r "$TMP_DIR/clevr_a" "$TMP_DIR/clevr_b" && echo "REPRO OK"
 
 跑完检查：
 
-- [ ] 终端最后打印 `REPRO OK`（说明 `diff -r` 没有任何输出，两次结果完全相同）
+- [x] 终端最后打印 `REPRO OK`（说明 `diff -r` 没有任何输出，两次结果完全相同）
 
 ### 7) 几何 sanity（前面 1–3 步生成的目录都过一遍）
 

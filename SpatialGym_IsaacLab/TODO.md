@@ -60,6 +60,17 @@ Before pushing a new or updated archive to `spatialgym/assets`:
 - [ ] Once all archives ship with bundled manifests: drop `generate_manifest` from
       `assets/download.sh` (lines 18 / 35–40) and delete `assets/utils/generate_manifest.py`
 
+**`random_blocks` — difficulty design (mental rotation):**
+
+Block count alone is a weak signal — spatial-cognition literature flags
+**compactness** and **symmetry** as dominant: chain shapes give landmark
+"arms" that anchor orientation; compact / mirror-symmetric shapes collapse
+rotation cues. Current frontier expansion is unbiased ⇒ d=3 (8) often easier
+than d=1 (4 compact).
+
+- [ ] Bias frontier choice by distance-to-centroid; ramp compactness per difficulty.
+- [ ] Reject rotation-symmetric shapes (24-rotation orbit collapse) so every sample has unambiguous ground truth.
+
 ### 1.4 Camera relocalization — preprocess + manifest
 
 Run **outside** the Isaac Sim env (uses `usd-core`/`pxr`):
