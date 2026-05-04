@@ -14,17 +14,17 @@ gym.register(
     },
 )
 
-# Forward-Dynamics evaluation mode for Mental Rotation. Reuses the same Env
-# class (no env-side changes); the FD wrapper script consumes the extra
-# *_entry_point kwargs to assemble the wrapper stack.
+# Forward-Dynamics + Multiple-Choice (FD-MC) evaluation mode.
+# Reuses the same Env class (env / env_cfg files unchanged); the FD-MC wrapper
+# script consumes the extra *_entry_point kwargs to assemble the wrapper stack.
 gym.register(
-    id="SpatialGym-MentalRotation-FD-v0",
+    id="SpatialGym-MentalRotation-FD-MC-v0",
     entry_point=f"{__name__}.mental_rotation_env:MentalRotationEnv",
     kwargs={
         "env_cfg_entry_point": f"{__name__}.mental_rotation_env_cfg:MentalRotationEnvCfg",
-        "dynamics_entry_point": f"{__name__}.mental_rotation_dynamics:MentalRotationDynamics",
-        "fd_cfg_entry_point": "spatial_gym.core.dynamics:ForwardDynamicsCfg",
-        "vlm_cfg_entry_point": "spatial_gym.core.vlm_dynamics_env:VLMDynamicsEnvCfg",
+        "task_graph_entry_point": f"{__name__}.mental_rotation_graph:MentalRotationGraph",
+        "fd_cfg_entry_point": "spatial_gym.core.dynamics:ForwardDynamicsMCCfg",
+        "vlm_cfg_entry_point": "spatial_gym.core.dynamics:VLMForwardDynamicsMCEnvCfg",
         "random_cfg_entry_point": "spatial_gym.core.agents.random_agent:RandomAgentCfg",
         "api_cfg_entry_point": "spatial_gym.core.agents.api_agent:APIAgentCfg",
     },

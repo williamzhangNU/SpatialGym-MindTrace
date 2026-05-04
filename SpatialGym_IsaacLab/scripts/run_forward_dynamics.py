@@ -1,8 +1,11 @@
-"""SpatialGym Forward-Dynamics Evaluation — single-turn MCQ over (state, action) graphs.
+"""SpatialGym Forward-Dynamics + Multiple-Choice evaluation.
+
+Single-turn MCQ over (state, action) graphs. "MC" = multiple-choice; future
+forms (free-form, inverse) plug in as sibling wrappers.
 
 Usage:
-    python scripts/run_forward_dynamics.py --task SpatialGym-MentalRotation-FD-v0 --agent random --headless
-    python scripts/run_forward_dynamics.py --task SpatialGym-MentalRotation-FD-v0 --agent api \
+    python scripts/run_forward_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless
+    python scripts/run_forward_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent api \
         env.num_variations=4 agent.model=gpt-4o --num_distractors 3
 """
 
@@ -13,10 +16,10 @@ import sys
 from isaaclab.app import AppLauncher
 
 # -- CLI (before any omni.* imports) --
-parser = argparse.ArgumentParser(description="SpatialGym Forward-Dynamics Evaluation")
+parser = argparse.ArgumentParser(description="SpatialGym Forward-Dynamics + MC Evaluation")
 
 task_group = parser.add_argument_group("Task")
-task_group.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-FD-v0).")
+task_group.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-FD-MC-v0).")
 task_group.add_argument("--agent", type=str, default="random", choices=["random", "api"], help="Agent type.")
 
 fd_group = parser.add_argument_group("Forward Dynamics")
@@ -42,31 +45,31 @@ import spatial_gym.environmental  # noqa: F401 — register environmental tasks
 import spatial_gym.figural  # noqa: F401 — register figural tasks
 from isaaclab_tasks.utils.hydra import hydra_task_config
 from spatial_gym.core import (
-    ForwardDynamicsEnv,
+    ForwardDynamicsMCEnv,
     MultiTurnOrchestrator,
     OrchestratorCfg,
-    VLMDynamicsEnv,
+    VLMForwardDynamicsMCEnv,
 )
 from spatial_gym.core.agents import APIAgent, RandomProxyAgent
 
 
-def _import_attr(entry: str):
+def _import_attr(entry: str) -> type:
     """Import ``module:attr`` from a gym-registry entry-point string."""
     mod_name, attr = entry.split(":")
     return getattr(importlib.import_module(mod_name), attr)
 
 
 def _resolve_fd_kwargs(task_id: str) -> tuple[type, type, type]:
-    """Resolve dynamics provider class, FD cfg class, VLM dynamics cfg class from gym spec."""
+    """Resolve task graph class, FD-MC cfg class, VLM FD-MC cfg class from gym spec."""
     spec_kwargs = gym.spec(task_id).kwargs
-    for key in ("dynamics_entry_point", "fd_cfg_entry_point", "vlm_cfg_entry_point"):
+    for key in ("task_graph_entry_point", "fd_cfg_entry_point", "vlm_cfg_entry_point"):
         if key not in spec_kwargs:
             raise KeyError(
                 f"Task '{task_id}' is missing '{key}' in its gym.register kwargs — "
                 "this task is not opted-in for Forward Dynamics."
             )
     return (
-        _import_attr(spec_kwargs["dynamics_entry_point"]),
+        _import_attr(spec_kwargs["task_graph_entry_point"]),
         _import_attr(spec_kwargs["fd_cfg_entry_point"]),
         _import_attr(spec_kwargs["vlm_cfg_entry_point"]),
     )
@@ -75,8 +78,8 @@ def _resolve_fd_kwargs(task_id: str) -> tuple[type, type, type]:
 # env.xxx overrides env_cfg fields, agent.xxx overrides agent_cfg fields
 @hydra_task_config(args_cli.task, args_cli.agent + "_cfg_entry_point")
 def main(env_cfg, agent_cfg) -> None:
-    """Build the FD wrapper stack and run single-turn MCQ evaluation."""
-    DynamicsCls, FDCfgCls, VLMCfgCls = _resolve_fd_kwargs(args_cli.task)
+    """Build the FD-MC wrapper stack and run single-turn MCQ evaluation."""
+    TaskGraphCls, FDCfgCls, VLMCfgCls = _resolve_fd_kwargs(args_cli.task)
 
     env = gym.make(args_cli.task, cfg=env_cfg)
     base_env = env.unwrapped
@@ -84,9 +87,9 @@ def main(env_cfg, agent_cfg) -> None:
     fd_cfg = FDCfgCls()
     fd_cfg.sampler_cfg.num_distractors = args_cli.num_distractors
 
-    provider = DynamicsCls(base_env)
-    dyn_env = ForwardDynamicsEnv(base_env, provider, fd_cfg)
-    vlm_env = VLMDynamicsEnv(dyn_env, VLMCfgCls())
+    task_graph = TaskGraphCls(base_env)
+    dyn_env = ForwardDynamicsMCEnv(base_env, task_graph, fd_cfg)
+    vlm_env = VLMForwardDynamicsMCEnv(dyn_env, VLMCfgCls())
 
     if args_cli.agent == "random":
         agent = RandomProxyAgent(agent_cfg, vlm_env)

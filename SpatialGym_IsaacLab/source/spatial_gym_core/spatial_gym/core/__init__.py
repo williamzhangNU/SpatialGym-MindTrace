@@ -5,20 +5,22 @@ from .base_env import BaseSpatialEnv
 from .base_env_cfg import BaseSpatialEnvCfg, BaseSpatialSceneCfg
 from .dynamics import (
     ActionEdge,
+    BaseDynamicsEnv,
+    BaseTaskGraph,
     DistractorSampler,
     DistractorSamplerCfg,
-    DynamicsProvider,
-    FDQuery,
-    ForwardDynamicsCfg,
-    ForwardDynamicsEnv,
-    ForwardDynamicsMetrics,
+    ForwardDynamicsMCCfg,
+    ForwardDynamicsMCEnv,
+    ForwardDynamicsMCMetrics,
+    MCQuery,
     RandomDistractorSampler,
     StateNode,
+    VLMForwardDynamicsMCEnv,
+    VLMForwardDynamicsMCEnvCfg,
 )
 from .metrics import BaseTaskMetrics, RunMetrics, TurnRecord
 from .orchestrator import MultiTurnOrchestrator
 from .orchestrator_cfg import OrchestratorCfg
-from .vlm_dynamics_env import VLMDynamicsEnv, VLMDynamicsEnvCfg
 from .vlm_env import BaseVLMEnv
 from .vlm_env_cfg import NOOP, VLMEnvCfg, make_act_idx
 
