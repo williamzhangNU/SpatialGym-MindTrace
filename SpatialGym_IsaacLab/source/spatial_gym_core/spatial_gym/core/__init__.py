@@ -3,9 +3,22 @@
 from .assets import AssetEntry, load_manifest, select_and_flatten_assets
 from .base_env import BaseSpatialEnv
 from .base_env_cfg import BaseSpatialEnvCfg, BaseSpatialSceneCfg
+from .dynamics import (
+    ActionEdge,
+    DistractorSampler,
+    DistractorSamplerCfg,
+    DynamicsProvider,
+    FDQuery,
+    ForwardDynamicsCfg,
+    ForwardDynamicsEnv,
+    ForwardDynamicsMetrics,
+    RandomDistractorSampler,
+    StateNode,
+)
 from .metrics import BaseTaskMetrics, RunMetrics, TurnRecord
 from .orchestrator import MultiTurnOrchestrator
 from .orchestrator_cfg import OrchestratorCfg
+from .vlm_dynamics_env import VLMDynamicsEnv, VLMDynamicsEnvCfg
 from .vlm_env import BaseVLMEnv
 from .vlm_env_cfg import NOOP, VLMEnvCfg, make_act_idx
 
