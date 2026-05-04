@@ -118,6 +118,27 @@ python scripts/evaluate.py \
 All env / agent fields are overridable via Hydra-style CLI: `env.xxx=val`,
 `agent.xxx=val` (e.g. `env.difficulty=3`, `agent.temperature=0.5`).
 
+### Forward Dynamics (single-turn MCQ)
+
+Layered on top of any opt-in task: shows the agent the initial scene + an
+action label + several candidate "after" images (A/B/C/D…), and asks which
+candidate shows the post-action state. State = node, action = edge — see
+[`SpatialGym_IsaacLab/doc/designs/2026-05-03-dynamics-module.md`](SpatialGym_IsaacLab/doc/designs/2026-05-03-dynamics-module.md).
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-v0 \
+    --agent random --headless \
+    --num_distractors 3 \
+    env.num_variations=4 env.num_repeats=4
+```
+
+To opt a new task in, add one file `{task}_dynamics.py` next to its env
+(implementing the `DynamicsProvider` Protocol: `get_state / set_state /
+commit_to_sim / edges / sample_state`) and register a new gym ID with extra
+`dynamics_entry_point` / `fd_cfg_entry_point` / `vlm_cfg_entry_point` kwargs.
+Existing env / env_cfg files are not modified.
+
 ### Offline analysis
 
 `scripts/analyze.py` is standalone — no Isaac Lab / `spatial_gym` imports needed.
