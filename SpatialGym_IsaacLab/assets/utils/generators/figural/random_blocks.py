@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import math
 import random
+from itertools import permutations, product
 from pathlib import Path
 
 from pxr import Gf, Usd, UsdGeom, UsdShade, Vt
@@ -15,6 +16,7 @@ DIRECTIONS: list[tuple[int, int, int]] = [
     (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
 ]
 DIFFICULTY_BLOCKS: dict[int, int] = {1: 4, 2: 6, 3: 8}
+SYMMETRY_REJECT_RETRIES: int = 200  # cap on resampling attempts for asymmetric shapes
 # Frontier-expansion bias by difficulty. Positive beta favours candidates far
 # from the running centroid (chain shapes with landmark "arms" → easier
 # rotation reasoning), negative beta favours close ones (compact / clustered
@@ -30,29 +32,63 @@ EdgeKey = tuple[int, GridPos]  # (axis, lower-end vertex)
 
 
 # ---------------------------------------------------------------------------
+# Cube rotation group — used to reject rotation-symmetric shapes
+# ---------------------------------------------------------------------------
+
+def _build_cube_rotations() -> list[tuple[tuple[int, int, int], ...]]:
+    """Enumerate the 24 proper rotations of the cube (orientation-preserving)."""
+    rots: list[tuple[tuple[int, int, int], ...]] = []
+    for perm in permutations(range(3)):
+        for signs in product((1, -1), repeat=3):
+            mat = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+            for i, j in enumerate(perm):
+                mat[i][j] = signs[i]
+            det = (mat[0][0] * (mat[1][1]*mat[2][2] - mat[1][2]*mat[2][1])
+                   - mat[0][1] * (mat[1][0]*mat[2][2] - mat[1][2]*mat[2][0])
+                   + mat[0][2] * (mat[1][0]*mat[2][1] - mat[1][1]*mat[2][0]))
+            if det == 1:
+                rots.append(tuple(tuple(row) for row in mat))
+    assert len(rots) == 24, f"expected 24 cube rotations, got {len(rots)}"
+    return rots
+
+
+_CUBE_ROTATIONS: list[tuple[tuple[int, int, int], ...]] = _build_cube_rotations()
+_IDENTITY: tuple[tuple[int, int, int], ...] = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+
+
+def _canonical(positions: list[GridPos] | set[GridPos]) -> frozenset[GridPos]:
+    """Translate so min on each axis is 0; return frozenset for set comparison."""
+    mx = min(p[0] for p in positions)
+    my = min(p[1] for p in positions)
+    mz = min(p[2] for p in positions)
+    return frozenset((p[0] - mx, p[1] - my, p[2] - mz) for p in positions)
+
+
+def is_rotation_symmetric(positions: list[GridPos] | set[GridPos]) -> bool:
+    """True if any non-identity proper cube rotation fixes the shape (orbit < 24)."""
+    canon = _canonical(positions)
+    for rot in _CUBE_ROTATIONS:
+        if rot == _IDENTITY:
+            continue
+        rotated = [
+            (rot[0][0]*p[0] + rot[0][1]*p[1] + rot[0][2]*p[2],
+             rot[1][0]*p[0] + rot[1][1]*p[1] + rot[1][2]*p[2],
+             rot[2][0]*p[0] + rot[2][1]*p[1] + rot[2][2]*p[2])
+            for p in positions
+        ]
+        if _canonical(rotated) == canon:
+            return True
+    return False
+
+
+# ---------------------------------------------------------------------------
 # Block generation — frontier expansion
 # ---------------------------------------------------------------------------
 
-def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
-    """Frontier expansion biased by distance-to-centroid.
-
-    Each step picks an empty cell adjacent to the current shape, weighted by
-    ``softmax(beta * normalized_distance_to_centroid)`` where ``beta`` comes
-    from ``DIFFICULTY_COMPACTNESS_BIAS``. Difficulty controls the bias:
-
-    * **d=1** (beta > 0): chain-like; far candidates are preferred so the
-      shape grows landmark arms that anchor orientation.
-    * **d=2** (beta = 0): uniform; baseline frontier expansion.
-    * **d=3** (beta < 0): compact / clustered; close candidates are preferred,
-      collapsing orientation cues so rotation reasoning is genuinely harder.
-    """
-    rng = random.Random(seed)
-    n = DIFFICULTY_BLOCKS.get(difficulty, 6)
-    beta = DIFFICULTY_COMPACTNESS_BIAS.get(difficulty, 0.0)
-
+def _grow_one(rng: random.Random, n: int, beta: float) -> list[GridPos]:
+    """Single attempt: grow ``n`` blocks from origin with compactness bias."""
     occupied: set[GridPos] = {(0, 0, 0)}
     while len(occupied) < n:
-        # Empty cells adjacent to the current shape — dedup via set.
         cands_set: set[GridPos] = set()
         for cell in occupied:
             for dx, dy, dz in DIRECTIONS:
@@ -75,6 +111,37 @@ def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
         occupied.add(rng.choices(cands, weights=weights, k=1)[0])
 
     return list(occupied)
+
+
+def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
+    """Frontier expansion biased by distance-to-centroid; rejects rotation-symmetric shapes.
+
+    Each step picks an empty cell adjacent to the current shape, weighted by
+    ``softmax(beta * normalized_distance_to_centroid)`` where ``beta`` comes
+    from ``DIFFICULTY_COMPACTNESS_BIAS``. Difficulty controls the bias:
+
+    * **d=1** (beta > 0): chain-like; far candidates are preferred so the
+      shape grows landmark arms that anchor orientation.
+    * **d=2** (beta = 0): uniform; baseline frontier expansion.
+    * **d=3** (beta < 0): compact / clustered; close candidates are preferred,
+      collapsing orientation cues so rotation reasoning is genuinely harder.
+
+    After each attempt the shape is checked against the 24-element cube
+    rotation group; samples whose orbit collapses (any non-identity rotation
+    fixes the shape) are resampled, since they would give the rotation task
+    multiple equivalent goal poses. Falls back to the last attempt after
+    ``SYMMETRY_REJECT_RETRIES`` retries.
+    """
+    rng = random.Random(seed)
+    n = DIFFICULTY_BLOCKS.get(difficulty, 6)
+    beta = DIFFICULTY_COMPACTNESS_BIAS.get(difficulty, 0.0)
+
+    last: list[GridPos] = []
+    for _ in range(SYMMETRY_REJECT_RETRIES):
+        last = _grow_one(rng, n, beta)
+        if not is_rotation_symmetric(last):
+            return last
+    return last  # exhausted retries — return the last attempt (still connected)
 
 
 # ---------------------------------------------------------------------------
