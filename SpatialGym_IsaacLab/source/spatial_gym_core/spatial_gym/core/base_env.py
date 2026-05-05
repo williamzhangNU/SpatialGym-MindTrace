@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from isaaclab.envs import DirectRLEnv
 from isaaclab.sensors.camera import TiledCamera
 
+from .dynamics.base import StateNode
 from .metrics import BaseTaskMetrics
 
 if TYPE_CHECKING:
@@ -65,7 +66,7 @@ class BaseSpatialEnv(DirectRLEnv):
                 sensor._view._sync_usd_on_fabric_write = True
 
     def step(self, action: torch.Tensor) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict[str, Any]]:
-        """Step with ``_step_info`` merge. Subclasses populate ``self._step_info`` in hooks."""
+        """Step with ``_step_info`` merge. Optional ``_step_info["action_failed"]: Tensor[bool]`` flags no-op actions (FD wrappers drop these envs)."""
         self._step_info = {}
         obs, rew, terminated, truncated, info = super().step(action)
         info.update(self._step_info)
@@ -107,6 +108,23 @@ class BaseSpatialEnv(DirectRLEnv):
             Dict mapping info keys to per-env lists (length = num_envs).
         """
         return {}
+
+    # -- State I/O for the dynamics module (opt-in; override only when this
+    # task is plugged into a BaseDynamicsEnv wrapper) --
+
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[StateNode]:
+        """Read per-env current states. Override when opting in to dynamics."""
+        raise NotImplementedError
+
+    def set_states(
+        self, states: Sequence[StateNode], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write states to internal buffer (no sim flush). Override when opting in."""
+        raise NotImplementedError
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Flush buffered states to sim for the given envs. Override when opting in."""
+        raise NotImplementedError
 
     # -- VLM env factory (subclass must override) --
 

@@ -1,14 +1,15 @@
 """Dynamics primitives — graph-based state-transition abstractions.
 
-Concept: state = node, action = edge. Each task ships a :class:`BaseTaskGraph`
-subclass exposing its (state, action) graph; downstream wrappers (forward /
-inverse / multi-step / etc.) query the same graph in different ways. Tasks
-are not modified — the graph subclass reads/writes the env's state buffer
-directly and lives in a sibling ``{task}_graph.py``.
+Concept: state = node, action = edge. Each opt-in task ships a
+:class:`BaseTaskGraph` subclass declaring its (state, action) graph topology;
+downstream wrappers (forward / inverse / multi-step / etc.) query the same
+graph in different ways. Live sim state I/O is owned by the env itself via
+:meth:`BaseSpatialEnv.get_states / set_states / commit_states` — the graph is
+pure topology.
 
 Two ABCs live here:
 
-* :class:`BaseTaskGraph` — per-task adapter (the graph view).
+* :class:`BaseTaskGraph` — per-task topology adapter (edges + sampling).
 * :class:`BaseDynamicsEnv` — sim-layer wrapper contract (orchestrator-facing).
 """
 
@@ -16,7 +17,6 @@ from __future__ import annotations
 
 import random
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Hashable
 
@@ -32,7 +32,7 @@ StateNode = Hashable
 
 @dataclass(frozen=True)
 class ActionEdge:
-    """One state-changing action.
+    """One state-changing action — one edge in the (state, action) graph.
 
     Attributes:
         name: Human-readable label shown to the VLM (e.g. ``"turntable +2"``).
@@ -45,26 +45,47 @@ class ActionEdge:
     tensor: tuple[float, ...]
 
 
+@dataclass(frozen=True)
+class ActionPath:
+    """Sequence of :class:`ActionEdge` (one per ``env.step``); length 1 is a single-step path."""
+
+    edges: tuple[ActionEdge, ...]
+
+    @classmethod
+    def single(cls, edge: ActionEdge) -> "ActionPath":
+        """Convenience constructor for a length-1 path."""
+        return cls(edges=(edge,))
+
+    @property
+    def name(self) -> str:
+        """Human-readable label — joins child edge names with ``→``."""
+        return " → ".join(e.name for e in self.edges)
+
+    def __len__(self) -> int:
+        return len(self.edges)
+
+
 @dataclass
 class MCQuery:
     """Multiple-choice query payload (one per env per reset).
 
-    Used by :class:`~spatial_gym.core.dynamics.forward_mc.ForwardDynamicsMCEnv`
-    and any future MC variant (inverse, multi-step, ...).
-
     Attributes:
         initial_image: Pre-action scene image ``(H, W, 3)`` uint8.
-        action: The action edge applied between initial and ground-truth states.
+        action: The action path applied between initial and ground-truth states
+            (length 1 for single-step episodes, > 1 for multi-step).
         candidate_images: ``1 + num_distractors`` images, post-shuffle order.
         candidate_states: State nodes parallel to ``candidate_images``.
         correct_index: Ground-truth index in the shuffled list.
+        valid: ``False`` if the env terminated mid-path while walking the GT
+            sequence — metrics drop these envs entirely. Default ``True``.
     """
 
     initial_image: np.ndarray
-    action: ActionEdge
+    action: ActionPath
     candidate_images: list[np.ndarray]
     candidate_states: list[StateNode]
     correct_index: int
+    valid: bool = True
 
 
 # ---------------------------------------------------------------------------
@@ -73,25 +94,11 @@ class MCQuery:
 
 
 class BaseTaskGraph(ABC):
-    """Abstract per-task ``(state, action)`` graph adapter.
+    """Per-task ``(state, action)`` graph topology — only ``edges`` + ``sample_state``.
 
-    Each opt-in task ships a subclass in ``{task}_graph.py`` that reads/writes
-    the env's internal state buffer. Subclasses must implement all five abstract
-    methods. ``set_state`` and ``commit_to_sim`` are split so wrappers can render
-    N envs with a single sim flush per candidate slot.
+    Pure topology: live state I/O is on env (``get_states`` / ``set_states`` /
+    ``commit_states``); multi-step paths are walked on the real env.
     """
-
-    @abstractmethod
-    def get_state(self, env_idx: int) -> StateNode:
-        """Read this env's current state."""
-
-    @abstractmethod
-    def set_state(self, env_idx: int, s: StateNode) -> None:
-        """Update env's state buffer at ``env_idx``. No sim write."""
-
-    @abstractmethod
-    def commit_to_sim(self, env_indices: Sequence[int]) -> None:
-        """Flush buffered states for these envs to sim. Caller renders next."""
 
     @abstractmethod
     def edges(self) -> list[ActionEdge]:
@@ -108,15 +115,7 @@ class BaseTaskGraph(ABC):
 
 
 class BaseDynamicsEnv(ABC):
-    """Sim-layer base for any dynamics-evaluation wrapper.
-
-    Subclasses (FD-MC now; future inverse / free-form / multi-step) wrap a
-    ``BaseSpatialEnv`` plus a :class:`BaseTaskGraph` and expose the
-    orchestrator-facing surface declared below. ``reset`` is intentionally
-    not abstract: subclasses return their own form-specific query type
-    (``MCQuery`` for MC variants, free-form payloads for caption variants,
-    etc.), so each subclass declares its own signature.
-    """
+    """Sim-layer base for dynamics wrappers — ``reset()`` is not abstract since subclasses return form-specific query types."""
 
     @property
     @abstractmethod

@@ -16,7 +16,7 @@ from spatial_gym.core.utils.rotation import quat_normalize
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-from .constants import ACT_IDX, ACTION_RE, CAMERA_EYE, OBJECT_CENTER
+from .constants import ACT_IDX, ACTION_RE, CAMERA_EYE, OBJECT_CENTER, RotationState
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
 from .mental_rotation_metrics import MentalRotationMetrics
 from .rotation_utils import (
@@ -234,6 +234,33 @@ class MentalRotationEnv(BaseSpatialEnv):
         target.write_root_pose_to_sim(pose, env_ids=ids)
         target.write_root_velocity_to_sim(vel, env_ids=ids)
         target.reset(env_ids=ids)
+
+    # -- Dynamics-module state I/O (Phase 4) --
+
+    def _resolve_env_ids(self, env_ids: Sequence[int] | None) -> torch.Tensor:
+        """Coerce ``env_ids`` to a long tensor on ``self.device`` (defaults to all)."""
+        if env_ids is None:
+            return torch.arange(self.num_envs, device=self.device)
+        return torch.as_tensor(env_ids, device=self.device, dtype=torch.long)
+
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[RotationState]:
+        """Read per-env current quaternions as :class:`RotationState`."""
+        ids = self._resolve_env_ids(env_ids).tolist()
+        return [RotationState.from_tensor(self._current_quat[i]) for i in ids]
+
+    def set_states(
+        self, states: Sequence[RotationState], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write quaternions into ``self._current_quat`` (no sim flush)."""
+        ids = self._resolve_env_ids(env_ids)
+        quats = torch.tensor(
+            [s.quat for s in states], device=self.device, dtype=self._current_quat.dtype,
+        )
+        self._current_quat[ids] = quats
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Flush ``self._current_quat`` for the given envs to sim."""
+        self._write_poses(self._current_quat, env_ids=self._resolve_env_ids(env_ids))
 
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 """Dynamics subpackage — graph-based state-transition wrappers.
 
 Public surface:
-    - Primitives:          StateNode, ActionEdge, MCQuery
+    - Primitives:          StateNode, ActionEdge, ActionPath, MCQuery
     - ABCs:                BaseTaskGraph, BaseDynamicsEnv
     - Distractor sampling: DistractorSampler, RandomDistractorSampler, DistractorSamplerCfg
     - FD-MC sim layer:     ForwardDynamicsMCEnv, ForwardDynamicsMCCfg, ForwardDynamicsMCMetrics
@@ -10,6 +10,7 @@ Public surface:
 
 from .base import (
     ActionEdge,
+    ActionPath,
     BaseDynamicsEnv,
     BaseTaskGraph,
     DistractorSampler,

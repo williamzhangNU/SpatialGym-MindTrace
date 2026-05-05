@@ -5,6 +5,7 @@ from .base_env import BaseSpatialEnv
 from .base_env_cfg import BaseSpatialEnvCfg, BaseSpatialSceneCfg
 from .dynamics import (
     ActionEdge,
+    ActionPath,
     BaseDynamicsEnv,
     BaseTaskGraph,
     DistractorSampler,

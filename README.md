@@ -133,15 +133,31 @@ python scripts/run_forward_dynamics.py \
     env.num_variations=4 env.num_repeats=4
 ```
 
-To opt a new task in, add one file `{task}_graph.py` next to its env
-(subclassing `BaseTaskGraph` and implementing `get_state / set_state /
-commit_to_sim / edges / sample_state`) and register a new gym ID with extra
-`task_graph_entry_point` / `fd_cfg_entry_point` / `vlm_cfg_entry_point` kwargs.
-Existing env / env_cfg files are not modified. Optionally ship a hard-negative
-sampler in the same file (e.g. `MentalRotationNeighborDistractorSampler`) and
-swap via `ForwardDynamicsMCCfg(sampler_cls=...)`. Future dynamics forms
-(free-form caption, inverse, multi-step) plug in as sibling wrappers under
-`source/spatial_gym_core/spatial_gym/core/dynamics/` and inherit `BaseDynamicsEnv`.
+To opt a new task in:
+
+1. In `{task}/constants.py`: declare a frozen `StateNode` dataclass (e.g.
+   `RotationState`). Living in `constants.py` lets env, graph, and any
+   hard-negative sampler share one import site.
+2. In `{task}_env.py`: override `BaseSpatialEnv.get_states / set_states /
+   commit_states` to read/write the env's state buffer (defaults raise
+   `NotImplementedError`). The env's `_pre_physics_step` / `_reset_idx` are
+   not modified.
+3. In `{task}_graph.py`: subclass `BaseTaskGraph` and implement the two
+   abstract methods `edges()` and `sample_state()`. Multi-step episodes
+   (`ForwardDynamicsMCCfg.path_length_range=(min, max)`) walk the path on
+   the *real* env via `env.step`; envs that terminate mid-path are
+   automatically dropped from metrics, so the graph never needs to model
+   `next_state` or `supported_edges`.
+4. Register `SpatialGym-{Task}-FD-MC-v0` with extra `task_graph_entry_point`
+   / `fd_cfg_entry_point` / `vlm_cfg_entry_point` kwargs. Existing
+   `{task}_env_cfg.py` is not modified.
+
+Optionally ship a hard-negative sampler in the same graph file (e.g.
+`MentalRotationNeighborDistractorSampler`) and swap via
+`ForwardDynamicsMCCfg(sampler_cls=...)`. Future dynamics forms (free-form
+caption, inverse, multi-step) plug in as sibling wrappers under
+`source/spatial_gym_core/spatial_gym/core/dynamics/` and inherit
+`BaseDynamicsEnv`.
 
 ### Offline analysis
 

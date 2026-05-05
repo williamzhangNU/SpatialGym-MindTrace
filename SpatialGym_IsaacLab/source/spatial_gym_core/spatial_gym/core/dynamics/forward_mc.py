@@ -24,6 +24,7 @@ from ..utils.seed import derive_seed
 from ..vlm_env import IMAGE_PLACEHOLDER
 from .base import (
     ActionEdge,
+    ActionPath,
     BaseDynamicsEnv,
     BaseTaskGraph,
     DistractorSampler,
@@ -44,10 +45,15 @@ if TYPE_CHECKING:
 
 @dataclass
 class ForwardDynamicsMCCfg:
-    """Sim-layer FD-MC cfg. Independent of EnvCfg / VLMEnvCfg / AgentCfg."""
+    """Sim-layer FD-MC cfg. Independent of EnvCfg / VLMEnvCfg / AgentCfg.
+
+    ``path_length_range`` is ``(min, max)`` inclusive; each env samples its
+    own length uniformly. Default ``(1, 1)`` reproduces single-step MCQ.
+    """
 
     sampler_cfg: DistractorSamplerCfg = field(default_factory=DistractorSamplerCfg)
     sampler_cls: type[DistractorSampler] = RandomDistractorSampler
+    path_length_range: tuple[int, int] = (1, 1)
 
     def task_settings(self) -> dict:
         """Returned to the orchestrator for run-metadata logging."""
@@ -56,6 +62,7 @@ class ForwardDynamicsMCCfg:
             "num_distractors": self.sampler_cfg.num_distractors,
             "max_resamples": self.sampler_cfg.max_resamples,
             "sampler_cls": self.sampler_cls.__name__,
+            "path_length_range": list(self.path_length_range),
         }
 
 
@@ -79,13 +86,7 @@ class VLMForwardDynamicsMCEnvCfg:
 
 
 class ForwardDynamicsMCEnv(BaseDynamicsEnv):
-    """Sim-layer FD-MC wrapper. ``reset()`` → one :class:`MCQuery` per env.
-
-    Composition over inheritance: wraps a ``BaseSpatialEnv`` and a
-    ``BaseTaskGraph``. Renders ``D + 2`` batched passes — 1 initial scene,
-    1 GT post-action (via ``env.step``), ``D`` distractors. ``D`` is the
-    distractor count, distinct from the ``K`` in K×B env-parallelism.
-    """
+    """Sim-layer FD-MC wrapper — composes a ``BaseSpatialEnv`` + ``BaseTaskGraph``; ``reset() → list[MCQuery]``."""
 
     def __init__(
         self,
@@ -121,101 +122,89 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
             "correct_index": [q.correct_index for q in self._queries],
             "action_name": [q.action.name for q in self._queries],
             "num_choices": [len(q.candidate_images) for q in self._queries],
+            "valid": [q.valid for q in self._queries],
         }
 
     # -- Episode construction --
 
     def reset(self) -> list[MCQuery]:
-        """Build one MCQuery per env via the FD-MC pipeline.
+        """Build one MCQuery per env. ``D + 2`` render passes regardless of path length (multi-step ``env.step`` captures only at the end)."""
+        lo, hi = self.cfg.path_length_range
+        assert 1 <= lo <= hi, f"path_length_range must satisfy 1 <= min <= max, got {self.cfg.path_length_range}"
 
-        Pipeline (each step is a small helper below):
-
-            1. ``_sample_episode``           — pick s_init + ActionEdge per env
-            2. ``_render_all(s_inits)``      — initial scene (1 render pass)
-            3. ``_apply_actions``            — env.step → GT next state + image (1 pass)
-            4. ``_sample_distractors``       — D distinct distractors per env
-            5. ``_render_distractor_slots``  — D passes (one per slot, all envs)
-            6. ``_build_query`` × N envs     — shuffle [gt, *distractors] per env
-
-        Total render passes: ``D + 2`` (D = num_distractors, distinct from
-        K in K×B env-parallelism); wall time scales with D, not N.
-        """
         self.env.reset()
-        edges = self.task_graph.edges()
-        if not edges:
-            raise RuntimeError("BaseTaskGraph.edges() returned empty list.")
-
-        s_inits, actions = self._sample_episode(edges)
+        s_inits = [self.task_graph.sample_state(i, self._rng) for i in range(self.num_envs)]
         initial_imgs = self._render_all(s_inits)
-        gt_states, gt_imgs = self._apply_actions(actions)
+        paths, gt_states, gt_imgs, valid = self._walk_paths()
         distractors = self._sample_distractors(s_inits, gt_states)
         distractor_imgs = self._render_distractor_slots(distractors)
 
         self._queries = [
-            self._build_query(i, initial_imgs[i], actions[i], gt_states[i],
-                              gt_imgs[i], distractors[i], distractor_imgs)
+            self._build_query(
+                i, initial_imgs[i], paths[i], gt_states[i],
+                gt_imgs[i], distractors[i], distractor_imgs, valid[i],
+            )
             for i in range(self.num_envs)
         ]
         return self._queries
 
-    # -- Pipeline helpers (each is one stage of reset; ordered to match the
-    # pipeline above for top-down readability) --
-
-    def _sample_episode(
-        self, edges: list[ActionEdge],
-    ) -> tuple[list[StateNode], list[ActionEdge]]:
-        """Stage 1: per env, sample one starting state and one action edge.
-
-        Returns:
-            ``(s_inits, actions)`` — both lists of length ``num_envs``.
-        """
-        s_inits = [self.task_graph.sample_state(i, self._rng) for i in range(self.num_envs)]
-        actions = [self._rng.choice(edges) for _ in range(self.num_envs)]
-        return s_inits, actions
+    # -- Pipeline helpers (ordered to match reset()'s pipeline) --
 
     def _render_all(self, states: list[StateNode]) -> np.ndarray:
-        """Generic render helper (stages 2 + 5): set buffer → flush → render → capture.
-
-        For all envs in parallel: write each env's target state to the task
-        graph's buffer, flush to sim with a single ``commit_to_sim`` call,
-        render once.
-
-        Returns:
-            ``(N, H, W, 3)`` uint8 image batch.
-        """
-        for i, s in enumerate(states):
-            self.task_graph.set_state(i, s)
-        self.task_graph.commit_to_sim(list(range(self.num_envs)))
+        """Set per-env states, flush once, render once, capture batched RGB."""
+        self.env.set_states(states)
+        self.env.commit_states()
         self.env._sync_and_render()
         return self._capture_images()
 
-    def _apply_actions(
-        self, actions: list[ActionEdge],
-    ) -> tuple[list[StateNode], np.ndarray]:
-        """Stage 3: step the underlying env once with per-env action tensors.
+    def _walk_paths(
+        self,
+    ) -> tuple[list[ActionPath], list[StateNode], np.ndarray, list[bool]]:
+        """Walk each env's path via ``env.step``. ``valid=False`` on terminate / truncate / ``info["action_failed"]``."""
+        candidate_edges = self.task_graph.edges()
+        assert candidate_edges, "BaseTaskGraph.edges() returned empty list."
 
-        ``env.step`` applies the action and triggers its own render pass, so we
-        capture the GT post-action image without an extra render.
+        device = self.env.device
+        n = self.num_envs
+        lo, hi = self.cfg.path_length_range
 
-        Returns:
-            ``(gt_states, gt_imgs)`` — list of GT next-states and ``(N, H, W, 3)`` image batch.
-        """
-        action_tensor = torch.tensor(
-            [list(a.tensor) for a in actions],
-            device=self.env.device, dtype=torch.float32,
+        lengths = torch.tensor(
+            [self._rng.randint(lo, hi) for _ in range(n)], device=device, dtype=torch.long,
         )
-        self.env.step(action_tensor)
-        gt_states = [self.task_graph.get_state(i) for i in range(self.num_envs)]
-        return gt_states, self._capture_images()
+        max_len = int(lengths.max().item())
+        action_dim = len(candidate_edges[0].tensor)
+        edge_table = torch.tensor(
+            [list(e.tensor) for e in candidate_edges], device=device, dtype=torch.float32,
+        )  # (E, action_dim)
+
+        chosen_edges: list[list[ActionEdge]] = [[] for _ in range(n)]
+        ever_invalid = torch.zeros(n, dtype=torch.bool, device=device)
+
+        for step_idx in range(max_len):
+            active = (~ever_invalid) & (lengths > step_idx)
+            edge_idx = torch.tensor(
+                [self._rng.randrange(len(candidate_edges)) for _ in range(n)],
+                device=device, dtype=torch.long,
+            )
+            action_tensor = torch.zeros(n, action_dim, device=device)
+            action_tensor[active] = edge_table[edge_idx[active]]
+
+            for i, do_step in enumerate(active.tolist()):
+                if do_step:
+                    chosen_edges[i].append(candidate_edges[edge_idx[i].item()])
+
+            _, _, terminated, truncated, info = self.env.step(action_tensor)
+            ever_invalid |= terminated | truncated
+            ever_invalid |= info.get("action_failed", torch.zeros_like(terminated))
+
+        valid = (~ever_invalid).tolist()
+        paths = [ActionPath(edges=tuple(c)) for c in chosen_edges]
+        return paths, self.env.get_states(), self._capture_images(), valid
 
     def _sample_distractors(
         self, s_inits: list[StateNode], gt_states: list[StateNode],
     ) -> list[list[StateNode]]:
-        """Stage 4: per env, sample D distractors distinct from ``s_init`` and ``gt``.
-
-        Returns:
-            Outer list length ``num_envs``; inner length ``num_distractors``.
-        """
+        """Per env, sample ``D`` distractors distinct from ``s_init`` and ``gt``."""
         return [
             self.sampler.sample(self.task_graph, i, s_inits[i], gt_states[i], self._rng)
             for i in range(self.num_envs)
@@ -224,15 +213,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
     def _render_distractor_slots(
         self, distractors: list[list[StateNode]],
     ) -> list[np.ndarray]:
-        """Stage 5: render one slot at a time (D total passes, batched across envs).
-
-        For slot ``d``: every env's d-th distractor is set together, then a
-        single render captures all N envs at once. This is the D×N → D speedup
-        described in the design doc.
-
-        Returns:
-            List of length ``D``; each element ``(N, H, W, 3)`` uint8.
-        """
+        """Render slot-by-slot batched over envs (``D`` total passes, not ``D×N``)."""
         D = self.cfg.sampler_cfg.num_distractors
         return [self._render_all([distractors[i][d] for i in range(self.num_envs)]) for d in range(D)]
 
@@ -240,18 +221,15 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         self,
         env_idx: int,
         initial_img: np.ndarray,
-        action: ActionEdge,
+        action: ActionPath,
         gt_state: StateNode,
         gt_img: np.ndarray,
         distractors: list[StateNode],
         distractor_imgs: list[np.ndarray],
+        valid: bool,
     ) -> MCQuery:
-        """Stage 6: per env, shuffle ``[gt, *distractors]`` and assemble one query.
-
-        GT lives at index 0 pre-shuffle; ``correct_index`` is its post-shuffle
-        position so the VLM layer can score answers without re-deriving it.
-        """
-        states = [gt_state, *distractors]                                # idx 0 = GT pre-shuffle
+        """Shuffle ``[gt, *distractors]`` and assemble one query (GT pre-shuffle at idx 0)."""
+        states = [gt_state, *distractors]
         imgs = [gt_img, *(d_imgs[env_idx] for d_imgs in distractor_imgs)]
         order = list(range(len(states)))
         self._rng.shuffle(order)
@@ -261,14 +239,11 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
             candidate_images=[imgs[j] for j in order],
             candidate_states=[states[j] for j in order],
             correct_index=order.index(0),
+            valid=valid,
         )
 
     def _capture_images(self) -> np.ndarray:
-        """Read the most recent render's scene-camera RGB as ``(N, H, W, 3)`` uint8.
-
-        Should be called immediately after ``BaseSpatialEnv._sync_and_render``
-        (or ``env.step``) — the camera buffer is overwritten by the next render.
-        """
+        """Read camera RGB ``(N, H, W, 3) uint8``. Must follow a render — buffer is overwritten on next step."""
         rgb = self.env.scene["camera"].data.output["rgb"][..., :3]
         if rgb.is_floating_point():
             rgb = (rgb.clamp(0, 1) * 255).to(torch.uint8)
@@ -285,13 +260,7 @@ _LETTER_RE: re.Pattern = re.compile(r"\b([A-Z])\b")
 
 
 class VLMForwardDynamicsMCEnv:
-    """VLM-layer FD-MC wrapper. Single-turn MCQ over MCQuery instances.
-
-    Composition over inheritance: implements the orchestrator-facing interface
-    (``num_envs / null_action / action_set / task_name / get_system_prompt /
-    reset / step``) without subclassing :class:`BaseVLMEnv`, since FD-MC has no
-    underlying ``env.step`` flow.
-    """
+    """VLM-layer FD-MC wrapper — single-turn MCQ over :class:`MCQuery`. Implements the orchestrator interface without subclassing :class:`BaseVLMEnv`."""
 
     def __init__(
         self,
@@ -353,6 +322,7 @@ class VLMForwardDynamicsMCEnv:
             {
                 "correct_index": [q.correct_index for q in queries],
                 "action_name": [q.action.name for q in queries],
+                "valid": [q.valid for q in queries],
             },
         )
 
@@ -391,7 +361,7 @@ class VLMForwardDynamicsMCEnv:
 
 
 class ForwardDynamicsMCMetrics(BaseTaskMetrics):
-    """Adds per-action accuracy on top of the base success_rate / avg_reward."""
+    """Per-action accuracy on top of base success_rate / avg_reward; drops ``valid=False`` envs before all rate calculations."""
 
     def compute(
         self,
@@ -399,8 +369,17 @@ class ForwardDynamicsMCMetrics(BaseTaskMetrics):
         task_settings: dict | None = None,
         episode_info: dict | None = None,
     ) -> RunMetrics:
-        run = super().compute(trajectories, task_settings, episode_info)
-        action_names = (episode_info or {}).get("action_name", []) if episode_info else []
+        info = episode_info or {}
+        valid = info.get("valid", [True] * len(trajectories))
+        keep = [i for i, v in enumerate(valid) if v]
+        n_invalid = len(trajectories) - len(keep)
+        if n_invalid:
+            trajectories = [trajectories[i] for i in keep]
+            info = {k: [v[i] for i in keep] for k, v in info.items()}
+
+        run = super().compute(trajectories, task_settings, info)
+        run.scalars["n_invalid_envs"] = n_invalid
+        action_names = info.get("action_name", [])
 
         per_action: dict[str, list[int]] = {}     # name -> [n_correct, n_total]
         per_env_rows: list[dict] = []
@@ -413,7 +392,7 @@ class ForwardDynamicsMCMetrics(BaseTaskMetrics):
             counts[0] += int(success)
             counts[1] += 1
             per_env_rows.append({
-                "env_idx": i,
+                "env_idx": keep[i],
                 "action": name,
                 "success": success,
                 "raw_text": traj[-1].get("raw_text", ""),
