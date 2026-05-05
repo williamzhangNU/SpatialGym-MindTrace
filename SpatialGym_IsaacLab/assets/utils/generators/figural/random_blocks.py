@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import random
 from pathlib import Path
 
@@ -14,6 +15,11 @@ DIRECTIONS: list[tuple[int, int, int]] = [
     (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
 ]
 DIFFICULTY_BLOCKS: dict[int, int] = {1: 4, 2: 6, 3: 8}
+# Frontier-expansion bias by difficulty. Positive beta favours candidates far
+# from the running centroid (chain shapes with landmark "arms" → easier
+# rotation reasoning), negative beta favours close ones (compact / clustered
+# shapes that collapse orientation cues → harder). Zero is uniform.
+DIFFICULTY_COMPACTNESS_BIAS: dict[int, float] = {1: 1.8, 2: 0.0, 3: -1.8}
 
 DEFAULT_COLOR: tuple[float, float, float] = (0.0, 0.78, 1.0)  # cyan
 BLACK: tuple[float, float, float] = (0.0, 0.0, 0.0)
@@ -28,18 +34,46 @@ EdgeKey = tuple[int, GridPos]  # (axis, lower-end vertex)
 # ---------------------------------------------------------------------------
 
 def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
-    """Generate connected block grid positions via frontier expansion."""
+    """Frontier expansion biased by distance-to-centroid.
+
+    Each step picks an empty cell adjacent to the current shape, weighted by
+    ``softmax(beta * normalized_distance_to_centroid)`` where ``beta`` comes
+    from ``DIFFICULTY_COMPACTNESS_BIAS``. Difficulty controls the bias:
+
+    * **d=1** (beta > 0): chain-like; far candidates are preferred so the
+      shape grows landmark arms that anchor orientation.
+    * **d=2** (beta = 0): uniform; baseline frontier expansion.
+    * **d=3** (beta < 0): compact / clustered; close candidates are preferred,
+      collapsing orientation cues so rotation reasoning is genuinely harder.
+    """
     rng = random.Random(seed)
     n = DIFFICULTY_BLOCKS.get(difficulty, 6)
+    beta = DIFFICULTY_COMPACTNESS_BIAS.get(difficulty, 0.0)
+
     occupied: set[GridPos] = {(0, 0, 0)}
-    frontier: list[GridPos] = [(0, 0, 0)]
-    while len(occupied) < n and frontier:
-        base = rng.choice(frontier)
-        dx, dy, dz = rng.choice(DIRECTIONS)
-        cand = (base[0] + dx, base[1] + dy, base[2] + dz)
-        if cand not in occupied:
-            occupied.add(cand)
-            frontier.append(cand)
+    while len(occupied) < n:
+        # Empty cells adjacent to the current shape — dedup via set.
+        cands_set: set[GridPos] = set()
+        for cell in occupied:
+            for dx, dy, dz in DIRECTIONS:
+                nb = (cell[0] + dx, cell[1] + dy, cell[2] + dz)
+                if nb not in occupied:
+                    cands_set.add(nb)
+        if not cands_set:
+            break
+        cands = list(cands_set)
+
+        cx = sum(c[0] for c in occupied) / len(occupied)
+        cy = sum(c[1] for c in occupied) / len(occupied)
+        cz = sum(c[2] for c in occupied) / len(occupied)
+        dists = [
+            math.sqrt((c[0]-cx)**2 + (c[1]-cy)**2 + (c[2]-cz)**2)
+            for c in cands
+        ]
+        dmax = max(dists) or 1.0
+        weights = [math.exp(beta * d / dmax) for d in dists]
+        occupied.add(rng.choices(cands, weights=weights, k=1)[0])
+
     return list(occupied)
 
 
