@@ -37,6 +37,7 @@ MANIFEST
 htmlcov/
 .mypy_cache/
 .ruff_cache/
+*/tmp/
 
 # Jupyter
 .ipynb_checkpoints/

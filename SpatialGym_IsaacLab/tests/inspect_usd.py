@@ -19,6 +19,7 @@ Usage:
     python tests/inspect_usd.py path/to/dir/
     python tests/inspect_usd.py path/to/dir/ --check-voxel
     python tests/inspect_usd.py path/to/dir/ --recursive --workers 8
+    python tests/inspect_usd.py path/to/dir/ --verbose          # full per-file detail
 """
 
 from __future__ import annotations
@@ -323,7 +324,7 @@ def _fmt3(v: tuple[float, float, float], precision: int = 3) -> str:
 
 
 def format_oneline(report: FileReport) -> str:
-    """Compact one-line summary, suitable for ``tqdm.write`` in batch mode."""
+    """Compact summary; on fail, also list each error reason indented."""
     if report.error is not None:
         return f"[FAIL] {report.path}  open: {report.error}"
 
@@ -331,11 +332,16 @@ def format_oneline(report: FileReport) -> str:
     info_str = ""
     if report.info is not None:
         info_str = f"  up={report.info.up_axis}  size={_fmt3(report.info.size)}"
-    fail_summary = " ".join(
-        f"{c.name}={len(c.errors)}" for c in report.checks if not c.passed
-    )
-    fail_str = f"  {fail_summary}" if fail_summary else ""
-    return f"{tag} {report.path}{info_str}{fail_str}"
+    head = f"{tag} {report.path}{info_str}"
+
+    if report.passed:
+        return head
+    err_lines = [
+        f"       [{c.name}] {err}"
+        for c in report.checks if not c.passed
+        for err in c.errors
+    ]
+    return "\n".join([head, *err_lines])
 
 
 def format_detailed(report: FileReport) -> str:
@@ -409,13 +415,14 @@ def _print_batch_summary(reports: list[FileReport], voxel_mode: bool) -> None:
                 print(f"      - {err}")
 
 
-def _run_batch(usd_files: list[Path], voxel: bool, workers: int) -> int:
+def _run_batch(usd_files: list[Path], voxel: bool, workers: int, verbose: bool) -> int:
     """Execute parallel inspection over ``usd_files``; return shell exit code."""
     from tqdm import tqdm
 
     tasks = [(p, voxel) for p in usd_files]
-    print(f"Inspecting {len(tasks)} USD file(s) (workers={workers}, voxel={voxel})")
+    print(f"Inspecting {len(tasks)} USD file(s) (workers={workers}, voxel={voxel}, verbose={verbose})")
 
+    fmt = format_detailed if verbose else format_oneline
     reports: list[FileReport] = []
     with Pool(processes=workers) as pool:
         for report in tqdm(
@@ -424,7 +431,7 @@ def _run_batch(usd_files: list[Path], voxel: bool, workers: int) -> int:
             desc="Inspecting",
             unit="file",
         ):
-            tqdm.write(format_oneline(report))
+            tqdm.write(fmt(report))
             reports.append(report)
 
     reports.sort(key=lambda r: r.path)
@@ -447,6 +454,8 @@ def main() -> int:
                         help="When path is a directory, glob *.usd recursively.")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 4) // 2),
                         help="Parallel worker count for directory mode.")
+    parser.add_argument("--verbose", "-v", action="store_true",
+                        help="Print full per-file detail (notes + errors) in directory mode.")
     args = parser.parse_args()
 
     if not args.path.exists():
@@ -463,7 +472,7 @@ def main() -> int:
         scope = "recursively" if args.recursive else "at top level"
         print(f"No *.usd files found in {args.path} ({scope}).", file=sys.stderr)
         return 2
-    return _run_batch(usd_files, voxel=args.check_voxel, workers=args.workers)
+    return _run_batch(usd_files, voxel=args.check_voxel, workers=args.workers, verbose=args.verbose)
 
 
 if __name__ == "__main__":

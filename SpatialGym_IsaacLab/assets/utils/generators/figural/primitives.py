@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Iterable
 from typing import Callable
 
 import trimesh
@@ -34,6 +35,28 @@ MATERIALS: dict[str, tuple[float, float]] = {  # (roughness, metallic)
     "metal":  (0.35, 1.00),
     "rubber": (0.85, 0.00),
 }
+
+# Color sub-pools for tasks that name objects to the agent — exclude lexical
+# overlaps (cyan↔blue) a VLM may swap. Caller picks one set per scene.
+NAMED_COLOR_POOLS: tuple[tuple[str, ...], ...] = (
+    ("red", "blue", "green", "yellow", "purple", "orange"),
+    ("red", "blue", "green", "cyan", "pink", "brown"),
+)
+
+
+def round_robin_sample(rng: random.Random, pool: Iterable[str], n: int) -> list[str]:
+    """Sample ``n`` items so each pool entry appears as evenly as possible.
+
+    Repeats a shuffled copy of ``pool`` then shuffles the result, so every entry
+    appears ``floor(n / len(pool))`` or ``ceil(...)`` times in random order.
+    Use this instead of ``rng.choice`` per item when the pool is small relative
+    to ``n`` and you want to avoid all-collide scenes (e.g. all objects metal).
+    """
+    items = list(pool)
+    rng.shuffle(items)
+    out = [items[i % len(items)] for i in range(n)]
+    rng.shuffle(out)
+    return out
 
 
 def xy_bounding_radius(shape: str, half_ext: float | tuple[float, float]) -> float:

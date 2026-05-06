@@ -136,9 +136,12 @@ python scripts/analyze.py compare    logs/.../run_a logs/.../run_b
 | `SpatialGym-ActiveClosure-v0` | Identify a partially-hidden voxelised object by category; switch viewpoints, reveal voxels, finalise. | `env.difficulty` (40/60/80% removal), `env.reveal_fraction` (0.1) |
 | `SpatialGym-PerspectiveTaking-v0` | Orbit a camera to match a goal viewpoint on a discrete `(az, el)` grid. | `env.difficulty` (1/2/3), `env.step_deg` |
 | `SpatialGym-SpatialRelation-v0` | Place objects on a grid to satisfy spatial-relation constraints in natural language. | `env.difficulty` (1/2/3), `env.grid_size` |
+| `SpatialGym-CameraRelocalization-v0` | Navigate an indoor scene on a discrete grid (4 cardinal yaws, 90° turns) to match a goal viewpoint. | `env.difficulty` (1/2/3), `env.move_step` (0.5m), `env.manifest` (single-dataset) |
 
-Mental Rotation works out of the box on built-in primitives. The other three tasks
-need the figural USD pack (`bash setup_isaac.sh assets`).
+Mental Rotation works out of the box on built-in primitives. The other figural tasks
+need the figural USD pack (`bash setup_isaac.sh assets`); Camera Relocalization needs
+the preprocessed nav scenes (`bash assets/download.sh camera_relocalization` —
+see [`assets/utils/generators/environmental/camera_relocalization/README.md`](SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalization/README.md)).
 
 ## Adding a new task
 
@@ -181,5 +184,6 @@ SpatialGym_IsaacLab/
     spatial_gym_figural/spatial_gym/figural/
       mental_rotation/, active_closure/, perspective_taking/, spatial_relation/
     spatial_gym_environmental/spatial_gym/environmental/
+      camera_relocalization/          (navigate to goal viewpoint)
       novel_path_discovery/           (skeleton)
 ```
