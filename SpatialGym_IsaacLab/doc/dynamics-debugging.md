@@ -1,0 +1,173 @@
+# Forward Dynamics 调试 recipes
+
+> 每节一条 `bash` 命令 + 看哪里 / 期望什么。挑一条跑、看结果。
+> 全部命令从 `SpatialGym_IsaacLab/` 运行；以 `SpatialGym-MentalRotation-FD-MC-v0` 为示例 task。
+> `run_forward_dynamics.py` 暴露 `--num_distractors`、`--path_length MIN MAX`、`--save_trajectories --log_dir <dir>`、`--log_image_envs N`，以及 Hydra 风格 `env.xxx=val` / `agent.xxx=val` 覆盖（如 `env.seed=42`）。
+>
+> **结果优先从落盘文件读**。带 `--save_trajectories --log_dir <dir>` 时，orchestrator 在 `<dir>/<task>/<model>/run_<ts>/` 下生成：
+> - `summary.json` — 全部 `[RESULTS]` 标量（`avg_reward` / `success_rate` / `n_invalid_envs` / `acc_<action>`）
+> - `per_env_metrics.jsonl` — 每个 env 一行（`env_idx` / `valid` / `action` / `success` / ...）
+> - `trajectories.jsonl` — 每 env 的逐 turn 记录
+> - `conversations.jsonl` — 完整 system/user/assistant 对话
+> - `metadata.json` — task / agent_cfg / 时间戳 / `wall_time_s`
+> - `images/` — 渲染 PNG（受 `--log_image_envs` 限制）
+>
+> 每个 recipe 的"看哪里"以落盘文件 + `jq` 为首选；stdout 的 `[RESULTS]` 块作为 fallback。
+> 落盘路径有 4 段（log_dir / task / model / run_ts），所以 glob 用 `<log_dir>/*/*/run_*/<file>`。
+
+---
+
+## 1. 端到端 smoke
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    --save_trajectories --log_dir logs/dbg-smoke \
+    env.num_variations=2 env.num_repeats=2
+jq '{avg_reward, success_rate, n_invalid_envs}' logs/dbg-smoke/*/*/run_*/summary.json
+```
+
+**看哪里**：上面 `jq` 输出（首选）；fallback 看 stdout 末尾 `[RESULTS]` 块。
+**期望**：`avg_reward / success_rate` 为合法浮点数；`n_invalid_envs == 0`；至少出现一个 `acc_<action_name>`；进程 exit 0。
+
+---
+
+## 2. 随机 agent 命中率 ≈ 1/(D+1)
+
+```bash
+for D in 1 3 5; do
+  python scripts/run_forward_dynamics.py \
+      --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+      --num_distractors $D --save_trajectories --log_dir logs/dbg-rand-D$D \
+      env.num_variations=4 env.num_repeats=8
+done
+jq '.success_rate' logs/dbg-rand-D*/*/*/run_*/summary.json
+```
+
+**看哪里**：上面 `jq` 的 3 个数（首选）；fallback 看每次 stdout 的 `Success Rate`。
+**期望**：`D=1 ≈ 0.50`，`D=3 ≈ 0.25`，`D=5 ≈ 0.17`（K·B=32 envs 噪声 ±0.10 内）。明显偏离说明 distractor 采样 / 题目打乱有 bug（GT 落在固定位置）。
+
+---
+
+## 3. 多步 path：`action.name` 用 `→` 拼接
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    --path_length 3 3 --save_trajectories --log_dir logs/dbg-multi \
+    env.num_variations=2 env.num_repeats=2
+jq -r '.action' logs/dbg-multi/*/*/run_*/per_env_metrics.jsonl
+```
+
+**看哪里**：上面 `jq` 输出（`action` 字符串只在落盘文件里，没有 stdout fallback）。
+**期望**：每行恰含 2 个 `→`（length 3 = 3 个 edge 名 + 2 个分隔符）；首尾不是 `→`。如果只有 0 个 `→` 但运行无报错，说明 `_rollout_random_paths` 没把多步 edge 累进 `chosen_edges`。
+
+---
+
+## 4. D + 2 渲染数（性能 + 正确性）
+
+多步不应增加渲染次数。多步比单步显著变慢说明 capture 时机错了。
+
+```bash
+time python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    --path_length 1 1 --save_trajectories --log_dir logs/dbg-time-1 \
+    env.num_variations=2 env.num_repeats=2
+time python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    --path_length 5 5 --save_trajectories --log_dir logs/dbg-time-5 \
+    env.num_variations=2 env.num_repeats=2
+jq '.wall_time_s' logs/dbg-time-{1,5}/*/*/run_*/metadata.json
+```
+
+**看哪里**：上面 `jq` 的两个 `wall_time_s`（首选 — 只算 orchestrator，不含 AppLauncher 启动开销）；fallback 看两次 `time` 的 `real`。
+**期望**：path_length=5 比 path_length=1 略慢（多 4 次 `env.step`，但 `_capture_images` 仍只调用 D+2 次）。如果接近线性放大（×几倍），说明 `_rollout_random_paths` 中间步意外触发了相机 readout。
+
+---
+
+## 5. 同 seed 复现
+
+```bash
+for run in run1 run2; do
+  python scripts/run_forward_dynamics.py \
+      --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+      env.seed=42 env.num_variations=2 env.num_repeats=2 \
+      --save_trajectories --log_dir logs/dbg-$run
+done
+diff <(jq -c . logs/dbg-run1/*/*/run_*/conversations.jsonl) \
+     <(jq -c . logs/dbg-run2/*/*/run_*/conversations.jsonl)
+```
+
+**看哪里**：上面 `diff` 输出（per-turn 内容只在落盘文件里，没有 stdout fallback）。
+**期望**：完全为空（除 image 路径外的全部 turn 内容一致）。非空说明 `derive_seed` 链路某处依赖了 wall-clock / process-id。
+
+---
+
+## 6. K×B replay：B 个 repeat 共享 query
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    env.num_variations=2 env.num_repeats=4 \
+    --save_trajectories --log_dir logs/dbg-kb
+jq -r '"\(.env_idx)\t\(.action)"' logs/dbg-kb/*/*/run_*/per_env_metrics.jsonl | sort -n
+```
+
+**看哪里**：上面 `sort` 输出按 env_idx 排序的 8 行（`env_idx` / `action` 只在落盘文件里，没有 stdout fallback）。
+**期望**：env_idx 0–3（variation 0 的 4 个 repeat）`action` 字符串完全一致；env_idx 4–7（variation 1）共享另一个值。两组若混了说明 RNG 没按 `variation_id` 派种。
+
+---
+
+## 7. 超长 path → invalid envs 被剔除
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    --path_length 100 100 --save_trajectories --log_dir logs/dbg-invalid \
+    env.num_variations=2 env.num_repeats=2
+jq '{n_invalid_envs, success_rate}' logs/dbg-invalid/*/*/run_*/summary.json
+jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.jsonl
+```
+
+**看哪里**：上面两条 `jq`（首选）；fallback 看 stdout 的 `Invalid envs (dropped)` 行。
+**期望**：`n_invalid_envs > 0`（具体取决于 `max_episode_steps`）；`success_rate` 仍是合法 0–1 浮点数（metric 在分母里剔了 invalid envs，没除 0）；`per_env_metrics.jsonl` 至少一行 `valid: false`。
+
+---
+
+## 8. Letter 解析边界（无需 Isaac Lab）
+
+```bash
+python -c "
+from spatial_gym.core.dynamics.forward_mc import _parse_letter
+ls = list('ABCD')
+cases = [('A','A'),('The answer is C.','C'),('hello',None),('AB',None),('',None),('Z',None)]
+for inp, want in cases:
+    got = _parse_letter(inp, ls)
+    assert got == want, (inp, got, want)
+print('OK')
+"
+```
+
+**看哪里**：stdout（pure-Python 单测，无落盘）。
+**期望**：`OK`。任何 `AssertionError` 都是 regex 退化（如改成 `[A-Z]+` 会让 `'AB'` 匹配上）。
+
+---
+
+## 9. Metrics 剔除 invalid（无需 Isaac Lab）
+
+```bash
+python -c "
+from spatial_gym.core.dynamics.forward_mc import ForwardDynamicsMCMetrics
+m = ForwardDynamicsMCMetrics()
+trajs = [[{'success': True}], [{'success': False}], [{'success': True}]]
+info = {'valid':[False,True,True], 'action_name':['x','y','y']}
+r = m.compute(trajs, episode_info=info)
+assert r.scalars['n_invalid_envs'] == 1
+assert r.scalars['success_rate'] == 0.5
+assert r.scalars['acc_y'] == 0.5
+print('OK')
+"
+```
+
+**看哪里**：stdout（pure-Python 单测，无落盘）。
+**期望**：`OK`。失败说明 metric 没把 `valid=False` 的 env 从 success_rate / per-action 分子分母里都剔掉。

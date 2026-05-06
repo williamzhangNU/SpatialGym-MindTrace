@@ -60,7 +60,7 @@ class BaseSpatialEnv(DirectRLEnv):
         # hooks like _get_dones() into the info dict returned by step().
         self._step_info: dict[str, torch.Tensor] = {}
 
-        # Potential Bugs in Isaac Lab: need to sync TiledCamera Fabric writes to USD.
+        # TiledCamera doesn't auto-sync Fabric writes back to USD.
         for sensor in self.scene._sensors.values():
             if isinstance(sensor, TiledCamera):
                 sensor._view._sync_usd_on_fabric_write = True
@@ -111,6 +111,12 @@ class BaseSpatialEnv(DirectRLEnv):
 
     # -- State I/O for the dynamics module (opt-in; override only when this
     # task is plugged into a BaseDynamicsEnv wrapper) --
+
+    def _resolve_env_ids(self, env_ids: Sequence[int] | None) -> torch.Tensor:
+        """Coerce ``env_ids`` to a long tensor on ``self.device`` (defaults to all)."""
+        if env_ids is None:
+            return torch.arange(self.num_envs, device=self.device)
+        return torch.as_tensor(env_ids, device=self.device, dtype=torch.long)
 
     def get_states(self, env_ids: Sequence[int] | None = None) -> list[StateNode]:
         """Read per-env current states. Override when opting in to dynamics."""

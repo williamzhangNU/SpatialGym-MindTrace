@@ -57,19 +57,22 @@ class MentalRotationEnv(BaseSpatialEnv):
         target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
         self.scene["camera"].set_world_poses_from_view(eye, target)
 
-        # State buffers
         n = self.num_envs
+        # -- Per-env state buffers --
         self._current_quat = torch.zeros(n, 4, device=self.device)
         self._current_quat[:, 0] = 1.0  # identity wxyz
+        # Episode-fixed (set in _reset_idx, read until next reset):
         self._target_quat = self._current_quat.clone()
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
+        # Per-step progress flag (latches until _reset_idx clears it):
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
+        # -- Constants / RNG (no per-step mutation) --
         # Fallback axis for non-rotation rows — quat_from_angle_axis normalizes
         # its axis arg, so a zero vector would NaN. Shape (1, 3) for broadcast.
         self._safe_axis = torch.tensor([[0.0, 0.0, 1.0]], device=self.device)
 
-        # Per-env pose RNGs — repeats of the same variation share the same seed
+        # Per-env pose RNGs — repeats of the same variation share the same seed.
         self._pose_gens = [
             torch.Generator(device=self.device).manual_seed(
                 derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
@@ -235,13 +238,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         target.write_root_velocity_to_sim(vel, env_ids=ids)
         target.reset(env_ids=ids)
 
-    # -- Dynamics-module state I/O (Phase 4) --
-
-    def _resolve_env_ids(self, env_ids: Sequence[int] | None) -> torch.Tensor:
-        """Coerce ``env_ids`` to a long tensor on ``self.device`` (defaults to all)."""
-        if env_ids is None:
-            return torch.arange(self.num_envs, device=self.device)
-        return torch.as_tensor(env_ids, device=self.device, dtype=torch.long)
+    # -- Dynamics state I/O --
 
     def get_states(self, env_ids: Sequence[int] | None = None) -> list[RotationState]:
         """Read per-env current quaternions as :class:`RotationState`."""

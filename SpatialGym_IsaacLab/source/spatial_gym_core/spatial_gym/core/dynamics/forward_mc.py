@@ -29,7 +29,7 @@ from .base import (
     BaseTaskGraph,
     DistractorSampler,
     DistractorSamplerCfg,
-    MCQuery,
+    MCQuestion,
     RandomDistractorSampler,
     StateNode,
 )
@@ -86,7 +86,7 @@ class VLMForwardDynamicsMCEnvCfg:
 
 
 class ForwardDynamicsMCEnv(BaseDynamicsEnv):
-    """Sim-layer FD-MC wrapper — composes a ``BaseSpatialEnv`` + ``BaseTaskGraph``; ``reset() → list[MCQuery]``."""
+    """Sim-layer FD-MC wrapper — composes a ``BaseSpatialEnv`` + ``BaseTaskGraph``; ``reset() → list[MCQuestion]``."""
 
     def __init__(
         self,
@@ -98,8 +98,14 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         self.task_graph = task_graph
         self.cfg = cfg
         self.sampler: DistractorSampler = cfg.sampler_cls(cfg.sampler_cfg)
-        self._rng = random.Random(derive_seed(env.cfg.seed, "forward_dynamics_mc"))
-        self._queries: list[MCQuery] = []
+        # Per-env Python RNGs, keyed by variation_id (matches BaseSpatialEnv's
+        # _pose_gens convention): the B repeats of one variation share a seed,
+        # so K×B replays the same K queries for variance reduction.
+        self._rngs: list[random.Random] = [
+            random.Random(derive_seed(env.cfg.seed, "forward_dynamics_mc", env.variation_ids[i].item()))
+            for i in range(env.num_envs)
+        ]
+        self._questions: list[MCQuestion] = []
 
     # -- Orchestrator-facing proxies (vlm_env.env.X calls reach here) --
 
@@ -116,62 +122,67 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         return ForwardDynamicsMCMetrics()
 
     def episode_info(self) -> dict:
-        if not self._queries:
+        if not self._questions:
             return {}
         return {
-            "correct_index": [q.correct_index for q in self._queries],
-            "action_name": [q.action.name for q in self._queries],
-            "num_choices": [len(q.candidate_images) for q in self._queries],
-            "valid": [q.valid for q in self._queries],
+            "correct_index": [q.correct_index for q in self._questions],
+            "action_name": [q.action.name for q in self._questions],
+            "num_choices": [len(q.candidate_images) for q in self._questions],
+            "valid": [q.valid for q in self._questions],
         }
 
     # -- Episode construction --
 
-    def reset(self) -> list[MCQuery]:
-        """Build one MCQuery per env. ``D + 2`` render passes regardless of path length (multi-step ``env.step`` captures only at the end)."""
+    def reset(self) -> list[MCQuestion]:
+        """Build one MCQuestion per env. ``D + 2`` render passes regardless of path length (multi-step ``env.step`` captures only at the end)."""
         lo, hi = self.cfg.path_length_range
         assert 1 <= lo <= hi, f"path_length_range must satisfy 1 <= min <= max, got {self.cfg.path_length_range}"
 
         self.env.reset()
-        s_inits = [self.task_graph.sample_state(i, self._rng) for i in range(self.num_envs)]
-        initial_imgs = self._render_all(s_inits)
-        paths, gt_states, gt_imgs, valid = self._walk_paths()
+        s_inits = [self.task_graph.sample_state(i, self._rngs[i]) for i in range(self.num_envs)]
+        initial_imgs = self._render_states(s_inits)
+        paths, gt_states, gt_imgs, valid = self._rollout_random_paths()
         distractors = self._sample_distractors(s_inits, gt_states)
         distractor_imgs = self._render_distractor_slots(distractors)
 
-        self._queries = [
-            self._build_query(
+        self._questions = [
+            self._build_question(
                 i, initial_imgs[i], paths[i], gt_states[i],
                 gt_imgs[i], distractors[i], distractor_imgs, valid[i],
             )
             for i in range(self.num_envs)
         ]
-        return self._queries
+        return self._questions
 
-    # -- Pipeline helpers (ordered to match reset()'s pipeline) --
+    # -- Pipeline helpers --
 
-    def _render_all(self, states: list[StateNode]) -> np.ndarray:
+    def _render_states(self, states: list[StateNode]) -> np.ndarray:
         """Set per-env states, flush once, render once, capture batched RGB."""
         self.env.set_states(states)
         self.env.commit_states()
         self.env._sync_and_render()
         return self._capture_images()
 
-    def _walk_paths(
+    def _rollout_random_paths(
         self,
     ) -> tuple[list[ActionPath], list[StateNode], np.ndarray, list[bool]]:
-        """Walk each env's path via ``env.step``. ``valid=False`` on terminate / truncate / ``info["action_failed"]``."""
-        candidate_edges = self.task_graph.edges()
-        assert candidate_edges, "BaseTaskGraph.edges() returned empty list."
+        """Sample + step a random ``ActionPath`` per env on the real env. ``valid=False`` on terminate / truncate / ``info["action_failed"]``."""
+        candidate_edges = self.task_graph.edges
+        assert candidate_edges, "BaseTaskGraph.edges is empty."
 
         device = self.env.device
         n = self.num_envs
         lo, hi = self.cfg.path_length_range
 
-        lengths = torch.tensor(
-            [self._rng.randint(lo, hi) for _ in range(n)], device=device, dtype=torch.long,
-        )
-        max_len = int(lengths.max().item())
+        # Pre-draw per env so each env's RNG advances exactly ``1 + length_i`` times,
+        # independent of other envs and of ``max_len``.
+        lengths = [self._rngs[i].randint(lo, hi) for i in range(n)]
+        edge_seqs: list[list[int]] = [
+            [self._rngs[i].randrange(len(candidate_edges)) for _ in range(lengths[i])]
+            for i in range(n)
+        ]
+        lengths_t = torch.tensor(lengths, device=device, dtype=torch.long)
+        max_len = int(lengths_t.max().item())
         action_dim = len(candidate_edges[0].tensor)
         edge_table = torch.tensor(
             [list(e.tensor) for e in candidate_edges], device=device, dtype=torch.float32,
@@ -181,9 +192,9 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         ever_invalid = torch.zeros(n, dtype=torch.bool, device=device)
 
         for step_idx in range(max_len):
-            active = (~ever_invalid) & (lengths > step_idx)
+            active = (~ever_invalid) & (step_idx < lengths_t)
             edge_idx = torch.tensor(
-                [self._rng.randrange(len(candidate_edges)) for _ in range(n)],
+                [edge_seqs[i][step_idx] if step_idx < lengths[i] else 0 for i in range(n)],
                 device=device, dtype=torch.long,
             )
             action_tensor = torch.zeros(n, action_dim, device=device)
@@ -191,7 +202,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
 
             for i, do_step in enumerate(active.tolist()):
                 if do_step:
-                    chosen_edges[i].append(candidate_edges[edge_idx[i].item()])
+                    chosen_edges[i].append(candidate_edges[edge_seqs[i][step_idx]])
 
             _, _, terminated, truncated, info = self.env.step(action_tensor)
             ever_invalid |= terminated | truncated
@@ -206,7 +217,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
     ) -> list[list[StateNode]]:
         """Per env, sample ``D`` distractors distinct from ``s_init`` and ``gt``."""
         return [
-            self.sampler.sample(self.task_graph, i, s_inits[i], gt_states[i], self._rng)
+            self.sampler.sample(self.task_graph, i, s_inits[i], gt_states[i], self._rngs[i])
             for i in range(self.num_envs)
         ]
 
@@ -215,9 +226,9 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
     ) -> list[np.ndarray]:
         """Render slot-by-slot batched over envs (``D`` total passes, not ``D×N``)."""
         D = self.cfg.sampler_cfg.num_distractors
-        return [self._render_all([distractors[i][d] for i in range(self.num_envs)]) for d in range(D)]
+        return [self._render_states([distractors[i][d] for i in range(self.num_envs)]) for d in range(D)]
 
-    def _build_query(
+    def _build_question(
         self,
         env_idx: int,
         initial_img: np.ndarray,
@@ -227,13 +238,13 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         distractors: list[StateNode],
         distractor_imgs: list[np.ndarray],
         valid: bool,
-    ) -> MCQuery:
-        """Shuffle ``[gt, *distractors]`` and assemble one query (GT pre-shuffle at idx 0)."""
+    ) -> MCQuestion:
+        """Shuffle ``[gt, *distractors]`` and assemble one question (GT pre-shuffle at idx 0)."""
         states = [gt_state, *distractors]
         imgs = [gt_img, *(d_imgs[env_idx] for d_imgs in distractor_imgs)]
         order = list(range(len(states)))
-        self._rng.shuffle(order)
-        return MCQuery(
+        self._rngs[env_idx].shuffle(order)
+        return MCQuestion(
             initial_image=initial_img,
             action=action,
             candidate_images=[imgs[j] for j in order],
@@ -260,7 +271,7 @@ _LETTER_RE: re.Pattern = re.compile(r"\b([A-Z])\b")
 
 
 class VLMForwardDynamicsMCEnv:
-    """VLM-layer FD-MC wrapper — single-turn MCQ over :class:`MCQuery`. Implements the orchestrator interface without subclassing :class:`BaseVLMEnv`."""
+    """VLM-layer FD-MC wrapper — single-turn MCQ over :class:`MCQuestion`. Implements the orchestrator interface without subclassing :class:`BaseVLMEnv`."""
 
     def __init__(
         self,
@@ -269,10 +280,16 @@ class VLMForwardDynamicsMCEnv:
     ) -> None:
         self.env = dyn_env
         self.cfg = cfg
-        self._queries: list[MCQuery] = []
-        self._rng = random.Random(
-            derive_seed(dyn_env.env.cfg.seed, "sample_random_action")
-        )
+        self._questions: list[MCQuestion] = []
+        # Per-env RNGs keyed by variation_id (matches FD env's convention):
+        # B repeats of one variation see the same random-action sequence.
+        self._rngs: list[random.Random] = [
+            random.Random(derive_seed(
+                dyn_env.env.cfg.seed, "sample_random_action",
+                dyn_env.env.variation_ids[i].item(),
+            ))
+            for i in range(dyn_env.num_envs)
+        ]
         self._validate_letters()
 
     def _validate_letters(self) -> None:
@@ -307,22 +324,22 @@ class VLMForwardDynamicsMCEnv:
 
     def sample_random_action(self, env_idx: int) -> str:
         """Random letter from ``action_set`` (used by ``RandomProxyAgent``)."""
-        return self._rng.choice(self.action_set)
+        return self._rngs[env_idx].choice(self.action_set)
 
     def reset(self) -> tuple[dict, dict]:
-        """Build queries via the FD env, format as VLM observations."""
-        queries = self.env.reset()
-        self._queries = queries
+        """Build questions via the FD env, format as VLM observations."""
+        questions = self.env.reset()
+        self._questions = questions
         letters = self.action_set
         return (
             {
-                "image": [[q.initial_image, *q.candidate_images] for q in queries],
-                "text": [_format_query(q, letters) for q in queries],
+                "image": [[q.initial_image, *q.candidate_images] for q in questions],
+                "text": [_format_question(q, letters) for q in questions],
             },
             {
-                "correct_index": [q.correct_index for q in queries],
-                "action_name": [q.action.name for q in queries],
-                "valid": [q.valid for q in queries],
+                "correct_index": [q.correct_index for q in questions],
+                "action_name": [q.action.name for q in questions],
+                "valid": [q.valid for q in questions],
             },
         )
 
@@ -340,7 +357,7 @@ class VLMForwardDynamicsMCEnv:
             choice = _parse_letter(text, letters)
             parsed.append(choice if choice is not None else self.null_action)
             success_list.append(
-                choice is not None and letters.index(choice) == self._queries[i].correct_index
+                choice is not None and letters.index(choice) == self._questions[i].correct_index
             )
 
         rewards = torch.tensor([1.0 if s else 0.0 for s in success_list], device=device)
@@ -420,7 +437,7 @@ def _parse_letter(text: str, letters: list[str]) -> str | None:
     return None
 
 
-def _format_query(q: MCQuery, letters: list[str]) -> str:
+def _format_question(q: MCQuestion, letters: list[str]) -> str:
     """Build user-turn text with one ``<IMAGE>`` placeholder per slot."""
     parts = [
         f"INITIAL scene: {IMAGE_PLACEHOLDER}",

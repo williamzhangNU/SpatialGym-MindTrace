@@ -13,7 +13,7 @@ from .dynamics import (
     ForwardDynamicsMCCfg,
     ForwardDynamicsMCEnv,
     ForwardDynamicsMCMetrics,
-    MCQuery,
+    MCQuestion,
     RandomDistractorSampler,
     StateNode,
     VLMForwardDynamicsMCEnv,

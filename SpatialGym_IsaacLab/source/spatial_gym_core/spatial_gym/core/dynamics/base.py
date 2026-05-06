@@ -51,11 +51,6 @@ class ActionPath:
 
     edges: tuple[ActionEdge, ...]
 
-    @classmethod
-    def single(cls, edge: ActionEdge) -> "ActionPath":
-        """Convenience constructor for a length-1 path."""
-        return cls(edges=(edge,))
-
     @property
     def name(self) -> str:
         """Human-readable label — joins child edge names with ``→``."""
@@ -66,8 +61,8 @@ class ActionPath:
 
 
 @dataclass
-class MCQuery:
-    """Multiple-choice query payload (one per env per reset).
+class MCQuestion:
+    """Multiple-choice question payload (one per env per reset).
 
     Attributes:
         initial_image: Pre-action scene image ``(H, W, 3)`` uint8.
@@ -94,15 +89,18 @@ class MCQuery:
 
 
 class BaseTaskGraph(ABC):
-    """Per-task ``(state, action)`` graph topology — only ``edges`` + ``sample_state``.
+    """Per-task ``(state, action)`` graph topology — ``edges`` attribute + ``sample_state``.
 
     Pure topology: live state I/O is on env (``get_states`` / ``set_states`` /
     ``commit_states``); multi-step paths are walked on the real env.
+
+    Subclass contract:
+        edges (list[ActionEdge]): task's static action set, assigned in ``__init__``.
+            Excludes noop / done / multi-step terminators.
+        sample_state: random valid state per env (used for distractor sampling).
     """
 
-    @abstractmethod
-    def edges(self) -> list[ActionEdge]:
-        """Allowed action edges (excludes noop / done / multi-step terminators)."""
+    edges: list[ActionEdge]
 
     @abstractmethod
     def sample_state(self, env_idx: int, rng: random.Random) -> StateNode:

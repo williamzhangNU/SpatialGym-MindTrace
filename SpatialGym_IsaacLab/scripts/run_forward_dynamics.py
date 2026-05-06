@@ -23,7 +23,11 @@ task_group.add_argument("--task", type=str, required=True, help="Gym ID (e.g. Sp
 task_group.add_argument("--agent", type=str, default="random", choices=["random", "api"], help="Agent type.")
 
 fd_group = parser.add_argument_group("Forward Dynamics")
-fd_group.add_argument("--num_distractors", type=int, default=3, help="Distractors per query (default: 3).")
+fd_group.add_argument("--num_distractors", type=int, default=3, help="Distractors per question (default: 3).")
+fd_group.add_argument(
+    "--path_length", type=int, nargs=2, metavar=("MIN", "MAX"), default=(1, 1),
+    help="Inclusive range for action-path length per env (default: 1 1).",
+)
 
 log_group = parser.add_argument_group("Logging")
 log_group.add_argument("--save_trajectories", action="store_true", default=False, help="Save interaction logs.")
@@ -86,6 +90,7 @@ def main(env_cfg, agent_cfg) -> None:
 
     fd_cfg = FDCfgCls()
     fd_cfg.sampler_cfg.num_distractors = args_cli.num_distractors
+    fd_cfg.path_length_range = tuple(args_cli.path_length)
 
     task_graph = TaskGraphCls(base_env)
     dyn_env = ForwardDynamicsMCEnv(base_env, task_graph, fd_cfg)
@@ -106,6 +111,8 @@ def main(env_cfg, agent_cfg) -> None:
 
     print(f"[RESULTS] Avg Reward: {results['avg_reward']:.4f}")
     print(f"[RESULTS] Success Rate: {results['success_rate']:.4f}")
+    if "n_invalid_envs" in results:
+        print(f"[RESULTS] Invalid envs (dropped): {int(results['n_invalid_envs'])}")
     for k, v in results.items():
         if k.startswith("acc_"):
             print(f"[RESULTS] {k}: {v:.4f}")

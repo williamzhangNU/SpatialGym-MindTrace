@@ -6,9 +6,9 @@ Action edges = the 18 unit-step rotations
 ``{turntable, tilt, roll} × {±1, ±2, ±3}`` already supported by
 ``MentalRotationEnv._pre_physics_step``.
 
-This file is opt-in for FD: ``mental_rotation_env.py`` and
-``mental_rotation_env_cfg.py`` are not modified beyond Phase 4's public
-``get_states / set_states / commit_states`` overrides.
+This file is opt-in for FD; ``mental_rotation_env.py`` only adds the public
+``get_states / set_states / commit_states`` overrides on top of the existing
+task implementation.
 
 Two entry points exposed:
 
@@ -48,14 +48,9 @@ class MentalRotationGraph(BaseTaskGraph):
 
     def __init__(self, env: MentalRotationEnv) -> None:
         self.env = env
-
-    def edges(self) -> list[ActionEdge]:
-        """All ``axis × ±multiplier`` rotation edges; excludes ``noop`` and ``done``.
-
-        Tensor format matches ``MentalRotationEnv._pre_physics_step``:
-        ``(action_index, signed_multiplier)``.
-        """
-        return [
+        # Edge tensor format matches MentalRotationEnv._pre_physics_step:
+        # (action_index, signed_multiplier). 18 edges = 3 axes × 6 multipliers.
+        self.edges: list[ActionEdge] = [
             ActionEdge(
                 name=f"{axis} {m:+d}",
                 tensor=(float(ACT_IDX[axis]), float(m)),
@@ -65,7 +60,7 @@ class MentalRotationGraph(BaseTaskGraph):
         ]
 
     def sample_state(self, env_idx: int, rng: random.Random) -> RotationState:
-        """Sample a uniformly random grid-aligned quaternion."""
+        """Sample a uniformly random grid-aligned quaternion (chains determinism via the per-env python rng)."""
         gen = torch.Generator(device=self.env.device).manual_seed(rng.randrange(2**31))
         q = random_grid_quaternion(self.env.cfg.rotation_step_deg, self.env.device, gen)
         return RotationState.from_tensor(q)
