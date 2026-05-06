@@ -97,10 +97,15 @@ class BaseTaskGraph(ABC):
     Subclass contract:
         edges (list[ActionEdge]): task's static action set, assigned in ``__init__``.
             Excludes noop / done / multi-step terminators.
+        action_help (str): optional human-readable glossary explaining the
+            action vocabulary (e.g. what each ``ActionEdge.name`` means). Shared
+            between the FD-MC system prompt and the task's own VLM prompt so
+            descriptions live in one place.
         sample_state: random valid state per env (used for distractor sampling).
     """
 
     edges: list[ActionEdge]
+    action_help: str = ""
 
     @abstractmethod
     def sample_state(self, env_idx: int, rng: random.Random) -> StateNode:

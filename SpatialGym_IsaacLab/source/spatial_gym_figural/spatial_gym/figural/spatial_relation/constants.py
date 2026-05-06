@@ -26,9 +26,9 @@ N_MAX_BGS = 4
 # Action set (tensor encoding: column 0 of the (N, 3) action tensor)
 # ---------------------------------------------------------------------------
 
-# Agent-facing actions (``NOOP`` auto-prepended by BaseVLMEnv at index 0).
+# Agent-facing actions (``NOOP`` auto-prepended by BaseMultiTurnVLMEnv at index 0).
 ACTIONS: tuple[str, ...] = ("place", "done")
-# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+# Action name → tensor index (matches BaseMultiTurnVLMEnv's [NOOP, *cfg.action_set]).
 ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex: ``place(desc, cell)`` or ``done``.

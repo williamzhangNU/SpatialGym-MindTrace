@@ -9,7 +9,7 @@ import isaaclab.sim as sim_utils
 import numpy as np
 import torch
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
@@ -343,7 +343,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 # VLM Env
 # ---------------------------------------------------------------------------
 
-class CameraRelocalizationVLMEnv(BaseVLMEnv):
+class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Camera Relocalization — parses navigation text commands.
 
     Uses base ``get_fail_prompt``: when the agent's last reply was

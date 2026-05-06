@@ -38,7 +38,7 @@ DIR_MAP: dict[tuple[int, int], int] = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1)
 # Agent-facing actions. Movement multiplier (unsigned) folds into the text regex
 # (e.g. ``move_forward 3`` → mult=3). Turns ignore the multiplier.
 ACTIONS: tuple[str, ...] = ("move_forward", "turn_left", "turn_right", "turn_back", "done")
-# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+# Action name → tensor index (matches BaseMultiTurnVLMEnv's [NOOP, *cfg.action_set]).
 ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex: (action_name, optional unsigned multiplier).

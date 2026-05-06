@@ -10,8 +10,9 @@ import isaaclab.sim as sim_utils
 import torch
 from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseSpatialEnv, BaseMultiTurnVLMEnv
 from spatial_gym.core.assets import select_and_flatten_assets
+from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.utils.rotation import quat_normalize
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
@@ -58,21 +59,17 @@ class MentalRotationEnv(BaseSpatialEnv):
         self.scene["camera"].set_world_poses_from_view(eye, target)
 
         n = self.num_envs
-        # -- Per-env state buffers --
         self._current_quat = torch.zeros(n, 4, device=self.device)
         self._current_quat[:, 0] = 1.0  # identity wxyz
-        # Episode-fixed (set in _reset_idx, read until next reset):
         self._target_quat = self._current_quat.clone()
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
-        # Per-step progress flag (latches until _reset_idx clears it):
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
-        # -- Constants / RNG (no per-step mutation) --
-        # Fallback axis for non-rotation rows — quat_from_angle_axis normalizes
-        # its axis arg, so a zero vector would NaN. Shape (1, 3) for broadcast.
+        # Fallback axis for zero-rotation rows — quat_from_angle_axis normalizes
+        # the axis, so a zero vector would NaN.
         self._safe_axis = torch.tensor([[0.0, 0.0, 1.0]], device=self.device)
 
-        # Per-env pose RNGs — repeats of the same variation share the same seed.
+        # Per-env pose RNGs — repeats of one variation share a seed.
         self._pose_gens = [
             torch.Generator(device=self.device).manual_seed(
                 derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
@@ -120,24 +117,22 @@ class MentalRotationEnv(BaseSpatialEnv):
         self.actions = actions.clone()
 
         dir_idx = actions[:, 0].long()
-        multiplier = actions[:, 1]  # signed — carries direction
+        multiplier = actions[:, 1]
 
-        # Accumulate: once an env requests `done`, the flag stays set until reset.
+        # Once an env requests `done`, latch until reset.
         self._done_requested = self._done_requested | (dir_idx == ACT_IDX["done"])
 
-        # One canonical axis per rotation action (columns: X, Y, Z).
+        # One canonical axis per rotation action.
         axis = torch.zeros(self.num_envs, 3, device=self.device)
         axis[:, 0] = (dir_idx == ACT_IDX["roll"]).float()       # X line-of-sight
         axis[:, 1] = (dir_idx == ACT_IDX["tilt"]).float()       # Y horizontal
         axis[:, 2] = (dir_idx == ACT_IDX["turntable"]).float()  # Z vertical
-        # Non-rotation rows have zero axis; swap in a unit vector so
-        # quat_from_angle_axis's normalize doesn't NaN. Angle is already 0
-        # for these rows, so the resulting quat is identity regardless.
+        # Swap zero-axis rows (NOOP / done) for the safe axis; their angle is 0
+        # so the resulting quat is identity regardless.
         axis = torch.where(axis.any(dim=-1, keepdim=True), axis, self._safe_axis)
 
         angle = multiplier * math.radians(self.cfg.rotation_step_deg)
         delta_quat = quat_from_angle_axis(angle, axis)
-        # World-frame rotation: delta applied in world frame
         self._current_quat = quat_normalize(quat_mul(delta_quat, self._current_quat))
 
         self._write_poses(self._current_quat)
@@ -148,9 +143,9 @@ class MentalRotationEnv(BaseSpatialEnv):
 
     def _get_observations(self) -> dict:
         """Always return goal + current images: ``(N, 2, H, W, 3)``."""
-        obs = super()._get_observations()  # (N, 1, H, W, 3)
-        goal = self._goal_images.unsqueeze(1)  # (N, 1, H, W, 3)
-        obs["image"] = torch.cat([goal, obs["image"]], dim=1)  # (N, 2, H, W, 3)
+        obs = super()._get_observations()
+        goal = self._goal_images.unsqueeze(1)
+        obs["image"] = torch.cat([goal, obs["image"]], dim=1)
         return obs
 
     def _get_rewards(self) -> torch.Tensor:
@@ -162,7 +157,6 @@ class MentalRotationEnv(BaseSpatialEnv):
         terminated = self._done_requested
         truncated = self.episode_length_buf >= self.max_episode_length
 
-        # Success = agent said "done" AND pose is aligned with goal
         threshold = math.radians(self.cfg.rotation_step_deg) * 0.1
         quat_err = quat_error_magnitude(self._current_quat, self._target_quat)
         self._step_info["success"] = terminated & (quat_err < threshold)
@@ -182,7 +176,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         step_deg = self.cfg.rotation_step_deg
         min_s, max_s = DIFFICULTY_RANGES[self.cfg.difficulty]
 
-        # 1. Set goal quats (random grid-aligned or identity), render, capture
+        # 1. Goal pose → render → capture goal image
         if self.cfg.random_goal:
             for idx in env_ids:
                 self._target_quat[idx] = random_grid_quaternion(
@@ -197,7 +191,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
         self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
 
-        # 2. Pick initial pose from reachable map at the requested difficulty
+        # 2. Initial pose from reachable map within the difficulty range
         for idx in env_ids:
             reachable = build_reachable_map(self._target_quat[idx], step_deg, max_s)
             candidates = []
@@ -264,7 +258,7 @@ class MentalRotationEnv(BaseSpatialEnv):
 # VLM Env
 # ---------------------------------------------------------------------------
 
-class MentalRotationVLMEnv(BaseVLMEnv):
+class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for multi-turn Mental Rotation — parses rotation commands."""
 
     cfg: MentalRotationVLMEnvCfg
@@ -278,14 +272,19 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         ]
 
     def get_system_prompt(self) -> str:
-        """Format system prompt with task-specific values."""
-        return self.cfg.system_prompt_template.format(
+        """Format system prompt with ``step_deg`` (answer-tag instruction added by base)."""
+        return super().get_system_prompt().format(
             step_deg=int(self.env.cfg.rotation_step_deg),
         )
 
     def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``turntable/tilt/roll [N]`` or ``done``; N is a signed int (default +1)."""
-        match = ACTION_RE.search(text.strip())
+        """Parse ``turntable/tilt/roll [N]`` or ``done``; N is a signed int (default +1).
+
+        Prefers the content of ``<answer>...</answer>``; falls back to scanning
+        the full reply so models that omit the tag still work.
+        """
+        scope = extract_answer_tag(text) or text
+        match = ACTION_RE.search(scope.strip())
         if not match:
             return {"action": None}
         name = match.group(1).lower()

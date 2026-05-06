@@ -22,7 +22,7 @@ from .dynamics import (
 from .metrics import BaseTaskMetrics, RunMetrics, TurnRecord
 from .orchestrator import MultiTurnOrchestrator
 from .orchestrator_cfg import OrchestratorCfg
-from .vlm_env import BaseVLMEnv
+from .vlm_env import BaseMultiTurnVLMEnv, BaseVLMEnv
 from .vlm_env_cfg import NOOP, VLMEnvCfg, make_act_idx
 
 from .scenes import GridSceneCfg, StudioBoothSceneCfg

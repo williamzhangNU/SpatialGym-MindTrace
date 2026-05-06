@@ -13,7 +13,7 @@ from collections.abc import Sequence
 import isaaclab.sim as sim_utils
 import torch
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
@@ -351,7 +351,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
 # ---------------------------------------------------------------------------
 
 
-class SpatialRelationVLMEnv(BaseVLMEnv):
+class SpatialRelationVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Spatial Relation — parses ``place(desc, cell)`` / ``done``."""
 
     cfg: SpatialRelationVLMEnvCfg

@@ -8,7 +8,7 @@ import isaaclab.sim as sim_utils
 import torch
 from pxr import UsdGeom
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
@@ -262,7 +262,7 @@ class ActiveClosureEnv(BaseSpatialEnv):
 # VLM Env
 # ---------------------------------------------------------------------------
 
-class ActiveClosureVLMEnv(BaseVLMEnv):
+class ActiveClosureVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Active Closure — parses view/reveal/done commands."""
 
     cfg: ActiveClosureVLMEnvCfg

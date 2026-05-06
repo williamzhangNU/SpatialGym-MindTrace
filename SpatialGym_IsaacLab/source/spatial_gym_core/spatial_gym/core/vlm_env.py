@@ -1,13 +1,23 @@
-"""BaseVLMEnv — text/image VLM wrapper around a tensor-based BaseSpatialEnv."""
+"""VLM env wrappers — minimal abstract base + multi-turn tensor-step base.
+
+Two abstract bases live here:
+
+* :class:`BaseVLMEnv` — orchestrator-facing protocol shared by every VLM
+  wrapper (multi-turn task envs, single-turn FD-MC, etc.).
+* :class:`BaseMultiTurnVLMEnv` — multi-turn flow over a tensor-step
+  :class:`BaseSpatialEnv`. Tasks subclass this.
+"""
 
 from __future__ import annotations
 
 import random
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
 
+from .utils.answer_tag import with_answer_tag
 from .utils.seed import derive_seed
 from .vlm_env_cfg import NOOP, VLMEnvCfg
 
@@ -17,47 +27,92 @@ if TYPE_CHECKING:
 IMAGE_PLACEHOLDER = "<IMAGE>"
 
 
-class BaseVLMEnv:
-    """Text/image VLM wrapper around a tensor-based ``BaseSpatialEnv``.
+class BaseVLMEnv(ABC):
+    """Minimal abstract base for any VLM-facing env wrapper.
 
-    A hidden ``NOOP`` sits at index 0 of :pyattr:`action_set`. It serves as
-    the ``null_action`` filler for inactive envs and as the parse-failure
-    fallback. Agents are never told about ``NOOP`` and should never emit it.
-
-    Subclass hooks: ``parse_action``, ``format_observation``,
-    ``sample_random_action``. ``_extract_images`` is also overridable for
-    envs that emit multiple images per step.
+    Defines the orchestrator protocol; provides default ``num_envs`` /
+    ``task_name`` proxies and ``<answer>`` auto-append. Subclasses implement
+    ``action_set`` / ``null_action`` / ``reset`` / ``step`` /
+    ``sample_random_action``.
     """
 
-    def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
+    env: object
+    cfg: object
+
+    def __init__(self, env: object, cfg: object) -> None:
         self.env = env
         self.cfg = cfg
-        self._parse_ok: list[bool] = [True] * self.num_envs
-        # Seeded RNG for sample_random_action — reproducible across runs.
-        self._rng = random.Random(derive_seed(env.cfg.seed, "sample_random_action"))
 
     @property
     def num_envs(self) -> int:
-        return self.env.num_envs
+        return self.env.num_envs  # type: ignore[attr-defined]
+
+    @property
+    def task_name(self) -> str:
+        """Best-effort task id: gym ``spec.id`` → nested ``task_name`` → class name."""
+        spec = getattr(self.env, "spec", None)
+        if spec is not None and getattr(spec, "id", None):
+            return spec.id
+        nested = getattr(self.env, "task_name", None)
+        if nested:
+            return nested
+        return self.env.__class__.__name__
+
+    def get_system_prompt(self) -> str:
+        """Return system prompt with the shared ``<answer>...</answer>`` instruction appended.
+
+        Subclasses needing per-instance values should ``super().get_system_prompt().format(...)``;
+        the appended instruction has no ``{}`` placeholders, so it survives ``.format``.
+        """
+        return with_answer_tag(self.cfg.system_prompt_template)  # type: ignore[attr-defined]
+
+    @property
+    @abstractmethod
+    def action_set(self) -> list[str]: ...
+
+    @property
+    @abstractmethod
+    def null_action(self) -> str: ...
+
+    @abstractmethod
+    def reset(self) -> tuple[dict, dict]: ...
+
+    @abstractmethod
+    def step(
+        self, text_actions: list[str],
+    ) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]: ...
+
+    @abstractmethod
+    def sample_random_action(self, env_idx: int) -> str: ...
+
+
+class BaseMultiTurnVLMEnv(BaseVLMEnv):
+    """Multi-turn VLM wrapper around a tensor-step ``BaseSpatialEnv``.
+
+    Hidden ``NOOP`` at action index 0 — both ``null_action`` for inactive envs
+    and the parse-failure fallback. Agents never see / emit it.
+
+    Subclass hooks: ``parse_action``, ``format_observation``,
+    ``sample_random_action``; ``_extract_images`` is overridable for envs that
+    emit multiple images per step.
+    """
+
+    cfg: VLMEnvCfg
+
+    def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
+        super().__init__(env, cfg)
+        self._parse_ok: list[bool] = [True] * self.num_envs
+        self._rng = random.Random(derive_seed(env.cfg.seed, "sample_random_action"))
 
     @property
     def action_set(self) -> list[str]:
-        """``NOOP`` at index 0, then task actions."""
         return [NOOP, *self.cfg.action_set]
 
     @property
     def null_action(self) -> str:
         return NOOP
 
-    @property
-    def task_name(self) -> str:
-        spec = getattr(self.env, "spec", None)
-        if spec is not None and spec.id:
-            return spec.id
-        return self.env.__class__.__name__
-
     def reset(self) -> tuple[dict, dict]:
-        """Reset env — first obs has no parse history, so always uses ``format_observation``."""
         obs, info = self.env.reset()
         self._parse_ok = [True] * self.num_envs
         return {
@@ -96,7 +151,6 @@ class BaseVLMEnv:
         return torch.tensor(rows, device=self.env.device, dtype=torch.float32), parsed_actions
 
     def _text_for_env(self, env_idx: int, info: dict) -> str:
-        """Pick observation text vs. fail prompt based on this env's last parse."""
         if self._parse_ok[env_idx]:
             return self.format_observation(env_idx, info)
         return self.get_fail_prompt(env_idx, info)
@@ -116,8 +170,8 @@ class BaseVLMEnv:
     def parse_action(self, text: str, env_idx: int) -> dict:
         """Parse VLM text → ``{"action": str | None, "extras": list[float]}``.
 
-        ``extras`` (length ``action_space - 1``) fills the tensor columns
-        after the action index. Return ``{"action": None}`` on parse failure.
+        ``extras`` (length ``action_space - 1``) fills the tensor columns after
+        the action index. Return ``{"action": None}`` on parse failure.
         """
         raise NotImplementedError
 
@@ -127,9 +181,6 @@ class BaseVLMEnv:
 
     def get_fail_prompt(self, env_idx: int, info: dict) -> str:
         return "Unparseable. Reply with exactly one valid action."
-
-    def get_system_prompt(self) -> str:
-        return self.cfg.system_prompt_template
 
     def sample_random_action(self, env_idx: int) -> str:
         raise NotImplementedError

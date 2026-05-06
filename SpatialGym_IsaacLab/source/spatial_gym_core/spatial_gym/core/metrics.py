@@ -85,7 +85,7 @@ class BaseTaskMetrics:
     def real_turns(traj: list[dict]) -> list[dict]:
         """Filter ``traj`` to turns whose text parsed into a real action.
 
-        ``BaseVLMEnv`` writes ``NOOP`` for parse failures and as the inactive-env
+        ``BaseMultiTurnVLMEnv`` writes ``NOOP`` for parse failures and as the inactive-env
         filler. Task-level metrics almost always want stats over real actions
         only — call this and never spell ``NOOP`` in subclasses.
         """

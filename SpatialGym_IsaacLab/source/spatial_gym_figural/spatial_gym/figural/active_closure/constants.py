@@ -23,9 +23,9 @@ CAMERA_DIRECTIONS: list[tuple[float, float, float]] = [
 ]
 NUM_VIEWPOINTS = len(CAMERA_DIRECTIONS)
 
-# Agent-facing actions (``NOOP`` auto-prepended by BaseVLMEnv at index 0).
+# Agent-facing actions (``NOOP`` auto-prepended by BaseMultiTurnVLMEnv at index 0).
 ACTIONS: tuple[str, ...] = ("view", "reveal", "done")
-# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+# Action name → tensor index (matches BaseMultiTurnVLMEnv's [NOOP, *cfg.action_set]).
 ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex for parsing: captures (action_name, optional_arg).

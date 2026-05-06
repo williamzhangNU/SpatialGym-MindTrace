@@ -23,7 +23,7 @@ class BaseSpatialEnv(DirectRLEnv):
 
     Manages K×B parallel grouping and provides the wrapper factory hook.
 
-    Action convention: :class:`BaseVLMEnv` reserves tensor action index ``0``
+    Action convention: :class:`BaseMultiTurnVLMEnv` reserves tensor action index ``0``
     for ``NOOP`` (the ``null_action`` filler for finished envs and the
     parse-failure fallback). Extras columns are zero-filled for noop rows.
     Subclass ``_pre_physics_step`` must therefore leave env state unchanged

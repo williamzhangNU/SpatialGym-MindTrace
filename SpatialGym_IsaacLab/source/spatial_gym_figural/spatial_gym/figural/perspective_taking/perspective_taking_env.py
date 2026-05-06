@@ -13,7 +13,7 @@ import isaaclab.sim as sim_utils
 import numpy as np
 import torch
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
@@ -131,7 +131,7 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         """Apply (direction, multiplier): az wraps; el rejected if out of bounds.
 
         Action 0 = noop: all ``is_*`` masks below are False and ``multiplier`` is
-        zero-filled by :class:`BaseVLMEnv`, so the agent's grid position is unchanged.
+        zero-filled by :class:`BaseMultiTurnVLMEnv`, so the agent's grid position is unchanged.
         """
         self.actions = actions.clone()
 
@@ -273,7 +273,7 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 # ---------------------------------------------------------------------------
 
 
-class PerspectiveTakingVLMEnv(BaseVLMEnv):
+class PerspectiveTakingVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Perspective Taking -- parses ``az/el [N]`` or ``done``."""
 
     cfg: PerspectiveTakingVLMEnvCfg

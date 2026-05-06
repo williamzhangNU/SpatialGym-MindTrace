@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 import torch
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 
 from .novel_path_discovery_env_cfg import NovelPathDiscoveryEnvCfg, NovelPathDiscoveryVLMEnvCfg
 
@@ -56,7 +56,7 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
         # TODO: randomize start/goal positions, write poses to sim, call reset()
 
 
-class NovelPathDiscoveryVLMEnv(BaseVLMEnv):
+class NovelPathDiscoveryVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Novel Path Discovery — translates text actions to grid moves."""
 
     cfg: NovelPathDiscoveryVLMEnvCfg

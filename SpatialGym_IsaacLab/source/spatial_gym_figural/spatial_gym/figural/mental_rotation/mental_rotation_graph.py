@@ -32,7 +32,7 @@ from spatial_gym.core.dynamics import (
     StateNode,
 )
 
-from .constants import ACT_IDX, RotationState
+from .constants import ACT_IDX, ACTION_HELP_TEMPLATE, RotationState
 from .mental_rotation_env import MentalRotationEnv
 from .rotation_utils import build_reachable_map, random_grid_quaternion
 
@@ -58,6 +58,9 @@ class MentalRotationGraph(BaseTaskGraph):
             for axis in _AXES
             for m in _MULTIPLIERS
         ]
+        self.action_help: str = ACTION_HELP_TEMPLATE.format(
+            step_deg=int(env.cfg.rotation_step_deg),
+        )
 
     def sample_state(self, env_idx: int, rng: random.Random) -> RotationState:
         """Sample a uniformly random grid-aligned quaternion (chains determinism via the per-env python rng)."""

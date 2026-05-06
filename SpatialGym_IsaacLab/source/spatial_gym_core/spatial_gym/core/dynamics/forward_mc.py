@@ -20,8 +20,9 @@ import numpy as np
 import torch
 
 from ..metrics import BaseTaskMetrics, RunMetrics
+from ..utils.answer_tag import extract_answer_tag
 from ..utils.seed import derive_seed
-from ..vlm_env import IMAGE_PLACEHOLDER
+from ..vlm_env import IMAGE_PLACEHOLDER, BaseVLMEnv
 from .base import (
     ActionEdge,
     ActionPath,
@@ -68,13 +69,24 @@ class ForwardDynamicsMCCfg:
 
 @dataclass
 class VLMForwardDynamicsMCEnvCfg:
-    """VLM-layer FD-MC cfg."""
+    """VLM-layer FD-MC cfg.
+
+    Template placeholders ``{letters}``, ``{n_choices}``, ``{action_help}`` are
+    filled at runtime by :meth:`VLMForwardDynamicsMCEnv.get_system_prompt`; the
+    ``<answer>`` instruction is appended by the base.
+    """
 
     system_prompt_template: str = (
-        "You will see an INITIAL scene image, an ACTION description, and several "
-        "CANDIDATE images labeled A, B, C, ... Pick the candidate that shows the "
-        "scene AFTER the action is executed.\n"
-        "Reply with exactly one capital letter (e.g. 'A')."
+        "You are answering a forward-dynamics multiple-choice question about a "
+        "3D scene.\n\n"
+        "You will see:\n"
+        "  - one INITIAL scene image,\n"
+        "  - an ACTION (or a sequence of actions joined by '→') applied to it,\n"
+        "  - {n_choices} CANDIDATE images labeled {letters}.\n\n"
+        "Exactly one candidate shows the scene AFTER the action(s) are executed; "
+        "the others are distractors. Pick exactly one of {letters}. You may "
+        "briefly think step by step before answering.\n\n"
+        "{action_help}"
     )
     # All 26 letters by default; ``action_set`` slices to ``num_distractors + 1``.
     letters: tuple[str, ...] = tuple(string.ascii_uppercase)
@@ -98,9 +110,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         self.task_graph = task_graph
         self.cfg = cfg
         self.sampler: DistractorSampler = cfg.sampler_cls(cfg.sampler_cfg)
-        # Per-env Python RNGs, keyed by variation_id (matches BaseSpatialEnv's
-        # _pose_gens convention): the B repeats of one variation share a seed,
-        # so K×B replays the same K queries for variance reduction.
+        # Keyed by variation_id so the B repeats of one variation share a seed (K×B replay).
         self._rngs: list[random.Random] = [
             random.Random(derive_seed(env.cfg.seed, "forward_dynamics_mc", env.variation_ids[i].item()))
             for i in range(env.num_envs)
@@ -174,8 +184,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         n = self.num_envs
         lo, hi = self.cfg.path_length_range
 
-        # Pre-draw per env so each env's RNG advances exactly ``1 + length_i`` times,
-        # independent of other envs and of ``max_len``.
+        # Pre-draw per env so each RNG advances exactly ``1 + length_i`` times.
         lengths = [self._rngs[i].randint(lo, hi) for i in range(n)]
         edge_seqs: list[list[int]] = [
             [self._rngs[i].randrange(len(candidate_edges)) for _ in range(lengths[i])]
@@ -270,19 +279,24 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
 _LETTER_RE: re.Pattern = re.compile(r"\b([A-Z])\b")
 
 
-class VLMForwardDynamicsMCEnv:
-    """VLM-layer FD-MC wrapper — single-turn MCQ over :class:`MCQuestion`. Implements the orchestrator interface without subclassing :class:`BaseVLMEnv`."""
+class VLMForwardDynamicsMCEnv(BaseVLMEnv):
+    """VLM-layer FD-MC wrapper — single-turn MCQ over :class:`MCQuestion`.
+
+    Inherits :class:`BaseVLMEnv` for the orchestrator boilerplate; single-turn
+    flow: ``reset`` builds :class:`MCQuestion` payloads, ``step`` scores letter
+    choices.
+    """
+
+    cfg: VLMForwardDynamicsMCEnvCfg
 
     def __init__(
         self,
         dyn_env: ForwardDynamicsMCEnv,
         cfg: VLMForwardDynamicsMCEnvCfg,
     ) -> None:
-        self.env = dyn_env
-        self.cfg = cfg
+        super().__init__(dyn_env, cfg)
         self._questions: list[MCQuestion] = []
-        # Per-env RNGs keyed by variation_id (matches FD env's convention):
-        # B repeats of one variation see the same random-action sequence.
+        # Keyed by variation_id (matches FD env) — B repeats share a seed.
         self._rngs: list[random.Random] = [
             random.Random(derive_seed(
                 dyn_env.env.cfg.seed, "sample_random_action",
@@ -303,14 +317,6 @@ class VLMForwardDynamicsMCEnv:
     # -- Orchestrator interface --
 
     @property
-    def num_envs(self) -> int:
-        return self.env.num_envs
-
-    @property
-    def task_name(self) -> str:
-        return self.env.task_name
-
-    @property
     def null_action(self) -> str:
         return ""  # single-turn — never sent to step()
 
@@ -320,7 +326,15 @@ class VLMForwardDynamicsMCEnv:
         return list(self.cfg.letters[:n])
 
     def get_system_prompt(self) -> str:
-        return self.cfg.system_prompt_template
+        """Inject ``{letters}`` / ``{n_choices}`` / ``{action_help}``; base appends ``<answer>`` instruction."""
+        letters = self.action_set
+        help_text = getattr(self.env.task_graph, "action_help", "") or ""
+        block = f"Action vocabulary:\n{help_text.rstrip()}\n\n" if help_text.strip() else ""
+        return super().get_system_prompt().format(
+            letters=", ".join(letters),
+            n_choices=len(letters),
+            action_help=block,
+        )
 
     def sample_random_action(self, env_idx: int) -> str:
         """Random letter from ``action_set`` (used by ``RandomProxyAgent``)."""
@@ -428,22 +442,29 @@ class ForwardDynamicsMCMetrics(BaseTaskMetrics):
 
 
 def _parse_letter(text: str, letters: list[str]) -> str | None:
-    """Return the first valid single-letter token in ``text``, else ``None``."""
+    """Return the chosen letter — prefers ``<answer>X</answer>``, falls back to bare standalone letter."""
     if not text:
         return None
-    for m in _LETTER_RE.finditer(text):
-        if m.group(1) in letters:
-            return m.group(1)
+    for source in (extract_answer_tag(text), text):
+        if not source:
+            continue
+        token = source.strip().upper()
+        if token in letters:
+            return token
+        for m in _LETTER_RE.finditer(source):
+            if m.group(1) in letters:
+                return m.group(1)
     return None
 
 
 def _format_question(q: MCQuestion, letters: list[str]) -> str:
     """Build user-turn text with one ``<IMAGE>`` placeholder per slot."""
-    parts = [
-        f"INITIAL scene: {IMAGE_PLACEHOLDER}",
-        f"ACTION: {q.action.name}",
-        "Which CANDIDATE shows the scene AFTER the action?",
-    ]
-    parts.extend(f"{letters[i]}: {IMAGE_PLACEHOLDER}" for i in range(len(q.candidate_images)))
-    parts.append("Reply with exactly one letter.")
-    return " ".join(parts)
+    candidate_lines = "\n".join(
+        f"  {letters[i]}: {IMAGE_PLACEHOLDER}" for i in range(len(q.candidate_images))
+    )
+    return (
+        f"INITIAL scene:\n  {IMAGE_PLACEHOLDER}\n\n"
+        f"ACTION: {q.action.name}\n\n"
+        f"CANDIDATES (which one shows the scene AFTER the action?):\n"
+        f"{candidate_lines}"
+    )
