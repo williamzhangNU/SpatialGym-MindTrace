@@ -12,9 +12,13 @@ from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat
 
 from spatial_gym.core import BaseSpatialEnv, BaseMultiTurnVLMEnv
 from spatial_gym.core.assets import select_and_flatten_assets
+from spatial_gym.core.utils import (
+    make_per_env_torch_generators,
+    set_camera_view_from_env,
+    write_pose,
+)
 from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.utils.rotation import quat_normalize
-from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 from .constants import ACT_IDX, ACTION_RE, CAMERA_EYE, OBJECT_CENTER, RotationState
@@ -54,9 +58,10 @@ class MentalRotationEnv(BaseSpatialEnv):
         super().__init__(cfg, render_mode, **kwargs)
 
         # Point each camera at the object center
-        eye = self.scene.env_origins + torch.tensor(CAMERA_EYE, device=self.device)
-        target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
-        self.scene["camera"].set_world_poses_from_view(eye, target)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=CAMERA_EYE, target_local=OBJECT_CENTER,
+        )
 
         n = self.num_envs
         self._current_quat = torch.zeros(n, 4, device=self.device)
@@ -70,12 +75,7 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._safe_axis = torch.tensor([[0.0, 0.0, 1.0]], device=self.device)
 
         # Per-env pose RNGs — repeats of one variation share a seed.
-        self._pose_gens = [
-            torch.Generator(device=self.device).manual_seed(
-                derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
-            )
-            for i in range(n)
-        ]
+        self._pose_gens = make_per_env_torch_generators(self, "pose")
 
     def episode_info(self) -> dict:
         """Per-env privileged info: shortest path from current to goal."""
@@ -215,22 +215,11 @@ class MentalRotationEnv(BaseSpatialEnv):
         self, quats: torch.Tensor, env_ids: torch.Tensor | None = None,
     ) -> None:
         """Write quaternion poses to sim for given env_ids (or all envs)."""
-        target = self.scene["target_object"]
-
-        if env_ids is None:
-            ids = torch.arange(self.num_envs, device=self.device)
-        else:
-            ids = env_ids
-
-        n = len(ids)
-        pose = torch.zeros(n, 7, device=self.device)
-        pose[:, :3] = target.data.default_root_state[ids, :3] + self.scene.env_origins[ids]
-        pose[:, 3:7] = quats[ids]
-
-        vel = torch.zeros(n, 6, device=self.device)
-        target.write_root_pose_to_sim(pose, env_ids=ids)
-        target.write_root_velocity_to_sim(vel, env_ids=ids)
-        target.reset(env_ids=ids)
+        ids = torch.arange(self.num_envs, device=self.device) if env_ids is None else env_ids
+        write_pose(
+            self.scene["target_object"], self.scene.env_origins, ids,
+            quat=quats[ids],
+        )
 
     # -- Dynamics state I/O --
 

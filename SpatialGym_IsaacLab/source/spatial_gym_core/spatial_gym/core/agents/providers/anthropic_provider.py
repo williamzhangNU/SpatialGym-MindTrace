@@ -5,7 +5,7 @@ from anthropic import Anthropic
 from dataclasses import dataclass
 
 
-from ..utils import encode_image_to_base64
+from ...utils import encode_image_to_base64
 from ..vlm_agent import Conversation
 
 

@@ -7,7 +7,6 @@ fixed reference points.
 
 from __future__ import annotations
 
-import random
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -15,7 +14,11 @@ import torch
 
 from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
-from spatial_gym.core.utils.seed import derive_seed
+from spatial_gym.core.utils import (
+    make_per_env_python_rngs,
+    set_camera_view_from_env,
+    write_pose,
+)
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
@@ -90,9 +93,10 @@ class SpatialRelationEnv(BaseSpatialEnv):
         super().__init__(cfg, render_mode, **kwargs)
 
         # ---- camera ----
-        eye = self.scene.env_origins + torch.tensor(CAMERA_EYE, device=self.device)
-        target = self.scene.env_origins + torch.tensor(CAMERA_TARGET, device=self.device)
-        self.scene["camera"].set_world_poses_from_view(eye, target)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=CAMERA_EYE, target_local=CAMERA_TARGET,
+        )
 
         n = self.num_envs
         gs = cfg.grid_size
@@ -117,10 +121,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
         self._staging_y = staging_area_y(gs)
 
         # ---- per-env RNGs ----
-        self._task_rngs = [
-            random.Random(derive_seed(cfg.seed, "task", self._variation_ids[i].item()))
-            for i in range(n)
-        ]
+        self._task_rngs = make_per_env_python_rngs(self, "task")
 
     # ------------------------------------------------------------------
     # Factory & info
@@ -161,15 +162,10 @@ class SpatialRelationEnv(BaseSpatialEnv):
 
     def _write_target_pose(self, tidx: int, env_ids: torch.Tensor) -> None:
         """Write buffered positions of target *tidx* to sim for given envs."""
-        target = self._targets[tidx]
-        n = env_ids.shape[0]
-        pose = torch.zeros(n, 7, device=self.device)
-        pose[:, :3] = self._target_positions[env_ids, tidx] + self.scene.env_origins[env_ids]
-        pose[:, 3] = 1.0  # identity quaternion w
-        vel = torch.zeros(n, 6, device=self.device)
-        target.write_root_pose_to_sim(pose, env_ids=env_ids)
-        target.write_root_velocity_to_sim(vel, env_ids=env_ids)
-        target.reset(env_ids=env_ids)
+        write_pose(
+            self._targets[tidx], self.scene.env_origins, env_ids,
+            pos_local=self._target_positions[env_ids, tidx],
+        )
 
     # ------------------------------------------------------------------
     # Step hooks

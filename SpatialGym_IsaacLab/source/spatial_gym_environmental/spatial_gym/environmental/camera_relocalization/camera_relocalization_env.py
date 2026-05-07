@@ -11,7 +11,11 @@ import torch
 
 from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
-from spatial_gym.core.utils.seed import derive_seed
+from spatial_gym.core.utils import (
+    make_per_env_torch_generators,
+    set_camera_view_from_env,
+    to_uint8_rgb,
+)
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .camera_relocalization_env_cfg import (
@@ -118,12 +122,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         self._yaw_angles = torch.tensor(YAW_ANGLES, device=device, dtype=torch.float32)
 
         # Per-env RNGs; repeats of one variation share a seed (same pair).
-        self._pose_gens = [
-            torch.Generator(device=device).manual_seed(
-                derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
-            )
-            for i in range(n)
-        ]
+        self._pose_gens = make_per_env_torch_generators(self, "pose")
 
     def episode_info(self) -> dict:
         """Per-env privileged info; ``_get_dones`` fills ``fov_iou`` at end."""
@@ -270,7 +269,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         self._write_camera_poses(env_ids_t)
         self._sync_and_render()
 
-        goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
+        goal_rgb = to_uint8_rgb(self.scene["camera"].data.output["rgb"][..., :3])
         self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
 
         # Pass 2: set initial positions and render.
@@ -323,20 +322,21 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             if env_ids is None else env_ids.long()
         )
 
-        origins = self.scene.env_origins[ids]
         pos_x = self._pos_idx[ids, 0].float() * self._grid_step
         pos_y = self._pos_idx[ids, 1].float() * self._grid_step
         yaw = self._yaw_angles[self._yaw_idx[ids]]
 
-        eye = origins.clone()
-        eye[:, :2] += torch.stack([pos_x, pos_y], dim=-1)
-        eye[:, 2] = origins[:, 2] + self.cfg.nav_height
+        eye_local = torch.stack(
+            [pos_x, pos_y, torch.full_like(pos_x, self.cfg.nav_height)], dim=-1,
+        )
+        target_local = eye_local.clone()
+        target_local[:, 0] += torch.cos(yaw)
+        target_local[:, 1] += torch.sin(yaw)
 
-        lookat = eye.clone()
-        lookat[:, 0] += torch.cos(yaw)
-        lookat[:, 1] += torch.sin(yaw)
-
-        self.scene["camera"].set_world_poses_from_view(eye, lookat, env_ids=ids)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=eye_local, target_local=target_local, env_ids=ids,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -348,9 +348,9 @@ class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
 
     Uses base ``get_fail_prompt``: when the agent's last reply was
     unparseable, the orchestrator's ``_build_user_content`` fallback (no
-    ``<IMAGE>`` placeholders → append all images first, then text)
-    ensures the agent still sees the current view. Matches the
-    mental_rotation / spatial_relation / active_closure precedent.
+    ``<IMAGE>`` placeholders → images prepended before text) ensures the
+    agent still sees the current view. Matches the mental_rotation /
+    spatial_relation / active_closure precedent.
     """
 
     cfg: CameraRelocalizationVLMEnvCfg

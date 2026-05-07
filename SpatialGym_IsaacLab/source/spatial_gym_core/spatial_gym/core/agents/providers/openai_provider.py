@@ -4,7 +4,7 @@ from __future__ import annotations
 from openai import OpenAI
 from dataclasses import dataclass
 
-from ..utils import encode_image_to_base64
+from ...utils import encode_image_to_base64
 from ..vlm_agent import Conversation
 
 

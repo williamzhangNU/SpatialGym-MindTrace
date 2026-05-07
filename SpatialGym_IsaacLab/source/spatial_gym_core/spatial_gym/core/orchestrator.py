@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import dataclasses
-import time as _time
+import time
 from datetime import datetime
-from time import sleep
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -25,14 +24,13 @@ if TYPE_CHECKING:
 def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageContent]:
     """Split text on ``<IMAGE>`` placeholders and interleave with images.
 
-    If text contains no placeholders, all images are appended before the text.
+    If text contains no placeholders, all images are prepended before the text.
     """
     num_placeholders = text.count(IMAGE_PLACEHOLDER)
-    if num_placeholders == 0: # no placeholders — append all images before the text
-        content = [MessageContent(type="image", image=img) for img in images]
-        if text.strip():
-            content.append(MessageContent(type="text", text=text.strip()))
-        return content
+    if num_placeholders == 0:
+        # produces "<IMAGE>...<IMAGE>" + text — same as appending images first.
+        text = IMAGE_PLACEHOLDER * len(images) + text
+        num_placeholders = len(images)
 
     assert num_placeholders == len(images), (
         f"Expected {num_placeholders} images for {num_placeholders} placeholders, got {len(images)}"
@@ -64,8 +62,8 @@ class MultiTurnOrchestrator:
         # 1. Reset
         # Record start time for metadata
         started_at = datetime.now()
-        wall_start = _time.monotonic()
-        
+        wall_start = time.monotonic()
+
         obs, info = self.vlm_env.reset()
         num_envs = self.vlm_env.num_envs
         system_prompt = self.vlm_env.get_system_prompt()
@@ -86,7 +84,6 @@ class MultiTurnOrchestrator:
 
         # 2. Multi-turn loop
         for turn in tqdm(range(self.cfg.max_turns), desc="Turns", unit="turn"):
-            sleep(0.1)  # avoid busy-looping if agent is fast or env is slow
             if not any(active):
                 break
 
@@ -131,7 +128,7 @@ class MultiTurnOrchestrator:
 
         # 3. Aggregate
         finished_at = datetime.now()
-        wall_time_s = _time.monotonic() - wall_start
+        wall_time_s = time.monotonic() - wall_start
         num_turns = max(len(t) for t in trajectories) if trajectories else 0
         run_metrics = self._metrics.compute(trajectories, task_settings, episode_info)
         results: dict = {"trajectories": trajectories, **run_metrics.scalars}

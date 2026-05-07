@@ -91,9 +91,6 @@ class MentalRotationNeighborDistractorSampler(DistractorSampler):
 
     cfg: NeighborDistractorSamplerCfg
 
-    def __init__(self, cfg: NeighborDistractorSamplerCfg) -> None:
-        super().__init__(cfg)
-
     def sample(
         self,
         task_graph: BaseTaskGraph,

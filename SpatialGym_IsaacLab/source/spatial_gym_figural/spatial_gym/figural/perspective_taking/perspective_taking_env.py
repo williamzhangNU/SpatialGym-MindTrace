@@ -15,7 +15,7 @@ import torch
 
 from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
-from spatial_gym.core.utils.seed import derive_seed
+from spatial_gym.core.utils import make_per_env_torch_generators, set_camera_view_from_env
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .constants import (
@@ -110,12 +110,7 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         ], dim=-1)
 
         # Per-env pose RNGs — repeats of the same variation share the same seed
-        self._pose_gens = [
-            torch.Generator(device=self.device).manual_seed(
-                derive_seed(cfg.seed, "pt", self._variation_ids[i].item())
-            )
-            for i in range(n)
-        ]
+        self._pose_gens = make_per_env_torch_generators(self, "pt")
 
     # -- Factories --
 
@@ -244,8 +239,11 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
     def _update_camera_poses(self) -> None:
         """Push all cameras to their current ``(az_idx, el_idx)`` via the cached offset table."""
         offset = self._offset_table[self._agent_az_idx, self._agent_el_idx]  # (N, 3)
-        center = self.scene.env_origins + self._scene_center
-        self.scene["camera"].set_world_poses_from_view(center + offset, center)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=self._scene_center + offset,
+            target_local=self._scene_center,
+        )
 
     # -- Info --
 

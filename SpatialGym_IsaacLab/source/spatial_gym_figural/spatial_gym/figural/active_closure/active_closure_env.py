@@ -10,7 +10,7 @@ from pxr import UsdGeom
 
 from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
-from spatial_gym.core.utils.seed import derive_seed
+from spatial_gym.core.utils import make_per_env_torch_generators, set_camera_view_from_env
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .active_closure_env_cfg import ActiveClosureEnvCfg, ActiveClosureVLMEnvCfg
@@ -98,12 +98,7 @@ class ActiveClosureEnv(BaseSpatialEnv):
         )
 
         # Per-env RNGs — repeats of the same variation share the same seed
-        self._voxel_gens = [
-            torch.Generator(device="cpu").manual_seed(
-                derive_seed(cfg.seed, "voxel", self._variation_ids[i].item())
-            )
-            for i in range(n)
-        ]
+        self._voxel_gens = make_per_env_torch_generators(self, "voxel", device="cpu")
 
     # -- Required overrides --
 
@@ -193,9 +188,11 @@ class ActiveClosureEnv(BaseSpatialEnv):
 
     def _update_camera_poses(self) -> None:
         """Update all camera poses based on current viewpoint selection."""
-        eye = self.scene.env_origins + self._viewpoint_table[self._current_view]
-        target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
-        self.scene["camera"].set_world_poses_from_view(eye, target)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=self._viewpoint_table[self._current_view],
+            target_local=OBJECT_CENTER,
+        )
 
     def _cache_instancers(self) -> None:
         """Cache PointInstancer prim paths and voxel counts per env.

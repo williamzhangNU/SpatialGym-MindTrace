@@ -18,13 +18,24 @@ import numpy as np
 import torch
 
 from .utils.answer_tag import with_answer_tag
+from .utils.env_meta import resolve_task_name
+from .utils.image import to_uint8_rgb
 from .utils.seed import derive_seed
-from .vlm_env_cfg import NOOP, VLMEnvCfg
+from .vlm_env_cfg import VLMEnvCfg
 
 if TYPE_CHECKING:
     from .base_env import BaseSpatialEnv
 
 IMAGE_PLACEHOLDER = "<IMAGE>"
+
+# Reserved action name auto-prepended by ``BaseMultiTurnVLMEnv`` at index 0
+# — both parse-failure fallback and inactive-env filler. Tasks must not list it.
+NOOP: str = "noop"
+
+
+def make_act_idx(actions: tuple[str, ...] | list[str]) -> dict[str, int]:
+    """Map task action names to their tensor indices (1-based; ``NOOP`` occupies 0)."""
+    return {a: i + 1 for i, a in enumerate(actions)}
 
 
 class BaseVLMEnv(ABC):
@@ -33,13 +44,14 @@ class BaseVLMEnv(ABC):
     Defines the orchestrator protocol; provides default ``num_envs`` /
     ``task_name`` proxies and ``<answer>`` auto-append. Subclasses implement
     ``action_set`` / ``null_action`` / ``reset`` / ``step`` /
-    ``sample_random_action``.
+    ``sample_random_action``. Subclasses with a more specific cfg type should
+    redeclare ``cfg`` at class scope (e.g. ``cfg: MyVLMEnvCfg``).
     """
 
     env: object
-    cfg: object
+    cfg: VLMEnvCfg
 
-    def __init__(self, env: object, cfg: object) -> None:
+    def __init__(self, env: object, cfg: VLMEnvCfg) -> None:
         self.env = env
         self.cfg = cfg
 
@@ -50,13 +62,7 @@ class BaseVLMEnv(ABC):
     @property
     def task_name(self) -> str:
         """Best-effort task id: gym ``spec.id`` → nested ``task_name`` → class name."""
-        spec = getattr(self.env, "spec", None)
-        if spec is not None and getattr(spec, "id", None):
-            return spec.id
-        nested = getattr(self.env, "task_name", None)
-        if nested:
-            return nested
-        return self.env.__class__.__name__
+        return resolve_task_name(self.env)
 
     def get_system_prompt(self) -> str:
         """Return system prompt with the shared ``<answer>...</answer>`` instruction appended.
@@ -64,7 +70,7 @@ class BaseVLMEnv(ABC):
         Subclasses needing per-instance values should ``super().get_system_prompt().format(...)``;
         the appended instruction has no ``{}`` placeholders, so it survives ``.format``.
         """
-        return with_answer_tag(self.cfg.system_prompt_template)  # type: ignore[attr-defined]
+        return with_answer_tag(self.cfg.system_prompt_template)
 
     @property
     @abstractmethod
@@ -96,8 +102,6 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
     ``sample_random_action``; ``_extract_images`` is overridable for envs that
     emit multiple images per step.
     """
-
-    cfg: VLMEnvCfg
 
     def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
         super().__init__(env, cfg)
@@ -157,9 +161,7 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
 
     def _extract_images(self, obs: dict) -> list[list[np.ndarray]]:
         """Per-env images from ``obs["image"]`` ``(N, M, H, W, 3)``."""
-        batch = obs["image"]
-        if batch.is_floating_point():
-            batch = (batch.clamp(0, 1) * 255).to(torch.uint8)
+        batch = to_uint8_rgb(obs["image"])
         return [
             [batch[i, j].cpu().numpy() for j in range(batch.shape[1])]
             for i in range(self.num_envs)
