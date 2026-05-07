@@ -138,7 +138,7 @@ jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.json
 
 ```bash
 python -c "
-from spatial_gym.core.dynamics.forward_mc import _parse_letter
+from spatial_gym.core.dynamics.forward_mc.vlm import _parse_letter
 ls = list('ABCD')
 cases = [('A','A'),('The answer is C.','C'),('hello',None),('AB',None),('',None),('Z',None)]
 for inp, want in cases:

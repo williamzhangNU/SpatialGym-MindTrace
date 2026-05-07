@@ -144,7 +144,7 @@ python scripts/run_forward_dynamics.py \
 | File | Contains |
 |---|---|
 | `base.py` | Primitives (`StateNode`, `ActionEdge`, `ActionPath`, `MCQuestion`), `BaseTaskGraph`, `BaseDynamicsEnv`, `DistractorSampler` |
-| `forward_mc.py` | `ForwardDynamicsMCEnv`, `VLMForwardDynamicsMCEnv`, `ForwardDynamicsMCMetrics`, configs |
+| `forward_mc/` | `ForwardDynamicsMCEnv`, `VLMForwardDynamicsMCEnv`, `ForwardDynamicsMCMetrics`, configs (`cfg.py`, `sim.py`, `vlm.py`, `metrics.py`) |
 
 Per-task FD opt-in (`{task}_env_cfg.py` is not modified):
 

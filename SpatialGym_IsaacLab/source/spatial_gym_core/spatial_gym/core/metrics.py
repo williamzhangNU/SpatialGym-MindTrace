@@ -72,7 +72,7 @@ class BaseTaskMetrics:
             traj_reward = sum(t.get("reward", 0.0) for t in traj)
             total_reward += traj_reward
             total_steps += len(traj)
-            successes += int(traj[-1].get("success", False))
+            successes += int(bool(traj[-1].get("success", False)))
 
         return RunMetrics(
             scalars={

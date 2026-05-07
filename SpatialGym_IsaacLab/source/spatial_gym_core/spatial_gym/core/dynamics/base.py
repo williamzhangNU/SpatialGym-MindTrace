@@ -18,7 +18,8 @@ from __future__ import annotations
 import random
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Hashable
+from collections.abc import Hashable
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -129,7 +130,7 @@ class BaseDynamicsEnv(ABC):
     def task_name(self) -> str: ...
 
     @abstractmethod
-    def create_metrics(self) -> "BaseTaskMetrics":
+    def create_metrics(self) -> BaseTaskMetrics:
         """Factory: orchestrator calls this once at construction."""
 
     @abstractmethod

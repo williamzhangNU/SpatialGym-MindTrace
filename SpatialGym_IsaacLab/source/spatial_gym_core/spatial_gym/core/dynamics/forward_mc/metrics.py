@@ -14,34 +14,36 @@ class ForwardDynamicsMCMetrics(BaseTaskMetrics):
         task_settings: dict | None = None,
         episode_info: dict | None = None,
     ) -> RunMetrics:
-        info = episode_info or {}
-        valid = info.get("valid", [True] * len(trajectories))
+        all_info = episode_info or {}
+        valid = list(all_info.get("valid", [True] * len(trajectories)))
         keep = [i for i, v in enumerate(valid) if v]
         n_invalid = len(trajectories) - len(keep)
-        if n_invalid:
-            trajectories = [trajectories[i] for i in keep]
-            info = {k: [v[i] for i in keep] for k, v in info.items()}
+        kept_trajectories = [trajectories[i] for i in keep]
+        kept_info = {k: [v[i] for i in keep] for k, v in all_info.items()}
 
-        run = super().compute(trajectories, task_settings, info)
+        # Scalar aggregation (success_rate, avg_reward, acc_*) excludes invalid envs.
+        run = super().compute(kept_trajectories, task_settings, kept_info)
         run.scalars["n_invalid_envs"] = n_invalid
-        action_names = info.get("action_name", [])
 
-        per_action: dict[str, list[int]] = {}     # name -> [n_correct, n_total]
+        action_names = all_info.get("action_name", [])
+        per_action: dict[str, list[int]] = {}  # name -> [n_correct, n_total]
         per_env_rows: list[dict] = []
         for i, traj in enumerate(trajectories):
-            if not traj:
-                continue
-            success = bool(traj[-1].get("success", False))
             name = action_names[i] if i < len(action_names) else "unknown"
-            counts = per_action.setdefault(name, [0, 0])
-            counts[0] += int(success)
-            counts[1] += 1
+            success = bool(traj[-1].get("success", False)) if traj else False
+            raw_text = traj[-1].get("raw_text", "") if traj else ""
+            parsed = traj[-1].get("parsed_action", "") if traj else ""
+            if valid[i] and traj:
+                counts = per_action.setdefault(name, [0, 0])
+                counts[0] += int(success)
+                counts[1] += 1
             per_env_rows.append({
-                "env_idx": keep[i],
+                "env_idx": i,
+                "valid": bool(valid[i]),
                 "action": name,
                 "success": success,
-                "raw_text": traj[-1].get("raw_text", ""),
-                "parsed_action": traj[-1].get("parsed_action", ""),
+                "raw_text": raw_text,
+                "parsed_action": parsed,
             })
 
         run.per_env = per_env_rows

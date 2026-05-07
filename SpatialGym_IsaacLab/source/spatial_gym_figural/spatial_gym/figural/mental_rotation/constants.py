@@ -49,7 +49,7 @@ class RotationState:
     quat: tuple[float, float, float, float]
 
     @classmethod
-    def from_tensor(cls, q: torch.Tensor) -> "RotationState":
+    def from_tensor(cls, q: torch.Tensor) -> RotationState:
         # Canonicalize hemisphere (w ≥ 0) to dedupe q vs. -q.
         if q[0].item() < 0:
             q = -q

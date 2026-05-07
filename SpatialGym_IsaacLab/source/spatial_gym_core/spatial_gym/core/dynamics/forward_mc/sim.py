@@ -71,9 +71,6 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
 
     def reset(self) -> list[MCQuestion]:
         """Build one MCQuestion per env. ``D + 2`` render passes regardless of path length (multi-step ``env.step`` captures only at the end)."""
-        lo, hi = self.cfg.path_length_range
-        assert 1 <= lo <= hi, f"path_length_range must satisfy 1 <= min <= max, got {self.cfg.path_length_range}"
-
         self.env.reset()
         s_inits = [self.task_graph.sample_state(i, self._rngs[i]) for i in range(self.num_envs)]
         initial_imgs = self._render_states(s_inits)
@@ -102,7 +99,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
     def _rollout_random_paths(
         self,
     ) -> tuple[list[ActionPath], list[StateNode], np.ndarray, list[bool]]:
-        """Sample + step a random ``ActionPath`` per env on the real env. ``valid=False`` if any step set ``info["action_failed"]``."""
+        """Sample + step a random ``ActionPath`` per env on the real env. ``valid=False`` if any active step set ``info["action_failed"]`` or hit terminated/truncated mid-path."""
         candidate_edges = self.task_graph.edges
         assert candidate_edges, "BaseTaskGraph.edges is empty."
 
@@ -139,8 +136,10 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
                 if do_step:
                     chosen_edges[i].append(candidate_edges[edge_seqs[i][step_idx]])
 
-            _, _, terminated, _, info = self.env.step(action_tensor)
-            ever_invalid |= info.get("action_failed", torch.zeros_like(terminated))
+            _, _, terminated, truncated, info = self.env.step(action_tensor)
+            action_failed = info.get("action_failed", torch.zeros_like(terminated))
+            # Only count terminated/truncated against active envs
+            ever_invalid |= action_failed | (active & (terminated | truncated))
 
         valid = (~ever_invalid).tolist()
         paths = [ActionPath(edges=tuple(c)) for c in chosen_edges]

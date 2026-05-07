@@ -21,6 +21,13 @@ class ForwardDynamicsMCCfg:
     sampler_cls: type[DistractorSampler] = RandomDistractorSampler
     path_length_range: tuple[int, int] = (1, 1)
 
+    def __post_init__(self) -> None:
+        lo, hi = self.path_length_range
+        if lo < 1 or hi < lo:
+            raise ValueError(
+                f"path_length_range must satisfy 1 <= min <= max, got {self.path_length_range}"
+            )
+
     def task_settings(self) -> dict:
         """Returned to the orchestrator for run-metadata logging."""
         return {

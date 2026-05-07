@@ -41,8 +41,15 @@ def set_camera_view_from_env(
             and used to slice ``env_origins``.
     """
     origins = env_origins if env_ids is None else env_origins[env_ids]
-    eye = _to_world(origins, eye_local)
-    target = _to_world(origins, target_local)
+
+    def _slice_local(local: tuple[float, float, float] | torch.Tensor):
+        # Per-env (N, 3) tensors must be sliced to match the subset
+        if env_ids is None or not isinstance(local, torch.Tensor) or local.ndim < 2:
+            return local
+        return local[env_ids]
+
+    eye = _to_world(origins, _slice_local(eye_local))
+    target = _to_world(origins, _slice_local(target_local))
     if env_ids is None:
         camera.set_world_poses_from_view(eye, target)
     else:
