@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import random
 import re
 
 import torch
 
 from ...utils.answer_tag import extract_answer_tag
-from ...utils.rng import make_per_env_python_rngs
 from ...vlm_env import IMAGE_PLACEHOLDER, BaseVLMEnv
 from ..base import MCQuestion
 from .cfg import VLMForwardDynamicsMCEnvCfg
@@ -34,8 +34,6 @@ class VLMForwardDynamicsMCEnv(BaseVLMEnv):
     ) -> None:
         super().__init__(dyn_env, cfg)
         self._questions: list[MCQuestion] = []
-        # Keyed by variation_id (matches FD env) — B repeats share a seed.
-        self._rngs = make_per_env_python_rngs(dyn_env.env, "sample_random_action")
         self._validate_letters()
 
     def _validate_letters(self) -> None:
@@ -68,9 +66,9 @@ class VLMForwardDynamicsMCEnv(BaseVLMEnv):
             action_help=block,
         )
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Random letter from ``action_set`` (used by ``RandomProxyAgent``)."""
-        return self._rngs[env_idx].choice(self.action_set)
+        return rng.choice(self.action_set)
 
     def reset(self) -> tuple[dict, dict]:
         """Build questions via the FD env, format as VLM observations."""

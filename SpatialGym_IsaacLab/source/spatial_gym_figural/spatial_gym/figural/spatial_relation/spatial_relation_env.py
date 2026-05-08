@@ -7,6 +7,7 @@ fixed reference points.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -429,7 +430,7 @@ class SpatialRelationVLMEnv(BaseMultiTurnVLMEnv):
         parts.extend(status_lines)
         return "\n".join(parts)
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Sample a random ``place`` or ``done`` action for debugging."""
         env = self.env
         nt = env._num_targets[env_idx].item()
@@ -439,8 +440,8 @@ class SpatialRelationVLMEnv(BaseMultiTurnVLMEnv):
         ]
         if not unplaced:
             return "done"
-        tidx = self._rng.choice(unplaced)
+        tidx = rng.choice(unplaced)
         desc = env._descriptions[env_idx][tidx]
-        col, row = self._rng.randint(0, gs - 1), self._rng.randint(0, gs - 1)
+        col, row = rng.randint(0, gs - 1), rng.randint(0, gs - 1)
         return f"place({desc}, {cell_name(col, row)})"
 

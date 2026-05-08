@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Sequence
 
 import numpy as np
@@ -300,9 +301,9 @@ class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
             )
         return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Sample a random rotation action (excludes done). E.g. ``"turntable 2"`` or ``"roll -1"``."""
-        axis = self._rng.choice([a for a in self.cfg.action_set if a != "done"])
-        multiplier = self._rng.choice([-3, -2, -1, 1, 2, 3])
+        axis = rng.choice([a for a in self.cfg.action_set if a != "done"])
+        multiplier = rng.choice([-3, -2, -1, 1, 2, 3])
         return f"{axis} {multiplier}"
 

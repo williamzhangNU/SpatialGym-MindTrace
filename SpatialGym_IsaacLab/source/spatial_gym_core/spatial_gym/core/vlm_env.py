@@ -20,7 +20,6 @@ import torch
 from .utils.answer_tag import with_answer_tag
 from .utils.env_meta import resolve_task_name
 from .utils.image import to_uint8_rgb
-from .utils.seed import derive_seed
 from .vlm_env_cfg import VLMEnvCfg
 
 if TYPE_CHECKING:
@@ -89,7 +88,7 @@ class BaseVLMEnv(ABC):
     ) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]: ...
 
     @abstractmethod
-    def sample_random_action(self, env_idx: int) -> str: ...
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str: ...
 
 
 class BaseMultiTurnVLMEnv(BaseVLMEnv):
@@ -106,7 +105,6 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
     def __init__(self, env: BaseSpatialEnv, cfg: VLMEnvCfg) -> None:
         super().__init__(env, cfg)
         self._parse_ok: list[bool] = [True] * self.num_envs
-        self._rng = random.Random(derive_seed(env.cfg.seed, "sample_random_action"))
 
     @property
     def action_set(self) -> list[str]:
@@ -184,5 +182,5 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
     def get_fail_prompt(self, env_idx: int, info: dict) -> str:
         return "Unparseable. Reply with exactly one valid action."
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         raise NotImplementedError

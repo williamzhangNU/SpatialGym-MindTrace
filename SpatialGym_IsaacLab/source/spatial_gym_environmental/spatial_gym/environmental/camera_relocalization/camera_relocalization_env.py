@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -405,13 +406,13 @@ class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
             "What is your next action?"
         )
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Sample a random navigation action (excludes done).
 
         Example: ``"move_forward 2"`` or ``"turn_left"``.
         """
-        action = self._rng.choice([a for a in self.cfg.action_set if a != "done"])
+        action = rng.choice([a for a in self.cfg.action_set if a != "done"])
         if action == "move_forward":
-            multiplier = self._rng.choice([1, 2, 3])
+            multiplier = rng.choice([1, 2, 3])
             return action if multiplier == 1 else f"{action} {multiplier}"
         return action

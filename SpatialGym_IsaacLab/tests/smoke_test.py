@@ -52,6 +52,7 @@ import gymnasium as gym  # noqa: E402
 import spatial_gym.environmental  # noqa: F401, E402
 import spatial_gym.figural        # noqa: F401, E402
 from isaaclab_tasks.utils.hydra import hydra_task_config  # noqa: E402
+from spatial_gym.core.agents import RandomProxyAgent  # noqa: E402
 
 
 def _snapshot(env) -> dict[str, torch.Tensor]:
@@ -65,9 +66,9 @@ def _snapshot(env) -> dict[str, torch.Tensor]:
 
 @hydra_task_config(args_cli.task, "random_cfg_entry_point")
 def main(env_cfg, agent_cfg) -> None:
-    del agent_cfg  # required by hydra_task_config signature; unused in smoke test
     env = gym.make(args_cli.task, cfg=env_cfg)
     base, vlm_env = env.unwrapped, env.unwrapped.create_vlm_env()
+    agent = RandomProxyAgent(agent_cfg, vlm_env)
     print(f"[smoke] task={args_cli.task} num_envs={base.num_envs}")
 
     # 1. Reset → NOOP guard.
@@ -78,10 +79,10 @@ def main(env_cfg, agent_cfg) -> None:
         assert torch.equal(prev, getattr(base, name)), f"NOOP mutated buffer {name!r}"
     print(f"[smoke] NOOP leaves {len(before)} buffer(s) unchanged ✓")
 
-    # 2. Reset → random rollout.
+    # 2. Reset → random rollout. RandomProxyAgent ignores conversations.
     vlm_env.reset()
     for step in range(args_cli.num_steps):
-        actions = [vlm_env.sample_random_action(i) for i in range(base.num_envs)]
+        actions = agent.act([[] for _ in range(base.num_envs)])
         _, _, terminated, _, info = vlm_env.step(actions)
         if bool(info.get("success", torch.zeros_like(terminated)).any().item()):
             print(f"[smoke] step={step}: random agent solved a task — verify it isn't trivially solvable.")

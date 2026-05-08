@@ -15,7 +15,7 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
     Adds scalars: avg_num_actions, avg_cost, done_rate, avg_efficiency,
                   avg_fov_iou.
     Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
-                  success, bfs_distance, fov_iou.
+                  success, bfs_distance, fov_iou, summary.
 
     Consumes ``episode_info`` keys (provided by ``CameraRelocalizationEnv.episode_info``):
         | Key | Type | Meaning |
@@ -89,6 +89,12 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
                 "success": success,
                 "bfs_distance": info.get("bfs_distance"),
                 "fov_iou": fov_iou,
+                "summary": {
+                    "actions": len(nav_turns),
+                    "cost": env_cost,
+                    "optimal": info.get("bfs_distance"),
+                    "fov_iou": f"{fov_iou:.2f}",
+                },
             })
 
         n = len(trajectories)

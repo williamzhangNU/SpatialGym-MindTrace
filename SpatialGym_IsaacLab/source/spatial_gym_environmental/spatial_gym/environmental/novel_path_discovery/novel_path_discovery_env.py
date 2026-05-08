@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 
 import torch
@@ -70,6 +71,6 @@ class NovelPathDiscoveryVLMEnv(BaseMultiTurnVLMEnv):
         """Format grid observation as text."""
         return "You see the grid environment. Choose your next move."
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Sample a random navigation action."""
-        return self._rng.choice(self.cfg.action_set)
+        return rng.choice(self.cfg.action_set)

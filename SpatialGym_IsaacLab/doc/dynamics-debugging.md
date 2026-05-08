@@ -81,7 +81,7 @@ jq '.wall_time_s' logs/dbg-time-{1,5}/*/*/run_*/metadata.json
 ```
 
 **看哪里**：上面 `jq` 的两个 `wall_time_s`（首选 — 只算 orchestrator，不含 AppLauncher 启动开销）；fallback 看两次 `time` 的 `real`。
-**期望**：path_length=5 比 path_length=1 略慢（多 4 次 `env.step`，但 `_capture_images` 仍只调用 D+2 次）。如果接近线性放大（×几倍），说明 `_rollout_random_paths` 中间步意外触发了相机 readout。
+**期望**：`wall_time_5 / wall_time_1 < 1.5`（多 4 次 `env.step`，但 `_capture_images` 仍只调用 D+2 次）。比值 ≥ 2× 说明 `_rollout_random_paths` 中间步意外触发了相机 readout。
 
 ---
 
@@ -171,3 +171,26 @@ print('OK')
 
 **看哪里**：stdout（pure-Python 单测，无落盘）。
 **期望**：`OK`。失败说明 metric 没把 `valid=False` 的 env 从 success_rate / per-action 分子分母里都剔掉。
+
+---
+
+## 10. System prompt 占位符替换 / `<answer>` 注入
+
+跑一轮（任何 agent 都可以；random 最便宜），从 `conversations.jsonl` grep 三个必出现标记。每行 = 一个 env 的完整 conversation，所以 `grep -c` 数 = 命中 env 数。
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    env.num_variations=1 env.num_repeats=1 \
+    --save_trajectories --log_dir logs/dbg-prompt
+for tag in "Action vocabulary" "Pick exactly one" "<answer>"; do
+  echo -n "$tag: "
+  grep -c "$tag" logs/dbg-prompt/*/*/run_*/conversations.jsonl
+done
+```
+
+**看哪里**：上面 `for` 循环 stdout，三行 `tag: <count>`。
+**期望**：三个 count 都 ≥ 1。失败定位：
+- `Action vocabulary` = 0 → `action_help` 占位符没替换（FD-MC system prompt 没注入 task graph 的 action 词典）
+- `Pick exactly one` = 0 → `letters` / `n_choices` 占位符没替换（模型不知道 MC 的字母集合）
+- `<answer>` = 0 → `with_answer_tag` / `ANSWER_TAG_INSTRUCTION` 没追加到 system prompt（模型不知道要包 `<answer>` tag，下游 `_parse_letter` 退回纯文本扫描）

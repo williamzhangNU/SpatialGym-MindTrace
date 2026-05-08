@@ -2,11 +2,29 @@
 
 from __future__ import annotations
 
+import string
+
 from ...metrics import BaseTaskMetrics, RunMetrics
 
 
 class ForwardDynamicsMCMetrics(BaseTaskMetrics):
-    """Per-action accuracy on top of base success_rate / avg_reward; drops ``valid=False`` envs before all rate calculations."""
+    """Metrics for the Forward-Dynamics MCQ task form.
+
+    Adds scalars: ``acc_<action_name>`` (per-action accuracy), ``n_invalid_envs``.
+    Adds per_env: action, success, correct_answer, parsed_action, raw_text,
+                  valid, summary.
+
+    Drops ``valid=False`` envs before all rate calculations (success_rate /
+    avg_reward / acc_*).
+
+    Consumes ``episode_info`` keys (provided by ``ForwardDynamicsMCEnv.episode_info``):
+        | Key | Type | Meaning |
+        |---|---|---|
+        | ``correct_index`` | ``list[int]`` | GT index in the shuffled candidates list (translated to a letter via ``string.ascii_uppercase``). |
+        | ``action_name`` | ``list[str]`` | Human-readable label for the rolled-out action path. |
+        | ``num_choices`` | ``list[int]`` | Candidates per env (1 + num_distractors). |
+        | ``valid`` | ``list[bool]`` | ``False`` if rollout failed mid-path; row dropped from rate calculations. |
+    """
 
     def compute(
         self,
@@ -26,10 +44,15 @@ class ForwardDynamicsMCMetrics(BaseTaskMetrics):
         run.scalars["n_invalid_envs"] = n_invalid
 
         action_names = all_info.get("action_name", [])
+        correct_indices = all_info.get("correct_index", [])
         per_action: dict[str, list[int]] = {}  # name -> [n_correct, n_total]
         per_env_rows: list[dict] = []
         for i, traj in enumerate(trajectories):
             name = action_names[i] if i < len(action_names) else "unknown"
+            correct_letter = (
+                string.ascii_uppercase[correct_indices[i]]
+                if i < len(correct_indices) else "?"
+            )
             success = bool(traj[-1].get("success", False)) if traj else False
             raw_text = traj[-1].get("raw_text", "") if traj else ""
             parsed = traj[-1].get("parsed_action", "") if traj else ""
@@ -42,8 +65,14 @@ class ForwardDynamicsMCMetrics(BaseTaskMetrics):
                 "valid": bool(valid[i]),
                 "action": name,
                 "success": success,
-                "raw_text": raw_text,
+                "correct_answer": correct_letter,
                 "parsed_action": parsed,
+                "raw_text": raw_text,
+                "summary": {
+                    "action": name,
+                    "correct": correct_letter,
+                    "picked": parsed or "?",
+                },
             })
 
         run.per_env = per_env_rows

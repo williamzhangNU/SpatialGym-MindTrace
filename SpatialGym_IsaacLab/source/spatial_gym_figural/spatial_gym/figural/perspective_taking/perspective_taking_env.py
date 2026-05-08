@@ -7,6 +7,7 @@ grid — az wraps, el is bounded.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
@@ -319,11 +320,11 @@ class PerspectiveTakingVLMEnv(BaseMultiTurnVLMEnv):
         """Reminds the agent of the valid grammar."""
         return f"Unparseable. Use az/el <signed N> or done. Current view: {IMAGE_PLACEHOLDER}"
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """~6% done probability; otherwise a signed multi-step move."""
-        axis = self._rng.choice(["az"] * 4 + ["el"] * 4 + ["done"])
+        axis = rng.choice(["az"] * 4 + ["el"] * 4 + ["done"])
         if axis == "done":
             return axis
-        multiplier = self._rng.choice([-3, -2, -1, 1, 2, 3])
+        multiplier = rng.choice([-3, -2, -1, 1, 2, 3])
         return f"{axis} {multiplier}"
 
