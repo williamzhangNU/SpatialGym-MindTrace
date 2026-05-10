@@ -289,8 +289,13 @@ class PerspectiveTakingVLMEnv(BaseMultiTurnVLMEnv):
         env: PerspectiveTakingEnv = self.env  # type: ignore[assignment]
         return self.cfg.system_prompt_template.format(step_deg=int(env.cfg.step_deg))
 
-    def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``az/el [N]`` or ``done``; N is a signed int (default +1)."""
+    @staticmethod
+    def parse_action(text: str, env_idx: int) -> dict:
+        """Parse ``az/el [N]`` or ``done``; N is a signed int (default +1).
+
+        Pure text→dict; ``@staticmethod`` so a future ``PerspectiveTakingGraph``
+        can reuse it without holding an env instance.
+        """
         match = ACTION_RE.search(text.strip())
         if not match:
             return {"action": None}
@@ -320,11 +325,15 @@ class PerspectiveTakingVLMEnv(BaseMultiTurnVLMEnv):
         """Reminds the agent of the valid grammar."""
         return f"Unparseable. Use az/el <signed N> or done. Current view: {IMAGE_PLACEHOLDER}"
 
-    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
-        """~6% done probability; otherwise a signed multi-step move."""
-        axis = rng.choice(["az"] * 4 + ["el"] * 4 + ["done"])
-        if axis == "done":
-            return axis
+    @staticmethod
+    def sample_random_action(env_idx: int, rng: random.Random) -> str:
+        """Sample a signed multi-step ``az`` / ``el`` move.
+
+        Excludes ``done`` — random agent baselines exercise the action API but
+        should rely on episode-length truncation to terminate, not a coin-flip
+        ``done``. Lets a future PT task graph delegate to this sampler directly.
+        """
+        axis = rng.choice(["az", "el"])
         multiplier = rng.choice([-3, -2, -1, 1, 2, 3])
         return f"{axis} {multiplier}"
 

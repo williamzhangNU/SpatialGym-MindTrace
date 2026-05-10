@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import random
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -35,6 +36,14 @@ NOOP: str = "noop"
 def make_act_idx(actions: tuple[str, ...] | list[str]) -> dict[str, int]:
     """Map task action names to their tensor indices (1-based; ``NOOP`` occupies 0)."""
     return {a: i + 1 for i, a in enumerate(actions)}
+
+
+@dataclass(frozen=True)
+class SampledAction:
+    """Random-action sample — ``text`` (baselines/logging) + ``tensor`` (``env.step``), kept consistent via a single parse."""
+
+    text: str
+    tensor: tuple[float, ...]
 
 
 class BaseVLMEnv(ABC):
@@ -134,23 +143,40 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
         }
         return vlm_obs, rewards, terminated, truncated, info
 
+    def _parse_to_row(
+        self, text: str, env_idx: int,
+    ) -> tuple[list[float], str | None]:
+        """Parse one text action → ``(action_row, action_name | None)``; ``None`` row is all-zero NOOP. Side-effect free — callers own ``_parse_ok``."""
+        action_set = self.action_set
+        parsed = self.parse_action(text, env_idx)
+        action_name = parsed.get("action")
+        if action_name in action_set:
+            return (
+                [float(action_set.index(action_name)),
+                 *map(float, parsed.get("extras", []))],
+                action_name,
+            )
+        return [0.0] * self.env.cfg.action_space, None
+
     def _text_to_tensor(self, text_actions: list[str]) -> tuple[torch.Tensor, list[str]]:
         """Convert text actions → ``(tensor, parsed_names)``; fall back to noop on parse failure."""
-        action_set = self.action_set
-        rows: list[list[float]] = []
+        action_rows: list[list[float]] = []
         parsed_actions: list[str] = []
         for i, t in enumerate(text_actions):
-            parsed = self.parse_action(t, i)
-            action = parsed.get("action")
-            if action in action_set:
-                self._parse_ok[i] = True
-                rows.append([float(action_set.index(action)), *map(float, parsed.get("extras", []))])
-                parsed_actions.append(action)
-            else:
-                self._parse_ok[i] = False
-                rows.append([0.0] * self.env.cfg.action_space)
-                parsed_actions.append(NOOP)
-        return torch.tensor(rows, device=self.env.device, dtype=torch.float32), parsed_actions
+            action_row, action_name = self._parse_to_row(t, i)
+            self._parse_ok[i] = action_name is not None
+            action_rows.append(action_row)
+            parsed_actions.append(action_name if action_name is not None else NOOP)
+        return torch.tensor(action_rows, device=self.env.device, dtype=torch.float32), parsed_actions
+
+    def sample_random_action_with_tensor(
+        self, env_idx: int, rng: random.Random,
+    ) -> SampledAction:
+        """Default: text from :meth:`sample_random_action` + tensor via :meth:`_parse_to_row`. Raises ``RuntimeError`` on unparseable text — tasks own one sampler, baseline & FD share it."""
+        text = self.sample_random_action(env_idx, rng)
+        action_row, action_name = self._parse_to_row(text, env_idx)
+        assert action_name is not None, f"sample_random_action produced unparseable text: {text!r}"
+        return SampledAction(text=text, tensor=tuple(action_row))
 
     def _text_for_env(self, env_idx: int, info: dict) -> str:
         if self._parse_ok[env_idx]:

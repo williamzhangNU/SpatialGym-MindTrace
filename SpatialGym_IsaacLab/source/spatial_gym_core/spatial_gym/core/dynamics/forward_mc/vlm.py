@@ -9,7 +9,7 @@ import torch
 
 from ...utils.answer_tag import extract_answer_tag
 from ...vlm_env import IMAGE_PLACEHOLDER, BaseVLMEnv
-from ..base import MCQuestion
+from ..mc import MCQuestion
 from .cfg import VLMForwardDynamicsMCEnvCfg
 from .sim import ForwardDynamicsMCEnv
 

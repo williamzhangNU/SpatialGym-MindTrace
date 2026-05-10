@@ -18,15 +18,18 @@
 > **每个新 task 都必做**：
 > 1. 在 task graph 上设 `action_help`（参考 MR 的 `ACTION_HELP_TEMPLATE`：task env 与 graph 共享单一常量，避免漂移）
 > 2. `parse_action` 优先用 `core/utils/parse.extract_answer_tag` 解析 `<answer>` tag、失败回落 task-specific regex（base 已自动注入 `<answer>` 输出说明，task 模板不必重写）
-> 3. 若 task 含"非法动作"概念（不可达 / 物理冲突），见 §3
+> 3. **`sample_action` 默认从 `BaseTaskGraph` 继承**——default impl 委派给 `self.vlm_env.sample_random_action_with_tensor`（`vlm_env` 在 `BaseTaskGraph.__init__` eagerly 创建；内部 = task 的 `sample_random_action` text + 共享的 `_parse_to_row` helper，与 `_text_to_tensor` 同源），单一来源、零样板。subclass 只需 `super().__init__(env)`。
+>    * **`sample_random_action` 不要返回 `done` / terminator**（约定）——random 仅用于练习 action API，episode 结束交给 `max_episode_steps` 截断。各 task 已遵循该约定。
+>    * **避免 mid-episode 状态依赖**——若 task 的 random 分布需要随 step 演化（如根据已放置目标剔除已占格），FD 当前的 pre-sample 模式会全部基于 reset 时刻状态，可能采到 redundant action（env 自行处理：reject / 无效反馈即可，不影响 valid 标记）。Reset-time invariant 状态（descriptions、num_targets 等）OK。
+> 4. 若 task 含"非法动作"概念（不可达 / 物理冲突），见 §3
 
 待接入：
 
-- [ ] **PerspectiveTaking** — state = `(agent_az_idx, agent_el_idx, target_az_idx, target_el_idx)`；edges = 视点位移
-- [ ] **ActiveClosure** — state = `(current_view, submitted_label_idx)`；edges = 视图切换 / label 提交
-- [ ] **SpatialRelation** — state = target placement tuple；edges = 物体放置动作
-- [ ] **CameraRelocalization** — state = camera SE(3)；edges = 离散位姿动作
-- [ ] **NovelPathDiscovery** — state = agent SE(2) + visited mask；edges = 导航动作
+- [ ] **PerspectiveTaking** — state = `(agent_az_idx, agent_el_idx, target_az_idx, target_el_idx)`；action = 视点位移
+- [ ] **ActiveClosure** — state = `(current_view, submitted_label_idx)`；action = 视图切换 / label 提交
+- [ ] **SpatialRelation** — state = target placement tuple；action = 物体放置动作
+- [ ] **CameraRelocalization** — state = camera SE(3)；action = 离散位姿动作
+- [ ] **NovelPathDiscovery** — state = agent SE(2) + visited mask；action = 导航动作
 
 ## 3. Task-side 约定（"非法动作"task 必须支持）
 

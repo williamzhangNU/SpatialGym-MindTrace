@@ -22,7 +22,15 @@ from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.utils.rotation import quat_normalize
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-from .constants import ACT_IDX, ACTION_RE, CAMERA_EYE, OBJECT_CENTER, RotationState
+from .constants import (
+    ACT_IDX,
+    ACTION_RE,
+    ACTIONS,
+    CAMERA_EYE,
+    OBJECT_CENTER,
+    ROTATION_AXES,
+    RotationState,
+)
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
 from .mental_rotation_metrics import MentalRotationMetrics
 from .rotation_utils import (
@@ -71,9 +79,14 @@ class MentalRotationEnv(BaseSpatialEnv):
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
-        # Fallback axis for zero-rotation rows — quat_from_angle_axis normalizes
-        # the axis, so a zero vector would NaN.
+        # Fallback for zero-axis rows: ``quat_from_angle_axis`` would NaN on
+        # a zero vector, but with angle 0 the resulting quat is identity.
         self._safe_axis = torch.tensor([[0.0, 0.0, 1.0]], device=self.device)
+
+        # Per-action rotation axis indexed by ``dir_idx``; NOOP/done rows stay zero.
+        self._action_axes = torch.zeros(len(ACTIONS) + 1, 3, device=self.device)
+        for name, vec in ROTATION_AXES.items():
+            self._action_axes[ACT_IDX[name]] = torch.tensor(vec, device=self.device)
 
         # Per-env pose RNGs — repeats of one variation share a seed.
         self._pose_gens = make_per_env_torch_generators(self, "pose")
@@ -123,13 +136,8 @@ class MentalRotationEnv(BaseSpatialEnv):
         # Once an env requests `done`, latch until reset.
         self._done_requested = self._done_requested | (dir_idx == ACT_IDX["done"])
 
-        # One canonical axis per rotation action.
-        axis = torch.zeros(self.num_envs, 3, device=self.device)
-        axis[:, 0] = (dir_idx == ACT_IDX["roll"]).float()       # X line-of-sight
-        axis[:, 1] = (dir_idx == ACT_IDX["tilt"]).float()       # Y horizontal
-        axis[:, 2] = (dir_idx == ACT_IDX["turntable"]).float()  # Z vertical
-        # Swap zero-axis rows (NOOP / done) for the safe axis; their angle is 0
-        # so the resulting quat is identity regardless.
+        # Lookup per-action axis; replace zero rows (NOOP/done) with safe axis.
+        axis = self._action_axes[dir_idx]
         axis = torch.where(axis.any(dim=-1, keepdim=True), axis, self._safe_axis)
 
         angle = multiplier * math.radians(self.cfg.rotation_step_deg)
@@ -267,8 +275,12 @@ class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
             step_deg=int(self.env.cfg.rotation_step_deg),
         )
 
-    def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``turntable/tilt/roll [N]`` or ``done``; N is a signed int (default +1).
+    @staticmethod
+    def parse_action(text: str, env_idx: int) -> dict:
+        """Parse ``yaw/pitch/roll [N]`` or ``done``; N is a signed int (default +1).
+
+        Pure text→dict; ``@staticmethod`` so ``MentalRotationGraph.sample_action``
+        can call it without holding an env instance.
 
         Prefers the content of ``<answer>...</answer>``; falls back to scanning
         the full reply so models that omit the tag still work.
@@ -281,7 +293,7 @@ class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
         arg = match.group(2)
         if name == "done":
             return {"action": "done", "extras": [0.0]}
-        if name in ("turntable", "tilt", "roll"):
+        if name in ROTATION_AXES:
             multiplier = int(arg) if arg else 1
             return {"action": name, "extras": [float(multiplier)]}
         return {"action": None}
@@ -301,9 +313,15 @@ class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
             )
         return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
-    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
-        """Sample a random rotation action (excludes done). E.g. ``"turntable 2"`` or ``"roll -1"``."""
-        axis = rng.choice([a for a in self.cfg.action_set if a != "done"])
+    @staticmethod
+    def sample_random_action(env_idx: int, rng: random.Random) -> str:
+        """Sample a random rotation action (excludes done). E.g. ``"yaw 2"`` or ``"roll -1"``.
+
+        ``@staticmethod`` so ``MentalRotationGraph.sample_action`` can call it
+        without holding an env instance — keeps a single source of truth for
+        the action-sampling distribution.
+        """
+        axis = rng.choice(list(ROTATION_AXES))
         multiplier = rng.choice([-3, -2, -1, 1, 2, 3])
         return f"{axis} {multiplier}"
 

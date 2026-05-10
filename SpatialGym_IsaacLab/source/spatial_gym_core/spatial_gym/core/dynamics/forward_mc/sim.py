@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import numpy as np
 import torch
 
-from ...utils.env_meta import resolve_task_name
 from ...utils.image import to_uint8_rgb
 from ...utils.rng import make_per_env_python_rngs
 from ..base import (
@@ -16,10 +15,9 @@ from ..base import (
     ActionPath,
     BaseDynamicsEnv,
     BaseTaskGraph,
-    DistractorSampler,
-    MCQuestion,
     StateNode,
 )
+from ..mc import DistractorSampler, MCQuestion
 from .cfg import ForwardDynamicsMCCfg
 from .metrics import ForwardDynamicsMCMetrics
 
@@ -43,16 +41,6 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         # Keyed by variation_id so the B repeats of one variation share a seed (K×B replay).
         self._rngs: list[random.Random] = make_per_env_python_rngs(env, "forward_dynamics_mc")
         self._questions: list[MCQuestion] = []
-
-    # -- Orchestrator-facing proxies (vlm_env.env.X calls reach here) --
-
-    @property
-    def num_envs(self) -> int:
-        return self.env.num_envs
-
-    @property
-    def task_name(self) -> str:
-        return resolve_task_name(self.env)
 
     def create_metrics(self) -> ForwardDynamicsMCMetrics:
         return ForwardDynamicsMCMetrics()
@@ -100,41 +88,35 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
         self,
     ) -> tuple[list[ActionPath], list[StateNode], np.ndarray, list[bool]]:
         """Sample + step a random ``ActionPath`` per env on the real env. ``valid=False`` if any active step set ``info["action_failed"]`` or hit terminated/truncated mid-path."""
-        candidate_edges = self.task_graph.edges
-        assert candidate_edges, "BaseTaskGraph.edges is empty."
-
         device = self.env.device
         n = self.num_envs
         lo, hi = self.cfg.path_length_range
+        action_dim: int = self.env.cfg.action_space  # int per BaseSpatialEnvCfg
+        noop_row = [0.0] * action_dim
 
-        # Pre-draw per env so each RNG advances exactly ``1 + length_i`` times.
+        # Pre-draw per env so each RNG advances deterministically ``1 + length_i`` times.
         lengths = [self._rngs[i].randint(lo, hi) for i in range(n)]
-        edge_seqs: list[list[int]] = [
-            [self._rngs[i].randrange(len(candidate_edges)) for _ in range(lengths[i])]
+        edge_seqs: list[list[ActionEdge]] = [
+            [self.task_graph.sample_action(i, self._rngs[i]) for _ in range(lengths[i])]
             for i in range(n)
         ]
         lengths_t = torch.tensor(lengths, device=device, dtype=torch.long)
         max_len = int(lengths_t.max().item())
-        action_dim = len(candidate_edges[0].tensor)
-        edge_table = torch.tensor(
-            [list(e.tensor) for e in candidate_edges], device=device, dtype=torch.float32,
-        )  # (E, action_dim)
 
         chosen_edges: list[list[ActionEdge]] = [[] for _ in range(n)]
         ever_invalid = torch.zeros(n, dtype=torch.bool, device=device)
 
         for step_idx in range(max_len):
             active = (~ever_invalid) & (step_idx < lengths_t)
-            edge_idx = torch.tensor(
-                [edge_seqs[i][step_idx] if step_idx < lengths[i] else 0 for i in range(n)],
-                device=device, dtype=torch.long,
-            )
-            action_tensor = torch.zeros(n, action_dim, device=device)
-            action_tensor[active] = edge_table[edge_idx[active]]
-
-            for i, do_step in enumerate(active.tolist()):
-                if do_step:
-                    chosen_edges[i].append(candidate_edges[edge_seqs[i][step_idx]])
+            action_rows: list[list[float]] = []
+            for i, is_active in enumerate(active.tolist()):
+                if is_active:
+                    edge = edge_seqs[i][step_idx]
+                    action_rows.append(list(edge.tensor))
+                    chosen_edges[i].append(edge)
+                else:
+                    action_rows.append(noop_row)
+            action_tensor = torch.tensor(action_rows, device=device, dtype=torch.float32)
 
             _, _, terminated, truncated, info = self.env.step(action_tensor)
             action_failed = info.get("action_failed", torch.zeros_like(terminated))

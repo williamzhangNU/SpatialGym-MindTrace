@@ -1,8 +1,9 @@
 """Dynamics subpackage — graph-based state-transition wrappers.
 
 Public surface:
-    - Primitives:          StateNode, ActionEdge, ActionPath, MCQuestion
+    - Primitives:          StateNode, ActionEdge, ActionPath
     - ABCs:                BaseTaskGraph, BaseDynamicsEnv
+    - MC payload:          MCQuestion
     - Distractor sampling: DistractorSampler, RandomDistractorSampler, DistractorSamplerCfg
     - FD-MC sim layer:     ForwardDynamicsMCEnv, ForwardDynamicsMCCfg, ForwardDynamicsMCMetrics
     - FD-MC VLM layer:     VLMForwardDynamicsMCEnv, VLMForwardDynamicsMCEnvCfg
@@ -13,10 +14,6 @@ from .base import (
     ActionPath,
     BaseDynamicsEnv,
     BaseTaskGraph,
-    DistractorSampler,
-    DistractorSamplerCfg,
-    MCQuestion,
-    RandomDistractorSampler,
     StateNode,
 )
 from .forward_mc import (
@@ -26,3 +23,4 @@ from .forward_mc import (
     VLMForwardDynamicsMCEnv,
     VLMForwardDynamicsMCEnvCfg,
 )
+from .mc import DistractorSampler, DistractorSamplerCfg, MCQuestion, RandomDistractorSampler

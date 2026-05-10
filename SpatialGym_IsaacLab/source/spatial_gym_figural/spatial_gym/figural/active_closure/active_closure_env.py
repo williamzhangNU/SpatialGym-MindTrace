@@ -300,12 +300,11 @@ class ActiveClosureVLMEnv(BaseMultiTurnVLMEnv):
 
         return f"{IMAGE_PLACEHOLDER} [view: {view_num}, visibility: {vis_pct}%]"
 
-    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
-        """Sample a random valid text action."""
-        choices = [
-            "reveal",
-            f"view {rng.randint(1, NUM_VIEWPOINTS)}",
-            f"done {chr(ord('A') + rng.randint(0, len(self.env._category_options[env_idx]) - 1))}"
-        ]
-        return rng.choice(choices)
+    @staticmethod
+    def sample_random_action(env_idx: int, rng: random.Random) -> str:
+        """Sample a ``reveal`` or ``view N`` action.
+
+        Excludes ``done X`` — random submission isn't a meaningful baseline
+        """
+        return rng.choice(["reveal", f"view {rng.randint(1, NUM_VIEWPOINTS)}"])
 

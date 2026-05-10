@@ -2,9 +2,9 @@
 
 State node = world-frame quaternion (wxyz), declared in
 :mod:`spatial_gym.figural.mental_rotation.constants` (the shared types module).
-Action edges = the 18 unit-step rotations
-``{turntable, tilt, roll} × {±1, ±2, ±3}`` already supported by
-``MentalRotationEnv._pre_physics_step``.
+Random actions are drawn from the same distribution the VLM random agent
+uses (:meth:`MentalRotationVLMEnv.sample_random_action`) — single source of
+truth for the action vocabulary.
 
 This file is opt-in for FD; ``mental_rotation_env.py`` only adds the public
 ``get_states / set_states / commit_states`` overrides on top of the existing
@@ -12,7 +12,7 @@ task implementation.
 
 Two entry points exposed:
 
-* :class:`MentalRotationGraph` — graph topology (edges + state sampling).
+* :class:`MentalRotationGraph` — graph topology (action / state sampling).
 * :class:`MentalRotationNeighborDistractorSampler` — opt-in hard-negative
   sampler. Distractors are 1..radius unit steps from GT (visually close).
 """
@@ -25,39 +25,27 @@ from dataclasses import dataclass
 import torch
 
 from spatial_gym.core.dynamics import (
-    ActionEdge,
     BaseTaskGraph,
     DistractorSampler,
     DistractorSamplerCfg,
     StateNode,
 )
 
-from .constants import ACT_IDX, ACTION_HELP_TEMPLATE, RotationState
+from .constants import ACTION_HELP_TEMPLATE, RotationState
 from .mental_rotation_env import MentalRotationEnv
 from .rotation_utils import build_reachable_map, random_grid_quaternion
 
 
-# Multipliers for FD action edges. Excludes 0 (would be NOOP); matches the
-# rotation_step_deg granularity the env was built around.
-_MULTIPLIERS: tuple[int, ...] = (-3, -2, -1, 1, 2, 3)
-_AXES: tuple[str, ...] = ("turntable", "tilt", "roll")
-
-
 class MentalRotationGraph(BaseTaskGraph):
-    """``BaseTaskGraph`` for :class:`MentalRotationEnv`."""
+    """``BaseTaskGraph`` for :class:`MentalRotationEnv`.
+
+    ``sample_action`` is inherited — :class:`MentalRotationVLMEnv.sample_random_action`
+    already excludes ``done``, so the default delegation in
+    :class:`BaseTaskGraph` covers FD random rollouts directly.
+    """
 
     def __init__(self, env: MentalRotationEnv) -> None:
-        self.env = env
-        # Edge tensor format matches MentalRotationEnv._pre_physics_step:
-        # (action_index, signed_multiplier). 18 edges = 3 axes × 6 multipliers.
-        self.edges: list[ActionEdge] = [
-            ActionEdge(
-                name=f"{axis} {m:+d}",
-                tensor=(float(ACT_IDX[axis]), float(m)),
-            )
-            for axis in _AXES
-            for m in _MULTIPLIERS
-        ]
+        super().__init__(env)
         self.action_help: str = ACTION_HELP_TEMPLATE.format(
             step_deg=int(env.cfg.rotation_step_deg),
         )

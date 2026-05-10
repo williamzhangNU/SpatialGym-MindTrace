@@ -134,39 +134,99 @@ jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.json
 
 ---
 
-## 8. Letter 解析边界（无需 Isaac Lab）
+## 8. Answer-tag + letter 解析边界（无需 Isaac Lab）
+
+直接 `from spatial_gym.core...` 会触发 `core/utils/__init__.py` → `usd.py` → `import isaaclab` →
+`ModuleNotFoundError: No module named 'carb'`。这里用 `spec_from_file_location` 按文件加载
+纯 Python 的 `answer_tag.py`，并把 `_parse_letter` 的 regex 内联（vlm.py 整模块依赖太重，
+不值得为单测拉起来）。
 
 ```bash
-python -c "
-from spatial_gym.core.dynamics.forward_mc.vlm import _parse_letter
-ls = list('ABCD')
-cases = [('A','A'),('The answer is C.','C'),('hello',None),('AB',None),('',None),('Z',None)]
+python <<'PY'
+import importlib.util, pathlib, re
+ROOT = pathlib.Path("source/spatial_gym_core/spatial_gym/core/utils")
+spec = importlib.util.spec_from_file_location("answer_tag", ROOT / "answer_tag.py")
+at = importlib.util.module_from_spec(spec); spec.loader.exec_module(at)
+
+# extract_answer_tag: 取最后一个 <answer>...</answer>，内外空白都剥掉
+assert at.extract_answer_tag("<answer>A</answer>") == "A"
+assert at.extract_answer_tag("foo <answer> B </answer> bar") == "B"
+assert at.extract_answer_tag("<answer>X</answer> mid <answer>Y</answer>") == "Y"
+assert at.extract_answer_tag("no tag here") is None
+assert at.extract_answer_tag("") is None
+
+# with_answer_tag: 模板已含 <answer> 时 NOT 追加（让 task 可 opt-out / 自定义）
+assert "answer tags" in at.with_answer_tag("do task")
+assert at.with_answer_tag("use <answer>X</answer>") == "use <answer>X</answer>"
+
+# _parse_letter 行为（regex 与 forward_mc/vlm.py 内联一致）
+LETTER_RE = re.compile(r"\b([A-Z])\b")
+def parse_letter(text, letters):
+    if not text: return None
+    for src in (at.extract_answer_tag(text), text):
+        if not src: continue
+        token = src.strip().upper()
+        if token in letters: return token
+        for m in LETTER_RE.finditer(src):
+            if m.group(1) in letters: return m.group(1)
+    return None
+
+ls = list("ABCD")
+cases = [("A","A"),("The answer is C.","C"),("hello",None),("AB",None),("",None),("Z",None),
+         ("<answer>D</answer>","D"),("noise <answer> b </answer>","B"),
+         ("<answer>X</answer> then <answer>C</answer>","C")]
 for inp, want in cases:
-    got = _parse_letter(inp, ls)
+    got = parse_letter(inp, ls)
     assert got == want, (inp, got, want)
-print('OK')
-"
+print("OK")
+PY
 ```
 
 **看哪里**：stdout（pure-Python 单测，无落盘）。
-**期望**：`OK`。任何 `AssertionError` 都是 regex 退化（如改成 `[A-Z]+` 会让 `'AB'` 匹配上）。
+**期望**：`OK`。失败定位：
+- `extract_answer_tag` → 取首个 / 不去空白都会让 `extract_answer_tag("<answer>X</answer> mid <answer>Y</answer>")` 不返回 `Y`
+- `with_answer_tag` → 模板已含 `<answer>` 时仍重复追加，prompt 多一段冗余
+- `parse_letter` → letter regex 退化（如 `[A-Z]+` 会让 `"AB"` 匹配上）
 
 ---
 
 ## 9. Metrics 剔除 invalid（无需 Isaac Lab）
 
+`forward_mc/metrics.py` 走 `from ...metrics import ...`，触发 `core/metrics.py` →
+`core/vlm_env.py` → `core/utils/__init__.py` → `usd.py` → carb。绕法：用
+`spec_from_file_location` 加载，并提前把 `core.vlm_env` stub 成只暴露 `NOOP` 的空模块
+（`core/metrics.py` 唯一用的就是它），就跳过整条 isaaclab 依赖链。
+
 ```bash
-python -c "
-from spatial_gym.core.dynamics.forward_mc import ForwardDynamicsMCMetrics
-m = ForwardDynamicsMCMetrics()
-trajs = [[{'success': True}], [{'success': False}], [{'success': True}]]
-info = {'valid':[False,True,True], 'action_name':['x','y','y']}
+python <<'PY'
+import sys, types, importlib.util, pathlib
+CORE = pathlib.Path("source/spatial_gym_core/spatial_gym/core")
+
+# 用空 package + 假 vlm_env 顶替，跳过真 utils/__init__.py 触发的 isaaclab 导入
+for name in ("spatial_gym", "spatial_gym.core",
+             "spatial_gym.core.dynamics", "spatial_gym.core.dynamics.forward_mc"):
+    sys.modules[name] = types.ModuleType(name)
+fake_vlm_env = types.ModuleType("spatial_gym.core.vlm_env")
+fake_vlm_env.NOOP = "noop"
+sys.modules["spatial_gym.core.vlm_env"] = fake_vlm_env
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec); sys.modules[name] = mod
+    spec.loader.exec_module(mod); return mod
+
+load("spatial_gym.core.metrics", CORE / "metrics.py")
+fd = load("spatial_gym.core.dynamics.forward_mc.metrics", CORE / "dynamics/forward_mc/metrics.py")
+
+m = fd.ForwardDynamicsMCMetrics()
+trajs = [[{"success": True}], [{"success": False}], [{"success": True}]]
+info = {"valid": [False, True, True], "action_name": ["x", "y", "y"]}
 r = m.compute(trajs, episode_info=info)
-assert r.scalars['n_invalid_envs'] == 1
-assert r.scalars['success_rate'] == 0.5
-assert r.scalars['acc_y'] == 0.5
-print('OK')
-"
+assert r.scalars["n_invalid_envs"] == 1
+assert r.scalars["success_rate"] == 0.5
+assert r.scalars["acc_y"] == 0.5
+print("OK")
+PY
 ```
 
 **看哪里**：stdout（pure-Python 单测，无落盘）。

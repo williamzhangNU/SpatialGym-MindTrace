@@ -6,7 +6,7 @@ import string
 from dataclasses import dataclass, field
 
 from ...vlm_env_cfg import VLMEnvCfg
-from ..base import DistractorSampler, DistractorSamplerCfg, RandomDistractorSampler
+from ..mc import DistractorSampler, DistractorSamplerCfg, RandomDistractorSampler
 
 
 @dataclass

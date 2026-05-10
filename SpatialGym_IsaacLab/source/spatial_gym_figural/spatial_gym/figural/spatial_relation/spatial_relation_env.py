@@ -431,16 +431,11 @@ class SpatialRelationVLMEnv(BaseMultiTurnVLMEnv):
         return "\n".join(parts)
 
     def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
-        """Sample a random ``place`` or ``done`` action for debugging."""
+        """Random ``place(desc, cell)``; no ``done``, duplicates harmless. Reads reset-invariant state — FD pre-sampling safe."""
         env = self.env
         nt = env._num_targets[env_idx].item()
         gs = env.cfg.grid_size
-        unplaced = [
-            t for t in range(nt) if not env._target_placed[env_idx, t]
-        ]
-        if not unplaced:
-            return "done"
-        tidx = rng.choice(unplaced)
+        tidx = rng.randint(0, nt - 1)
         desc = env._descriptions[env_idx][tidx]
         col, row = rng.randint(0, gs - 1), rng.randint(0, gs - 1)
         return f"place({desc}, {cell_name(col, row)})"

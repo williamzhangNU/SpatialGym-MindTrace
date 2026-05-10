@@ -100,6 +100,6 @@ class MentalRotationVLMEnvCfg(VLMEnvCfg):
         "Actions:\n"
         f"{ACTION_HELP_TEMPLATE}\n"
         "  done        — submit when current matches goal.\n\n"
-        "Cost: |N| per action (e.g. turntable 3 costs 3). Minimize total cost. "
-        "Examples: turntable 2, tilt -1, roll 3, done."
+        "Cost: |N| per action (e.g. yaw 3 costs 3). Minimize total cost. "
+        "Examples: yaw 2, pitch -1, roll 3, done."
     )

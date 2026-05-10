@@ -14,12 +14,16 @@ from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat
 
 from spatial_gym.core.utils.rotation import quat_normalize
 
-ACTION_NAMES = ["turntable+", "turntable-", "tilt+", "tilt-", "roll+", "roll-"]
+from .constants import ROTATION_AXES
+
+# Unit-step actions: each axis × {+1, -1}. Format matches the agent-facing
+# convention ``{axis} {signed_int}`` (e.g. ``"yaw 1"``, ``"yaw -1"``)
+# Order matters: the parallel arrays below index into the same row, used by BFS parent reconstruction.
+ACTION_NAMES: list[str] = [f"{name} {s}" for name in ROTATION_AXES for s in (1, -1)]
 _AXES = torch.tensor(
-    [[0, 0, 1], [0, 0, 1], [0, 1, 0], [0, 1, 0], [1, 0, 0], [1, 0, 0]],
-    dtype=torch.float32,
+    [vec for vec in ROTATION_AXES.values() for _ in range(2)], dtype=torch.float32,
 )
-_SIGNS = torch.tensor([1, -1, 1, -1, 1, -1], dtype=torch.float32)
+_SIGNS = torch.tensor([1.0, -1.0] * len(ROTATION_AXES), dtype=torch.float32)
 
 # difficulty → (min_unit_steps, max_unit_steps)
 DIFFICULTY_RANGES: dict[int, tuple[int, int]] = {
@@ -157,7 +161,7 @@ def build_reachable_map(
 
     Returns:
         ``{distance: [(quaternion, [unit_actions]), ...]}``.
-        Actions are unit-step strings, e.g. ``["turntable+", "turntable+", "tilt-"]``.
+        Actions are unit-step strings, e.g. ``["yaw 1", "yaw 1", "pitch -1"]``.
     """
     parent, quat_of, depth_of, _ = _bfs(q_start, step_deg, max_steps)
 
@@ -185,7 +189,7 @@ def shortest_rotation_sequence(
         max_depth: Maximum search depth.
 
     Returns:
-        Unit-step action list, e.g. ``["turntable+", "turntable+", "tilt-"]``.
+        Unit-step action list, e.g. ``["yaw 1", "yaw 1", "pitch -1"]``.
         Empty if already aligned or no path within ``max_depth``.
     """
     threshold = math.radians(step_deg) * 0.1
