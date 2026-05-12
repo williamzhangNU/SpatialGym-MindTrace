@@ -44,7 +44,7 @@ ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex: (action_name, optional unsigned multiplier).
 ACTION_RE: re.Pattern = re.compile(
-    rf"\b({'|'.join(ACTIONS)})(?:\s*(\d+))?",
+    rf"\b({'|'.join(ACTIONS)})\b(?:\s*(\d+))?",
     re.IGNORECASE,
 )
 

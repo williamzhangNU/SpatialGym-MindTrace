@@ -1,7 +1,7 @@
 # State API 重构 TODO
 
 > 把 `_pre_physics_step` 里"算下一步 state + 写 sim"的样板抽到 `BaseSpatialEnv`。每个 task env 只需要填 `step_states(actions) → info_dict`。set / commit / get 三件套保持现有语义，新增 `step_states`。
-> 关联：[dynamics-todo.md](dynamics-todo.md)、[base_env.py](../source/spatial_gym_core/spatial_gym/core/base_env.py)、[dynamics/base.py](../source/spatial_gym_core/spatial_gym/core/dynamics/base.py)
+> 关联：[dynamics/README.md](dynamics/README.md)、[base_env.py](../source/spatial_gym_core/spatial_gym/core/base_env.py)、[dynamics/base.py](../source/spatial_gym_core/spatial_gym/core/dynamics/base.py)
 
 ## 设计决议（A–D）
 
@@ -74,4 +74,4 @@
 
 ## 不在本次范围
 
-- 把 `step_states` 暴露给 graph 层做 "no-sim oracle"（FD 推 state 不靠 sim.step）— 列为后续 [dynamics-todo §4](dynamics-todo.md#4-后续扩展可选) 的潜在扩展，本次只保证 lifecycle 路径
+- 把 `step_states` 暴露给 graph 层做 "no-sim oracle"（FD 推 state 不靠 sim.step）— 列为后续 [dynamics/README.md §4](dynamics/README.md#4-后续扩展可选) 的潜在扩展，本次只保证 lifecycle 路径

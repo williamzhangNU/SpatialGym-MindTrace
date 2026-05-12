@@ -18,8 +18,8 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
                   success, bfs_distance, fov_iou, summary.
 
     Consumes ``episode_info["per_env"][i]``: ``goal_pos``, ``goal_yaw_idx``,
-    ``bfs_distance``. Reads ``fov_iou`` from the last turn dict (env emits it
-    via ``_step_info``, same channel as ``success``).
+    ``bfs_distance``. Reads ``fov_iou`` from the last turn's ``extras`` subdict
+    (env emits it via ``_step_info["extras"]``).
     """
 
     def compute(
@@ -70,7 +70,7 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
             success = submitted_done and traj[-1].get("success", False)
             successes.append(success)
 
-            fov_iou = float(traj[-1].get("fov_iou", 0.0))
+            fov_iou = traj[-1].get("extras", {}).get("fov_iou", 0.0)
             fov_ious.append(fov_iou)
 
             result.per_env.append({

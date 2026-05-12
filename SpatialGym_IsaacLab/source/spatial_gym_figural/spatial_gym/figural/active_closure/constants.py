@@ -33,7 +33,7 @@ ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 # ``view N`` → arg is the viewpoint digit; ``done LETTER`` → arg is the letter;
 # ``reveal`` → arg is None.
 ACTION_RE: re.Pattern = re.compile(
-    rf"\b({'|'.join(ACTIONS)})(?:\s+(\S+))?",
+    rf"\b({'|'.join(ACTIONS)})\b(?:\s+(\S+))?",
     re.IGNORECASE,
 )
 

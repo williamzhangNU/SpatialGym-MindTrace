@@ -120,7 +120,9 @@ class MultiTurnOrchestrator:
                     truncated=truncated[i].item(),
                     success=success_flags[i].item(),
                 ))
-                turn_dict.update({k: v[i].item() for k, v in extras.items()})
+                # Namespace extras to avoid colliding with TurnRecord fields.
+                if extras:
+                    turn_dict["extras"] = {k: v[i].item() for k, v in extras.items()}
                 trajectories[i].append(turn_dict)
 
                 if terminated[i] or truncated[i]:

@@ -1,8 +1,8 @@
-# Dynamics 模块 TODO
+# Dynamics 模块（FD-MC）
 
-> 设计 / 用法见 [README — Forward Dynamics + Multiple Choice](../../README.md#forward-dynamics--multiple-choice-fd-mc)。
-> 调试手册见 [`dynamics-debugging.md`](dynamics-debugging.md)；下文 "recipe #N" 均指该文件。
-> **进行中**：[`state-api-refactor-todo.md`](state-api-refactor-todo.md) — kinematic 五件套（MR / PT / SR / AC / CR）已全部按新 API 迁移：env 子类 override `step_states` 算下一状态，base lifecycle 负责 `commit_states` + render warmup；`set_states` / `get_states` 走 `StateNode.to_tensors` / `from_tensors` dict-form。剩 NovelPathDiscovery 等 env 主体补完后一次到位 + 落地 smoke 验证（recipe #1 / #3 / #10 / #11）。接入新 task 前先看那边的 API 现状。
+> 设计 / 用法见 [SpatialGym README — Forward Dynamics + Multiple Choice](../../../README.md#forward-dynamics--multiple-choice-fd-mc)。
+> 调试 recipe 见 [`debugging-recipes.md`](debugging-recipes.md)；下文 "recipe #N" 均指该文件。
+> **进行中**：[`../state-api-refactor.md`](../state-api-refactor.md) —— kinematic 五件套（MR / PT / SR / AC / CR）已全部按新 API 迁移：env 子类 override `step_states` 算下一状态，base lifecycle 负责 `commit_states` + render warmup；`set_states` / `get_states` 走 `StateNode.to_tensors` / `from_tensors` dict-form。剩 NovelPathDiscovery 等 env 主体补完后一次到位 + 落地 smoke 验证（recipe #1 / #3 / #10 / #11）。接入新 task 前先看那边的 API 现状。
 
 ## 1. 当前 FD-MC 端到端验证
 
