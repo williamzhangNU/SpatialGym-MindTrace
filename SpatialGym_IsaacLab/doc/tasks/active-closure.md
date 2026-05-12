@@ -6,7 +6,7 @@
 
 读源码 / 单 episode 即可确认：
 
-- [ ] `view N` 在 N ∈ [1, 6]；越界 arg 钳到 `[0, NUM_VIEWPOINTS-1]`
+- [ ] `view N`：用户输入 1-indexed N ∈ [1, 6]，parser 映射成 0-indexed `N-1`，env 再 clamp 到 `[0, NUM_VIEWPOINTS-1]`
 - [ ] `done LETTER` 是 terminator —— 成功当且仅当 LETTER ↔ `target_label_idx`
 - [ ] 初始 visibility ≈ `1 - removal_rate`（每 voxel）；difficulty preset (1/2/3 → 40/60/80 %) 在 `__init__` 应用
 - [ ] Manifest 每 entry 含 `options: list[str]` 与 `answer_idx: int` —— env 缺 key 抛 `KeyError`

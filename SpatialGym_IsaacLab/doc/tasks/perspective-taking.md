@@ -40,4 +40,4 @@ python scripts/evaluate.py --task SpatialGym-PerspectiveTaking-v0 --agent random
 
 **期望**：
 - [ ] `trajectories.jsonl` 中出现 `az +N` 后 `az -N` 回到同 cell（循环）
-- [ ] `el_idx == 0` 处的 `el -1` 是 no-op；该 turn 的 info 含 `move_rejected=True`（或 task 暴露的等价键）
+- [ ] `el_idx == 0` 处的 `el -1` 是 no-op；该 turn 的 info 含 `action_failed=True`（base_env 跨任务的 canonical key）

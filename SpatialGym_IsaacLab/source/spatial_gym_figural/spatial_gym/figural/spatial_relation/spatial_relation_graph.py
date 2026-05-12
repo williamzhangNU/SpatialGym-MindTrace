@@ -28,6 +28,9 @@ class SpatialRelationGraph(BaseTaskGraph):
         nt = int(env._num_targets[env_idx].item())
         gs = env.cfg.grid_size
         cells = [(c, r) for c in range(gs) for r in range(gs)]
-        assert len(cells) >= nt, f"Grid capacity {len(cells)} insufficient for {nt} targets (grid_size={gs})"
+        if nt > len(cells):
+            raise ValueError(
+                f"num_targets ({nt}) exceeds grid capacity ({len(cells)}) for grid_size={gs}"
+            )
         rng.shuffle(cells)
         return PlacementState(cells=tuple(cells[:nt]))
