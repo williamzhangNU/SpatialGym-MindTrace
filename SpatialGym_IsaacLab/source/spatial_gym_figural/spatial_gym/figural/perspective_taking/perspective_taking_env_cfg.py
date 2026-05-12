@@ -16,7 +16,7 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import TiledFloorSceneCfg
 
-from .constants import ACTIONS, CAMERA_DISTANCE, SCENE_CENTER
+from .constants import ACTION_HELP_TEMPLATE, ACTIONS, CAMERA_DISTANCE, SCENE_CENTER
 
 # Fallback object material (used when no manifest is provided)
 _FALLBACK_MATERIAL = sim_utils.PreviewSurfaceCfg(
@@ -97,10 +97,9 @@ class PerspectiveTakingVLMEnvCfg(VLMEnvCfg):
         "Angles (discrete grid, all values are multiples of {step_deg}°):\n"
         "  az (longitude) — 0° looks along +X; increases counter-clockwise seen from above. Wraps at 360°.\n"
         "  el (latitude)  — range [0°, 90°]; 0° = horizon, 90° = directly overhead.\n\n"
-        "Actions (each unit = {step_deg}°; N is a signed integer, default +1):\n"
-        "  az N — orbit: N>0 west→east (CCW from above), N<0 east→west. Wraps.\n"
-        "  el N — tilt: N>0 up, N<0 down. FAILS (no-op) if el would leave [0°, 90°].\n"
-        "  done — submit when your view matches the target.\n\n"
+        "Actions:\n"
+        f"{ACTION_HELP_TEMPLATE}\n"
+        "  done       — submit when your view matches the target.\n\n"
         "Examples: az 2 (rotate 2·{step_deg}° west→east), el -1, el 3, done.\n"
         "Reply with exactly one action."
     )

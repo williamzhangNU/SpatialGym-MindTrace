@@ -17,14 +17,9 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
     Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
                   success, bfs_distance, fov_iou, summary.
 
-    Consumes ``episode_info`` keys (provided by ``CameraRelocalizationEnv.episode_info``):
-        | Key | Type | Meaning |
-        |---|---|---|
-        | ``per_env`` | ``list[dict]`` | One dict per env with the keys below. |
-        | ``per_env[i].goal_pos`` | ``tuple[float, float]`` | Goal ``(x, y)`` in metres. |
-        | ``per_env[i].goal_yaw_idx`` | ``int`` | Goal yaw bucket (0–3). |
-        | ``per_env[i].bfs_distance`` | ``int`` | Optimal grid-step count from initial → goal pose. |
-        | ``per_env[i].fov_iou`` | ``float`` | Weighted-FOV overlap at episode end (mutated in place by ``_get_dones``). |
+    Consumes ``episode_info["per_env"][i]``: ``goal_pos``, ``goal_yaw_idx``,
+    ``bfs_distance``. Reads ``fov_iou`` from the last turn dict (env emits it
+    via ``_step_info``, same channel as ``success``).
     """
 
     def compute(
@@ -75,9 +70,7 @@ class CameraRelocalizationMetrics(BaseTaskMetrics):
             success = submitted_done and traj[-1].get("success", False)
             successes.append(success)
 
-            # fov_iou is written in-place into env_infos[i] by the env's
-            # _get_dones at end-of-episode (mutable-reference pattern).
-            fov_iou = float(info.get("fov_iou", 0.0))
+            fov_iou = float(traj[-1].get("fov_iou", 0.0))
             fov_ious.append(fov_iou)
 
             result.per_env.append({

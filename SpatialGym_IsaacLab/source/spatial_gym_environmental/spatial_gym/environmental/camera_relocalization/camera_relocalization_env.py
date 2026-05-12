@@ -17,6 +17,7 @@ from spatial_gym.core.utils import (
     set_camera_view_from_env,
     to_uint8_rgb,
 )
+from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .camera_relocalization_env_cfg import (
@@ -29,6 +30,7 @@ from .constants import (
     ACTION_RE,
     DIFFICULTY_MAX_STEPS,
     YAW_ANGLES,
+    PoseState,
 )
 from .navigation_utils import (
     apply_forward_tensor,
@@ -96,9 +98,10 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
         n, device = self.num_envs, self.device
 
-        # Navigation state: grid position (ix, iy) and yaw index [0–3].
+        # STATE: agent SE(2) on the walkable grid.
         self._pos_idx = torch.zeros(n, 2, device=device, dtype=torch.long)
         self._yaw_idx = torch.zeros(n, device=device, dtype=torch.long)
+        # Episode constants set in _reset_idx (goal pose + privileged metadata).
         self._goal_pos_idx = torch.zeros(n, 2, device=device, dtype=torch.long)
         self._goal_yaw_idx = torch.zeros(n, device=device, dtype=torch.long)
 
@@ -116,31 +119,26 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         self._grid_step: float = 0.25
         self._adj_t_stack, self._adj_offsets = self._preload_variations(unique_entries)
 
-        # Episode-info list; ``_get_dones`` mutates ``fov_iou`` in place so
-        # the orchestrator's captured reference sees the final value.
-        self._episode_info_per_env: list[dict] | None = None
-
         self._yaw_angles = torch.tensor(YAW_ANGLES, device=device, dtype=torch.float32)
 
         # Per-env RNGs; repeats of one variation share a seed (same pair).
         self._pose_gens = make_per_env_torch_generators(self, "pose")
 
     def episode_info(self) -> dict:
-        """Per-env privileged info; ``_get_dones`` fills ``fov_iou`` at end."""
-        per_env = [
-            {
-                "goal_pos": (
-                    int(self._goal_pos_idx[i, 0].item()) * self._grid_step,
-                    int(self._goal_pos_idx[i, 1].item()) * self._grid_step,
-                ),
-                "goal_yaw_idx": int(self._goal_yaw_idx[i].item()),
-                "bfs_distance": int(self._bfs_distance[i].item()),
-                "fov_iou": 0.0,
-            }
-            for i in range(self.num_envs)
-        ]
-        self._episode_info_per_env = per_env
-        return {"per_env": per_env}
+        """Per-env privileged ground-truth captured at reset (read by metrics)."""
+        return {
+            "per_env": [
+                {
+                    "goal_pos": (
+                        int(self._goal_pos_idx[i, 0].item()) * self._grid_step,
+                        int(self._goal_pos_idx[i, 1].item()) * self._grid_step,
+                    ),
+                    "goal_yaw_idx": int(self._goal_yaw_idx[i].item()),
+                    "bfs_distance": int(self._bfs_distance[i].item()),
+                }
+                for i in range(self.num_envs)
+            ]
+        }
 
     def create_metrics(self) -> CameraRelocalizationMetrics:
         """Factory: return Camera Relocalization metrics calculator."""
@@ -152,13 +150,8 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
     # -- Step hooks --
 
-    def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Apply navigation action ``(N, 2) = [action_idx, multiplier]``.
-
-        NOOP rows (index 0, parse-error fallback) leave state untouched
-        because all is_move/is_left/is_right/is_back are False at index 0.
-        """
-        self.actions = actions.clone()
+    def step_states(self, actions: torch.Tensor) -> dict | None:
+        """Apply navigation action ``(N, 2) = [act, mult]``; blocked move → ``action_failed``."""
         act_idx = actions[:, 0].long()
         multiplier = actions[:, 1].long().clamp(min=0)
 
@@ -166,25 +159,21 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         is_left = act_idx == ACT_IDX["turn_left"]
         is_right = act_idx == ACT_IDX["turn_right"]
         is_back = act_idx == ACT_IDX["turn_back"]
-        # Accumulate: once an env requests `done`, the flag stays set until reset.
         self._done_requested = self._done_requested | (act_idx == ACT_IDX["done"])
 
-        # Use pre-update yaw (move and turn are mutually exclusive per env).
+        # Use pre-update yaw — move and turn are mutually exclusive per env.
         old_yaw = self._yaw_idx
         self._pos_idx, self._move_blocked = apply_forward_tensor(
             self._pos_idx, old_yaw, multiplier, is_move,
             self._variation_ids, self._adj_t_stack, self._adj_offsets,
         )
-
-        # Update yaw via masked combine (only one branch (move/turn) active per env).
         delta = is_left.long() - is_right.long() + 2 * is_back.long()
         self._yaw_idx = (old_yaw + delta) % 4
 
-        self._write_camera_poses()
-        self._render_warmup()
+        return {"action_failed": self._move_blocked}
 
     def _apply_action(self) -> None:
-        pass  # kinematics only — poses written in _pre_physics_step
+        pass  # kinematics only — poses written by commit_states
 
     def _get_observations(self) -> dict:
         """Always return [goal, current]: ``(N, 2, H, W, 3)``."""
@@ -198,7 +187,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         return torch.zeros(self.num_envs, device=self.device)
 
     def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
-        """Terminate on ``done``; truncate by episode length. Fills ``fov_iou``."""
+        """Terminate on ``done``; truncate by episode length."""
         terminated = self._done_requested
         truncated = self.episode_length_buf >= self.max_episode_length
 
@@ -206,28 +195,14 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         yaw_match = self._yaw_idx == self._goal_yaw_idx
         self._step_info["success"] = terminated & pos_match & yaw_match
 
-        # Per-variation visibility dicts are uneven, so this loop stays Python.
-        if self._episode_info_per_env is not None:
-            ending = terminated | truncated
-            for i in range(self.num_envs):
-                if not bool(ending[i].item()):
-                    continue
-                vis = self._visibility.get(int(self._variation_ids[i].item()))
-                if vis is None:
-                    continue
-                goal = (
-                    int(self._goal_pos_idx[i, 0].item()),
-                    int(self._goal_pos_idx[i, 1].item()),
-                    int(self._goal_yaw_idx[i].item()),
+        fov_iou = torch.zeros(self.num_envs, device=self.device)
+        for i in (terminated | truncated).nonzero(as_tuple=True)[0].tolist():
+            vis = self._visibility.get(int(self._variation_ids[i].item()))
+            if vis is not None:
+                fov_iou[i] = vis.score(
+                    self._pose_tuple(i, goal=True), self._pose_tuple(i),
                 )
-                final = (
-                    int(self._pos_idx[i, 0].item()),
-                    int(self._pos_idx[i, 1].item()),
-                    int(self._yaw_idx[i].item()),
-                )
-                self._episode_info_per_env[i]["fov_iou"] = float(
-                    vis.score(goal, final)
-                )
+        self._step_info["extras"] = {"fov_iou": fov_iou}
 
         return terminated, truncated
 
@@ -267,7 +242,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         # Pass 1: render goal viewpoints.
         self._pos_idx[env_ids_t] = self._goal_pos_idx[env_ids_t]
         self._yaw_idx[env_ids_t] = self._goal_yaw_idx[env_ids_t]
-        self._write_camera_poses(env_ids_t)
+        self.commit_states(env_ids_t)
         self._sync_and_render()
 
         goal_rgb = to_uint8_rgb(self.scene["camera"].data.output["rgb"][..., :3])
@@ -276,7 +251,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         # Pass 2: set initial positions and render.
         self._pos_idx[env_ids_t] = inits_t[:, :2]
         self._yaw_idx[env_ids_t] = inits_t[:, 2]
-        self._write_camera_poses(env_ids_t)
+        self.commit_states(env_ids_t)
         self._sync_and_render()
 
         self._done_requested[env_ids_t] = False
@@ -339,6 +314,42 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             eye_local=eye_local, target_local=target_local, env_ids=ids,
         )
 
+    # -- State I/O --
+
+    @property
+    def variation_walkable_cells(self) -> dict[int, set[tuple[int, int]]]:
+        """Per-variation walkable ``(ix, iy)`` cell sets."""
+        return {var_id: data.cells for var_id, data in self._var_data.items()}
+
+    def _pose_tuple(self, idx: int, *, goal: bool = False) -> tuple[int, int, int]:
+        """Per-env ``(ix, iy, yaw_idx)`` for current pose (or goal if ``goal=True``)."""
+        pos = self._goal_pos_idx if goal else self._pos_idx
+        yaw = self._goal_yaw_idx if goal else self._yaw_idx
+        return (int(pos[idx, 0].item()), int(pos[idx, 1].item()), int(yaw[idx].item()))
+
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[PoseState]:
+        """Read per-env current ``(ix, iy, yaw_idx)`` as :class:`PoseState`."""
+        return PoseState.from_tensors(
+            {"pos_ix": self._pos_idx[:, 0], "pos_iy": self._pos_idx[:, 1],
+             "yaw_idx": self._yaw_idx},
+            self._to_env_ids(env_ids),
+        )
+
+    def set_states(
+        self, states: Sequence[PoseState], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write ``(ix, iy, yaw_idx)`` into per-env state buffers (no sim flush)."""
+        ids = self._to_env_ids(env_ids)
+        packed = PoseState.to_tensors(states, self.device)
+        self._pos_idx[ids, 0] = packed["pos_ix"]
+        self._pos_idx[ids, 1] = packed["pos_iy"]
+        self._yaw_idx[ids] = packed["yaw_idx"]
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Push the buffered pose to the camera."""
+        ids = self._to_env_ids(env_ids)
+        self._write_camera_poses(ids)
+
 
 # ---------------------------------------------------------------------------
 # VLM Env
@@ -366,7 +377,7 @@ class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
 
     def get_system_prompt(self) -> str:
         """Format system prompt with task-specific values."""
-        return self.cfg.system_prompt_template.format(step=self.env.cfg.move_step)
+        return super().get_system_prompt().format(step=self.env.cfg.move_step)
 
     def parse_action(self, text: str, env_idx: int) -> dict:
         """Parse ``move_forward [N]`` / ``turn_left`` / ``turn_right`` / ``turn_back`` / ``done``.
@@ -374,8 +385,12 @@ class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
         Multiplier is unsigned (backward motion not supported); defaults to 1.
         Returns ``{"action": None}`` on parse failure so the base can fall back
         to NOOP.
+
+        Prefers the content of ``<answer>...</answer>``; falls back to scanning
+        the full reply so models that omit the tag still work.
         """
-        match = ACTION_RE.search(text.strip())
+        scope = extract_answer_tag(text) or text
+        match = ACTION_RE.search(scope.strip())
         if not match:
             return {"action": None}
         name = match.group(1).lower()

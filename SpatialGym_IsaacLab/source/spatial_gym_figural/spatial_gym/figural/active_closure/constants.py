@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from spatial_gym.core import make_act_idx
+from spatial_gym.core import StateNode, make_act_idx
 
 # Scene geometry
 OBJECT_CENTER = (0.0, 0.0, 0.5)
@@ -42,3 +43,30 @@ DIFFICULTY_PRESETS: dict[int, float] = {
     2: 0.6,
     3: 0.8,
 }
+
+
+# Help strings used by the env config (multi-turn baseline) and the
+# task-graph mode respectively; kept as distinct names so they can drift.
+ACTION_HELP_SPATIAL: str = (
+    "  view N — switch to viewpoint N (1-{n_views}).\n"
+    "  reveal — show more hidden cubes.\n"
+    "  done X — submit category letter X."
+)
+
+ACTION_HELP_FORWARD: str = (
+    "  reveal — show the next deterministic chunk of hidden cubes."
+)
+
+
+@dataclass(frozen=True)
+class ViewState(StateNode):
+    """Per-env state: viewpoint index + number of voxels currently visible.
+
+    With deterministic reveal ordering (seeded once at reset), the pair fully
+    determines the rendered image. Inherits default
+    :meth:`StateNode.to_tensors` / :meth:`from_tensors` — both fields are
+    scalar ints so dtype inference yields ``long``.
+    """
+
+    current_view: int
+    visible_count: int

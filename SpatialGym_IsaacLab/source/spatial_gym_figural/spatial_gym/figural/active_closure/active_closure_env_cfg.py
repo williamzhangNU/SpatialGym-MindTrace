@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import StudioBoothSceneCfg
 
-from .constants import ACTIONS, OBJECT_CENTER
+from .constants import ACTION_HELP_SPATIAL, ACTIONS, NUM_VIEWPOINTS, OBJECT_CENTER
 
 
 @configclass
@@ -77,8 +77,6 @@ class ActiveClosureVLMEnvCfg(VLMEnvCfg):
         "A voxelized 3D object is shown with some cubes hidden.\n"
         "Identify its category from the options provided.\n\n"
         "Actions:\n"
-        "  view <N> — switch to viewpoint N (1-6)\n"
-        "  reveal — show more hidden cubes\n"
-        "  done <LETTER> — submit answer (e.g. 'done A')\n\n"
+        f"{ACTION_HELP_SPATIAL.format(n_views=NUM_VIEWPOINTS)}\n\n"
         "Reply with exactly one action."
     )

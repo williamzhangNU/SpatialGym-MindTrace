@@ -31,10 +31,10 @@ class DistractorSampler:
         task_graph: BaseTaskGraph,
         env_idx: int,
         s: StateNode,
-        gt_next: StateNode,
+        gt_state: StateNode,
         rng: random.Random,
     ) -> list[StateNode]:
-        """Return ``cfg.num_distractors`` distinct distractors, all ``≠ s, gt_next``."""
+        """Return ``cfg.num_distractors`` distinct distractors, all ``≠ s, gt_state``."""
         raise NotImplementedError
 
 
@@ -46,11 +46,11 @@ class RandomDistractorSampler(DistractorSampler):
         task_graph: BaseTaskGraph,
         env_idx: int,
         s: StateNode,
-        gt_next: StateNode,
+        gt_state: StateNode,
         rng: random.Random,
     ) -> list[StateNode]:
         distractors: list[StateNode] = []
-        seen: set[StateNode] = {s, gt_next}
+        seen: set[StateNode] = {s, gt_state}
         for _ in range(self.cfg.max_resamples):
             if len(distractors) == self.cfg.num_distractors:
                 return distractors

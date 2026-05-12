@@ -79,8 +79,8 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
 
     def _render_states(self, states: list[StateNode]) -> np.ndarray:
         """Set per-env states, flush once, render once, capture batched RGB."""
-        self.env.set_states(states)
-        self.env.commit_states()
+        self.task_graph.set_states(states)
+        self.task_graph.commit_states()
         self.env._sync_and_render()
         return self._capture_images()
 
@@ -125,7 +125,7 @@ class ForwardDynamicsMCEnv(BaseDynamicsEnv):
 
         valid = (~ever_invalid).tolist()
         paths = [ActionPath(edges=tuple(c)) for c in chosen_edges]
-        return paths, self.env.get_states(), self._capture_images(), valid
+        return paths, self.task_graph.get_states(), self._capture_images(), valid
 
     def _sample_distractors(
         self, s_inits: list[StateNode], gt_states: list[StateNode],

@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import torch
 
-from spatial_gym.core import make_act_idx
+from spatial_gym.core import StateNode, make_act_idx
 
 # Scene geometry — camera 3 m back along -X gazing at +X (so X = line of
 # sight, Z = up). The viewer-relative wording in ACTION_HELP_TEMPLATE below
 # depends on this convention.
-OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 0.5)
-CAMERA_EYE: tuple[float, float, float] = (-3.0, 0.0, 0.5)
+OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 0.75)
+CAMERA_EYE: tuple[float, float, float] = (-3.0, 0.0, 0.75)
 
 # Action name → world-frame rotation axis (depends on camera convention above).
 ROTATION_AXES: dict[str, tuple[float, float, float]] = {
@@ -33,8 +34,8 @@ ACTION_RE: re.Pattern = re.compile(
     re.IGNORECASE,
 )
 
-# Shared by the env's system prompt and the FD-MC task graph; consumer fills
-# ``{step_deg}``. Directions are viewer-centric per the camera convention above.
+# Shared action help; consumer fills ``{step_deg}``. Directions are
+# viewer-centric per the camera convention above.
 ACTION_HELP_TEMPLATE: str = (
     "Each unit = {step_deg}°; N is a signed integer (default +1). "
     "All directions are from your (the viewer's) point of view.\n"
@@ -45,12 +46,11 @@ ACTION_HELP_TEMPLATE: str = (
 
 
 @dataclass(frozen=True)
-class RotationState:
-    """StateNode for FD: world-frame quaternion (wxyz), rounded for hashability.
+class RotationState(StateNode):
+    """Per-env world-frame quaternion (wxyz), rounded for hashability.
 
-    Lives here (not in env or graph) so all three modules — env state I/O,
-    graph topology, hard-negative sampler — share a single import site and
-    avoid circular dependencies.
+    Lives here (not in env or graph) so env state I/O, graph topology, and
+    the hard-negative sampler share a single import site without circular deps.
     """
 
     quat: tuple[float, float, float, float]
@@ -61,3 +61,10 @@ class RotationState:
         if q[0].item() < 0:
             q = -q
         return cls(quat=tuple(round(float(x), 4) for x in q))
+
+    @classmethod
+    def from_tensors(
+        cls, buffers: Mapping[str, torch.Tensor], ids: torch.Tensor,
+    ) -> list[RotationState]:
+        """Route per-env decode through :meth:`from_tensor` for hemisphere fix + 4dp rounding (hash-stable distractor dedupe)."""
+        return [cls.from_tensor(buffers["quat"][i]) for i in ids.tolist()]

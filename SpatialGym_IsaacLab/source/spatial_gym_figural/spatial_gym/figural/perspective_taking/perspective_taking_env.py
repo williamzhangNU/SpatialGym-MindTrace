@@ -17,6 +17,7 @@ import torch
 from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
 from spatial_gym.core.utils import make_per_env_torch_generators, set_camera_view_from_env
+from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .constants import (
@@ -27,6 +28,7 @@ from .constants import (
     MAX_ELEVATION_DEG,
     MIN_EL_OFFSET_DEG,
     SCENE_CENTER,
+    PerspectiveState,
 )
 from .perspective_taking_env_cfg import (
     PerspectiveTakingEnvCfg,
@@ -75,9 +77,10 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 
         n = self.num_envs
 
-        # Per-env grid state (long tensors)
+        # STATE: per-env agent (az, el) on the spherical grid.
         self._agent_az_idx = torch.zeros(n, device=self.device, dtype=torch.long)
         self._agent_el_idx = torch.zeros(n, device=self.device, dtype=torch.long)
+        # Episode constants set in _reset_idx (only used for goal image + success check).
         self._target_az_idx = torch.zeros(n, device=self.device, dtype=torch.long)
         self._target_el_idx = torch.zeros(n, device=self.device, dtype=torch.long)
         self._initial_agent_az_idx = torch.zeros(n, device=self.device, dtype=torch.long)
@@ -123,14 +126,8 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
 
     # -- Step hooks --
 
-    def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Apply (direction, multiplier): az wraps; el rejected if out of bounds.
-
-        Action 0 = noop: all ``is_*`` masks below are False and ``multiplier`` is
-        zero-filled by :class:`BaseMultiTurnVLMEnv`, so the agent's grid position is unchanged.
-        """
-        self.actions = actions.clone()
-
+    def step_states(self, actions: torch.Tensor) -> dict | None:
+        """Apply ``(direction, multiplier)``: az wraps; el out-of-range → ``action_failed``."""
         dir_idx = actions[:, 0].long()
         mult = actions[:, 1].long()
 
@@ -143,12 +140,9 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         valid = (new_el >= 0) & (new_el < self._num_el_steps)
         self._agent_el_idx = torch.where(valid, new_el, self._agent_el_idx)
 
-        # Rejected = attempted an el move whose result is out of bounds.
-        self._step_info["move_rejected"] = is_el & ~valid
         self._done_requested = self._done_requested | is_done
 
-        self._update_camera_poses()
-        self._render_warmup()
+        return {"action_failed": is_el & ~valid}
 
     def _get_observations(self) -> dict:
         """Always return goal + current images: ``(N, 2, H, W, 3)``."""
@@ -177,27 +171,14 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
     # -- Reset --
 
     def _reset_idx(self, env_ids: Sequence[int] | None) -> None:
-        """Render-twice reset: briefly move to target pose to capture goal, then to agent start."""
+        """Render-twice reset: capture goal at target pose, then move to agent start."""
         super()._reset_idx(env_ids)
         env_ids = list(range(self.num_envs)) if env_ids is None else list(env_ids)
         if not env_ids:
             return
 
         env_ids_t = torch.tensor(env_ids, device=self.device, dtype=torch.long)
-        az_min, az_max, el_min, el_max = DIFFICULTY_RANGES[self.cfg.difficulty]
-
-        # Sample target cell; az wraps so any sign works.
-        t_az = self._sample_ints(env_ids, 0, self._num_az_steps)
-        t_el = self._sample_ints(env_ids, 0, self._num_el_steps)
-        a_az = (t_az + self._sample_ints(env_ids, az_min, az_max + 1)
-                * self._rand_sign(env_ids)) % self._num_az_steps
-
-        # El is bounded: try random sign, flip if out of range, clamp as safety net.
-        m_el = self._sample_ints(env_ids, el_min, el_max + 1)
-        s_el = self._rand_sign(env_ids)
-        proposed = t_el + m_el * s_el
-        out = (proposed < 0) | (proposed >= self._num_el_steps)
-        a_el = torch.where(out, t_el - m_el * s_el, proposed).clamp(0, self._num_el_steps - 1)
+        t_az, t_el, a_az, a_el = self._sample_reset_poses(env_ids)
 
         self._target_az_idx[env_ids_t] = t_az
         self._target_el_idx[env_ids_t] = t_el
@@ -205,21 +186,52 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         self._initial_agent_el_idx[env_ids_t] = a_el
         self._done_requested[env_ids_t] = False
 
-        # Capture goal image at target pose
-        self._agent_az_idx[env_ids_t] = t_az
-        self._agent_el_idx[env_ids_t] = t_el
-        self._update_camera_poses()
-        self._render_warmup()
+        # Pass 1: capture goal image at target pose.
+        self._render_at_pose(env_ids_t, t_az, t_el)
         rgb = self.scene["camera"].data.output["rgb"][..., :3]
         self._goal_images[env_ids_t] = rgb[env_ids_t]
 
-        # Move reset envs to their agent start pose for the first observation.
-        self._agent_az_idx[env_ids_t] = a_az
-        self._agent_el_idx[env_ids_t] = a_el
-        self._update_camera_poses()
-        self._render_warmup()
+        # Pass 2: agent start pose for the first observation.
+        self._render_at_pose(env_ids_t, a_az, a_el)
 
     # -- Helpers --
+
+    def _sample_reset_poses(
+        self, env_ids: list[int],
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Sample ``(target_az, target_el, init_az, init_el)`` per env.
+
+        Az wraps so any sign works. El is bounded: a random sign is tried
+        first, flipped if the proposed cell would leave ``[0, num_el_steps)``,
+        then clamped as a safety net.
+        """
+        az_min, az_max, el_min, el_max = DIFFICULTY_RANGES[self.cfg.difficulty]
+        t_az = self._sample_ints(env_ids, 0, self._num_az_steps)
+        t_el = self._sample_ints(env_ids, 0, self._num_el_steps)
+
+        # Az wraps modulo, so the offset is used once.
+        m_az = self._sample_ints(env_ids, az_min, az_max + 1)
+        s_az = self._rand_sign(env_ids)
+        a_az = (t_az + m_az * s_az) % self._num_az_steps
+
+        # El is bounded; (m_el, s_el) are retained so the flip fallback can reuse them.
+        m_el = self._sample_ints(env_ids, el_min, el_max + 1)
+        s_el = self._rand_sign(env_ids)
+        proposed = t_el + m_el * s_el
+        out = (proposed < 0) | (proposed >= self._num_el_steps)
+        a_el = torch.where(out, t_el - m_el * s_el, proposed).clamp(
+            0, self._num_el_steps - 1,
+        )
+        return t_az, t_el, a_az, a_el
+
+    def _render_at_pose(
+        self, env_ids_t: torch.Tensor, az: torch.Tensor, el: torch.Tensor,
+    ) -> None:
+        """Set ``(az, el)`` for ``env_ids_t``, commit cameras, render warmup."""
+        self._agent_az_idx[env_ids_t] = az
+        self._agent_el_idx[env_ids_t] = el
+        self.commit_states(env_ids_t)
+        self._render_warmup()
 
     def _sample_ints(self, env_ids: list[int], low: int, high: int) -> torch.Tensor:
         """One int per env from that env's generator; returns ``(len(env_ids),)`` long tensor."""
@@ -266,6 +278,37 @@ class PerspectiveTakingEnv(BaseSpatialEnv):
         d_el = (self._initial_agent_el_idx - self._target_el_idx).abs()
         return d_az + d_el + 1
 
+    # -- State I/O --
+
+    @property
+    def num_az_steps(self) -> int:
+        return self._num_az_steps
+
+    @property
+    def num_el_steps(self) -> int:
+        return self._num_el_steps
+
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[PerspectiveState]:
+        """Read per-env current ``(az_idx, el_idx)`` as :class:`PerspectiveState`."""
+        return PerspectiveState.from_tensors(
+            {"agent_az_idx": self._agent_az_idx, "agent_el_idx": self._agent_el_idx},
+            self._to_env_ids(env_ids),
+        )
+
+    def set_states(
+        self, states: Sequence[PerspectiveState], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write ``(az_idx, el_idx)`` into per-env state buffers (no sim flush)."""
+        ids = self._to_env_ids(env_ids)
+        packed = PerspectiveState.to_tensors(states, self.device)
+        self._agent_az_idx[ids] = packed["agent_az_idx"]
+        self._agent_el_idx[ids] = packed["agent_el_idx"]
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Push the buffered ``(az_idx, el_idx)`` to the camera poses."""
+        del env_ids  # camera-pose update is a single global gather
+        self._update_camera_poses()
+
 
 # ---------------------------------------------------------------------------
 # VLM Env
@@ -287,16 +330,18 @@ class PerspectiveTakingVLMEnv(BaseMultiTurnVLMEnv):
 
     def get_system_prompt(self) -> str:
         env: PerspectiveTakingEnv = self.env  # type: ignore[assignment]
-        return self.cfg.system_prompt_template.format(step_deg=int(env.cfg.step_deg))
+        return super().get_system_prompt().format(step_deg=int(env.cfg.step_deg))
 
     @staticmethod
     def parse_action(text: str, env_idx: int) -> dict:
         """Parse ``az/el [N]`` or ``done``; N is a signed int (default +1).
 
-        Pure text→dict; ``@staticmethod`` so a future ``PerspectiveTakingGraph``
-        can reuse it without holding an env instance.
+        Prefers the content of ``<answer>...</answer>``; falls back to scanning
+        the full reply so models that omit the tag still work. ``@staticmethod``
+        so :class:`PerspectiveTakingGraph` can reuse it without an env instance.
         """
-        match = ACTION_RE.search(text.strip())
+        scope = extract_answer_tag(text) or text
+        match = ACTION_RE.search(scope.strip())
         if not match:
             return {"action": None}
         name = match.group(1).lower()
@@ -316,7 +361,7 @@ class PerspectiveTakingVLMEnv(BaseMultiTurnVLMEnv):
                 f"Your current view: {IMAGE_PLACEHOLDER}"
             )
         prefix = ""
-        rejected = info.get("move_rejected")
+        rejected = info.get("action_failed")
         if rejected is not None and bool(rejected[env_idx].item()):
             prefix = "(Previous action rejected: elevation out of range — no change applied.) "
         return f"{prefix}Your current view: {IMAGE_PLACEHOLDER}"

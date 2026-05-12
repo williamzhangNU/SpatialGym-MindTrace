@@ -10,8 +10,9 @@ the floor; invisible to the agent). Azimuth wraps; elevation is bounded.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from spatial_gym.core import make_act_idx
+from spatial_gym.core import StateNode, make_act_idx
 
 # Scene geometry
 SCENE_CENTER = (0.0, 0.0, 0.0)
@@ -43,3 +44,28 @@ DIFFICULTY_RANGES: dict[int, tuple[int, int, int, int]] = {
     2: (3, 4, 1, 1),
     3: (5, 6, 1, 2),
 }
+
+
+# Shared action help; consumer fills ``{step_deg}``. ``el`` is bounded, so
+# out-of-range moves are rejected (env flags ``info["action_failed"]``).
+ACTION_HELP_TEMPLATE: str = (
+    "Each unit = {step_deg}°; N is a signed integer (default +1).\n"
+    "  az N — orbit longitude: N>0 west→east (CCW from above), N<0 east→west. Wraps at 360°.\n"
+    "  el N — tilt latitude: N>0 up, N<0 down. Out-of-range moves (would leave [0°, 90°]) are rejected (no-op)."
+)
+
+
+@dataclass(frozen=True)
+class PerspectiveState(StateNode):
+    """Per-env agent pose: ``(az_idx, el_idx)`` on the spherical grid.
+
+    Target is captured once at reset (privileged info) and stays fixed
+    across steps, so it is not part of this state.
+
+    Inherits default :meth:`StateNode.to_tensors` / :meth:`from_tensors` —
+    both fields are scalar ints so dtype inference yields ``long`` and the
+    base impl handles the rest.
+    """
+
+    agent_az_idx: int
+    agent_el_idx: int

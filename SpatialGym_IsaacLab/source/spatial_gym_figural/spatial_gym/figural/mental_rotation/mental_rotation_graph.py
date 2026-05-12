@@ -84,7 +84,7 @@ class MentalRotationNeighborDistractorSampler(DistractorSampler):
         task_graph: BaseTaskGraph,
         env_idx: int,
         s: StateNode,
-        gt_next: StateNode,
+        gt_state: StateNode,
         rng: random.Random,
     ) -> list[StateNode]:
         if not isinstance(task_graph, MentalRotationGraph):
@@ -92,13 +92,13 @@ class MentalRotationNeighborDistractorSampler(DistractorSampler):
                 f"{type(self).__name__} only supports MentalRotationGraph, "
                 f"got {type(task_graph).__name__}."
             )
-        gt_quat = torch.tensor(gt_next.quat, device=task_graph.env.device)
+        gt_quat = torch.tensor(gt_state.quat, device=task_graph.env.device)
         reachable = build_reachable_map(
             gt_quat, task_graph.env.cfg.rotation_step_deg, self.cfg.radius,
         )
 
         # Flatten depth-1..radius states; canonicalize via RotationState.from_tensor.
-        seen: set[StateNode] = {s, gt_next}
+        seen: set[StateNode] = {s, gt_state}
         candidates: list[StateNode] = []
         for d in range(1, self.cfg.radius + 1):
             for quat, _ in reachable.get(d, []):

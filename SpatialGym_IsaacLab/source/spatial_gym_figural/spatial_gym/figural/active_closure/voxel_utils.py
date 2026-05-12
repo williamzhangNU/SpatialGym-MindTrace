@@ -69,28 +69,12 @@ def apply_visibility(
     instancer.GetProtoIndicesAttr().Set(Vt.IntArray.FromNumpy(indices))
 
 
-def randomize_visibility(
-    num_voxels: int, removal_rate: float, generator: torch.Generator,
-) -> torch.Tensor:
-    """Create a random visibility mask hiding *removal_rate* fraction of voxels."""
-    n_hidden = int(num_voxels * removal_rate)
-    perm = torch.randperm(num_voxels, generator=generator)
-    mask = torch.ones(num_voxels, dtype=torch.bool)
-    mask[perm[:n_hidden]] = False
-    return mask
-
-
-def reveal_voxels(
-    visible_mask: torch.Tensor,
-    num_voxels: int,
-    reveal_fraction: float,
-    generator: torch.Generator,
+def apply_visibility_by_count(
+    stage: Usd.Stage, instancer_path: str, perm: torch.Tensor, count: int,
 ) -> None:
-    """Reveal a fraction of currently hidden voxels (in-place)."""
-    hidden_indices = torch.where(~visible_mask)[0]
-    if len(hidden_indices) == 0:
-        return
-    n_reveal = max(1, int(num_voxels * reveal_fraction))
-    n_reveal = min(n_reveal, len(hidden_indices))
-    perm = torch.randperm(len(hidden_indices), generator=generator)
-    visible_mask[hidden_indices[perm[:n_reveal]]] = True
+    """Show the first ``count`` voxels of permutation ``perm``."""
+    mask = torch.zeros(len(perm), dtype=torch.bool)
+    mask[perm[:count]] = True
+    apply_visibility(stage, instancer_path, mask)
+
+

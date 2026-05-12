@@ -2,6 +2,13 @@
 
 > 每节一条 `bash` 命令 + 看哪里 / 期望什么。挑一条跑、看结果。
 > 全部命令从 `SpatialGym_IsaacLab/` 运行；以 `SpatialGym-MentalRotation-FD-MC-v0` 为示例 task。
+> 已注册的 FD-MC task ids（recipe #1-3 #10 #11 通用、把 `--task` 换成下面任一即可）：
+>   - `SpatialGym-MentalRotation-FD-MC-v0`
+>   - `SpatialGym-PerspectiveTaking-FD-MC-v0`
+>   - `SpatialGym-ActiveClosure-FD-MC-v0`
+>   - `SpatialGym-SpatialRelation-FD-MC-v0`
+>   - `SpatialGym-CameraRelocalization-FD-MC-v0`
+>
 > `run_forward_dynamics.py` 暴露 `--num_distractors`、`--path_length MIN MAX`、`--save_trajectories --log_dir <dir>`、`--log_image_envs N`，以及 Hydra 风格 `env.xxx=val` / `agent.xxx=val` 覆盖（如 `env.seed=42`）。
 >
 > **结果优先从落盘文件读**。带 `--save_trajectories --log_dir <dir>` 时，orchestrator 在 `<dir>/<task>/<model>/run_<ts>/` 下生成：
@@ -254,3 +261,28 @@ done
 - `Action vocabulary` = 0 → `action_help` 占位符没替换（FD-MC system prompt 没注入 task graph 的 action 词典）
 - `Pick exactly one` = 0 → `letters` / `n_choices` 占位符没替换（模型不知道 MC 的字母集合）
 - `<answer>` = 0 → `with_answer_tag` / `ANSWER_TAG_INSTRUCTION` 没追加到 system prompt（模型不知道要包 `<answer>` tag，下游 `_parse_letter` 退回纯文本扫描）
+
+---
+
+## 11. action_failed envs 被剔除（FD 行为）
+
+> 用于含"非法动作"概念的 task（PT 越界 el / SR 重复占位 / CR blocked move）。
+> 多步路径放大失败概率：每步都让 random sampler 有机会抽到非法 action，`valid=False` 应该集中出现。
+> 失败 env 的 obs 仍返回当前渲染图，task 的 `format_observation` 在文本里告知动作失败（这一条 recipe 只验证 FD-MC 的剔除，不验证渲染）。
+
+```bash
+# 例：PT — 用 path_length 5 让 el 越界的概率显著提升
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-PerspectiveTaking-FD-MC-v0 --agent random --headless \
+    --path_length 5 5 --save_trajectories --log_dir logs/dbg-fail \
+    env.num_variations=2 env.num_repeats=4
+jq '{n_invalid_envs, success_rate}' logs/dbg-fail/*/*/run_*/summary.json
+jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-fail/*/*/run_*/per_env_metrics.jsonl
+```
+
+**看哪里**：上面两条 `jq`（首选）。
+**期望**：`n_invalid_envs > 0`；`valid=false` 的 env 在 metric 中被剔（`success_rate` 仍是 0–1 浮点数，分母 = `num_envs - n_invalid_envs`）。
+
+**失败定位**：
+- `valid` 全 true → task 没暴露 `info["action_failed"]`（PT 应 `is_el & ~valid`、SR 在 `_pre_physics_step` 设置、CR 把 `_move_blocked` 写进 `_step_info`）。
+- `n_invalid_envs` 数对但 `success_rate` 异常 → 看 `forward_mc/metrics.py` 是否把 `valid=False` 行从分子分母都剔了（参考 recipe #9）。

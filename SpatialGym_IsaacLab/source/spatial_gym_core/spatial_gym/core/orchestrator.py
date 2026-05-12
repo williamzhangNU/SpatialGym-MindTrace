@@ -103,6 +103,7 @@ class MultiTurnOrchestrator:
             # Per-env update (only record active envs)
             parsed_actions = info.get("parsed_actions", text_actions)
             success_flags = info.get("success", terminated)
+            extras = info.get("extras", {})  # tasks opt in via _step_info["extras"]
 
             # Update conversations, trajectories, and active status
             for i in active_indices:
@@ -110,7 +111,7 @@ class MultiTurnOrchestrator:
                     Message(role="assistant", content=[MessageContent(type="text", text=text_actions[i])])
                 )
 
-                trajectories[i].append(dataclasses.asdict(TurnRecord(
+                turn_dict = dataclasses.asdict(TurnRecord(
                     turn=turn,
                     raw_text=text_actions[i],
                     parsed_action=parsed_actions[i],
@@ -118,7 +119,9 @@ class MultiTurnOrchestrator:
                     terminated=terminated[i].item(),
                     truncated=truncated[i].item(),
                     success=success_flags[i].item(),
-                )))
+                ))
+                turn_dict.update({k: v[i].item() for k, v in extras.items()})
+                trajectories[i].append(turn_dict)
 
                 if terminated[i] or truncated[i]:
                     active[i] = False
