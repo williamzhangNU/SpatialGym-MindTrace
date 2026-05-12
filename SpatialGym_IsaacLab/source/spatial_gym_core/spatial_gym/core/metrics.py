@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .vlm_env_cfg import NOOP
+from .vlm_env import NOOP
 
 
 @dataclass
@@ -72,7 +72,7 @@ class BaseTaskMetrics:
             traj_reward = sum(t.get("reward", 0.0) for t in traj)
             total_reward += traj_reward
             total_steps += len(traj)
-            successes += 1 if traj[-1].get("success", False) else 0
+            successes += int(bool(traj[-1].get("success", False)))
 
         return RunMetrics(
             scalars={
@@ -85,7 +85,7 @@ class BaseTaskMetrics:
     def real_turns(traj: list[dict]) -> list[dict]:
         """Filter ``traj`` to turns whose text parsed into a real action.
 
-        ``BaseVLMEnv`` writes ``NOOP`` for parse failures and as the inactive-env
+        ``BaseMultiTurnVLMEnv`` writes ``NOOP`` for parse failures and as the inactive-env
         filler. Task-level metrics almost always want stats over real actions
         only — call this and never spell ``NOOP`` in subclasses.
         """

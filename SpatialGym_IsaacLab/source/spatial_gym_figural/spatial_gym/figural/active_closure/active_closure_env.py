@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
 import torch
 from pxr import UsdGeom
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
-from spatial_gym.core.utils.seed import derive_seed
+from spatial_gym.core.utils import make_per_env_torch_generators, set_camera_view_from_env
+from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
 from .active_closure_env_cfg import ActiveClosureEnvCfg, ActiveClosureVLMEnvCfg
@@ -23,14 +25,13 @@ from .constants import (
     DIFFICULTY_PRESETS,
     NUM_VIEWPOINTS,
     OBJECT_CENTER,
+    ViewState,
 )
 from .voxel_utils import (
-    apply_visibility,
+    apply_visibility_by_count,
     compensate_instancer_env_offset,
     validate_null_prototype,
     find_point_instancer,
-    randomize_visibility,
-    reveal_voxels,
 )
 
 
@@ -67,16 +68,18 @@ class ActiveClosureEnv(BaseSpatialEnv):
         for i, d in enumerate(CAMERA_DIRECTIONS):
             self._viewpoint_table[i] = torch.tensor(d, device=self.device) * CAMERA_DISTANCE + oc
 
-        # State buffers
+        # STATE: viewpoint + reveal pointer (how many voxels along ``_voxel_perm`` are visible).
         self._current_view = torch.zeros(n, device=self.device, dtype=torch.long)
+        self._visible_count = torch.zeros(n, device=self.device, dtype=torch.long)
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
         self._submitted_label_idx = torch.full((n,), -1, device=self.device, dtype=torch.long)
 
-        # Voxel visibility (lazily initialized in first _reset_idx)
+        # Per-env voxel total + PointInstancer path + reveal permutation (cached lazily on first reset).
         self._num_voxels: list[int] = []
-        self._visible_mask: list[torch.Tensor] = []
         self._instancer_paths: list[str] = []
+        self._voxel_perm: list[torch.Tensor] = []
         self._instancers_cached = False
+        self._voxel_gens = make_per_env_torch_generators(self, "voxel", device="cpu")
 
         # Read category options from manifest meta per env. Required keys:
         #   meta["options"]    — list[str], 2-26 candidate labels (A, B, …).
@@ -97,34 +100,31 @@ class ActiveClosureEnv(BaseSpatialEnv):
             device=self.device, dtype=torch.long,
         )
 
-        # Per-env RNGs — repeats of the same variation share the same seed
-        self._voxel_gens = [
-            torch.Generator(device="cpu").manual_seed(
-                derive_seed(cfg.seed, "voxel", self._variation_ids[i].item())
-            )
-            for i in range(n)
-        ]
-
     # -- Required overrides --
 
-    def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Process actions: (N, 2) — [action_index, argument]. Action 0 = noop (no-op)."""
-        self.actions = actions.clone()
+    def step_states(self, actions: torch.Tensor) -> dict | None:
+        """Process ``(N, 2) = [act, arg]``; visibility writes live in :meth:`commit_states`."""
         act = actions[:, 0].long()
         arg = actions[:, 1].long()
 
         is_view = act == ACT_IDX["view"]
         self._current_view[is_view] = arg[is_view].clamp(0, NUM_VIEWPOINTS - 1)
 
-        for eid in (act == ACT_IDX["reveal"]).nonzero(as_tuple=True)[0].tolist():
-            self._do_reveal(eid)
+        # Reveal: advance pointer by one chunk; flag failure once fully visible.
+        is_reveal = act == ACT_IDX["reveal"]
+        already_full = self._visible_count >= self._num_voxels_t
+        can_reveal = is_reveal & ~already_full
+        action_failed = is_reveal & already_full
+        new_count = torch.minimum(
+            self._visible_count + self._reveal_step_t, self._num_voxels_t,
+        )
+        self._visible_count = torch.where(can_reveal, new_count, self._visible_count)
 
         is_done = act == ACT_IDX["done"]
         self._submitted_label_idx[is_done] = arg[is_done]
         self._done_requested[is_done] = True
 
-        self._update_camera_poses()
-        self._render_warmup()
+        return {"action_failed": action_failed}
 
     def _apply_action(self) -> None:
         pass  # no physics — visibility + camera only
@@ -142,7 +142,7 @@ class ActiveClosureEnv(BaseSpatialEnv):
         return terminated, truncated
 
     def _reset_idx(self, env_ids: Sequence[int] | None) -> None:
-        """Reset envs: randomize visibility, pick random viewpoint, update camera."""
+        """Reset envs: pick random viewpoint, reset visibility, update camera."""
         super()._reset_idx(env_ids)
         env_ids = list(range(self.num_envs)) if env_ids is None else list(env_ids)
         if not env_ids:
@@ -152,17 +152,16 @@ class ActiveClosureEnv(BaseSpatialEnv):
             self._cache_instancers()
 
         ids = torch.tensor(env_ids, device=self.device, dtype=torch.long)
-
-        for eid in env_ids:
-            self._do_randomize_visibility(eid)
-
         self._current_view[ids] = torch.randint(
             0, NUM_VIEWPOINTS, (len(env_ids),), device=self.device,
         )
         self._done_requested[ids] = False
         self._submitted_label_idx[ids] = -1
+        self._visible_count[ids] = (
+            self._num_voxels_t[ids].float() * (1.0 - self.cfg.removal_rate)
+        ).long()
 
-        self._update_camera_poses()
+        self.commit_states(ids)
         self._sync_and_render()
 
     # -- Factory & info --
@@ -185,92 +184,127 @@ class ActiveClosureEnv(BaseSpatialEnv):
         return {"gt_category": categories, "category_options": options}
 
     def get_visibility_pct(self, env_id: int) -> float:
-        """Return current visibility percentage for an env."""
+        """Current visible-voxel fraction (used in observation text)."""
         nv = self._num_voxels[env_id]
-        return self._visible_mask[env_id].sum().item() / nv if nv else 1.0
+        return int(self._visible_count[env_id].item()) / nv if nv else 1.0
+
+    def initial_visible_count(self, env_id: int) -> int:
+        """Voxels visible at episode start: ``nv * (1 - removal_rate)``."""
+        return int(self._num_voxels[env_id] * (1.0 - self.cfg.removal_rate))
+
+    # -- State I/O --
+
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[ViewState]:
+        """Read per-env ``(current_view, visible_count)`` as :class:`ViewState`."""
+        return ViewState.from_tensors(
+            {"current_view": self._current_view, "visible_count": self._visible_count},
+            self._to_env_ids(env_ids),
+        )
+
+    def set_states(
+        self, states: Sequence[ViewState], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Buffer ``(view, visible_count)`` — no sim writes.
+
+        Visible count is clamped per-env to that env's voxel total so
+        downstream :meth:`commit_states` sees a well-formed reveal pointer.
+        """
+        ids = self._to_env_ids(env_ids)
+        packed = ViewState.to_tensors(states, self.device)
+        self._current_view[ids] = packed["current_view"].clamp(0, NUM_VIEWPOINTS - 1)
+        self._visible_count[ids] = torch.minimum(
+            packed["visible_count"].clamp(min=0), self._num_voxels_t[ids],
+        )
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Flush buffered view and visibility to sim."""
+        ids = self._to_env_ids(env_ids)
+        for i in ids.tolist():
+            self._apply_env_visibility(i)
+        self._update_camera_poses()
 
     # -- Internal helpers --
 
     def _update_camera_poses(self) -> None:
         """Update all camera poses based on current viewpoint selection."""
-        eye = self.scene.env_origins + self._viewpoint_table[self._current_view]
-        target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
-        self.scene["camera"].set_world_poses_from_view(eye, target)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=self._viewpoint_table[self._current_view],
+            target_local=OBJECT_CENTER,
+        )
 
     def _cache_instancers(self) -> None:
-        """Cache PointInstancer prim paths and voxel counts per env.
+        """Cache PointInstancer paths, voxel counts, and per-env reveal permutations.
 
-        Also compensates for the PointInstancer double-transform issue in
-        cloned Omniverse environments (env origin applied twice) and ensures
-        each instancer has a null prototype for visibility toggling.
+        Called lazily once. Also compensates for the PointInstancer double-
+        transform in cloned envs and ensures each instancer has the null
+        prototype required for visibility toggling.
         """
         self._instancer_paths = [""] * self.num_envs
         self._num_voxels = [0] * self.num_envs
-
+        self._voxel_perm = [torch.empty(0, dtype=torch.long)] * self.num_envs
         for env_id in range(self.num_envs):
             env_path = self.scene.env_prim_paths[env_id]
             path = find_point_instancer(self.sim.stage, f"{env_path}/target_object")
             self._instancer_paths[env_id] = path
-            if path:
-                origin = self.scene.env_origins[env_id]
-                compensate_instancer_env_offset(
-                    self.sim.stage, path,
-                    (origin[0].item(), origin[1].item(), origin[2].item()),
-                )
-                validate_null_prototype(self.sim.stage, path)
-                instancer = UsdGeom.PointInstancer(self.sim.stage.GetPrimAtPath(path))
-                positions = instancer.GetPositionsAttr().Get()
-                self._num_voxels[env_id] = len(positions) if positions else 0
-
-        self._visible_mask = [
-            torch.ones(self._num_voxels[i], dtype=torch.bool)
-            for i in range(self.num_envs)
-        ]
+            if not path:
+                continue
+            origin = self.scene.env_origins[env_id]
+            compensate_instancer_env_offset(
+                self.sim.stage, path,
+                (origin[0].item(), origin[1].item(), origin[2].item()),
+            )
+            validate_null_prototype(self.sim.stage, path)
+            instancer = UsdGeom.PointInstancer(self.sim.stage.GetPrimAtPath(path))
+            positions = instancer.GetPositionsAttr().Get()
+            nv = len(positions) if positions else 0
+            self._num_voxels[env_id] = nv
+            self._voxel_perm[env_id] = torch.randperm(
+                nv, generator=self._voxel_gens[env_id],
+            )
+        # Tensor views for batched step_states; episode-constant once cached.
+        # Reveal step matches scalar ``_reveal_step``: ``max(1, int(nv * frac))``.
+        self._num_voxels_t = torch.tensor(
+            self._num_voxels, device=self.device, dtype=torch.long,
+        )
+        self._reveal_step_t = (
+            self._num_voxels_t.float() * self.cfg.reveal_fraction
+        ).long().clamp(min=1)
         self._instancers_cached = True
 
-    def _do_randomize_visibility(self, env_id: int) -> None:
-        """Reset visibility: hide removal_rate fraction of voxels."""
-        nv = self._num_voxels[env_id]
-        if nv == 0:
-            return
-        self._visible_mask[env_id] = randomize_visibility(
-            nv, self.cfg.removal_rate, self._voxel_gens[env_id],
-        )
-        self._apply_env_visibility(env_id)
-
-    def _do_reveal(self, env_id: int) -> None:
-        """Reveal a fraction of currently hidden voxels."""
-        nv = self._num_voxels[env_id]
-        if nv == 0:
-            return
-        reveal_voxels(
-            self._visible_mask[env_id], nv,
-            self.cfg.reveal_fraction, self._voxel_gens[env_id],
-        )
-        self._apply_env_visibility(env_id)
+    def _reveal_step(self, env_id: int) -> int:
+        """Voxels revealed per ``reveal`` action; at least 1 once any voxels exist."""
+        return max(1, int(self._num_voxels[env_id] * self.cfg.reveal_fraction))
 
     def _apply_env_visibility(self, env_id: int) -> None:
-        """Write current visibility mask to the PointInstancer via protoIndices."""
-        if self._instancer_paths[env_id]:
-            apply_visibility(
-                self.sim.stage, self._instancer_paths[env_id],
-                self._visible_mask[env_id],
-            )
+        """Show the first ``_visible_count`` voxels of the per-env reveal permutation."""
+        nv = self._num_voxels[env_id]
+        if nv == 0 or not self._instancer_paths[env_id]:
+            return
+        apply_visibility_by_count(
+            self.sim.stage, self._instancer_paths[env_id],
+            self._voxel_perm[env_id], int(self._visible_count[env_id].item()),
+        )
 
 
 # ---------------------------------------------------------------------------
 # VLM Env
 # ---------------------------------------------------------------------------
 
-class ActiveClosureVLMEnv(BaseVLMEnv):
+class ActiveClosureVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Active Closure — parses view/reveal/done commands."""
 
     cfg: ActiveClosureVLMEnvCfg
     env: ActiveClosureEnv
 
     def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``view N`` / ``reveal`` / ``done LETTER``; ``extras = [argument]``."""
-        match = ACTION_RE.search(text.strip())
+        """Parse ``view N`` / ``reveal`` / ``done LETTER``; ``extras = [argument]``.
+
+        Prefers the content of ``<answer>...</answer>``; falls back to scanning
+        the full reply so models that omit the tag still work.
+        """
+        scope = extract_answer_tag(text) or text
+        match = ACTION_RE.search(scope.strip())
         if not match:
             return {"action": None}
         name = match.group(1).lower()
@@ -300,14 +334,17 @@ class ActiveClosureVLMEnv(BaseVLMEnv):
                 f"Visibility: {vis_pct}% | View: {view_num}"
             )
 
-        return f"{IMAGE_PLACEHOLDER} [view: {view_num}, visibility: {vis_pct}%]"
+        rejected = info.get("action_failed")
+        prefix = ""
+        if rejected is not None and bool(rejected[env_idx].item()):
+            prefix = "(reveal failed: already fully visible.) "
+        return f"{prefix}{IMAGE_PLACEHOLDER} [view: {view_num}, visibility: {vis_pct}%]"
 
-    def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random valid text action."""
-        choices = [
-            "reveal",
-            f"view {self._rng.randint(1, NUM_VIEWPOINTS)}",
-            f"done {chr(ord('A') + self._rng.randint(0, len(self.env._category_options[env_idx]) - 1))}"
-        ]
-        return self._rng.choice(choices)
+    @staticmethod
+    def sample_random_action(env_idx: int, rng: random.Random) -> str:
+        """Sample a ``reveal`` or ``view N`` action.
+
+        Excludes ``done X`` — random submission isn't a meaningful baseline
+        """
+        return rng.choice(["reveal", f"view {rng.randint(1, NUM_VIEWPOINTS)}"])
 

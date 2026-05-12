@@ -3,9 +3,79 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from spatial_gym.core import make_act_idx
+import torch
+
+from spatial_gym.core import StateNode, make_act_idx
+
+
+# Shared action help; the env adds ``done`` (episode terminator) to its own help.
+ACTION_HELP_TEMPLATE: str = (
+    "  place(<description>, <cell>) — place a target on a grid cell, "
+    "e.g. place(red cube, D5)."
+)
+
+
+@dataclass(frozen=True)
+class PlacementState(StateNode):
+    """Per-env placements: tuple of ``(col, row) | None`` per active target slot.
+
+    Length matches the env's ``_num_targets`` (constant across an episode), so
+    equality / hashing is well-defined per env. ``None`` means the slot is
+    unplaced (sitting in the staging area).
+
+    Overrides :meth:`StateNode.to_tensors` / :meth:`from_tensors` since the
+    ragged ``cells`` field with ``None`` slots can't be expressed by the
+    default per-field dtype inference. The canonical packed view uses three
+    keys: ``cells_xy`` (N, max_T, 2), ``placed`` (N, max_T), ``num_targets``
+    (N,) — pad rows match each env's actual slot count.
+    """
+
+    cells: tuple[tuple[int, int] | None, ...]
+
+    @classmethod
+    def to_tensors(
+        cls, states: Sequence[PlacementState], device: torch.device,
+    ) -> dict[str, torch.Tensor]:
+        n = len(states)
+        max_t = max((len(s.cells) for s in states), default=0)
+        cells_xy = torch.zeros(n, max_t, 2, device=device, dtype=torch.long)
+        placed = torch.zeros(n, max_t, device=device, dtype=torch.bool)
+        num_targets = torch.zeros(n, device=device, dtype=torch.long)
+        for i, s in enumerate(states):
+            num_targets[i] = len(s.cells)
+            for t, cell in enumerate(s.cells):
+                if cell is not None:
+                    cells_xy[i, t, 0] = cell[0]
+                    cells_xy[i, t, 1] = cell[1]
+                    placed[i, t] = True
+        return {"cells_xy": cells_xy, "placed": placed, "num_targets": num_targets}
+
+    @classmethod
+    def from_tensors(
+        cls, buffers: Mapping[str, torch.Tensor], ids: torch.Tensor,
+    ) -> list[PlacementState]:
+        if len(ids) == 0:
+            return []
+        cells_xy = buffers["cells_xy"]
+        placed = buffers["placed"]
+        num_targets = buffers["num_targets"]
+        out: list[PlacementState] = []
+        for i in ids.tolist():
+            nt = int(num_targets[i].item())
+            slots: list[tuple[int, int] | None] = []
+            for t in range(nt):
+                if bool(placed[i, t].item()):
+                    slots.append((
+                        int(cells_xy[i, t, 0].item()),
+                        int(cells_xy[i, t, 1].item()),
+                    ))
+                else:
+                    slots.append(None)
+            out.append(cls(cells=tuple(slots)))
+        return out
 
 # ---------------------------------------------------------------------------
 # Grid geometry
@@ -26,9 +96,9 @@ N_MAX_BGS = 4
 # Action set (tensor encoding: column 0 of the (N, 3) action tensor)
 # ---------------------------------------------------------------------------
 
-# Agent-facing actions (``NOOP`` auto-prepended by BaseVLMEnv at index 0).
+# Agent-facing actions (``NOOP`` auto-prepended by BaseMultiTurnVLMEnv at index 0).
 ACTIONS: tuple[str, ...] = ("place", "done")
-# Action name → tensor index (matches BaseVLMEnv's [NOOP, *cfg.action_set]).
+# Action name → tensor index (matches BaseMultiTurnVLMEnv's [NOOP, *cfg.action_set]).
 ACT_IDX: dict[str, int] = make_act_idx(ACTIONS)
 
 # Single regex: ``place(desc, cell)`` or ``done``.
@@ -75,6 +145,18 @@ def cell_to_world(
     half = grid_size * cell_size / 2
     return (-half + (col + 0.5) * cell_size,
             -half + (row + 0.5) * cell_size)
+
+
+def world_to_cell(
+    x: float, y: float,
+    grid_size: int, cell_size: float = CELL_SIZE,
+) -> tuple[int, int]:
+    """Inverse of :func:`cell_to_world` — round to the nearest grid cell."""
+    half = grid_size * cell_size / 2
+    return (
+        int(round((x + half) / cell_size - 0.5)),
+        int(round((y + half) / cell_size - 0.5)),
+    )
 
 
 def cell_name(col: int, row: int) -> str:

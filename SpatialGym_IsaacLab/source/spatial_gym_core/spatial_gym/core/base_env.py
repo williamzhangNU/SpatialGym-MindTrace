@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from isaaclab.envs import DirectRLEnv
 from isaaclab.sensors.camera import TiledCamera
 
+from .dynamics.base import StateNode
 from .metrics import BaseTaskMetrics
 
 if TYPE_CHECKING:
@@ -22,10 +23,18 @@ class BaseSpatialEnv(DirectRLEnv):
 
     Manages K×B parallel grouping and provides the wrapper factory hook.
 
-    Action convention: :class:`BaseVLMEnv` reserves tensor action index ``0``
+    Lifecycle model: each ``env.step()`` calls ``_pre_physics_step`` which runs
+    ``clone actions → step_states(actions) → _step_info merge → commit_states()
+    → _render_warmup``. For kinematic tasks (all current tasks), ``step_states``
+    mutates batched state buffers and ``commit_states`` flushes them to sim.
+    Physics tasks (future) would write control inputs in ``step_states`` and
+    override ``_post_physics_step`` to pull sim-evolved truths back into
+    buffers — the lifecycle skeleton stays the same.
+
+    Action convention: :class:`BaseMultiTurnVLMEnv` reserves tensor action index ``0``
     for ``NOOP`` (the ``null_action`` filler for finished envs and the
     parse-failure fallback). Extras columns are zero-filled for noop rows.
-    Subclass ``_pre_physics_step`` must therefore leave env state unchanged
+    Subclass ``step_states`` must therefore leave env state unchanged
     when ``actions[:, 0] == 0`` — this typically happens for free via
     conditional dispatch on ``ACT_IDX[name]`` (all ``!= 0``) or lookup tables
     whose row 0 is a zero-effect dummy. Use ``make_act_idx(ACTIONS)`` from
@@ -34,7 +43,8 @@ class BaseSpatialEnv(DirectRLEnv):
     Subclasses must implement:
         create_vlm_env() -> BaseVLMEnv: factory returning task-specific VLM env.
         _setup_scene(): create scene assets (use InteractiveSceneCfg pattern).
-        _pre_physics_step(actions): store actions before physics.
+        step_states(actions) -> dict | None: batched per-env state transition.
+        get_states / set_states / commit_states: state I/O (lifecycle + dynamics).
         _get_observations() -> dict: return {"policy": tensor, "image": tensor(N,H,W,3)}.
         _get_rewards() -> Tensor: compute per-env rewards.
         _get_dones() -> (terminated, truncated): episode termination logic.
@@ -55,17 +65,29 @@ class BaseSpatialEnv(DirectRLEnv):
         num_envs = cfg.num_variations * cfg.num_repeats
         self._variation_ids = torch.arange(num_envs, device=self.device) // cfg.num_repeats
 
-        # Channel for subclasses to pass per-step info (e.g. success) from
-        # hooks like _get_dones() into the info dict returned by step().
-        self._step_info: dict[str, torch.Tensor] = {}
+        # Channel for subclasses to pass per-step info from hooks (e.g. _get_dones)
+        # into the info dict returned by step(). Reserved keys:
+        #   "success"       Tensor[bool]              — per-env episode success
+        #   "action_failed" Tensor[bool]              — per-env illegal-action flag
+        #   "extras"        dict[str, Tensor[float]]  — task-specific per-env scalars
+        #                   recorded verbatim into each turn's trajectory dict so
+        #                   metrics can read them via traj[-1].get(key)
+        self._step_info: dict[str, Any] = {}
 
-        # Potential Bugs in Isaac Lab: need to sync TiledCamera Fabric writes to USD.
+        # TiledCamera doesn't auto-sync Fabric writes back to USD.
         for sensor in self.scene._sensors.values():
             if isinstance(sensor, TiledCamera):
                 sensor._view._sync_usd_on_fabric_write = True
 
     def step(self, action: torch.Tensor) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict[str, Any]]:
-        """Step with ``_step_info`` merge. Subclasses populate ``self._step_info`` in hooks."""
+        """Step with ``_step_info`` merge.
+
+        Tasks with an "illegal action" concept set
+        ``_step_info["action_failed"]: Tensor[bool]`` per env so downstream
+        consumers (e.g. the VLM env's prompt) can react. The rendered image
+        is NOT substituted, agents see the current view and the task's
+        text prompt tells them the action failed.
+        """
         self._step_info = {}
         obs, rew, terminated, truncated, info = super().step(action)
         info.update(self._step_info)
@@ -108,6 +130,33 @@ class BaseSpatialEnv(DirectRLEnv):
         """
         return {}
 
+    # -- State I/O for the dynamics module (opt-in; override only when this
+    # task is plugged into a BaseDynamicsEnv wrapper) --
+
+    def _to_env_ids(self, env_ids: Sequence[int] | None) -> torch.Tensor:
+        """``env_ids`` as a long tensor on ``self.device``; ``None`` = all envs."""
+        if env_ids is None:
+            return torch.arange(self.num_envs, device=self.device)
+        return torch.as_tensor(env_ids, device=self.device, dtype=torch.long)
+
+    def _as_tensor(self, x: Any, dtype: torch.dtype = torch.long) -> torch.Tensor:
+        """``x`` as a tensor on ``self.device`` with given dtype (default long)."""
+        return torch.as_tensor(x, device=self.device, dtype=dtype)
+
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[StateNode]:
+        """Read per-env current states. Override when opting in to dynamics."""
+        raise NotImplementedError
+
+    def set_states(
+        self, states: Sequence[StateNode], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write states to internal buffer (no sim flush). Override when opting in."""
+        raise NotImplementedError
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Flush buffered states to sim for the given envs. Override when opting in."""
+        raise NotImplementedError
+
     # -- VLM env factory (subclass must override) --
 
     def create_vlm_env(self) -> BaseVLMEnv:
@@ -136,6 +185,26 @@ class BaseSpatialEnv(DirectRLEnv):
             self.scene.filter_collisions(global_prim_paths=[])
 
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
+        """Default lifecycle (see class docstring for the model). Subclasses
+        override :meth:`step_states`; override this method only when extra
+        non-state bookkeeping outside ``step_states`` is required.
+        """
+        self.actions = actions.clone()
+        info = self.step_states(actions)
+        if info:
+            self._step_info.update(info)
+        self.commit_states()
+        self._render_warmup()
+
+    def step_states(self, actions: torch.Tensor) -> dict | None:
+        """Batched per-env state transition driven by ``actions`` — task override.
+
+        Use vectorized tensor ops over internal batched buffers (no Python
+        per-env loop). Latched flags (e.g. ``_done_requested``) belong here
+        too — they're part of action handling. Return per-env info merged
+        into ``self._step_info`` (e.g. ``{"action_failed": Tensor[bool]}``)
+        or ``None``.
+        """
         raise NotImplementedError
 
     def _apply_action(self) -> None:

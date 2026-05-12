@@ -112,6 +112,7 @@ def _build_edge_mesh(
     stage: Usd.Stage,
     path: str,
     edges: list[EdgeKey],
+    positions: set[GridPos],
     cube_size: float,
     thickness: float,
     centroid: Gf.Vec3d,
@@ -121,16 +122,49 @@ def _build_edge_mesh(
 
     Each edge becomes a thin box extruded ``thickness`` on the 2 off-axis dims and
     slightly extended on the axis dim to close the tiny gap at shared corners.
+    The box is shifted outward into the empty quadrant(s) so its full thickness
+    is visible — without the shift, edges shared by 2/3 cubes get partially
+    buried in cube material and look thinner than lone-cube edges.
     """
     points: list[Gf.Vec3f] = []
     counts: list[int] = []
     indices: list[int] = []
 
     for axis, v in edges:
+        o1, o2 = (axis + 1) % 3, (axis + 2) % 3
         size = [thickness, thickness, thickness]
         size[axis] = cube_size + thickness  # overlap neighbours → no corner gap
         center = [(v[i] - 0.5) * cube_size - centroid[i] for i in range(3)]
         center[axis] += cube_size / 2
+
+        # Outward shift: classify the 4 surrounding cube quadrants in the o1/o2
+        # plane, then push the box into empty space.
+        occ: list[tuple[int, int]] = []
+        for d1 in (0, -1):
+            for d2 in (0, -1):
+                c = list(v)
+                c[o1] += d1
+                c[o2] += d2
+                if (c[0], c[1], c[2]) in positions:
+                    occ.append((d1, d2))
+        shift = thickness / 2
+        if len(occ) == 1:                       # lone-cube edge → away from cube
+            d1, d2 = occ[0]
+            center[o1] -= (1 if d1 == 0 else -1) * shift
+            center[o2] -= (1 if d2 == 0 else -1) * shift
+        elif len(occ) == 3:                     # concave (3-cube) → into empty corner
+            empty = next((d1, d2) for d1 in (0, -1) for d2 in (0, -1)
+                         if (d1, d2) not in occ)
+            d1, d2 = empty
+            center[o1] += (1 if d1 == 0 else -1) * shift
+            center[o2] += (1 if d2 == 0 else -1) * shift
+        elif len(occ) == 2:                     # 2-cube shared: shift only if adjacent
+            (d1a, d2a), (d1b, d2b) = occ
+            if d1a == d1b:                      # both on same o1 side
+                center[o1] -= (1 if d1a == 0 else -1) * shift
+            elif d2a == d2b:                    # both on same o2 side
+                center[o2] -= (1 if d2a == 0 else -1) * shift
+            # else diagonal pair: no shift (rare; minor occlusion remains)
 
         base = len(points)
         points.extend(_box_corners((center[0], center[1], center[2]),
@@ -181,8 +215,9 @@ def export_usd(
     if edges:
         edge_mat = create_material(stage, "/Root/EdgeMat", BLACK, roughness=0.90)
         thickness = max(cube_size * EDGE_RATIO, 0.005)
+        positions_set = set(positions)
         _build_edge_mesh(
-            stage, "/Root/Edges", boundary_edges(set(positions)),
+            stage, "/Root/Edges", boundary_edges(positions_set), positions_set,
             cube_size, thickness, centroid, edge_mat,
         )
 

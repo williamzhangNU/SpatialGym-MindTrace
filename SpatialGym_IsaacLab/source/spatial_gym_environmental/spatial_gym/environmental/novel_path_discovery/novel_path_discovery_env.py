@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 
 import torch
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 
 from .novel_path_discovery_env_cfg import NovelPathDiscoveryEnvCfg, NovelPathDiscoveryVLMEnvCfg
 
@@ -56,7 +57,7 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
         # TODO: randomize start/goal positions, write poses to sim, call reset()
 
 
-class NovelPathDiscoveryVLMEnv(BaseVLMEnv):
+class NovelPathDiscoveryVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Novel Path Discovery — translates text actions to grid moves."""
 
     cfg: NovelPathDiscoveryVLMEnvCfg
@@ -70,6 +71,6 @@ class NovelPathDiscoveryVLMEnv(BaseVLMEnv):
         """Format grid observation as text."""
         return "You see the grid environment. Choose your next move."
 
-    def sample_random_action(self, env_idx: int) -> str:
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Sample a random navigation action."""
-        return self._rng.choice(self.cfg.action_set)
+        return rng.choice(self.cfg.action_set)

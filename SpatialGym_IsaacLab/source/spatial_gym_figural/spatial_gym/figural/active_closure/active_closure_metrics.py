@@ -10,7 +10,8 @@ class ActiveClosureMetrics(BaseTaskMetrics):
 
     Scalars: accuracy, done_rate, avg_num_views, avg_num_reveals,
              view_diversity, avg_actions_to_done.
-    Per-env: action_sequence, views_visited, num_reveals, submitted_done, correct, gt_category.
+    Per-env: action_sequence, views_visited, num_reveals, submitted_done,
+             correct, gt_category, summary.
 
     Consumes ``episode_info`` keys (provided by ``ActiveClosureEnv.episode_info``):
         | Key | Type | Meaning |
@@ -64,6 +65,7 @@ class ActiveClosureMetrics(BaseTaskMetrics):
                 if success:
                     correct_count += 1
 
+            gt = gt_categories[env_idx] if env_idx < len(gt_categories) else "unknown"
             result.per_env.append({
                 "env_id": env_idx,
                 "action_sequence": actions,
@@ -71,7 +73,12 @@ class ActiveClosureMetrics(BaseTaskMetrics):
                 "num_reveals": num_reveals,
                 "submitted_done": submitted_done,
                 "correct": success,
-                "gt_category": gt_categories[env_idx] if env_idx < len(gt_categories) else "unknown",
+                "gt_category": gt,
+                "summary": {
+                    "views": num_views,
+                    "reveals": num_reveals,
+                    "gt": gt,
+                },
             })
 
         n = len(trajectories)

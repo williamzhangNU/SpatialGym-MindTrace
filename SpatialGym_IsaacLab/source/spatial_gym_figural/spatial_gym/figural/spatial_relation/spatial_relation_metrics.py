@@ -11,7 +11,7 @@ class SpatialRelationMetrics(BaseTaskMetrics):
     Scalars: constraint_satisfaction_rate, full_solve_rate, avg_num_place,
              avg_efficiency, done_rate.
     Per-env: action_sequence, num_place, constraints_satisfied,
-             total_constraints, submitted_done, success.
+             total_constraints, submitted_done, success, summary.
 
     Consumes ``episode_info`` keys (provided by ``SpatialRelationEnv.episode_info``):
         | Key | Type | Meaning |
@@ -68,6 +68,10 @@ class SpatialRelationMetrics(BaseTaskMetrics):
                 "total_constraints": n_total,
                 "submitted_done": submitted_done,
                 "success": success,
+                "summary": {
+                    "placements": num_place,
+                    "satisfied": f"{n_satisfied}/{n_total}",
+                },
             })
 
         n = len(trajectories)
