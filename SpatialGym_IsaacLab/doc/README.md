@@ -1,34 +1,40 @@
 # SpatialGym 开发文档
 
-资源 hygiene、task 功能验证、Forward Dynamics + State API 重构的 living checklist 都在这里。
+资源 hygiene、task 功能验证、Forward Dynamics + State API 重构的 living checklist 都在这里。每条 todo 顶部都标 owner，跑通后按 [visualizations.md](visualizations.md) 放一份示例。
 
 ## 索引
 
 | 章节 | 内容 |
 |---|---|
-| [assets.md](assets.md) | 资源下载、生成、HF 上传、camera-relocalization 预处理 |
-| [tasks/README.md](tasks/README.md) | 5 个 task 的功能验证总览 + 通用 checklist |
-| ↳ [tasks/mental-rotation.md](tasks/mental-rotation.md) | MR — quaternion rotation |
-| ↳ [tasks/active-closure.md](tasks/active-closure.md) | AC — voxel reveal / viewpoint |
-| ↳ [tasks/perspective-taking.md](tasks/perspective-taking.md) | PT — camera (az, el) grid |
-| ↳ [tasks/spatial-relation.md](tasks/spatial-relation.md) | SR — place objects on grid |
-| ↳ [tasks/camera-relocalization.md](tasks/camera-relocalization.md) | CR — navigate to goal pose |
+| [assignments.md](assignments.md) | **按人列任务 index**（owner 入口在这里） |
+| [assets.md](assets.md) | 资源下载、生成、camera-relocalization 预处理（含 owner） |
+| [tasks/README.md](tasks/README.md) | 5 个 task 索引 + 通用 smoke 命令 |
+| ↳ [tasks/mental-rotation.md](tasks/mental-rotation.md) | MR — quaternion rotation (@zhuangzhe) |
+| ↳ [tasks/active-closure.md](tasks/active-closure.md) | AC — voxel reveal / viewpoint (@pingyue) |
+| ↳ [tasks/perspective-taking.md](tasks/perspective-taking.md) | PT — camera (az, el) grid (@zhuangzhe) |
+| ↳ [tasks/spatial-relation.md](tasks/spatial-relation.md) | SR — 现状 checklist；重写见 [pending-tasks.md](pending-tasks.md) |
+| ↳ [tasks/camera-relocalization.md](tasks/camera-relocalization.md) | CR — navigate to goal pose (@jingwen) |
+| [pending-tasks.md](pending-tasks.md) | 未完成 task：SpatialRelation 重写 + NovelPathDiscovery 实现 + Mental Folding 新 task |
 | [dynamics/README.md](dynamics/README.md) | FD-MC 进度、task 接入、约定 |
-| ↳ [dynamics/debugging-recipes.md](dynamics/debugging-recipes.md) | 11 条 FD-MC 调试 recipe |
+| ↳ [dynamics/debugging-recipes.md](dynamics/debugging-recipes.md) | 11 条 FD-MC 调试 recipe + assignment |
 | [state-api-refactor.md](state-api-refactor.md) | State API 重构进行中清单 |
+| [visualizations.md](visualizations.md) | 示例样本的统一约定 |
 
 ## 实现状态
 
-| 模块 | 状态 | 说明 |
-|---|---|---|
-| MR / AC / PT / CR | ready | 5 task 的 plain env + FD-MC 接入都已上线，state API 已迁移；smoke 验证逐项落到 [tasks/](tasks/) 与 [dynamics/README.md](dynamics/README.md) |
-| SpatialRelation | env 即将重写 | 当前 plain env 可用；state API 迁移与 graph 配套等 env 主体重写后再一次到位（见 [state-api-refactor.md](state-api-refactor.md)） |
-| NovelPathDiscovery | **skeleton —— env 未实现** | `novel_path_discovery_env.py` / `_env_cfg.py` 共 6 个 TODO（grid walls / agent prim / TiledCamera / `_pre_physics_step` / `_get_observations` / `_reset_idx` / reward）；FD-MC 与 state API 都阻塞在 env 主体完成 |
-| Codebase 其他 TODO | tracked | `active_closure_graph.py:10` 的 `view N` 扩展已在 [dynamics/README.md](dynamics/README.md) AC 行收录；其余源码内无悬而未决的 TODO/FIXME |
+| 模块 | 状态 | Owner | 说明 |
+|---|---|---|---|
+| MR / AC / PT / CR | ready | 见各 task 文档 | plain env + FD-MC 都已上线，state API 已迁移；smoke 检查见 [tasks/](tasks/) |
+| SpatialRelation | env 即将重写 | @zhuangzhe | 详见 [pending-tasks.md §1](pending-tasks.md) |
+| NovelPathDiscovery | skeleton — env 未实现 | @jingwen | 详见 [pending-tasks.md §2](pending-tasks.md) |
+| Mental Folding | 待 design | @zhuangzhe | 新 task，类比 MR 但操作 2D→3D 折叠；详见 [pending-tasks.md §3](pending-tasks.md) |
+| 其他源码 TODO | tracked | — | `active_closure_graph.py:10` 的 `view N` 扩展已在 [dynamics/README.md](dynamics/README.md) AC 行收录；其余源码内无悬而未决的 TODO/FIXME |
 
 ## 阅读约定
 
 - `- [ ]` 是待办，确认通过后改成 `- [x]`。
-- **调试 / 验证类**统一格式：**一段命令 → 看哪里 → 期望**。失败时照"看哪里"定位即可，不必反复翻命令。
-- 每个 task 文件顶部都有「通用静态检查」段——读源码 / 单次 smoke 就能观察的不变量；下面才是按场景 1:1 配对的命令-检查。
+- **Owner 标记**：每节 / 每 task 顶部用 `(@name)` 标 owner，子条目沿用该 owner（除非另标）。
+- **调试 / 验证类**统一格式：**一段命令 → 看哪里 → 期望**。失败时照"看哪里"定位。
+- 每个 task 文件顶部都有「通用静态检查」段（parse-fail / action-failed / max-step），下面才是按场景 1:1 配对的命令-检查。
 - 命令默认 cwd = `SpatialGym_IsaacLab/`；conda env 默认 `spatial_gym`（标注 "outside Isaac Sim env" 的另说）。
+- 跑通后按 [visualizations.md](visualizations.md) 放示例，并在原 todo 行后追加链接。

@@ -1,6 +1,6 @@
-# Perspective Taking — `SpatialGym-PerspectiveTaking-v0`
+# Perspective Taking — `SpatialGym-PerspectiveTaking-v0` (@zhuangzhe)
 
-> 通用 checklist 先看 [README.md](README.md)。
+> 通用 checklist 先看 [README.md](README.md)。示例见 [../visualizations.md](../visualizations.md)。
 
 ## 通用静态检查
 
@@ -9,7 +9,9 @@
 - [ ] `step_deg` 校验：env 在 `step_deg` 不整除 `360` 或 `MAX_ELEVATION_DEG=90` 时抛错
 - [ ] 在 `el_idx == 0` 时渲染相机使用 `MIN_EL_OFFSET_DEG`（小幅正俯仰），避免 floor clipping
 - [ ] Success 条件：`done` **且**精确 grid 匹配（`_viewpoint_match`）
-- [ ] `get_fail_prompt` 在 parse 失败时被注入，不打断 multi-turn
+- [ ] **Parse fail**：非法 `az` / `el` 语法 → `{"action": None}`、`get_fail_prompt` 注入到下一 obs、不打断 multi-turn
+- [ ] **Action failed**：`el_idx == 0` 时 `el -1` 是 no-op；`info["action_failed"]=True`（base_env canonical key）
+- [ ] **Max step**：cfg `max_episode_steps` 命中即截断；`success=False` 落 summary
 
 ---
 
@@ -40,4 +42,4 @@ python scripts/evaluate.py --task SpatialGym-PerspectiveTaking-v0 --agent random
 
 **期望**：
 - [ ] `trajectories.jsonl` 中出现 `az +N` 后 `az -N` 回到同 cell（循环）
-- [ ] `el_idx == 0` 处的 `el -1` 是 no-op；该 turn 的 info 含 `action_failed=True`（base_env 跨任务的 canonical key）
+- [ ] `el_idx == 0` 处的 `el -1` 是 no-op；该 turn 的 info 含 `action_failed=True`

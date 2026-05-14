@@ -1,7 +1,7 @@
-# Spatial Relation — `SpatialGym-SpatialRelation-v0`
+# Spatial Relation — `SpatialGym-SpatialRelation-v0` (@zhuangzhe)
 
-> 通用 checklist 先看 [README.md](README.md)。
-> **Heads-up**：env 主体即将按新 state API 重写（见 [../state-api-refactor.md](../state-api-refactor.md) §任务列表）。当前 checklist 在重写后可能需要刷新（state tuple 结构、`_feedback`、constraint 表述都可能变）。
+> 通用 checklist 先看 [README.md](README.md)。示例见 [../visualizations.md](../visualizations.md)。
+> **Heads-up**：env 主体即将重写（action-goal modality 对齐 + state API），详见 [../pending-tasks.md](../pending-tasks.md)。当前 checklist 适用于现有 plain env，重写后会刷新。
 
 ## 通用静态检查
 
