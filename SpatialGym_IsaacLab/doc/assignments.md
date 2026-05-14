@@ -1,6 +1,4 @@
-# Assignments — 按人列任务
-
-> 每条任务包到底（smoke + 边界 + FD-MC + 示例），点链接看细节。Deadline：本周末 **2026-05-17** / 下周末 **2026-05-24** / **TBD** = 可选。
+# Assignments
 
 ## @pingyue
 

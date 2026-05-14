@@ -28,9 +28,10 @@
 |---|---|---|
 | PerspectiveTaking | ✅ | `(az_idx, el_idx)`；out-of-range el → `action_failed` |
 | ActiveClosure | ✅ | `(view, reveal_count)`；reveal 越界 → `action_failed`；FD 只 sample `reveal` |
-| SpatialRelation | ✅ | `((col, row) \| None, ...)`；invalid target / 重复占位 → `action_failed` |
 | CameraRelocalization | ✅ | `(pos_ix, pos_iy, yaw_idx)`；blocked move → `action_failed` |
+| SpatialRelation | ⏳ | env 重写中（action 词表待定）；见 [../pending-tasks.md §1](../pending-tasks.md#1-spatialrelation--env-重写-zhuangzhe) |
 | NovelPathDiscovery | ⏳ | env 主体未实现，见 [../pending-tasks.md §2](../pending-tasks.md#2-novelpathdiscovery--实现-jingwen) |
+| MentalFolding | ⏳ | design doc 未写；env / action 词表待定，见 [../pending-tasks.md §3](../pending-tasks.md#3-mental-folding--新-task-zhuangzhe) |
 
 ## 3. action_failed 约定（含"非法动作"概念的 task 必做）
 
