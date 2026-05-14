@@ -1,12 +1,14 @@
 # Assets — 资源 hygiene
 
-资源下载、生成、上传与 camera-relocalization 预处理的 checklist。
+资源下载、生成、camera-relocalization 预处理的 checklist。每节顶部标 owner。
 
 > 默认 cwd = `SpatialGym_IsaacLab/`。下面凡是写 "outside Isaac Sim env" 的步骤，**不要**用 `spatial_gym` env（`usd-core` / `pxr` 与 `isaaclab` 的 USD 版本冲突），用一个独立的 Python env。
+>
+> 任务跑通后按 [visualizations.md](visualizations.md) 放一份示例。
 
 ---
 
-## 1. Download — 验证 pre-built figural pack
+## 1. Figural pack — download + HF 上传 (@zhuangzhe)
 
 从 `spatial_gym` env 跑（或经 `bash setup_isaac.sh assets` 间接调用）：
 
@@ -16,16 +18,22 @@ bash SpatialGym_IsaacLab/assets/download.sh
 
 HuggingFace 预编 pack 已 ship `manifest.json`，本地不需要再生成。**看哪里**：`assets/data/figural/` 下的目录结构 + 脚本 stdout。
 
-**期望**：
-- [ ] `assets/data/figural/manifest.json` 存在且非空
+**Download 期望**：
+- [ ] 每个 archive **子目录**自带 `manifest.json`（如 `assets/data/figural/select_objects/manifest.json`、`random_shapes_usd/manifest.json` ……），不再依赖顶层聚合 manifest
 - [ ] 每个 archive 子目录都存在（`random_shapes_usd/`、`select_objects/`、……）
 - [ ] 每个子目录的 USD 数量 = 脚本打印的 count（没有 `0` 行）
 - [ ] 逐子目录抽 1 个：`python tests/inspect_usd.py assets/data/figural/<subdir>/` 报告 plausible bbox + Z 上轴（batch 模式直接给 pass/fail 总览）
-- [ ] 用 `usdview` 或 Isaac Sim 打开任一 USD —— 能看到几何
+- [ ] 用任一 USD viewer（`usdview` / Isaac Sim / Blender 都可）抽看一个 —— 能看到几何即可
+- [ ] 每个子目录抽 1 个截图 + manifest 头几行 → [visualizations.md](visualizations.md)
+
+**上传 / 更新 `spatialgym/assets` 前**：
+- [ ] Archive 含一份合法 `manifest.json`，与 USD 同目录
+- [ ] `inspect_usd.py` 跑整个子目录全 PASS（Z-up、SI metres、`/Root` Xform、bbox 中心在原点、size 在范围内、不带 light / camera / rigid body）
+- [ ] 所有 archive 都自带 manifest 后：删 `assets/download.sh` 里的 `generate_manifest`（lines 18 / 35–40），并删除 `assets/utils/generate_manifest.py`
 
 ---
 
-## 2. Asset generation — sanity 命令
+## 2. Asset generation (@zhuangzhe)
 
 **outside Isaac Sim env**（usd-core 冲突）。
 
@@ -39,24 +47,24 @@ HuggingFace 预编 pack 已 ship `manifest.json`，本地不需要再生成。**
 
 `voxelize` 的输入来自 §1 下载的 HF pack（`random_shapes/`、`objaverse++/`）；单文件用任一 `*.usd`，批量喂整个子目录。
 
-**期望（对每个 generator）**：
+**每个 generator 期望**：
 - [ ] 输出 USD 能在 `usdview` 中打开，无报错
 - [ ] 含 `manifest.json` 的，其中 `objects` 与 task-specific 字段齐全
 - [ ] `--seed` 重跑可复现（USD 字节级一致）
 - [ ] `-d` 列多 difficulty 时，`clevr` / `random_blocks` 的每 difficulty 文件数 = `floor(n / |d|)`（余数加给第一个；见 `assets/utils/generators/common.py::even_difficulties`）
 - [ ] Voxel USD：`python tests/inspect_usd.py <usd-or-dir> --check-voxel` 全部 `[OK]`（支持单文件 / 整目录并行）
 
----
+### Random blocks 材质改造
 
-## 3. HuggingFace 上传 checklist
+当前默认 cyan + 黑边 wireframe ([random_blocks.py:18-19](../assets/utils/generators/figural/random_blocks.py#L18-L19)) 看起来过于"程序生成"。换成 CLEVR 风格的自然材质 —— PBR roughness + 颜色 —— 让 random_blocks 视觉上能跟 CLEVR / objaverse++ 混采。
 
-推 / 更新 `spatialgym/assets` 之前：
+- [ ] 选一种**固定**材质（不要 per-shape 随机；参考 CLEVR 的某一种，如 matte 或 metal），所有 cube 用同一材质
+- [ ] 保留 cube 间的可视边界：可继续用黑边 wireframe，或换更自然的方式（轻微 edge shading / 阴影间隙等），目的是让 reviewer 一眼能数出方块边
+- [ ] 同 seed 旧/新对比图 → [visualizations.md](visualizations.md)
 
-- [ ] Archive 含一份合法 `manifest.json`，与 USD 同目录
-- [ ] `inspect_usd.py` 跑整个子目录全 PASS（Z-up、SI metres、`/Root` Xform、bbox 中心在原点、size 在范围内、不带 light / camera / rigid body）
-- [ ] 所有 archive 都已自带 manifest 后：删 `assets/download.sh` 里的 `generate_manifest`（lines 18 / 35–40），并删除 `assets/utils/generate_manifest.py`
+### Random blocks difficulty 设计（_optional, 低优_）
 
-### `random_blocks` difficulty 设计（mental rotation）
+> 这一段是 mental-rotation 信号质量的再优化，不影响主流程。
 
 block 数本身是弱信号 —— spatial-cognition 文献里 **紧凑度（compactness）** 与 **对称性** 才是主导：chain 状给 landmark "arms" 锚定朝向；compact / mirror-symmetric 把旋转线索抹掉。当前 frontier expansion 是 unbiased ⇒ d=3 (8 块) 经常比 d=1 (4 块 compact) 还简单。
 
@@ -65,7 +73,7 @@ block 数本身是弱信号 —— spatial-cognition 文献里 **紧凑度（com
 
 ---
 
-## 4. Camera Relocalization — preprocess + manifest
+## 3. Camera Relocalization — preprocess + manifest (@jingwen)
 
 **outside Isaac Sim env**（用 `usd-core` / `pxr`）。
 

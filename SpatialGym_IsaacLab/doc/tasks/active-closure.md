@@ -1,6 +1,6 @@
-# Active Closure — `SpatialGym-ActiveClosure-v0`
+# Active Closure — `SpatialGym-ActiveClosure-v0` (@pingyue)
 
-> 通用 checklist 先看 [README.md](README.md)。
+> 通用 checklist 先看 [README.md](README.md)。示例见 [../visualizations.md](../visualizations.md)。
 
 ## 通用静态检查
 
@@ -10,6 +10,9 @@
 - [ ] `done LETTER` 是 terminator —— 成功当且仅当 LETTER ↔ `target_label_idx`
 - [ ] 初始 visibility ≈ `1 - removal_rate`（每 voxel）；difficulty preset (1/2/3 → 40/60/80 %) 在 `__init__` 应用
 - [ ] Manifest 每 entry 含 `options: list[str]` 与 `answer_idx: int` —— env 缺 key 抛 `KeyError`
+- [ ] **Parse fail**：非法 `view` / `reveal` / `done` 语法 → `{"action": None}`、回落 NOOP，不崩
+- [ ] **Action failed**：`reveal` 越界（visibility 已 100 %）→ `info["action_failed"]=True`，state 不推进
+- [ ] **Max step**：cfg `max_episode_steps` 命中即截断；未 `done` 的 env 在 `summary.json` 中 `success=False`
 
 ---
 

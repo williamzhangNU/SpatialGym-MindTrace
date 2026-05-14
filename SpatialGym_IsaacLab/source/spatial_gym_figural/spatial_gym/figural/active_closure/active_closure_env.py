@@ -340,6 +340,15 @@ class ActiveClosureVLMEnv(BaseMultiTurnVLMEnv):
             prefix = "(reveal failed: already fully visible.) "
         return f"{prefix}{IMAGE_PLACEHOLDER} [view: {view_num}, visibility: {vis_pct}%]"
 
+    def get_fail_prompt(self, env_idx: int, info: dict) -> str:
+        """Remind the agent of the valid grammar; include the current view."""
+        vis_pct = int(self.env.get_visibility_pct(env_idx) * 100)
+        view_num = self.env._current_view[env_idx].item() + 1
+        return (
+            f"Unparseable. Use view N / reveal / done LETTER. "
+            f"{IMAGE_PLACEHOLDER} [view: {view_num}, visibility: {vis_pct}%]"
+        )
+
     @staticmethod
     def sample_random_action(env_idx: int, rng: random.Random) -> str:
         """Sample a ``reveal`` or ``view N`` action.
