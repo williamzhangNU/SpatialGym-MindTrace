@@ -111,7 +111,6 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         )
         self._done_requested = torch.zeros(n, device=device, dtype=torch.bool)
         self._bfs_distance = torch.zeros(n, device=device, dtype=torch.long)
-        self._move_blocked = torch.zeros(n, device=device, dtype=torch.bool)
 
         # Per-variation data + padded adjacency stack for batched gather.
         self._var_data: dict[int, WalkableData] = {}
@@ -163,14 +162,14 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
         # Use pre-update yaw — move and turn are mutually exclusive per env.
         old_yaw = self._yaw_idx
-        self._pos_idx, self._move_blocked = apply_forward_tensor(
+        self._pos_idx, move_blocked = apply_forward_tensor(
             self._pos_idx, old_yaw, multiplier, is_move,
             self._variation_ids, self._adj_t_stack, self._adj_offsets,
         )
         delta = is_left.long() - is_right.long() + 2 * is_back.long()
         self._yaw_idx = (old_yaw + delta) % 4
 
-        return {"action_failed": self._move_blocked}
+        return {"action_failed": move_blocked}
 
     def _apply_action(self) -> None:
         pass  # kinematics only — poses written by commit_states
@@ -356,14 +355,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 # ---------------------------------------------------------------------------
 
 class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
-    """VLM env for Camera Relocalization — parses navigation text commands.
-
-    Uses base ``get_fail_prompt``: when the agent's last reply was
-    unparseable, the orchestrator's ``_build_user_content`` fallback (no
-    ``<IMAGE>`` placeholders → images prepended before text) ensures the
-    agent still sees the current view. Matches the mental_rotation /
-    spatial_relation / active_closure precedent.
-    """
+    """VLM env for Camera Relocalization — parses navigation text commands."""
 
     cfg: CameraRelocalizationVLMEnvCfg
 
@@ -414,11 +406,19 @@ class CameraRelocalizationVLMEnv(BaseMultiTurnVLMEnv):
                 f"CURRENT (your view): {IMAGE_PLACEHOLDER} "
                 "What is your first action?"
             )
-        blocked = bool(self.env._move_blocked[env_idx].item())
+        rejected = info.get("action_failed")
+        blocked = rejected is not None and bool(rejected[env_idx].item())
         blocked_note = "Your last move was blocked. " if blocked else ""
         return (
             f"{blocked_note}Step {step} — CURRENT view: {IMAGE_PLACEHOLDER} "
             "What is your next action?"
+        )
+
+    def get_fail_prompt(self, env_idx: int, info: dict) -> str:
+        """Remind the agent of the valid grammar; include the current view."""
+        return (
+            f"Unparseable. Use move_forward [N] / turn_left / turn_right / "
+            f"turn_back / done. CURRENT view: {IMAGE_PLACEHOLDER}"
         )
 
     def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
