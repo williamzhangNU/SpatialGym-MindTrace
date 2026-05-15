@@ -118,6 +118,48 @@ python scripts/evaluate.py \
 All env / agent fields are overridable via Hydra-style CLI: `env.xxx=val`,
 `agent.xxx=val` (e.g. `env.difficulty=3`, `agent.temperature=0.5`).
 
+### Dynamics evaluation
+
+Probes whether a VLM understands state transitions, layered on top of any
+opt-in task. Currently shipped: **Forward Dynamics + Multiple Choice
+(FD-MC)** — show the agent the initial scene + an action label + several
+candidate "after" images (A/B/C/D…), ask which one matches.
+
+State = node, action = edge. Each opt-in task ships one `{task}_graph.py`
+declaring its `(state, action)` topology; live state I/O lives on the env
+(`BaseSpatialEnv.{get,set,commit}_states`). The graph stays pure
+topology, so future dynamics forms (inverse, free-form, …) plug in as
+sibling wrappers under `core/dynamics/` with zero task-side changes.
+
+```bash
+python scripts/run_forward_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 \
+    --agent random --headless \
+    --num_distractors 3 --path_length 1 1 \
+    env.num_variations=4 env.num_repeats=4
+```
+
+`core/dynamics/`:
+
+| File | Contains |
+|---|---|
+| `base.py` | Primitives (`StateNode`, `ActionEdge`, `ActionPath`, `MCQuestion`), `BaseTaskGraph`, `BaseDynamicsEnv`, `DistractorSampler` |
+| `forward_mc/` | `ForwardDynamicsMCEnv`, `VLMForwardDynamicsMCEnv`, `ForwardDynamicsMCMetrics`, configs (`cfg.py`, `sim.py`, `vlm.py`, `metrics.py`) |
+
+Per-task FD opt-in (`{task}_env_cfg.py` is not modified):
+
+| File | Adds |
+|---|---|
+| `{task}/constants.py` | `frozen StateNode` dataclass (e.g. `RotationState`) |
+| `{task}_env.py` | Override `get_states / set_states / commit_states` |
+| `{task}_graph.py` | `BaseTaskGraph.edges` + `sample_state`; optional hard-negative `DistractorSampler` |
+| `__init__.py` | `gym.register("SpatialGym-{Task}-FD-MC-v0", task_graph_entry_point=..., fd_cfg_entry_point=..., vlm_cfg_entry_point=..., ...)` |
+
+Multi-step paths (`ForwardDynamicsMCCfg.path_length_range=(min, max)`)
+walk on the *real* env via `env.step`; envs that terminate or hit
+`info["action_failed"]` mid-path are dropped from metrics, so the graph
+never models `next_state` or `supported_edges`.
+
 ### Offline analysis
 
 `scripts/analyze.py` is standalone — no Isaac Lab / `spatial_gym` imports needed.
@@ -180,7 +222,7 @@ SpatialGym_IsaacLab/
   source/
     spatial_gym_core/spatial_gym/core/
       base_env.py, vlm_env.py, orchestrator.py, metrics.py,
-      trajectory_logging.py, assets.py, agents/, scenes/, utils/
+      trajectory_logging.py, assets.py, agents/, dynamics/, scenes/, utils/
     spatial_gym_figural/spatial_gym/figural/
       mental_rotation/, active_closure/, perspective_taking/, spatial_relation/
     spatial_gym_environmental/spatial_gym/environmental/

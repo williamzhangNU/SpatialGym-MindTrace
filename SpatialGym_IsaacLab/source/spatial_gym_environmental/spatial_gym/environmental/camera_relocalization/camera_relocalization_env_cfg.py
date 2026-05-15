@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
 
-from .constants import ACTIONS
+from .constants import ACTION_HELP_TEMPLATE, ACTIONS
 
 
 @configclass
@@ -118,13 +118,8 @@ class CameraRelocalizationVLMEnvCfg(VLMEnvCfg):
         "  Turn 1 — two images: GOAL (the target view) then CURRENT (your view now).\n"
         "  Turn 2+ — one image: CURRENT (your view now).\n\n"
         "Actions (discrete grid, {step}m steps, 90° rotations; append N to move N steps):\n"
-        "  move_forward [N] — move N×{step}m forward (default 1)\n"
-        "  turn_left        — rotate 90° counterclockwise\n"
-        "  turn_right       — rotate 90° clockwise\n"
-        "  turn_back        — rotate 180°\n"
-        "  done             — declare your current view matches the goal\n\n"
-        "Note: Walls and furniture are physical obstacles. "
-        "If move_forward is blocked, you stay in place.\n\n"
+        f"{ACTION_HELP_TEMPLATE}\n"
+        "  done             — declare your current view matches the goal.\n\n"
         "Strategy:\n"
         "  1. Study the GOAL image — identify furniture, walls, windows, and room layout.\n"
         "  2. Compare GOAL to CURRENT — determine your approximate location and facing.\n"

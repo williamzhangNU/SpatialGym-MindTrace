@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import dataclasses
-import time as _time
+import time
 from datetime import datetime
-from time import sleep
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -25,14 +24,13 @@ if TYPE_CHECKING:
 def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageContent]:
     """Split text on ``<IMAGE>`` placeholders and interleave with images.
 
-    If text contains no placeholders, all images are appended before the text.
+    If text contains no placeholders, all images are prepended before the text.
     """
     num_placeholders = text.count(IMAGE_PLACEHOLDER)
-    if num_placeholders == 0: # no placeholders — append all images before the text
-        content = [MessageContent(type="image", image=img) for img in images]
-        if text.strip():
-            content.append(MessageContent(type="text", text=text.strip()))
-        return content
+    if num_placeholders == 0:
+        # produces "<IMAGE>...<IMAGE>" + text — same as appending images first.
+        text = IMAGE_PLACEHOLDER * len(images) + text
+        num_placeholders = len(images)
 
     assert num_placeholders == len(images), (
         f"Expected {num_placeholders} images for {num_placeholders} placeholders, got {len(images)}"
@@ -47,7 +45,7 @@ def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageCont
 
 
 class MultiTurnOrchestrator:
-    """Multi-turn VLM evaluation/training loop. Done envs receive null actions."""
+    """Multi-turn VLM evaluation loop. Done envs receive null actions."""
 
     def __init__(self, cfg: OrchestratorCfg, vlm_env: BaseVLMEnv, agent: VLMAgent) -> None:
         self.cfg = cfg
@@ -64,8 +62,8 @@ class MultiTurnOrchestrator:
         # 1. Reset
         # Record start time for metadata
         started_at = datetime.now()
-        wall_start = _time.monotonic()
-        
+        wall_start = time.monotonic()
+
         obs, info = self.vlm_env.reset()
         num_envs = self.vlm_env.num_envs
         system_prompt = self.vlm_env.get_system_prompt()
@@ -86,7 +84,6 @@ class MultiTurnOrchestrator:
 
         # 2. Multi-turn loop
         for turn in tqdm(range(self.cfg.max_turns), desc="Turns", unit="turn"):
-            sleep(0.1)  # avoid busy-looping if agent is fast or env is slow
             if not any(active):
                 break
 
@@ -106,6 +103,7 @@ class MultiTurnOrchestrator:
             # Per-env update (only record active envs)
             parsed_actions = info.get("parsed_actions", text_actions)
             success_flags = info.get("success", terminated)
+            extras = info.get("extras", {})  # tasks opt in via _step_info["extras"]
 
             # Update conversations, trajectories, and active status
             for i in active_indices:
@@ -113,7 +111,7 @@ class MultiTurnOrchestrator:
                     Message(role="assistant", content=[MessageContent(type="text", text=text_actions[i])])
                 )
 
-                trajectories[i].append(dataclasses.asdict(TurnRecord(
+                turn_dict = dataclasses.asdict(TurnRecord(
                     turn=turn,
                     raw_text=text_actions[i],
                     parsed_action=parsed_actions[i],
@@ -121,7 +119,11 @@ class MultiTurnOrchestrator:
                     terminated=terminated[i].item(),
                     truncated=truncated[i].item(),
                     success=success_flags[i].item(),
-                )))
+                ))
+                # Namespace extras to avoid colliding with TurnRecord fields.
+                if extras:
+                    turn_dict["extras"] = {k: v[i].item() for k, v in extras.items()}
+                trajectories[i].append(turn_dict)
 
                 if terminated[i] or truncated[i]:
                     active[i] = False
@@ -131,7 +133,7 @@ class MultiTurnOrchestrator:
 
         # 3. Aggregate
         finished_at = datetime.now()
-        wall_time_s = _time.monotonic() - wall_start
+        wall_time_s = time.monotonic() - wall_start
         num_turns = max(len(t) for t in trajectories) if trajectories else 0
         run_metrics = self._metrics.compute(trajectories, task_settings, episode_info)
         results: dict = {"trajectories": trajectories, **run_metrics.scalars}
@@ -146,7 +148,6 @@ class MultiTurnOrchestrator:
                 "agent_class": self.agent.__class__.__name__,
                 "task_settings": task_settings,
                 "episode_info": episode_info,
-                "mode": self.cfg.mode,
                 "max_turns": self.cfg.max_turns,
                 "num_envs": num_envs,
                 "started_at": started_at.isoformat(),
@@ -165,20 +166,4 @@ class MultiTurnOrchestrator:
             )
             results["run_dir"] = str(run_dir)
 
-        if self.cfg.mode == "train":
-            results["rollout_data"] = self._pack_grpo_rollout(conversations, trajectories)
-
         return results
-
-    def _pack_grpo_rollout(self, conversations: list[Conversation], trajectories: list[list[dict]]) -> dict:
-        """Pack conversation + reward data for GRPO training.
-
-        Args:
-            conversations: Per-env conversation histories.
-            trajectories: Per-env trajectory records.
-
-        Returns:
-            Dict with conversations and rewards for GRPO.
-        """
-        # TODO: implement GRPO rollout packing
-        return {"conversations": conversations, "trajectories": trajectories}

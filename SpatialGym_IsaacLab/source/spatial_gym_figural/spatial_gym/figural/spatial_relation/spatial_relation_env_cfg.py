@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialEnvCfg, VLMEnvCfg
 from spatial_gym.core.scenes import GridSceneCfg
 
-from .constants import ACTIONS, CAMERA_EYE, CAMERA_TARGET
+from .constants import ACTION_HELP_TEMPLATE, ACTIONS, CAMERA_EYE, CAMERA_TARGET
 
 
 def _target_slot(idx: int) -> RigidObjectCfg:
@@ -102,8 +102,7 @@ class SpatialRelationVLMEnvCfg(VLMEnvCfg):
         "Background objects (fixed) serve as spatial reference points.\n"
         "Target objects start in the staging area south of the grid.\n\n"
         "Actions:\n"
-        "  place(<description>, <cell>) - place a target on a grid cell.\n"
-        "    Example: place(red cube, D5)\n"
-        "  done - submit when all constraints are satisfied.\n\n"
+        f"{ACTION_HELP_TEMPLATE}\n"
+        "  done — submit when all constraints are satisfied.\n\n"
         "Reply with exactly one action per turn."
     )

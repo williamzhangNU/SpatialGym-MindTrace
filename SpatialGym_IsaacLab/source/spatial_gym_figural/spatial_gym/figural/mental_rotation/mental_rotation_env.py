@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Sequence
 
 import numpy as np
@@ -10,13 +11,26 @@ import isaaclab.sim as sim_utils
 import torch
 from isaaclab.utils.math import quat_error_magnitude, quat_from_angle_axis, quat_mul
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseSpatialEnv, BaseMultiTurnVLMEnv
 from spatial_gym.core.assets import select_and_flatten_assets
+from spatial_gym.core.utils import (
+    make_per_env_torch_generators,
+    set_camera_view_from_env,
+    write_pose,
+)
+from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.utils.rotation import quat_normalize
-from spatial_gym.core.utils.seed import derive_seed
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-from .constants import ACT_IDX, ACTION_RE, CAMERA_EYE, OBJECT_CENTER
+from .constants import (
+    ACT_IDX,
+    ACTION_RE,
+    ACTIONS,
+    CAMERA_EYE,
+    OBJECT_CENTER,
+    ROTATION_AXES,
+    RotationState,
+)
 from .mental_rotation_env_cfg import MentalRotationEnvCfg, MentalRotationVLMEnvCfg
 from .mental_rotation_metrics import MentalRotationMetrics
 from .rotation_utils import (
@@ -53,29 +67,31 @@ class MentalRotationEnv(BaseSpatialEnv):
         super().__init__(cfg, render_mode, **kwargs)
 
         # Point each camera at the object center
-        eye = self.scene.env_origins + torch.tensor(CAMERA_EYE, device=self.device)
-        target = self.scene.env_origins + torch.tensor(OBJECT_CENTER, device=self.device)
-        self.scene["camera"].set_world_poses_from_view(eye, target)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=CAMERA_EYE, target_local=OBJECT_CENTER,
+        )
 
-        # State buffers
         n = self.num_envs
+        # STATE: per-env current world-frame quaternion (wxyz).
         self._current_quat = torch.zeros(n, 4, device=self.device)
         self._current_quat[:, 0] = 1.0  # identity wxyz
+        # Episode constant set in _reset_idx (used only for goal image + success check).
         self._target_quat = self._current_quat.clone()
         self._goal_images = torch.zeros(n, cfg.camera_height, cfg.camera_width, 3, device=self.device, dtype=torch.uint8)
         self._done_requested = torch.zeros(n, device=self.device, dtype=torch.bool)
 
-        # Fallback axis for non-rotation rows — quat_from_angle_axis normalizes
-        # its axis arg, so a zero vector would NaN. Shape (1, 3) for broadcast.
+        # Fallback for zero-axis rows: ``quat_from_angle_axis`` would NaN on
+        # a zero vector, but with angle 0 the resulting quat is identity.
         self._safe_axis = torch.tensor([[0.0, 0.0, 1.0]], device=self.device)
 
-        # Per-env pose RNGs — repeats of the same variation share the same seed
-        self._pose_gens = [
-            torch.Generator(device=self.device).manual_seed(
-                derive_seed(cfg.seed, "pose", self._variation_ids[i].item())
-            )
-            for i in range(n)
-        ]
+        # Per-action rotation axis indexed by ``dir_idx``; NOOP/done rows stay zero.
+        self._action_axes = torch.zeros(len(ACTIONS) + 1, 3, device=self.device)
+        for name, vec in ROTATION_AXES.items():
+            self._action_axes[ACT_IDX[name]] = torch.tensor(vec, device=self.device)
+
+        # Per-env pose RNGs — repeats of one variation share a seed.
+        self._pose_gens = make_per_env_torch_generators(self, "pose")
 
     def episode_info(self) -> dict:
         """Per-env privileged info: shortest path from current to goal."""
@@ -108,46 +124,33 @@ class MentalRotationEnv(BaseSpatialEnv):
 
     # -- Step hooks --
 
-    def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Apply rotation: actions is (N, 2) — [action_index, signed_multiplier].
+    def step_states(self, actions: torch.Tensor) -> dict | None:
+        """Compose a rotation delta into ``_current_quat``; latch the ``done`` flag.
 
-        Non-rotation rows (NOOP, done) carry multiplier 0 by construction so the
-        delta reduces to identity regardless of axis choice.
+        Actions are ``(N, 2) = [action_index, signed_multiplier]``. Non-rotation
+        rows (NOOP, done) carry multiplier 0 so the delta is identity regardless
+        of the axis lookup.
         """
-        self.actions = actions.clone()
-
         dir_idx = actions[:, 0].long()
-        multiplier = actions[:, 1]  # signed — carries direction
+        multiplier = actions[:, 1]
 
-        # Accumulate: once an env requests `done`, the flag stays set until reset.
+        # Once an env requests `done`, latch until reset.
         self._done_requested = self._done_requested | (dir_idx == ACT_IDX["done"])
 
-        # One canonical axis per rotation action (columns: X, Y, Z).
-        axis = torch.zeros(self.num_envs, 3, device=self.device)
-        axis[:, 0] = (dir_idx == ACT_IDX["roll"]).float()       # X line-of-sight
-        axis[:, 1] = (dir_idx == ACT_IDX["tilt"]).float()       # Y horizontal
-        axis[:, 2] = (dir_idx == ACT_IDX["turntable"]).float()  # Z vertical
-        # Non-rotation rows have zero axis; swap in a unit vector so
-        # quat_from_angle_axis's normalize doesn't NaN. Angle is already 0
-        # for these rows, so the resulting quat is identity regardless.
+        # Lookup per-action axis; replace zero rows (NOOP/done) with safe axis.
+        axis = self._action_axes[dir_idx]
         axis = torch.where(axis.any(dim=-1, keepdim=True), axis, self._safe_axis)
 
         angle = multiplier * math.radians(self.cfg.rotation_step_deg)
         delta_quat = quat_from_angle_axis(angle, axis)
-        # World-frame rotation: delta applied in world frame
         self._current_quat = quat_normalize(quat_mul(delta_quat, self._current_quat))
-
-        self._write_poses(self._current_quat)
-        self._render_warmup()
-
-    def _apply_action(self) -> None:
-        pass  # kinematics only — poses written in _pre_physics_step
+        return None
 
     def _get_observations(self) -> dict:
         """Always return goal + current images: ``(N, 2, H, W, 3)``."""
-        obs = super()._get_observations()  # (N, 1, H, W, 3)
-        goal = self._goal_images.unsqueeze(1)  # (N, 1, H, W, 3)
-        obs["image"] = torch.cat([goal, obs["image"]], dim=1)  # (N, 2, H, W, 3)
+        obs = super()._get_observations()
+        goal = self._goal_images.unsqueeze(1)
+        obs["image"] = torch.cat([goal, obs["image"]], dim=1)
         return obs
 
     def _get_rewards(self) -> torch.Tensor:
@@ -159,7 +162,6 @@ class MentalRotationEnv(BaseSpatialEnv):
         terminated = self._done_requested
         truncated = self.episode_length_buf >= self.max_episode_length
 
-        # Success = agent said "done" AND pose is aligned with goal
         threshold = math.radians(self.cfg.rotation_step_deg) * 0.1
         quat_err = quat_error_magnitude(self._current_quat, self._target_quat)
         self._step_info["success"] = terminated & (quat_err < threshold)
@@ -179,23 +181,20 @@ class MentalRotationEnv(BaseSpatialEnv):
         step_deg = self.cfg.rotation_step_deg
         min_s, max_s = DIFFICULTY_RANGES[self.cfg.difficulty]
 
-        # 1. Set goal quats (random grid-aligned or identity), render, capture
+        # Sample target pose (privileged info; episode constant).
         if self.cfg.random_goal:
             for idx in env_ids:
                 self._target_quat[idx] = random_grid_quaternion(
                     step_deg, self.device, self._pose_gens[idx],
                 )
         else:
-            self._target_quat[env_ids_t] = torch.tensor([1.0, 0.0, 0.0, 0.0], device=self.device)
+            self._target_quat[env_ids_t] = torch.tensor(
+                [1.0, 0.0, 0.0, 0.0], device=self.device,
+            )
 
-        self._write_poses(self._target_quat, env_ids_t)
-        self._sync_and_render()
-
-        goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
-        self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
-
-        # 2. Pick initial pose from reachable map at the requested difficulty
-        for idx in env_ids:
+        # Sample initial pose from reachable map within the difficulty range.
+        init_quat = torch.empty(len(env_ids), 4, device=self.device)
+        for k, idx in enumerate(env_ids):
             reachable = build_reachable_map(self._target_quat[idx], step_deg, max_s)
             candidates = []
             for d in range(min_s, max_s + 1):
@@ -205,12 +204,21 @@ class MentalRotationEnv(BaseSpatialEnv):
                 0, len(candidates), (1,),
                 device=self.device, generator=self._pose_gens[idx],
             ).item()
-            self._current_quat[idx] = candidates[pick][0]
-
-        self._write_poses(self._current_quat, env_ids_t)
-        self._sync_and_render()
+            init_quat[k] = candidates[pick][0]
 
         self._done_requested[env_ids_t] = False
+
+        # Pass 1: render goal (canonical state temporarily set to target).
+        self._current_quat[env_ids_t] = self._target_quat[env_ids_t]
+        self.commit_states(env_ids_t)
+        self._sync_and_render()
+        goal_rgb = self.scene["camera"].data.output["rgb"][..., :3]
+        self._goal_images[env_ids_t] = goal_rgb[env_ids_t]
+
+        # Pass 2: initial pose for the first observation.
+        self._current_quat[env_ids_t] = init_quat
+        self.commit_states(env_ids_t)
+        self._sync_and_render()
 
     # -- Helpers --
 
@@ -218,29 +226,37 @@ class MentalRotationEnv(BaseSpatialEnv):
         self, quats: torch.Tensor, env_ids: torch.Tensor | None = None,
     ) -> None:
         """Write quaternion poses to sim for given env_ids (or all envs)."""
-        target = self.scene["target_object"]
+        ids = torch.arange(self.num_envs, device=self.device) if env_ids is None else env_ids
+        write_pose(
+            self.scene["target_object"], self.scene.env_origins, ids,
+            quat=quats[ids],
+        )
 
-        if env_ids is None:
-            ids = torch.arange(self.num_envs, device=self.device)
-        else:
-            ids = env_ids
+    # -- Dynamics state I/O --
 
-        n = len(ids)
-        pose = torch.zeros(n, 7, device=self.device)
-        pose[:, :3] = target.data.default_root_state[ids, :3] + self.scene.env_origins[ids]
-        pose[:, 3:7] = quats[ids]
+    def get_states(self, env_ids: Sequence[int] | None = None) -> list[RotationState]:
+        """Read per-env current quaternions as :class:`RotationState`."""
+        return RotationState.from_tensors(
+            {"quat": self._current_quat}, self._to_env_ids(env_ids),
+        )
 
-        vel = torch.zeros(n, 6, device=self.device)
-        target.write_root_pose_to_sim(pose, env_ids=ids)
-        target.write_root_velocity_to_sim(vel, env_ids=ids)
-        target.reset(env_ids=ids)
+    def set_states(
+        self, states: Sequence[RotationState], env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write quaternions into ``self._current_quat`` (no sim flush)."""
+        ids = self._to_env_ids(env_ids)
+        self._current_quat[ids] = RotationState.to_tensors(states, self.device)["quat"]
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Flush ``self._current_quat`` for the given envs to sim."""
+        self._write_poses(self._current_quat, env_ids=self._to_env_ids(env_ids))
 
 
 # ---------------------------------------------------------------------------
 # VLM Env
 # ---------------------------------------------------------------------------
 
-class MentalRotationVLMEnv(BaseVLMEnv):
+class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for multi-turn Mental Rotation — parses rotation commands."""
 
     cfg: MentalRotationVLMEnvCfg
@@ -254,21 +270,30 @@ class MentalRotationVLMEnv(BaseVLMEnv):
         ]
 
     def get_system_prompt(self) -> str:
-        """Format system prompt with task-specific values."""
-        return self.cfg.system_prompt_template.format(
+        """Format system prompt with ``step_deg`` (answer-tag instruction added by base)."""
+        return super().get_system_prompt().format(
             step_deg=int(self.env.cfg.rotation_step_deg),
         )
 
-    def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``turntable/tilt/roll [N]`` or ``done``; N is a signed int (default +1)."""
-        match = ACTION_RE.search(text.strip())
+    @staticmethod
+    def parse_action(text: str, env_idx: int) -> dict:
+        """Parse ``yaw/pitch/roll [N]`` or ``done``; N is a signed int (default +1).
+
+        Pure text→dict; ``@staticmethod`` so ``MentalRotationGraph.sample_action``
+        can call it without holding an env instance.
+
+        Prefers the content of ``<answer>...</answer>``; falls back to scanning
+        the full reply so models that omit the tag still work.
+        """
+        scope = extract_answer_tag(text) or text
+        match = ACTION_RE.search(scope.strip())
         if not match:
             return {"action": None}
         name = match.group(1).lower()
         arg = match.group(2)
         if name == "done":
             return {"action": "done", "extras": [0.0]}
-        if name in ("turntable", "tilt", "roll"):
+        if name in ROTATION_AXES:
             multiplier = int(arg) if arg else 1
             return {"action": name, "extras": [float(multiplier)]}
         return {"action": None}
@@ -288,9 +313,15 @@ class MentalRotationVLMEnv(BaseVLMEnv):
             )
         return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
-    def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random rotation action (excludes done). E.g. ``"turntable 2"`` or ``"roll -1"``."""
-        axis = self._rng.choice([a for a in self.cfg.action_set if a != "done"])
-        multiplier = self._rng.choice([-3, -2, -1, 1, 2, 3])
+    @staticmethod
+    def sample_random_action(env_idx: int, rng: random.Random) -> str:
+        """Sample a random rotation action (excludes done). E.g. ``"yaw 2"`` or ``"roll -1"``.
+
+        ``@staticmethod`` so ``MentalRotationGraph.sample_action`` can call it
+        without holding an env instance — keeps a single source of truth for
+        the action-sampling distribution.
+        """
+        axis = rng.choice(list(ROTATION_AXES))
+        multiplier = rng.choice([-3, -2, -1, 1, 2, 3])
         return f"{axis} {multiplier}"
 

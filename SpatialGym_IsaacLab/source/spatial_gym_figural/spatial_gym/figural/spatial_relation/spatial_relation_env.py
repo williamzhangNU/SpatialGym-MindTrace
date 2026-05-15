@@ -13,9 +13,14 @@ from collections.abc import Sequence
 import isaaclab.sim as sim_utils
 import torch
 
-from spatial_gym.core import BaseSpatialEnv, BaseVLMEnv
+from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
-from spatial_gym.core.utils.seed import derive_seed
+from spatial_gym.core.utils import (
+    make_per_env_python_rngs,
+    set_camera_view_from_env,
+    write_pose,
+)
+from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.utils.usd import ensure_rigid_body_api
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
 
@@ -29,6 +34,7 @@ from .constants import (
     N_MAX_BGS,
     N_MAX_TARGETS,
     TABLE_HEIGHT,
+    PlacementState,
     cell_name,
     cell_to_world,
     name_to_cell,
@@ -90,9 +96,10 @@ class SpatialRelationEnv(BaseSpatialEnv):
         super().__init__(cfg, render_mode, **kwargs)
 
         # ---- camera ----
-        eye = self.scene.env_origins + torch.tensor(CAMERA_EYE, device=self.device)
-        target = self.scene.env_origins + torch.tensor(CAMERA_TARGET, device=self.device)
-        self.scene["camera"].set_world_poses_from_view(eye, target)
+        set_camera_view_from_env(
+            self.scene["camera"], self.scene.env_origins,
+            eye_local=CAMERA_EYE, target_local=CAMERA_TARGET,
+        )
 
         n = self.num_envs
         gs = cfg.grid_size
@@ -100,9 +107,10 @@ class SpatialRelationEnv(BaseSpatialEnv):
         # ---- cache RigidObject handles for target slots ----
         self._targets = [self.scene[f"target_{i}"] for i in range(N_MAX_TARGETS)]
 
-        # ---- tensor state buffers ----
+        # STATE: per-env target placements.
         self._target_positions = torch.zeros(n, N_MAX_TARGETS, 3, device=self.device)
         self._target_placed = torch.zeros(n, N_MAX_TARGETS, device=self.device, dtype=torch.bool)
+        # Episode constants set in _reset_idx (background layout + per-env target/bg counts).
         self._bg_positions = torch.zeros(n, N_MAX_BGS, 3, device=self.device)
         self._num_targets = torch.zeros(n, device=self.device, dtype=torch.long)
         self._num_bgs = torch.zeros(n, device=self.device, dtype=torch.long)
@@ -117,10 +125,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
         self._staging_y = staging_area_y(gs)
 
         # ---- per-env RNGs ----
-        self._task_rngs = [
-            random.Random(derive_seed(cfg.seed, "task", self._variation_ids[i].item()))
-            for i in range(n)
-        ]
+        self._task_rngs = make_per_env_python_rngs(self, "task")
 
     # ------------------------------------------------------------------
     # Factory & info
@@ -161,73 +166,69 @@ class SpatialRelationEnv(BaseSpatialEnv):
 
     def _write_target_pose(self, tidx: int, env_ids: torch.Tensor) -> None:
         """Write buffered positions of target *tidx* to sim for given envs."""
-        target = self._targets[tidx]
-        n = env_ids.shape[0]
-        pose = torch.zeros(n, 7, device=self.device)
-        pose[:, :3] = self._target_positions[env_ids, tidx] + self.scene.env_origins[env_ids]
-        pose[:, 3] = 1.0  # identity quaternion w
-        vel = torch.zeros(n, 6, device=self.device)
-        target.write_root_pose_to_sim(pose, env_ids=env_ids)
-        target.write_root_velocity_to_sim(vel, env_ids=env_ids)
-        target.reset(env_ids=env_ids)
+        write_pose(
+            self._targets[tidx], self.scene.env_origins, env_ids,
+            pos_local=self._target_positions[env_ids, tidx],
+        )
 
     # ------------------------------------------------------------------
     # Step hooks
     # ------------------------------------------------------------------
 
-    def _pre_physics_step(self, actions: torch.Tensor) -> None:
-        """Process ``place`` / ``done`` actions.
+    def step_states(self, actions: torch.Tensor) -> dict | None:
+        """Process ``place`` / ``done``; actions ``(N, 3) = [act, tidx, cell]``.
 
-        Actions tensor ``(N, 3)``: ``[action_index, target_idx, cell_encoded]``.
-        Action 0 = noop (no-op): branches on ``ACT_IDX["place"]`` / ``ACT_IDX["done"]``
-        skip the noop rows naturally.
+        Batched scatter writes valid placements; per-env ``_feedback`` strings
+        stay on the env buffer and are filled in a small loop over placers.
         """
-        self.actions = actions.clone()
         action_type = actions[:, 0].long()
         target_idx = actions[:, 1].long()
         cell_encoded = actions[:, 2].long()
 
         gs = self.cfg.grid_size
-        # Accumulate: once an env requests `done`, the flag stays set until reset.
         self._done_requested = self._done_requested | (action_type == ACT_IDX["done"])
         self._feedback = [""] * self.num_envs
 
-        # ---- process place actions ----
-        (placing_envs,) = (action_type == ACT_IDX["place"]).nonzero(as_tuple=True)
-        placed_by_tidx: dict[int, list[int]] = {}
+        is_place = action_type == ACT_IDX["place"]
+        # ``target_idx`` may be OOB for failed actions; clamp to a safe gather index.
+        safe_tidx = target_idx.clamp(0, N_MAX_TARGETS - 1)
+        in_range = (target_idx >= 0) & (target_idx < self._num_targets)
+        already_placed = self._target_placed.gather(
+            1, safe_tidx.unsqueeze(1),
+        ).squeeze(1)
+        can_place = is_place & in_range & ~already_placed
+        action_failed = is_place & ~(in_range & ~already_placed)
 
-        for eid in placing_envs.tolist():
-            tidx = target_idx[eid].item()
-            col = cell_encoded[eid].item() // gs
-            row = cell_encoded[eid].item() % gs
-            nt = self._num_targets[eid].item()
+        col = cell_encoded // gs
+        row = cell_encoded % gs
+        half = gs * CELL_SIZE / 2.0
+        wx = -half + (col.float() + 0.5) * CELL_SIZE
+        wy = -half + (row.float() + 0.5) * CELL_SIZE
+        mask_ids = can_place.nonzero(as_tuple=True)[0]
+        chosen_tidx = safe_tidx[mask_ids]
+        new_pos = torch.stack(
+            [wx[mask_ids], wy[mask_ids],
+             torch.full_like(wx[mask_ids], TABLE_HEIGHT)], dim=-1,
+        )
+        self._target_positions[mask_ids, chosen_tidx] = new_pos
+        self._target_placed[mask_ids, chosen_tidx] = True
 
-            if tidx < 0 or tidx >= nt:
+        for eid in is_place.nonzero(as_tuple=True)[0].tolist():
+            tidx = int(target_idx[eid].item())
+            if not bool(in_range[eid].item()):
                 self._feedback[eid] = "Invalid target."
-                continue
-            if self._target_placed[eid, tidx]:
+            elif bool(already_placed[eid].item()):
                 self._feedback[eid] = (
                     f"{self._descriptions[eid][tidx]} is already placed."
                 )
-                continue
+            else:
+                c = int(col[eid].item())
+                r = int(row[eid].item())
+                self._feedback[eid] = (
+                    f"Placed {self._descriptions[eid][tidx]} at {cell_name(c, r)}."
+                )
 
-            wx, wy = cell_to_world(col, row, gs)
-            self._target_positions[eid, tidx] = torch.tensor(
-                [wx, wy, TABLE_HEIGHT], device=self.device,
-            )
-            self._target_placed[eid, tidx] = True
-
-            placed_by_tidx.setdefault(tidx, []).append(eid)
-            self._feedback[eid] = (
-                f"Placed {self._descriptions[eid][tidx]} at {cell_name(col, row)}."
-            )
-
-        # Batch-write poses per target slot
-        for tidx, eids in placed_by_tidx.items():
-            self._write_target_pose(tidx, torch.tensor(eids, device=self.device))
-
-        if placed_by_tidx:
-            self._render_warmup()
+        return {"action_failed": action_failed}
 
     def _get_rewards(self) -> torch.Tensor:
         return torch.zeros(self.num_envs, device=self.device)
@@ -317,10 +318,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
 
             self._feedback[eid] = ""
 
-        # ---- batch-write all target poses to sim ----
-        for tidx in range(N_MAX_TARGETS):
-            self._write_target_pose(tidx, ids_t)
-
+        self.commit_states(ids_t)
         self._done_requested[ids_t] = False
         self._sync_and_render()
 
@@ -345,13 +343,67 @@ class SpatialRelationEnv(BaseSpatialEnv):
             for i in range(self.num_envs)
         ]
 
+    # ------------------------------------------------------------------
+    # State I/O
+    # ------------------------------------------------------------------
+
+    def get_states(
+        self, env_ids: Sequence[int] | None = None,
+    ) -> list[PlacementState]:
+        """Read placements; decodes world coords → ``(col, row)`` then delegates to :meth:`PlacementState.from_tensors`."""
+        gs = self.cfg.grid_size
+        half = gs * CELL_SIZE / 2.0
+        col = ((self._target_positions[..., 0] + half) / CELL_SIZE - 0.5).round().long()
+        row = ((self._target_positions[..., 1] + half) / CELL_SIZE - 0.5).round().long()
+        cells_xy = torch.stack([col, row], dim=-1)
+        return PlacementState.from_tensors(
+            {"cells_xy": cells_xy, "placed": self._target_placed,
+             "num_targets": self._num_targets},
+            self._to_env_ids(env_ids),
+        )
+
+    def set_states(
+        self,
+        states: Sequence[PlacementState],
+        env_ids: Sequence[int] | None = None,
+    ) -> None:
+        """Write placements (no sim flush). Monotonic: ``cell=None`` requires the slot to already be unplaced."""
+        ids = self._to_env_ids(env_ids).tolist()
+        packed = PlacementState.to_tensors(states, self.device)
+        gs = self.cfg.grid_size
+        half = gs * CELL_SIZE / 2.0
+        wx = -half + (packed["cells_xy"][..., 0].float() + 0.5) * CELL_SIZE
+        wy = -half + (packed["cells_xy"][..., 1].float() + 0.5) * CELL_SIZE
+        for k, i in enumerate(ids):
+            nt = int(self._num_targets[i].item())
+            n_state = int(packed["num_targets"][k].item())
+            assert n_state == nt, (
+                f"PlacementState[{i}] has {n_state} cells, env has {nt}."
+            )
+            for t in range(nt):
+                if bool(packed["placed"][k, t].item()):
+                    self._target_positions[i, t, 0] = wx[k, t]
+                    self._target_positions[i, t, 1] = wy[k, t]
+                    self._target_positions[i, t, 2] = TABLE_HEIGHT
+                    self._target_placed[i, t] = True
+                else:
+                    assert not bool(self._target_placed[i, t].item()), (
+                        f"set_states cannot unplace env={i} target={t}."
+                    )
+
+    def commit_states(self, env_ids: Sequence[int] | None = None) -> None:
+        """Push the buffered target placements to sim (per-slot batched)."""
+        ids = self._to_env_ids(env_ids)
+        for tidx in range(N_MAX_TARGETS):
+            self._write_target_pose(tidx, ids)
+
 
 # ---------------------------------------------------------------------------
 # VLM Env
 # ---------------------------------------------------------------------------
 
 
-class SpatialRelationVLMEnv(BaseVLMEnv):
+class SpatialRelationVLMEnv(BaseMultiTurnVLMEnv):
     """VLM env for Spatial Relation — parses ``place(desc, cell)`` / ``done``."""
 
     cfg: SpatialRelationVLMEnvCfg
@@ -359,14 +411,19 @@ class SpatialRelationVLMEnv(BaseVLMEnv):
 
     def get_system_prompt(self) -> str:
         gs = self.env.cfg.grid_size
-        return self.cfg.system_prompt_template.format(
+        return super().get_system_prompt().format(
             grid_size=gs,
             max_col=chr(ord("A") + gs - 1),
         )
 
     def parse_action(self, text: str, env_idx: int) -> dict:
-        """Parse ``place(desc, cell)`` or ``done``; ``extras = [target_idx, cell_encoded]``."""
-        match = ACTION_RE.search(text.strip())
+        """Parse ``place(desc, cell)`` or ``done``; ``extras = [target_idx, cell_encoded]``.
+
+        Prefers the content of ``<answer>...</answer>``; falls back to scanning
+        the full reply so models that omit the tag still work.
+        """
+        scope = extract_answer_tag(text) or text
+        match = ACTION_RE.search(scope.strip())
         if not match:
             return {"action": None}
         name = match.group(1).lower()
@@ -433,18 +490,13 @@ class SpatialRelationVLMEnv(BaseVLMEnv):
         parts.extend(status_lines)
         return "\n".join(parts)
 
-    def sample_random_action(self, env_idx: int) -> str:
-        """Sample a random ``place`` or ``done`` action for debugging."""
+    def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
+        """Random ``place(desc, cell)``; no ``done``, duplicates harmless."""
         env = self.env
         nt = env._num_targets[env_idx].item()
         gs = env.cfg.grid_size
-        unplaced = [
-            t for t in range(nt) if not env._target_placed[env_idx, t]
-        ]
-        if not unplaced:
-            return "done"
-        tidx = self._rng.choice(unplaced)
+        tidx = rng.randint(0, nt - 1)
         desc = env._descriptions[env_idx][tidx]
-        col, row = self._rng.randint(0, gs - 1), self._rng.randint(0, gs - 1)
+        col, row = rng.randint(0, gs - 1), rng.randint(0, gs - 1)
         return f"place({desc}, {cell_name(col, row)})"
 

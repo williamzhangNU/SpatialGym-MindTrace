@@ -278,6 +278,13 @@ def generate_report(data: RunData, output_path: str | None = None) -> Path:
         lines.append(heading)
         lines.append("")
 
+        # Optional task-defined inline digest from per_env ``summary: dict``.
+        summary = env_info.get("summary")
+        if isinstance(summary, dict) and summary:
+            digest = " | ".join(f"{k}: {v}" for k, v in summary.items())
+            lines.append(f"`{digest}`")
+            lines.append("")
+
         for msg in conv.get("messages", []):
             role = msg.get("role", "?")
             lines.append(f"**{role}:**")

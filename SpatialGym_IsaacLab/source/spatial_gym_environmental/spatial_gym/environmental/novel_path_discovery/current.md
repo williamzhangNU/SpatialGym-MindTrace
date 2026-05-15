@@ -1,5 +1,13 @@
 # Novel Path Discovery — Current Design Snapshot
 
+> ⚠️ **Pre-v2 历史 snapshot（Round 3 meeting 前）**。下列内容**已被 Round 4 更新覆盖**，仅作早期设计思考的存档：
+>   - 7-action set + `look_*` → **已删除**（v2 改回 4-action，无 look），见 `tracker_interaction.md`
+>   - "budget = ⌊demo × 0.7⌋" → 改成 `⌈demo × 0.85⌉`（`tracker_implementation_notes.md` §4.1）
+>   - 单 action per turn → 改成 **action sequence per turn**（`tracker_interaction.md` §3）
+>   - barrier demo gen → v2 改 **Waypoint k=1**（`tracker_demo_gen.md`，post 2026-05-14）
+>
+> **当前 spec 请看 `tracker.md` + `tracker_*.md` 系列**。本文件保留只为回溯设计演化。
+>
 > 持续更新文件，记录设计现状、思考角度、考虑因素、与多备选方案的优劣。
 > 给学长 meeting + 后续讨论参考用。
 > 配套：`description.md` (senior 原 spec)、`discussion.md` (Round 1 + Round 2 brainstorm 历史)。

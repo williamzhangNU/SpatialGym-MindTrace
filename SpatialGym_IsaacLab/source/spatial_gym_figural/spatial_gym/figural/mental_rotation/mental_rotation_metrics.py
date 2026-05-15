@@ -12,7 +12,7 @@ class MentalRotationMetrics(BaseTaskMetrics):
 
     Adds scalars: avg_num_actions, avg_cost, done_rate, avg_efficiency.
     Adds per_env: action_sequence, num_actions, total_cost, submitted_done,
-                  success, shortest_steps.
+                  success, shortest_steps, summary.
 
     Consumes ``episode_info`` keys (provided by ``MentalRotationEnv.episode_info``):
         | Key | Type | Meaning |
@@ -76,6 +76,11 @@ class MentalRotationMetrics(BaseTaskMetrics):
                 "submitted_done": submitted_done,
                 "success": success,
                 "shortest_steps": shortest_steps[env_idx],
+                "summary": {
+                    "actions": len(rotation_turns),
+                    "cost": env_cost,
+                    "optimal": shortest_steps[env_idx],
+                },
             })
 
         n = len(trajectories)
