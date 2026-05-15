@@ -50,6 +50,11 @@ python generate_camera_reloc_manifest.py --data-dir /path/to/test_subset \
 
 ## Outputs (per scene)
 
+The pipeline has two phases. **Phase 1** (shared with other environmental
+tasks; ``../precompute_state_graph.py``) writes the scene-level state graph
+and FOV tables. **Phase 2** (CR-specific; ``precompute_cr_difficulty.py``)
+writes the per-task ``pairs.json`` with D-score and tier.
+
 #### `walkable_cells.json` — discrete navigation graph
 
 | Field | Meaning |
@@ -62,30 +67,55 @@ python generate_camera_reloc_manifest.py --data-dir /path/to/test_subset \
 | `height_map` | `{"ix,iy": z}` floor height (m). |
 | `room_cells` | Cells assigned to a labelled room (subset of `cells`). |
 
-#### `difficulty_scores.json` — sampleable `(init, goal)` pairs
-
-| Field | Meaning |
-|---|---|
-| `config` | FOV / grid params used during scoring. |
-| `stats` | Per-scene FOV / omni-vis percentile stats (for threshold tuning). |
-| `pairs[i].init`, `.goal` | `[ix, iy, yaw]` start / goal state. |
-| `pairs[i].d` | Difficulty score (`len × (1 − w_cov) × (1 − w_rel)`). |
-| `pairs[i].len` | BFS path length in grid steps. |
-| `pairs[i].turns` | Yaw-change count along the BFS path. |
-| `pairs[i].tier` | Difficulty tier `1`/`2`/`3` after joint (D, len) filter (see ``constants.py::DIFFICULTY_CONSTRAINTS``). Pairs matching no tier are dropped from the output. |
-
-#### `visibility.json` — pairwise weighted-FOV overlap
+#### `visibility.json` — pairwise weighted-FOV overlap (phase 1)
 
 Enables O(1) weighted-FOV-IOU at runtime:
 `iou(i, j) = overlap[i,j] / (W_sums[i] + W_sums[j] − overlap[i,j])`.
 
 | Field | Meaning |
 |---|---|
-| `config` | FOV / grid params (mirrors `difficulty_scores.json`). |
+| `config` | FOV / grid params used during ray-cast. |
 | `n_states` | Number of `(ix, iy, yaw)` states (= `len(states)`). |
 | `states` | `[[ix, iy, yaw], …]` in index order. |
 | `W_sums` | Per-state total visible-cell weight, length `n_states`. |
 | `overlap` | `{"i,j": v}` sparse upper-triangle (`i < j`); zeros below threshold dropped. |
+
+#### `fov_cells.json` — per-state visible cell list (phase 1)
+
+| Field | Meaning |
+|---|---|
+| `config` | FOV / grid params. |
+| `states` | `[[ix, iy, yaw], …]` in index order (matches `visibility.json`). |
+| `cells_per_state[i]` | `[[ix, iy, weight], …]` cells visible from state `i`. |
+
+Consumed by phase-2 scripts to rebuild the `(N_states, N_cells)` weight
+matrix without re-casting rays.
+
+#### `pair_candidates.json` — all reachable `(init, goal)` state pairs (phase 1)
+
+| Field | Meaning |
+|---|---|
+| `config` | FOV / grid / `move_step` / `max_path_len` params. |
+| `stats.state_iou_mean` / `.p50` | Raw S/G FOV-IoU distribution summary. |
+| `states` | `[[ix, iy, yaw], …]` in index order. |
+| `pairs[i].init_idx` / `.goal_idx` | Indices into `states`. |
+| `pairs[i].L_opt` | BFS shortest path length (state steps). |
+| `pairs[i].state_iou` | Raw S/G FOV-IoU (no thresholding). |
+
+Phase-2 scripts filter this candidate pool further (CR by best-yaw + D-score
+tier; NPD by `state_iou ≤ 0.35` + waypoint demo gen).
+
+#### `camera_relocalization/pairs.json` — CR's sampled pairs (phase 2)
+
+| Field | Meaning |
+|---|---|
+| `config` | `min_fov_score`, `max_path_len`. |
+| `stats` | Per-tier counts + D-score quartiles + pre-filter histograms. |
+| `pairs[i].init`, `.goal` | `[ix, iy, yaw]` start / goal state. |
+| `pairs[i].L_opt` | BFS path length in state steps. |
+| `pairs[i].d_score` | `L_opt × (1 − w_cov) × (1 − w_rel)`. |
+| `pairs[i].fov_iou` | **State-state** raw S/G FOV-IoU: ``inter / (W_sums[init] + W_sums[goal] − inter)`` between the init pose's visibility and the goal pose's visibility, no thresholding. Copied from `pair_candidates.json::state_iou`. Per-pair difficulty descriptor — NOT cumulative-path (CR has no path concept here; the path-walking happens at runtime, not at preprocess time). NPD's `fov_iou` is path-cumulative and is task-specific — see `novel_path_discovery/pairs.json` schema in `tracker_implementation_notes.md §6.3`. |
+| `pairs[i].tier` | Difficulty tier `1`/`2`/`3` after joint (D, L_opt) filter (see ``constants.py::DIFFICULTY_CONSTRAINTS``). Pairs matching no tier are dropped. |
 
 #### `walkable_grid.png`
 
@@ -96,19 +126,19 @@ Top-down grid visualisation — debugging only, not consumed by the env.
 ```json
 {
   "id": "kujiale_0003",
-  "usd": "test_subset/interioragent/kujiale_0003/kujiale_0003.usda",
+  "usd": "interioragent/kujiale_0003/kujiale_0003.usda",
   "dataset_type": "interioragent",
-  "walkable_cells": "/abs/path/to/walkable_cells.json",
-  "difficulty_scores": "/abs/path/to/difficulty_scores.json",
-  "visibility": "/abs/path/to/visibility.json",
+  "walkable_cells": "interioragent/kujiale_0003/walkable_cells.json",
+  "pairs": "interioragent/kujiale_0003/camera_relocalization/pairs.json",
+  "visibility": "interioragent/kujiale_0003/visibility.json",
   "difficulty_counts": {"d1": 10908, "d2": 11447, "d3": 31701}
 }
 ```
 
-`usd` is relative to the manifest; `walkable_cells` / `difficulty_scores` /
-`visibility` are absolute (regenerate the manifest if data moves).
-`visibility` is optional — entries without it still load, but the `fov_iou`
-metric is reported as 0 for those scenes.
+All paths are resolved relative to the manifest's directory at runtime, so
+the data directory is portable across machines. `visibility` is optional —
+entries without it still load, but the `fov_iou` metric is reported as 0
+for those scenes.
 
 ## Runtime usage
 

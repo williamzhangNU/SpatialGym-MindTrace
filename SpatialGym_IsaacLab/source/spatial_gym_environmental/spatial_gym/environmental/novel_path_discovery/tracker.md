@@ -36,7 +36,7 @@
 | §9 | 杂项（state buffer 命名 / FD-MC 等）|
 | §10 | 实施 workflow — §10.0 工作纪律 + §10.1 phase 顺序（A→H, 含 2 个 USER GATE）+ Mirror priority 表 |
 
-→ **当前状态**：§8 决议全 closed（Q6 2026-05-15 read base API 后 lock）；§10 重组为 8 phase (A→H) + **3 个 USER GATE**（Phase B-end / Phase E / Phase F）。Q6 / Open-2 / Open-3 全部 closed in §4.3/§4.6/§4.7。开 Phase A 之前请 user 最终确认 §10。早期 G1-G7 讨论快照（含已 close 的 Q 候选 + outdated layout 提案）已删除，避免误导；如需历史回溯请看 git log 或 `current.md`。
+→ **当前状态**：✅ Phase A + B + B-end **done**（2026-05-15）；USER GATE 0 cleared；§8 决议全 closed；§10 重组为 8 phase (A→H) + 3 个 USER GATE（B-end / E / F）。Q6 / Open-2 / Open-3 全部 closed in §4.3/§4.6/§4.7。**下一步：Phase C — NPD env 重写（rewrite skeleton）**。早期 G1-G7 讨论快照已删除；如需历史回溯请看 git log 或 `current.md`。
 
 ---
 
@@ -58,7 +58,10 @@ E5 留到 Round 5 implementation 后跑（要先 implement env + 跑 baseline）
 ✅ Round 4.3   Difficulty + Metrics                       — DONE → tracker_diff_metrics.md
 ✅ Round 4.4   Senior meeting：remove look，互动 reframe v2  — DONE → tracker_interaction.md v2
 ✅ Round 4.5   Demo gen v2 — 4-way 比较 + lock Waypoint k=1 (post 2026-05-14 senior meeting) → tracker_demo_gen.md
-[现在] Round 5  Implementation plan + 写代码（参 tracker_implementation_notes.md）
+✅ Round 5.A  Phase A — shared env layer refactor（CR import 改 shared，apply_forward_tensor 扩展 check_goal） → DONE 2026-05-15
+✅ Round 5.B  Phase B — preprocess restructure（拆 shared phase-1 + CR phase-2，schema rename `len→L_opt`, `difficulty_scores→pairs`） → DONE 2026-05-15
+✅ Round 5.B-end  Phase B-end — CR full pipeline + GPT-5.4 eval + 2 viz HTML → USER GATE 0 CLEARED 2026-05-15
+[现在] Round 5.C  Phase C — NPD env 重写（rewrite skeleton 用 state-API + 接 shared layer）
 ```
 
 ---

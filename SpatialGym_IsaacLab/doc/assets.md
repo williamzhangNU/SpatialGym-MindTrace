@@ -76,13 +76,13 @@ cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalizati
 ```
 
 **看哪里**：
-- 每 scene 的 `walkable_cells.json` / `difficulty_scores.json` / `visibility.json` / `walkable_grid.png`
+- 每 scene 的 `walkable_cells.json` / `visibility.json` / `fov_cells.json` / `pair_candidates.json` / `camera_relocalization/pairs.json` / `walkable_grid.png`
 - 数据目录顶层的 `manifest.json` 与 `manifest_{interioragent,internscenes-gen,scenesmith}.json`
 
 **期望**：
 - [ ] 上述 per-scene 输出全部存在
-- [ ] 每个 manifest entry 含 `id` / `usd` / `dataset_type` / `walkable_cells` / `difficulty_scores` / `difficulty_counts={d1, d2, d3}`；`visibility` 可选
-- [ ] `difficulty_scores.json::pairs[*].tier ∈ {1, 2, 3}`，被 `constants.DIFFICULTY_CONSTRAINTS` 的 `(d_range, len_range)` 联合 filter 通过；不匹配任何 tier 的 pair 被 drop
+- [ ] 每个 manifest entry 含 `id` / `usd` / `dataset_type` / `walkable_cells` / `pairs` / `difficulty_counts={d1, d2, d3}`；`visibility` 可选；**所有路径相对 manifest 目录**
+- [ ] `<scene>/camera_relocalization/pairs.json::pairs[*].tier ∈ {1, 2, 3}`，被 `constants.DIFFICULTY_CONSTRAINTS` 的 `(d_range, len_range)` 联合 filter 通过；不匹配任何 tier 的 pair 被 drop
 - [ ] `walkable_cells.json::components` 有 ≥ 1 个连通分量；`room_cells ⊆ cells`；`step == --grid-step`
 - [ ] `visibility.json::states` 与 `W_sums` 长度都 = `n_states`；`overlap` key 形如 `"i,j"` 且 `i < j`
 - [ ] 混合数据集的顶层 `manifest.json` 仅供 informational —— runtime 必须用 per-dataset manifest（env 在混合 `dataset_type` 下抛错）

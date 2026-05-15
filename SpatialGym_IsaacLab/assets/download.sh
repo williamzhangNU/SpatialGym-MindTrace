@@ -17,7 +17,8 @@
 #     ├── clevr_objects/  objaverse++/  random_shapes/  scenes/
 #     └── manifest.json   (merged across subdirs)
 #   assets/data/environmental/camera_relocalization/test_subset/    ← camera_relocalization
-#     └── <scene>/walkable_cells.json, difficulty_scores.json, …
+#     └── <scene>/walkable_cells.json, visibility.json, fov_cells.json,
+#         pair_candidates.json, camera_relocalization/pairs.json, …
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

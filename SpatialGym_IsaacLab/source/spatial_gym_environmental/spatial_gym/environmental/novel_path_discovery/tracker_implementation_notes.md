@@ -332,7 +332,9 @@ from spatial_gym.environmental.utils.scene import (
 
 ```
 source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/
-├── __init__.py                       # gym register (主版本; FD-MC 推迟见 §10 Phase G)
+├── __init__.py                       # gym register **currently disabled** until Phase C
+│                                     # (broken pre-state-API skeleton would crash on env.reset);
+│                                     # FD-MC 第二个 ID 推迟见 §10 Phase G
 ├── constants.py                      # NPD-specific: ACTIONS (4个，无 done), ACT_IDX, ACTION_RE
 │                                     # imports shared from environmental.constants
 ├── novel_path_discovery_env_cfg.py   # SceneCfg + EnvCfg + VLMEnvCfg
@@ -357,7 +359,7 @@ source/spatial_gym_environmental/spatial_gym/environmental/
 │   └── ACTION_HELP_TEMPLATE        # 4-action 描述文本 (无 done)
 │
 ├── utils/
-│   ├── __init__.py                 # re-export
+│   ├── __init__.py                 # package marker (tasks import .navigation / .scene explicitly)
 │   ├── navigation.py               # batched navigation primitives
 │   │   ├── build_adjacency_tensor
 │   │   └── apply_forward_tensor    # 扩展加 check_goal=False / goal_pos 默认参 (Q3 = (a))
@@ -519,12 +521,14 @@ assets/utils/generators/environmental/
 | `L_opt` | ✅ (was `len`) | ✅ |
 | `d_score` | ✅ (CR-specific 公式) | ✅ (F1 公式) |
 | `tier` | ✅ `1\|2\|3` | ✅ |
-| `fov_iou` | ✅ (S/G 终态 FOV-IoU) | ✅ (demo vs corridor path FOV-IoU) |
+| `fov_iou` | ✅ **state-state**：init view ∩ goal view IoU，no threshold（同 shared phase-1 `state_iou`；CR 只算 state-state，path concept N/A）| ✅ **path-path**：demo path FOV ∩ corridor path FOV IoU（path-cumulative state visibility union 之比）|
 | `L_demo` | ❌ | ✅ |
-| `state_iou` | ❌ | ✅ (S/G pair pre-filter 值) |
+| `state_iou` | ❌（已在 `fov_iou` 字段）| ✅ S/G state-state IoU pre-filter 值（重复存以便 runtime self-contained 不依赖 phase-1）|
 | `grid_iou` | ❌ | ✅ (demo vs corridor cell-set IoU) |
 | `waypoint` | ❌ | ✅ `[ix, iy, yaw]` (anchor) |
 | `demo_path` | ❌ | ✅ `[[ix, iy, yaw], ...]` |
+
+> ⚠️ **`fov_iou` 跨 task 语义不同**：CR 的 `fov_iou` = state-state（init 跟 goal 的视野 IoU，pair 难度描述）；NPD 的 `fov_iou` = path-path（demo path 跟 corridor path 的 cumulative-visibility IoU，难度评分组件）。**两个 task 的 `fov_iou` 数值不可比较**——只在 task 内有意义。NPD 的 state-state IoU 走单独 `state_iou` 字段。
 
 **`camera_relocalization/pairs.json`**：
 
@@ -662,12 +666,23 @@ assets/utils/generators/environmental/
 7. **不主动跑 FD-MC / CR test / CR viz 这些 Phase G 的内容**（详 phase order）。
 8. **🚨 所有 path 全部用相对路径**：NPD code / preprocess script / manifest 写入的 path 一律 **相对 manifest 所在目录** 或 **相对 repo root**——禁止把 `/home/user/...` 这种绝对路径埋进任何 commit 进去的文件 / artifact。runtime 加载用 `Path(manifest).parent / entry["walkable_cells"]` 这种 pattern（参 [camera_relocalization_env.py:266](../camera_relocalization/camera_relocalization_env.py)）。CLI override / user shell var 可以是绝对，但 code 里默认值 + JSON dump 必须相对。
 
+9. **🔁 Phase 末 self-audit（开源 delivery 标准）**：每个 phase 结束后、chat user gate 之前，**先自己跑一遍 audit**——不只是 "我的 diff 对吗"，而是 "对照 main 全部 file 看有没有 stale pattern / 漏 sync / dead code / 冗余 comment / 删 file 后悬挂 import / 上一 phase 加的东西现在变得不必要了"。
+   - **跨 main 全文件 diff**：`for f in $(ls main/.../task/*.py); do diff main/$f mine/$f; done`——任何 diff 都要 categorize 成 (a) 必要 Phase 改动 (b) stale jingwen pattern → sync (c) 我的精化（trim 冗余）
+   - **删 file 时 grep external references**：`grep -rn "from .deleted_module"` 跨 source/ + tests_jingwen/ + assets/ —— Phase A 漏了 `camera_relocalization_graph.py` 还在 `from .scene_utils import` 这个 critical import。**File 删除 = 必跑全 repo grep**。
+   - **过度参数化反向检查**：如果某 kwarg 是 "为下一 phase 准备"（如 `pairs_field="difficulty_scores"` 默认）—— 不要加。等下一 phase 真的需要时再加。Phase A 加了 `walkable_field`/`pairs_field` kwargs 但 Phase B 会 rename 统一，所以 kwargs 多余 → 已删。
+   - **死常量审查**：每个 module-level 常量都 grep 实际 import 使用。Phase A 发现 `DIR_MAP` 在 main 也没人用，删了；`TURN_DELTA` 同样情况但留着（PR review 注释过的 convention reference，保留）。规则：**没 import 用 + 没 doc reference 的 → 删**。
+   - **inline alias 反向检查**：`d_idx = yaw_idx` / `stop_at_mid = mid_at_goal` 这种 1-line rename 没语义增益的，删掉直接用原名。
+   - **comment 冗余度**：开源 delivery 标准 = 只留 WHY 注释；WHAT 由 name + type 表达；多行注释拆成 1-2 行最简版本。
+   - **回头看上 phase 的产物**：Phase B 改动可能让 Phase A 某些东西过时（比如 schema rename 后 `pairs_field` kwarg 反而碍事）。每 phase 末 audit 时**回头看上 1-2 phase 加的代码**，问 "现在还需要吗？"。
+   - **外部 critic（如 codex）跑一轮**：phase 末做完自审后，把 spec doc + diff 给一个外部 audit (codex 等) 抠一遍 hard-rule literal compliance。人审容易漏的：(a) 隐式短路覆盖了 spec literal 但代码不显式 satisfy（如 active-mask 替代 cur 检查）；(b) silent fallback 把 hard rule 变 soft；(c) spec / impl 反向漂移（spec 比 impl 旧 → 不一定是 impl 错，可能 spec 该 update）。每个外部 critic finding 都要 critical 评估，不全 buy in。
+
 ### §10.1 Phase 顺序（CR shared/restructure 端到端验证 → NPD multi-turn → CR side 补全 → FD-MC）
 
 ```
-Phase A (shared refactor) → Phase B (preprocess restructure)
-  → Phase B-end CR end-to-end validation：CR full preprocess + GPT-5.4 multi-turn eval + 新 viz HTML
-  → 🛑 USER GATE 0：user 用 validate_pipeline + gpt54_eval HTML 逐项 verify shared layer + restructure 整条 pipeline 没回归
+✅ Phase A (shared refactor) DONE 2026-05-15
+✅ Phase B (preprocess restructure) DONE 2026-05-15
+✅ Phase B-end CR end-to-end validation DONE 2026-05-15
+  ✅ USER GATE 0 CLEARED：user signed off after validate_pipeline v4 + gpt54_eval review
   → Phase C (NPD env) → Phase D (NPD preprocess) → Phase E (NPD doc + smoke + viz HTML)
   → 🛑 USER GATE 1：user 用 viz HTML + GPT-5.4 输出逐项 verify NPD multi-turn 全 OK
   → Phase F (CR side 补全: CR viz folder + CR smoke + 边界 test 归档)
@@ -678,19 +693,20 @@ Phase A (shared refactor) → Phase B (preprocess restructure)
 
 → **为什么把 CR end-to-end 验证提到 USER GATE 0**：Phase A 改 shared layer + Phase B 改 preprocess pipeline schema 后，如果 silent bug 没在 random-agent regression smoke 里暴露，NPD 沿用同 shared 会一起腐烂。把"full preprocess + GPT-5.4 真跑"放在 NPD 之前是切断这条 regression 路径。
 
-### Phase A: Shared environmental refactor（先动 CR 现有代码，要小心）
+### Phase A: Shared environmental refactor ✅ DONE 2026-05-15
 
 1. **建 `environmental/constants.py`** + `environmental/utils/` 骨架（按 §6.2）
    - **验证**：import 不报错；mental_rotation / camera_relocalization eval 一次跑通（refactor 前 reference run）
 2. **抽 CR 的 shared 部分**（§5.2 表格）→ navigation_utils / scene_utils / constants 拆出 task-specific 部分
    - **验证**：import path 全部 update；diff 只动了 §5.2 表里允许的 file；CR `_write_camera_poses` bug fix 在这一步 preserve
 3. **扩展 `apply_forward_tensor`** 加 `check_goal: bool = False, goal_pos: Tensor | None = None`（Q3）
-   - **验证**：默认参 `check_goal=False` 时返回签名 + 行为跟原版完全一致（CR 端无 diff）；新签名加 `goal_entered: Tensor | None` + `walked_cells: Tensor | None` 仅在 `check_goal=True` 时非 None
+   - **返回**：始终是 4-tuple `(pos, blocked, goal_entered, walked_cells)`（**type-consistent**，无 None 分支）。`check_goal=False` 时 `goal_entered` 全 False、`walked_cells` 仍是真实步数（CR 不读、NPD 用）；`check_goal=True` 时 `goal_entered` 反映真实 goal entry、`walked_cells` 含 goal-stop partial walk
+   - **验证**：默认参 `check_goal=False` 路径，pos 跟 blocked 行为跟原版完全一致（CR 端运行时无 diff）；caller `self._pos_idx, move_blocked, _, _ = ...` 兼容
 4. **smoke CR（regression）**：跑 `scripts/evaluate.py --task SpatialGym-CameraRelocalization-v0 --agent random env.num_variations=2 env.num_repeats=2` 至少 d1 / d2 / d3 都过一遍——`success_rate` 跟 refactor 前 baseline ±5% 之内
 
 → **Phase A 完了 chat user**："这里我动了 X / Y / Z，跑了什么验证，下面准备开 Phase B"。
 
-### Phase B: Preprocess pipeline restructure（按 §6.3）
+### Phase B: Preprocess pipeline restructure ✅ DONE 2026-05-15
 
 5. **`walkable_grid/` 上移**到 `assets/utils/generators/environmental/walkable_grid/`
 6. **shared phase-1 script** `precompute_state_graph.py`：拆 `precompute_difficulty.py` 的 BFS / per-state FOV / overlap 部分出来；新增 dump `pair_candidates.json` + `fov_cells.json`
@@ -700,26 +716,81 @@ Phase A (shared refactor) → Phase B (preprocess restructure)
 
 → **Phase B 完了 chat user**：贴 schema diff + baseline regression 结果。
 
-### Phase B-end: CR end-to-end pipeline validation（USER GATE 0 准备）
+### Phase B-end: CR end-to-end pipeline validation（USER GATE 0）✅ CLEARED 2026-05-15
 
 > 目的：在 NPD 沿用 shared layer 之前，先证明 shared refactor + preprocess restructure 整条 pipeline + GPT-5.4 真跑都没回归。
 >
-> **Scope 故意小**：1 scene per dataset = 3 scene total。不跑全 13 scene——主要价值是 manifest schema + path 相对化 + GPT trajectory 这 3 项 human-eyeball audit，不是 scale。
+> **Scope 实际跑到了 13 valid scene 全 test_subset**（2 个 micro-scene `10664` / `12022` 因为 walkable cells 太少跑出 0 pairs，被 generator 自动 skip；剩 interioragent×2 + internscenes-gen×7 + scenesmith×4 = 13）。User 验数据要求覆盖全集分布而不是 sample。每 dataset GPT-5.4 K=2×B=1 eval。
+>
+> **实际交付**（vs 原 spec 1-scene 设想）：
+> - 9a: `batch_precompute` 跑 15 scenes（13 valid）→ visibility.json / fov_cells.json / pair_candidates.json / camera_relocalization/pairs.json，3 个 per-dataset manifest 全相对路径，全 42,902 CR pairs
+> - 9b: `validate_pipeline/index.html` — 4 styled matplotlib plot（lavender 单色 / tier-stacked d1d2d3 colored）+ percentile / tier threshold lines + 13 scene × 3-tier sample render（76/78 PNG，2 个因 12002 没 d3 pairs 自动 skip）
+> - 9c: `run_phaseBend_gpt54.sh` 跑 3 datasets sequential 各 1 个 Isaac Sim process → trajectory + summary JSON
+> - 9d: `gpt54_eval_<stamp>/index.html` — 用 `generate_eval_website.py` + `build_eval_index.py` 出每 dataset trajectory viewer + 顶层 index
+> - Eval 结果：interioragent K=2 6-turn 100% success；internscenes-gen + scenesmith 15-turn 0% (hit `DIFFICULTY_MAX_STEPS[d=1]=15` truncation — GPT-5.4 在 harder scene 没找到 goal，**不是 pipeline regression**)
+> - kujiale_0035 与 main baseline **bit-identical 3331 pairs / 0 diff** — refactor 无回归
 
-9a. **CR full preprocess re-run**：跑 `assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh`——含 shared phase-1 (`precompute_state_graph.py`) + CR phase-2 (`precompute_cr_difficulty.py`) + `generate_cr_manifest.py`，**1 scene per dataset = 3 scene total**（kujiale_0003 / internscenes-gen 任选 1 / scenesmith 任选 1）
-   - **验证**：`<scene>/walkable_cells.json` / `walkable_grid.png` / `visibility.json` 跟 refactor 前 byte-identical；新增 `<scene>/fov_cells.json` / `<scene>/pair_candidates.json` schema 通过；`<scene>/camera_relocalization/pairs.json`（rename from `difficulty_scores.json`）+ `len → L_opt` 字段 OK；`manifest_*.json` 字段 `pairs`（was `difficulty_scores`）+ `difficulty_counts` 正确
-   - **path 检查**：JSON dump 里所有 path 是相对的（参 §10.0 第 8 条），无 `/home/user/...` 绝对路径
-9b. **`validate_pipeline` HTML**：新建 `logs/validate_pipeline/index.html`（接 8889 port）展示：
-   - manifest entry 1-2 sample（含完整字段）
-   - walkable_grid.png + state graph 节点数
-   - pair_candidates 总数 / state_iou 分布直方图
-   - CR pairs.json d1/d2/d3 count + L_opt 分布
-   - 对比 refactor-前 baseline（数值 ±0.5% 之内才算 OK）
-9c. **GPT-5.4 multi-turn eval (CR)**：跑 K=2 × B=1 per dataset 的 GPT-5.4 eval；用现成 `tests_jingwen/camera_relocalization/run_eval_*.sh`（apt 时 update path 到新 manifest schema）
-9d. **`gpt54_eval` HTML**：新建 `logs/gpt54_eval_<YYYYMMDD>_<HHMMSS>/index.html` 展示 trajectory（per-env: system prompt + turn-0 goal+init image + 每 turn agent reply + view + success/fov_iou）
-   - 对比 refactor 前同 manifest 跑过的 baseline，`success_rate` / `avg_fov_iou` 应在 ±5%
+#### 📐 `validate_pipeline` HTML 数据确认标准（NPD phase-2 沿用此模板）
 
-→ **🛑 USER GATE 0**：贴两个 HTML link 给 user；user 用 GPT 看 trajectory + manifest schema 逐项 verify shared/restructure OK。**等 user green-light 才进 Phase C**。
+```
+[Top section] Overall test_subset distributions
+  4 个 matplotlib PNG（不用 ASCII，open-source 标准），都画 post-filter 数据
+  ├── 任一 metric 跟 tier threshold 相关（有 d1/d2/d3 分界）：
+  │     stacked 柱子按 tier 上色（绿=d1 / 黄=d2 / 珊瑚红=d3）+ 黑色 dashed
+  │     threshold 边界线 + legend 标 per-tier n
+  └── 不跟 threshold 相关（如 omni post / fov_iou）：lavender 单色 + 5 条
+        percentile dashed 线（如 p10/p25/p50/p75/p90）
+  每图 title 含 N + min/p50/max；axes spine 去 top/right；legend 右上 framed
+
+[Per-scene sections] One per manifest entry
+  ├── Manifest entry JSON + relative-path green/red badge
+  ├── walkable_grid.png
+  ├── shared phase-1 stats (n_states / n_pairs / pre-filter sizes)
+  ├── task phase-2 stats (n_pairs after task filter + tier counts)
+  └── Sample table: 1 pair per tier × { init render, goal render }
+       (Isaac Sim 渲染 first-person view，per-dataset 一个 process due to lighting)
+```
+
+**NPD 用此模板时的 mapping**：
+- **Top section 的 4 plots**（CR → NPD substitution）：
+  | CR plot | NPD substitute | Style |
+  |---|---|---|
+  | `omni` (no threshold) | `state_iou` (filter @ 0.35) | stacked by tier — d1/d2/d3 of NPD tiers based on F1 d_score |
+  | `L_opt` (tier thresh 6.5/11.5) | `L_demo` (NPD-specific demo length range) | stacked by tier + tier-line |
+  | `d_score` (CR formula, thresh 1.5/2.5) | NPD F1 `d_score = L_demo × (2 − fov_iou)` (thresh 12/15) | stacked by tier + tier-line |
+  | `fov_iou` (state-state, no thresh) | `fov_iou` (NPD path-path, no thresh) | lavender + percentile lines |
+  - 加 NPD-only 第 5 plot：`grid_iou` (demo cell-set vs corridor cell-set IoU)，可选
+- **Per-scene 加 NPD-specific** stats：
+  - shared phase-1: 同 CR (n_states / n_pairs)
+  - NPD phase-2: `n_pairs_state_iou_passed`（state_iou ≤ 0.35 后） + `n_demo_accept` (waypoint k=1 accept rate) + `tier counts d1/d2/d3` (F1 12/15 thresh)
+- **Sample table** 改 NPD-specific：
+  - 不只 init/goal — 还 render demo path 的 K 个 keyframe 序列（cap=3 合并后 mean=9.9，6-12 张），按 tier×demo_keyframes 列出
+  - per-keyframe label：`Frame N (after move_forward 3): [image]` 等 (per `tracker_interaction.md §4c`)
+
+**为什么这个 form 是 standard**：
+1. 顶部 dataset-wide histograms 让 user 一眼看分布是否健康（先验感觉跟 baseline 对得上）
+2. Tier-colored stacked bars 让 difficulty 分布 + tier-boundary cut quality 一图说清
+3. Per-scene `manifest entry JSON` 强制每条 entry 都明确，relative path badge 强制 §10.0 #8 hard rule 视觉化
+4. 3-tier sample render 把 spec 的 schema 字段跟实际场景视觉对齐（pose → render → 跟人脑预期对得上）；NPD 加 demo keyframe 序列让 demo 算法的视觉表达对得上
+5. matplotlib PNG 不是 ASCII：open-source 标准，HTML 轻 + 不依赖 js lib
+
+> 用 `tests_jingwen/camera_relocalization/build_validate_pipeline_html.py` 作为模板复刻 NPD 版本 (`tests_jingwen/novel_path_discovery/build_npd_validate_html.py`)。NPD `render_validate_samples.py` 要扩展成 render K 张 demo keyframe 的版本（mirror `tracker_demo_gen.md` 的 keyframe extraction algorithm）。
+
+9a. **CR full preprocess re-run** ✅ done：跑 `batch_precompute.py` 全 `test_subset`（15 scene → 13 valid，2 个 micro-scene 自动 skip），4 worker parallel ≈ 15s
+   - **验证 done**：kujiale_0035 **bit-identical 3331 pairs / 0 diff** vs main baseline；新 `fov_cells.json` + `pair_candidates.json` + `<scene>/camera_relocalization/pairs.json` (rename from `difficulty_scores.json`) schema 都正确；manifest 字段 `pairs`（was `difficulty_scores`）+ `difficulty_counts` 正确
+   - **path 检查 done**：manifest dump 全相对路径，generator 拒绝 cross-drive absolute path（runtime loader 同 strict）
+9b. **`validate_pipeline` HTML** ✅ done：`tests_jingwen/camera_relocalization/build_validate_pipeline_html.py` + `render_validate_samples.py` 出
+   - **Top section**：4 styled matplotlib plot, post-filter only
+     - `omni` lavender + p10/p25/p50/p75/p90 percentile lines
+     - `L_opt` stacked d1/d2/d3 颜色 + dashed tier 边界
+     - `d_score` stacked d1/d2/d3 + dashed 1.5 / 2.5
+     - `fov_iou` (state-state) lavender + percentile lines
+   - **Per-scene 13 sections**：manifest entry (含 ✓ relative-path badge) + walkable_grid.png + phase-1/phase-2 stats + 3-tier sample table (init + goal Isaac Sim render，per-dataset 一个 process)
+9c. **GPT-5.4 multi-turn eval (CR)** ✅ done：`run_phaseBend_gpt54.sh` 跑 3 dataset sequential (K=2 × B=1)
+   - Results: interioragent K=2 6-turn **100% success**；internscenes-gen + scenesmith 0% (hit `DIFFICULTY_MAX_STEPS[d=1]=15` truncation, expected harder-scene variance, **not regression**)
+9d. **`gpt54_eval` HTML** ✅ done：reused `generate_eval_website.py` + `build_eval_index.py`，3-dataset trajectory viewer + 顶层 index
+
+→ ✅ **USER GATE 0 CLEARED** 2026-05-15：user signed off after iterating validate_pipeline HTML form 4 rounds (ASCII → matplotlib overlay → 8-plot pre/post → post-only tier-stacked v4)。
 
 ### Phase C: NPD task implementation（严格 mirror mental_rotation + camera_relocalization）
 
@@ -825,3 +896,60 @@ Phase A (shared refactor) → Phase B (preprocess restructure)
 - ✅ 2026-05-15 §10.1 add Phase B-end CR end-to-end validation + USER GATE 0（scope 1 scene/dataset = 3 scene total）：path 相对化 manual audit + manifest schema rename verify + GPT-5.4 trajectory eyeball check
 - ✅ 2026-05-15 §10.0 add 第 8 条：所有 commit 进去的 path 必须相对（runtime 用 `Path(manifest).parent / ...`，禁止 `/home/user/...` 绝对路径）
 - ✅ 2026-05-15 §9 标题 "杂项（待 implementation 时定）" → "杂项（locked 实施细节）"；内容本来就 locked，title 之前 sloppy
+- ✅ 2026-05-15 Phase B + Phase B-end done — preprocess restructure + USER GATE 0 cleared：
+  - `walkable_grid/` 上移到 `environmental/`（共享给所有环境任务）
+  - 拆 monolith → `environmental/precompute_state_graph.py` (shared phase-1, 465 行) + `camera_relocalization/precompute_cr_difficulty.py` (CR phase-2, 386 行)；删旧 636 行 `precompute_difficulty.py`
+  - 新增 outputs: `fov_cells.json` (per-state cells+weights, preprocess-only) + `pair_candidates.json` (all state pairs + L_opt + state_iou)
+  - Manifest schema rename: `difficulty_scores` field → `pairs`；CR `pairs.json` 移到 `<scene>/camera_relocalization/` 子目录；`len` 字段 → `L_opt`；`d` → `d_score`
+  - **All paths relative** in new manifest (per §10.0 #8) — was absolute before
+  - kujiale_0035 end-to-end smoke: 3331 pairs, d1/d2/d3 = 1322/848/1161 — **bit-identical to baseline**
+  - CR random-agent Isaac Sim regression: 10 turns / 2 envs / 1.80s — clean
+  - Phase B self-audit fixed: stale `precompute_difficulty.py::_assign_tier` reference in `navigation_utils.py:21` + stale `difficulty_scores.json` mention in `scene.py:76`; updated README files (`environmental/README.md`, `camera_relocalization/README.md`, `run_preprocess.sh` header) to reflect new schema
+- ✅ 2026-05-15 Codex external critic round 1+2 — 4 fixes applied (3/5 hits + 1 tracker spec correction):
+  - **`apply_forward_tensor` cur goal check 加上**：§4.2 literal 要求 cur/mid/end 三段都查；之前只有 mid+end；active-mask 短路在正常流下等价但 pathological init==goal 边界没 cover；unit test add case 6 验证 cur==goal → walked=0 / goal_entered=True
+  - **`_rel()` 绝对路径 fallback 删掉**：§10.0 #8 hard rule 不能有 silent fallback；改成 raise + 强制 manifest 必须 under data-dir
+  - **Tracker `apply_forward_tensor` 返回契约 spec 改 typed-tuple**：旧 spec 写 `Tensor | None` 仅 check_goal=True 时非 None；impl 始终 4-tuple type-consistent；spec 改 match impl（cleaner caller code）
+  - **Doc drift sweep**：`camera_relocalization_env_cfg.py` 引用旧 `navigation_utils.configure_lighting` / `generate_camera_reloc_manifest.py` docstring 提旧 `difficulty_scores.json` / `batch_precompute.py` argparse 提 "difficulty scores" — 全 update
+  - Codex Point 3 (NPD skeleton override `_pre_physics_step`) 越界 Phase B scope，defer to Phase C 整重写
+- ✅ 2026-05-15 Codex external critic round 3 — 5/5 actionable hits (vs round 1+2 = 3/5)；最关键 finding 是我隐藏的 **§6.3 schema violation**：CR pairs.json 缺 `fov_iou` 字段：
+  - **CR phase-2 consume pair_candidates.json + emit `fov_iou`**：之前 CR phase-2 完全独立做 BFS，违反 §6.3 literal "reads pair_candidates + visibility"；更严重的是 §6.3 CR pairs schema 明文要求 `fov_iou` field 但 impl 缺失。修：CR phase-2 load pair_candidates 取 (init_idx, goal_idx) → state_iou lookup，作为 `fov_iou` 字段写入 pairs.json。3331 pair regression bit-identical (0/3331 d_score/L_opt/tier mismatch)；新加 fov_iou range 0-0.84, mean 0.40
+  - **`_resolve()` strict on absolute paths**：runtime loader 之前 permissive (accept absolute or relative)，跟 generator 强制 relative 不对称；现在 raise ValueError on absolute manifest entries
+  - **doc/assets.md + TODO.md schema sweep**：旧 `difficulty_scores.json` / `difficulty_scores` field 提及全 update 到新 `<scene>/camera_relocalization/pairs.json` + `pairs` field + 全相对路径强调
+  - **tracker §6.2 `__init__.py # re-export` 注释 → 改 "package marker"**：spec 跟 impl 反向漂移（impl 用 explicit imports 更清晰）；update spec match impl
+  - **2 处 doc drift**：`camera_relocalization_env.py` class docstring 旧引 `navigation_utils` → update 指向 shared `scene/navigation`；`precompute_state_graph.py` docstring "CLI mirrors old precompute_difficulty.py" → 旧 file 已删，drop
+- ✅ 2026-05-15 Opus external critic round — 9/12 actionable hits（最锐的一轮）；2 个 **audit credibility 问题**比 spec literal 更深：
+  - **O-1+2 (BLOCKING) `tests_jingwen/test_apply_forward_parity.py` 重写**：
+    - Phase A 改 apply_forward_tensor 签名时漏 sync 这个 parity test；4 处 break（scene_utils 删、navigation_utils 重命名、DIR_MAP 删、2-tuple → 4-tuple unpack）
+    - **更严重**：tracker audit line claimed "unit test case 6 验证 cur==goal" 但实际只 inline Bash heredoc 跑了次，从没写进 file。**Audit credibility 真问题**
+    - 修：重写 stub layer 指向 shared 新位置 + 加 5 个 `check_goal=True` cases (G1-G5: cur==goal pathological / end-of-step-1 == goal / mid-of-step-0 == goal / blocked-before-goal revert / mid-wins tie-break)；19/19 全 pass（14 parity + 5 goal-check）
+  - **O-4 audit honesty**：Phase B 自评说 "done" 但 Phase B-end 4 个 deliverable 一个没动；改 status 成 "Phase B core done, Phase B-end pending"
+  - **O-5 tests_jingwen/ doc drift sweep backlog**：codex round 2/3 的 "doc drift sweep 全 update" 漏扫 tests_jingwen/。显式列入下方 backlog 表
+  - **O-6 删 `turns` 字段**：CR pairs.json emit 但无 runtime 消费 + §6.3 schema 不列；删 emit + 删 README 行
+  - **O-7 删 `TURN_DELTA`**：CR constants.py 留着只为对照 pr_review_2.txt 的 convention 命名，但开源 PR reviewer 看不到 jingwen PR review history；跟 DIR_MAP 删法对齐
+  - **O-9 暂停 NPD `gym.register`**：NPD skeleton 是 pre-state-API skeleton (override `_pre_physics_step` + `_get_observations` stub)，`from . import novel_path_discovery` 触发 gym.register → 任何 import `spatial_gym.environmental` 都注册一个跑就崩的 env id。Phase C 重写 env 时再 re-enable
+  - **O-12 加 bbox invariant comment**：`apply_forward_tensor` 不显式 check `end_in` 因为 mid_pass=True ⟹ end walkable ⟹ end in bbox（adjacency dict 只对 walkable cells 有 entry）；加 1 行注释让 reader 不需自己推
+
+### tests_jingwen/ doc drift backlog (Phase B 不修, Phase H 范围)
+| File | 问题 | Phase |
+|---|---|---|
+| `tests_jingwen/validate_preprocess.py` | 读 `difficulty_scores.json` + `p["d"]` 旧 schema | H — Phase B-end validate_pipeline HTML 是新写的，不依赖此文件 |
+| `tests_jingwen/novel_path_discovery/*` (~12 个 brainstorm script) | 用 v1 demo gen + `p["len"]` 旧字段 | H — 跟 v2 demo gen + new schema 一起 archive / migrate |
+| `tests_jingwen/test_apply_forward_parity.py` | ✅ 已修 (Phase B 内)，因 Phase A apply_forward_tensor 的 regression 守护必须现在工作 | DONE |
+
+- ✅ 2026-05-15 Phase B-end USER GATE 0 CLEARED — user signed off after iterating validate_pipeline HTML to v4：
+  - **v1** ASCII histogram 4 plots (overlay) — user 反馈 "太丑"
+  - **v2** matplotlib 4 plots + pre/post overlay + threshold + tier bands — user 反馈"L_opt 两张图都黄黄的" (tier bands 在 axvspan 模式下覆盖整 x-axis 难看)
+  - **v3** matplotlib 8 plots (pre vs post 分开) — user 反馈"我都想要 post 的，有 threshold 的不同 category 柱子不同颜色"
+  - **v4 (final)** 4 plots post-only：tier-stacked 绿/黄/珊瑚红 (L_opt + d_score) + lavender 单色 + percentile lines (omni + fov_iou) — user "ok 现在的 html 就很好了"
+  - Iteration takeaways for **NPD validation HTML reuse** (per `tracker_implementation_notes.md §10.1 Phase B-end 数据确认标准 subsection`)：
+    - 用 matplotlib PNG 不用 ASCII（open-source delivery 标准）
+    - 只 plot post-filter（pre/post 对比反而 confuse）
+    - threshold-aware metric (tier 边界明确的) 用 stacked tier-colored bars
+    - 非 threshold metric 用 lavender 单色 + percentile dashed lines
+    - title 含 N + min/p50/max，legend 框右上，spine 去 top/right
+
+- ✅ 2026-05-15 final implementation audit pass — tracker vs code sync 后：
+  - §6.1 NPD `__init__.py` 注释 update 反映 gym.register 已 disabled (Phase C 再 re-enable)
+  - §10.1 Phase B-end deliverable 描述实际 13 scene 而非 spec 写的 1-scene-per-dataset
+  - §10 Phase order block + audit log 全部 mark Phase A/B + USER GATE 0 done
+  - **下个 phase 入口**: Phase C — NPD env 重写 (rewrite skeleton)

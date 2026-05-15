@@ -81,15 +81,17 @@ cd SpatialGym_IsaacLab/assets/utils/generators/environmental/camera_relocalizati
 ./run_preprocess.sh /path/to/test_subset --dataset-type internscenes-gen --force
 ```
 
-- [ ] Per-scene outputs exist: `walkable_cells.json`, `difficulty_scores.json`,
-      `visibility.json`, `walkable_grid.png`
+- [ ] Per-scene outputs exist: `walkable_cells.json`, `visibility.json`,
+      `fov_cells.json`, `pair_candidates.json`, `camera_relocalization/pairs.json`,
+      `walkable_grid.png`
 - [ ] Top-level manifests written next to the data dir: `manifest.json` plus one
       per dataset (`manifest_{interioragent,internscenes-gen,scenesmith}.json`)
 - [ ] Each manifest entry has `id`, `usd`, `dataset_type`, `walkable_cells`,
-      `difficulty_scores`, `difficulty_counts={d1, d2, d3}`; `visibility` optional
-- [ ] `difficulty_scores.json::pairs[*].tier` ∈ {1, 2, 3} after the joint
-      `(d_range, len_range)` filter in `constants.DIFFICULTY_CONSTRAINTS` —
-      pairs matching no tier are dropped
+      `pairs`, `difficulty_counts={d1, d2, d3}`; `visibility` optional. **All
+      entry paths relative to the manifest dir.**
+- [ ] `<scene>/camera_relocalization/pairs.json::pairs[*].tier` ∈ {1, 2, 3}
+      after the joint `(d_range, len_range)` filter in
+      `constants.DIFFICULTY_CONSTRAINTS` — pairs matching no tier are dropped
 - [ ] `walkable_cells.json::components` has ≥ 1 connected component;
       `room_cells` ⊆ `cells`; `step` matches `--grid-step`
 - [ ] `visibility.json::states` and `W_sums` both length `n_states`;

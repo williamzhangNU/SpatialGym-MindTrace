@@ -1,19 +1,19 @@
-"""Scene-time utilities for Camera Relocalization.
+"""Scene-time utilities shared by environmental-scale navigation tasks.
 
 Everything that runs **once at env setup** (or once per variation at first
 load): per-variation walkable / visibility data structures, JSON loaders,
-and dataset-aware lighting. Runtime sampling + tensor kinematics live in
-:mod:`navigation_utils`.
+and dataset-aware lighting. Runtime batched kinematics live in
+:mod:`.navigation`.
 
 Public API:
 
-- ``WalkableData`` / ``VisibilityData``: per-variation dataclasses.
-  ``VisibilityData.score`` returns a similarity score between two camera
-  states (current implementation: thresholded weighted FOV-IoU).
-- ``load_walkable_data`` / ``load_visibility``: low-level JSON loaders.
-- ``load_variation`` / ``load_visibility_for_variation``: convenience
+- :class:`WalkableData` / :class:`VisibilityData`: per-variation dataclasses.
+  :meth:`VisibilityData.score` returns a similarity score between two camera
+  states (thresholded weighted FOV-IoU).
+- :func:`load_walkable_data` / :func:`load_visibility`: low-level JSON loaders.
+- :func:`load_variation` / :func:`load_visibility_for_variation`: convenience
   wrappers that resolve manifest entry paths.
-- ``configure_lighting``: dataset-aware lighting preset (interioragent /
+- :func:`configure_lighting`: dataset-aware lighting preset (interioragent /
   internscenes-gen / scenesmith).
 """
 
@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 import isaaclab.sim as sim_utils
 import numpy as np
@@ -31,10 +31,12 @@ from isaaclab.assets import AssetBaseCfg
 from spatial_gym.core.assets import AssetEntry
 from spatial_gym.core.utils.rotation import euler_xyz_to_quat
 
-from .constants import FOV_IOU_THRESHOLD
 
-if TYPE_CHECKING:
-    from .camera_relocalization_env_cfg import CameraRelocalizationEnvCfg
+# Weighted-FOV-IoU rescaling threshold for :meth:`VisibilityData.score`.
+# Raw IoUs below this are treated as 0; values above are linearly rescaled
+# to ``[0, 1]``. Calibrated from CR's test_subset pair distribution (T=0.5 ≈
+# p95 of stored pairs): below this views barely overlap, no partial credit.
+FOV_IOU_THRESHOLD: float = 0.5
 
 
 # -- Walkable grid -------------------------------------------------------------
@@ -48,9 +50,9 @@ class WalkableData:
         adjacency: Per-cell adjacency mask ``{(ix, iy): [east, north, west, south]}``
             where each bool indicates whether moving one cell in that
             direction stays inside the walkable region.
-        pairs: Precomputed (init, goal) navigation pairs. Each entry has
-            keys ``goal``, ``init`` (lists ``[ix, iy, yaw_idx]``),
-            ``d`` (difficulty score), ``len`` (BFS length), ``turns``.
+        pairs: Precomputed (init, goal) navigation pairs. Each entry is a
+            dict; field names are task-defined (see each task's
+            ``pairs.json`` schema in its preprocess script).
         step: Grid cell size in metres.
     """
 
@@ -60,77 +62,76 @@ class WalkableData:
     step: float
 
 
-def load_walkable_data(walkable_path: Path, diff_path: Path) -> WalkableData:
-    """Load walkable cells + difficulty pairs from preprocessed JSON files.
+def _resolve(raw: str, manifest_dir: Path) -> Path:
+    """Resolve a manifest path relative to the manifest directory.
+
+    Manifest entry paths must be relative — the generator (``generate_camera_reloc_manifest.py``)
+    enforces this so the data dir stays portable. Absolute paths in entries are
+    rejected here for symmetry; regenerate the manifest if you hit this.
+    """
+    p = Path(raw)
+    if p.is_absolute():
+        raise ValueError(
+            f"Manifest entry path is absolute: {raw!r}. "
+            "Manifest entries must be relative to the manifest directory; "
+            "regenerate the manifest with generate_camera_reloc_manifest.py."
+        )
+    return (manifest_dir / p).resolve()
+
+
+def load_walkable_data(walkable_path: Path, pairs_path: Path) -> WalkableData:
+    """Load walkable cells + task pairs from preprocessed JSON files.
 
     Args:
         walkable_path: Path to ``walkable_cells.json`` (cells + adjacency + step).
-        diff_path: Path to ``difficulty_scores.json`` (precomputed pairs).
+        pairs_path: Path to the task's ``pairs.json`` (per-task subdir under
+            the scene root, e.g. ``<scene>/camera_relocalization/pairs.json``).
 
     Returns:
-        Populated ``WalkableData``.
+        Populated :class:`WalkableData`. ``pairs`` field carries raw dicts —
+        task code interprets the dict schema.
 
     Raises:
         FileNotFoundError: Either file does not exist.
     """
     if not walkable_path.exists():
         raise FileNotFoundError(f"walkable_cells.json not found: {walkable_path}")
-    if not diff_path.exists():
-        raise FileNotFoundError(f"difficulty_scores.json not found: {diff_path}")
+    if not pairs_path.exists():
+        raise FileNotFoundError(f"pairs file not found: {pairs_path}")
 
     with open(walkable_path) as f:
         wdata = json.load(f)
-    with open(diff_path) as f:
-        diff_data = json.load(f)
+    with open(pairs_path) as f:
+        pairs_data = json.load(f)
 
     cells = {(c[0], c[1]) for c in wdata["cells"]}
     adjacency = {
         (int(k.split(",")[0]), int(k.split(",")[1])): v
         for k, v in wdata.get("adjacency", {}).items()
     }
-    pairs = [
-        {
-            "goal": [p["goal"][0], p["goal"][1], p["goal"][2]],
-            "init": [p["init"][0], p["init"][1], p["init"][2]],
-            "d": p["d"],
-            "len": p["len"],
-            "turns": p.get("turns", 0),
-            "tier": p["tier"],
-        }
-        for p in diff_data.get("pairs", [])
-    ]
+    pairs = list(pairs_data.get("pairs", []))
     return WalkableData(cells=cells, adjacency=adjacency, pairs=pairs, step=wdata["step"])
 
 
 def load_variation(entry: AssetEntry, manifest_dir: Path) -> WalkableData:
     """Resolve manifest paths and load one variation's :class:`WalkableData`.
 
-    Print line emitted here to keep the env class focused on hooks.
-
     Args:
-        entry: Manifest entry with ``meta["walkable_cells"]`` and
-            ``meta["difficulty_scores"]`` (paths absolute or relative to
-            ``manifest_dir``).
-        manifest_dir: Directory of the manifest file (used to resolve
-            relative paths).
+        entry: Manifest entry with ``meta["walkable_cells"]`` and ``meta["pairs"]``
+            (paths relative to ``manifest_dir``).
+        manifest_dir: Directory of the manifest file.
 
     Returns:
         Populated :class:`WalkableData`.
     """
     walkable_path = _resolve(entry.meta.get("walkable_cells", ""), manifest_dir)
-    diff_path = _resolve(entry.meta.get("difficulty_scores", ""), manifest_dir)
-    data = load_walkable_data(walkable_path, diff_path)
+    pairs_path = _resolve(entry.meta.get("pairs", ""), manifest_dir)
+    data = load_walkable_data(walkable_path, pairs_path)
     print(
-        f"[CameraRelocalization] {entry.id}: "
+        f"[load_variation] {entry.id}: "
         f"{len(data.cells)} walkable, {len(data.pairs)} pairs (step={data.step}m)"
     )
     return data
-
-
-def _resolve(raw: str, manifest_dir: Path) -> Path:
-    """Resolve a manifest path string against the manifest directory."""
-    p = Path(raw)
-    return p if p.is_absolute() else (manifest_dir / p).resolve()
 
 
 # -- Pairwise visibility (weighted-FOV-IOU metric) -----------------------------
@@ -158,12 +159,10 @@ class VisibilityData:
     ) -> float:
         """Similarity score between two camera states in ``[0, 1]``.
 
-        Current implementation: weighted FOV-IoU thresholded by
-        :data:`FOV_IOU_THRESHOLD` and linearly rescaled. Swap this method
-        out (e.g. exact match) without touching call sites.
-
-        Returns ``0.0`` if either state is missing from ``state_to_idx``
-        (defensive: a stale ``visibility.json`` would otherwise crash mid-run).
+        Weighted FOV-IoU thresholded by :data:`FOV_IOU_THRESHOLD` and
+        linearly rescaled. Returns ``0.0`` if either state is missing
+        from :attr:`state_to_idx` (defensive: a stale ``visibility.json``
+        would otherwise crash mid-run).
         """
         ia = self.state_to_idx.get(state_a)
         ib = self.state_to_idx.get(state_b)
@@ -234,7 +233,24 @@ def load_visibility_for_variation(
 
 # -- Lighting configuration ----------------------------------------------------
 
-def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> None:
+class _LightableSceneCfg(Protocol):
+    """Scene-cfg slots :func:`configure_lighting` writes into."""
+
+    dome_light: AssetBaseCfg | None
+    distant_light: AssetBaseCfg | None
+    point_light: AssetBaseCfg | None
+
+
+class _LightableEnvCfg(Protocol):
+    """Env-cfg shape :func:`configure_lighting` reads from / writes into."""
+
+    visible_in_primary_ray: bool
+    scene: _LightableSceneCfg
+
+
+def configure_lighting(
+    cfg: _LightableEnvCfg, dataset_type: str, *, prim_prefix: str,
+) -> None:
     """Attach dataset-appropriate lights to ``cfg.scene``.
 
     Three lighting presets match the three supported scene sources:
@@ -248,9 +264,14 @@ def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> No
     Parallel envs from the *same* dataset are fine.
 
     Args:
-        cfg: Environment config, modified in-place before ``super().__init__``.
+        cfg: Environment config with ``visible_in_primary_ray: bool`` and
+            ``scene.{dome_light, distant_light, point_light}`` slots. Modified
+            in-place before ``super().__init__``.
         dataset_type: One of ``"interioragent"``, ``"internscenes-gen"``,
             ``"scenesmith"``.
+        prim_prefix: Task name prefix for created light prims (e.g.
+            ``"CameraRelocalization"`` → ``/World/CameraRelocalization_DomeLight``).
+            Required so cross-task runs don't collide on prim path.
 
     Raises:
         ValueError: ``dataset_type`` is not one of the three supported presets.
@@ -270,7 +291,7 @@ def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> No
 
     elif dataset_type == "internscenes-gen":
         cfg.scene.dome_light = AssetBaseCfg(
-            prim_path="/World/CameraRelocalization_DomeLight",
+            prim_path=f"/World/{prim_prefix}_DomeLight",
             spawn=sim_utils.DomeLightCfg(
                 intensity=2.0, exposure=10.0,
                 color=(1.0, 1.0, 1.0),
@@ -278,7 +299,7 @@ def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> No
             ),
         )
         cfg.scene.distant_light = AssetBaseCfg(
-            prim_path="/World/CameraRelocalization_DistantLight",
+            prim_path=f"/World/{prim_prefix}_DistantLight",
             spawn=sim_utils.DistantLightCfg(
                 intensity=2.5, exposure=11.0, angle=0.53,
                 color=(1.0, 1.0, 1.0),
@@ -290,7 +311,7 @@ def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> No
 
     elif dataset_type == "scenesmith":
         cfg.scene.dome_light = AssetBaseCfg(
-            prim_path="/World/CameraRelocalization_DomeLight",
+            prim_path=f"/World/{prim_prefix}_DomeLight",
             spawn=sim_utils.DomeLightCfg(
                 intensity=1.3, exposure=9.5,
                 color=(1.0, 0.855, 0.725),
@@ -298,7 +319,7 @@ def configure_lighting(cfg: CameraRelocalizationEnvCfg, dataset_type: str) -> No
             ),
         )
         cfg.scene.point_light = AssetBaseCfg(
-            prim_path="{ENV_REGEX_NS}/CameraRelocalization_PointLight",
+            prim_path=f"{{ENV_REGEX_NS}}/{prim_prefix}_PointLight",
             spawn=sim_utils.SphereLightCfg(
                 intensity=100000.0,
                 color=(1.0, 1.0, 1.0),

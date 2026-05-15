@@ -17,9 +17,10 @@ from spatial_gym.core.dynamics import (
     StateNode,
 )
 
+from spatial_gym.environmental.constants import ACTION_HELP_TEMPLATE, PoseState
+from spatial_gym.environmental.utils.scene import VisibilityData
+
 from .camera_relocalization_env import CameraRelocalizationEnv
-from .constants import ACTION_HELP_TEMPLATE, PoseState
-from .scene_utils import VisibilityData
 
 
 class CameraRelocalizationGraph(BaseTaskGraph):

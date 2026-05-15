@@ -11,8 +11,9 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
+from spatial_gym.environmental.constants import ACTION_HELP_TEMPLATE
 
-from .constants import ACTION_HELP_TEMPLATE, ACTIONS
+from .constants import ACTIONS
 
 
 @configclass
@@ -21,7 +22,7 @@ class CameraRelocalizationSceneCfg(BaseSpatialSceneCfg):
 
     Lighting is set dynamically in ``CameraRelocalizationEnv.__init__`` based on
     the dataset type (``interioragent`` / ``internscenes-gen`` / ``scenesmith``)
-    via :func:`navigation_utils.configure_lighting`.
+    via :func:`spatial_gym.environmental.utils.scene.configure_lighting`.
     """
 
     ground = None
