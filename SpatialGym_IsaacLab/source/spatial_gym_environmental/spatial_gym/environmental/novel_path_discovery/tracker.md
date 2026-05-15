@@ -32,11 +32,11 @@
 | §5 | 复用 plan（core / camera_reloc refactor scope / figural 模式）|
 | §6 | 文件 layout：NPD 目录 + `environmental/{constants.py, utils/}` shared layer + preprocess restructure schema |
 | §7 | NPD vs figural 差异（implementation 注意点）|
-| §8 | **Open decisions Q1-Q13** — 全部 closed except Q6（implementation-time prototype）|
+| §8 | **Open decisions Q1-Q13** — 全部 closed（含 Q6 2026-05-15 read base API 后 lock）|
 | §9 | 杂项（state buffer 命名 / FD-MC 等）|
 | §10 | 实施 workflow — §10.0 工作纪律 + §10.1 phase 顺序（A→H, 含 2 个 USER GATE）+ Mirror priority 表 |
 
-→ **当前状态**：§8 决议全 closed；§10 已重组为 8 phase (A→H) + 2 个 USER GATE。开 Phase A 之前请 user 最终确认 §10。早期 G1-G7 讨论快照（含已 close 的 Q 候选 + outdated layout 提案）已删除，避免误导；如需历史回溯请看 git log 或 `current.md`。
+→ **当前状态**：§8 决议全 closed（Q6 2026-05-15 read base API 后 lock）；§10 重组为 8 phase (A→H) + **3 个 USER GATE**（Phase B-end / Phase E / Phase F）。Q6 / Open-2 / Open-3 全部 closed in §4.3/§4.6/§4.7。开 Phase A 之前请 user 最终确认 §10。早期 G1-G7 讨论快照（含已 close 的 Q 候选 + outdated layout 提案）已删除，避免误导；如需历史回溯请看 git log 或 `current.md`。
 
 ---
 

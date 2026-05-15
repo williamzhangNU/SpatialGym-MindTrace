@@ -174,31 +174,63 @@
 
 ### §4.3 多 action sequence per turn（state-API lifecycle）
 
-每 turn 每 env 输入不同长度 sequence；wide tensor encoding + masking：
+#### Tensor encoding（✅ closed 2026-05-15，详 §8 Q6）
+
+| 项 | 值 |
+|---|---|
+| `K_max` (sequence cap) | **5** |
+| `cfg.action_space` | **10** (= 2 × K_max) |
+| Tensor row layout | flat `(N, 10)`: `[act_0, mult_0, act_1, mult_1, ..., act_4, mult_4]` |
+| `parse_action` 返回 | `{"action": <first_action_name>, "extras": [mult_0, act_1_idx, mult_1, act_2_idx, mult_2, act_3_idx, mult_3, act_4_idx, mult_4]}` len=9 |
+| NOOP padding | act_idx=0, mult=0（短 sequence 尾巴 + parse-fail 全行）|
+| Parse fail trigger | empty / >K_max tokens / 任意 token 不在 `ACTION_RE` / mult<1 → `{"action": None}` 整 turn NOOP |
+
+→ base API 约束（[vlm_env.py:146-170](../../../../../spatial_gym_core/spatial_gym/core/vlm_env.py)）：第 0 列必须是 `action_set.index(action_name)`，所以 first action 的 name 走 `action`，其余 9 列走 `extras`。`make_act_idx(ACTIONS)` 给的 idx 跟 `action_set.index(name)` 完全 align（都是 NOOP=0 + 1-based actions）。
+
+#### Lifecycle
 
 ```text
-1. VLM env parse 输入 → encode 成 wide tensor
-   shape (N, K) where K = max_sequence_len_across_envs
-   row layout: [act_idx_0, mult_0, act_idx_1, mult_1, ...]
-   NOOP padding for shorter sequences
+1. VLM env parse 输入 → encode 成 wide tensor (N, 10)
+   row: [act_0, mult_0, ..., act_4, mult_4], short sequences trail NOOP
+   parse-fail → all-zero row → 整 turn NOOP
 
 2. env.step_states(actions) once:
-   - Python loop over sub-positions (column pair)
-   - per sub-position: active mask = (mask AND not blocked AND not goal_entered)
-   - apply forward / turn to masked envs (batched)
-   - update blocked / goal_entered / walked_cells / _pos_idx / _yaw_idx
+   - K_max = actions.shape[1] // 2 == 5
+   - act_idx_cols = actions[:, 0::2].long()   # (N, 5)
+   - mult_cols    = actions[:, 1::2].long().clamp(min=0)
+   - blocked / goal_entered / walked_total init zero (N,)
+   - for k in range(K_max):
+       is_noop = (act_idx_cols[:, k] == 0)
+       active = ~is_noop & ~blocked & ~goal_entered
+       apply action_k masked to active envs (batched)
+       update blocked / goal_entered / walked_total
 
 3. base lifecycle:
-   - _step_info merge
+   - _step_info merge ({"action_failed": blocked, "extras": {walked_cells, turn_count}})
    - commit_states()  → 推 final pose
    - _render_warmup() → 渲染最终 pose
 
 4. _get_observations() → returns single image of final pose
 ```
 
-**关键**：column loop 是 Python（column 数 ≈ max sequence length ≈ 5-10），但**每 column 内部全 batched**。GPU 友好。
+**关键**：column loop 是 Python（K_max=5），但**每 column 内部全 batched**。GPU 友好。
 
-**Open**：tensor layout 细节（每 column 的 multiplier 怎么 pack；NOOP padding 数值）— Q6。
+### §4.6 Demo keyframe image lifecycle（✅ closed 2026-05-15）
+
+- **Render-at-reset，K-pass loop**（mirror CR render-twice 但 K 次）
+- Buffer `self._demo_images: (N, K_max_kf, H, W, 3) uint8`，**K_max_kf = 16**（mean=9.9, max=16，参 `tracker_interaction.md` §4c）
+- 配套 `self._demo_K_count: (N,) long` 存 per-env 真实 K
+- `_reset_idx` 流程：for k in 0..K_count[i]-1: `set_states([demo_path[k]])` → `commit_states` → `_sync_and_render` → `_demo_images[i, k] = current_rgb[i]`；最后 leave 在 demo_path[0]（= Start state = 第一个 CURRENT view）
+
+### §4.7 Variable-K obs tensor 设计（✅ closed 2026-05-15）
+
+- `_get_observations`: `obs["image"]` shape **`(N, K_max_kf + 1, H, W, 3)`** = `(N, 17, ...)`
+- 前 16 col：demo images（unused slot 全 0）
+- 最后 col：current view（base `_get_observations` 拿到的 `camera_rgb`）
+- `_extract_images` step-dependent slice（mirror CR pattern）：
+  - turn 0 (`episode_length_buf == 0`)：`imgs[:K_count[i]]` 拿 real demo frames（Start=current，turn 0 不重复 inject current）
+  - turn ≥1：`imgs[-1:]` 单张 current
+- 内存：N=4, 512²: 4×17×512²×3 ≈ 53 MB，OK
 
 ### §4.4 S/G state-state IoU pair pre-filter（lock at 0.35）
 
@@ -582,7 +614,7 @@ assets/utils/generators/environmental/
 | Q3 | `apply_forward_tensor` goal check 扩展 | ✅ closed 2026-05-14 | (a) 加默认参 `check_goal: bool = False, goal_pos: Tensor \| None = None`；CR 行为不变 |
 | Q4 | constants.py 复用形式 | ✅ closed 2026-05-14 | `env/constants.py` 放 shared (`PoseState`, `YAW_ANGLES`, `FORWARD_DX/DY`, `ACTION_HELP_TEMPLATE`)；每 task 自己 `constants.py` 放 task-specific (`ACTIONS`, `ACT_IDX`, `ACTION_RE`, 难度阈值) |
 | Q5 | preprocess pipeline 拆分 | ✅ closed 2026-05-14 | Pre-A：`walkable_grid/` 上移 + shared phase-1 + per-task phase-2 子目录 — 详 §6.3 |
-| Q6 | Action sequence tensor encoding | ⏳ implementation 时 prototype | column-pair vs split-column / NOOP padding 数值 / max sequence length cap — 不卡设计阶段，prototype 时定 |
+| Q6 | Action sequence tensor encoding | ✅ closed 2026-05-15 | flat row `(N, 10)` = `[act_0, mult_0, ..., act_4, mult_4]`；`K_max=5`；`action_space=10`；NOOP padding act=0/mult=0；parse-fail trigger 见 §4.3。详 §4.3 |
 | Q7 | `difficulty_counts` in manifest | ✅ closed 2026-05-14 | 用，schema 跟 CR 完全一致 (`{d1, d2, d3}`)；filter_fn 一样工作 |
 | Q8 | FD-MC graph 是否开 | ✅ closed 2026-05-14 | 第一版 **不开**；NPD multi-turn 主流程跑通后，单独 PR 设计**NPD 专属的** FD-MC（NPD 是 2-phase shorter-path，FD-MC framing 跟 CR 不能照搬） |
 | Q9 | per-pair demo persistence | ✅ closed 2026-05-14 | (A) preprocess dump `demo_path` 进 `<scene>/novel_path_discovery/pairs.json`；runtime 直接 load，不重算 |
@@ -591,11 +623,11 @@ assets/utils/generators/environmental/
 | Q12 | CR `pairs.json` `len` 字段 rename | ✅ closed 2026-05-14 | rename → `L_opt`（理论命名更清楚 + 跨 task 一致） |
 | Q13 | fov_cells.json 单独文件 vs 进 visibility.json | ✅ closed 2026-05-14 | **单独文件**（visibility.json 保持 runtime-friendly aggregates；fov_cells.json preprocess-only，CR runtime 不 load） |
 
-→ **§8 全部 closed（除 Q6 留 prototype 决定）**，可以进 §10 workflow。
+→ **§8 全部 closed（含 Q6 — 2026-05-15 read base API 后 lock）**，可以进 §10 workflow。
 
 ---
 
-## §9. 杂项（待 implementation 时定）
+## §9. 杂项（locked 实施细节）
 
 - **State buffer 名**：`_pos_idx (N, 2 long)` / `_yaw_idx (N long)` / `_goal_pos_idx` / `_goal_yaw_idx` / `_bfs_distance` / `_goal_entered` / `_step_count` / `_max_step` / `_turn_count` — 跟 CR 命名贯通
 - **`PoseState(StateNode)` reuse**：Q4 closed → NPD 直接 `from environmental.constants import PoseState`，不另起 PathState
@@ -625,21 +657,26 @@ assets/utils/generators/environmental/
    | 3rd FD-MC 时再看 | **active_closure**（学长 FD-MC 改动最近）| FD-MC graph / single-turn framing / `task_graph_entry_point` 注册 |
    优先按 1st，不一致时 1st 胜出；1st 没显示的（例：navigation 特有 lifecycle）按 2nd。
 
-5. **不实现没讨论清楚的部分**：如果一个 sub-step 触到 §8 Q6（action sequence tensor encoding）这种 still-prototype-only 的项，**先停下来 chat**，不要 unilaterally 决定 layout 后 commit。
+5. **不实现没讨论清楚的部分**：§8 / §9 lock 之外的 implementation 细节遇到时**先停下来 chat**，不要 unilaterally 决定 layout 后 commit。
 6. **遇到障碍**：先 root-cause（参 CLAUDE.md "When you encounter an obstacle"），不要绕过 / 加 fallback / 加 try-except 掩盖。
 7. **不主动跑 FD-MC / CR test / CR viz 这些 Phase G 的内容**（详 phase order）。
+8. **🚨 所有 path 全部用相对路径**：NPD code / preprocess script / manifest 写入的 path 一律 **相对 manifest 所在目录** 或 **相对 repo root**——禁止把 `/home/user/...` 这种绝对路径埋进任何 commit 进去的文件 / artifact。runtime 加载用 `Path(manifest).parent / entry["walkable_cells"]` 这种 pattern（参 [camera_relocalization_env.py:266](../camera_relocalization/camera_relocalization_env.py)）。CLI override / user shell var 可以是绝对，但 code 里默认值 + JSON dump 必须相对。
 
-### §10.1 Phase 顺序（先 NPD multi-turn → user gate → CR side → FD-MC）
+### §10.1 Phase 顺序（CR shared/restructure 端到端验证 → NPD multi-turn → CR side 补全 → FD-MC）
 
 ```
-Phase A (shared refactor) → Phase B (preprocess restructure) → Phase C (NPD env)
-  → Phase D (NPD preprocess) → Phase E (NPD doc + smoke + viz HTML)
+Phase A (shared refactor) → Phase B (preprocess restructure)
+  → Phase B-end CR end-to-end validation：CR full preprocess + GPT-5.4 multi-turn eval + 新 viz HTML
+  → 🛑 USER GATE 0：user 用 validate_pipeline + gpt54_eval HTML 逐项 verify shared layer + restructure 整条 pipeline 没回归
+  → Phase C (NPD env) → Phase D (NPD preprocess) → Phase E (NPD doc + smoke + viz HTML)
   → 🛑 USER GATE 1：user 用 viz HTML + GPT-5.4 输出逐项 verify NPD multi-turn 全 OK
-  → Phase F (CR side: 补 CR viz + CR smoke + 边界 test)
+  → Phase F (CR side 补全: CR viz folder + CR smoke + 边界 test 归档)
   → 🛑 USER GATE 2：user 确认 CR side 没问题
   → Phase G (FD-MC：CR FD-MC + NPD FD-MC，两个都到这里再做)
   → Phase H (Final PR：CR `_write_camera_poses` bug fix + 所有 phase 改动一起提)
 ```
+
+→ **为什么把 CR end-to-end 验证提到 USER GATE 0**：Phase A 改 shared layer + Phase B 改 preprocess pipeline schema 后，如果 silent bug 没在 random-agent regression smoke 里暴露，NPD 沿用同 shared 会一起腐烂。把"full preprocess + GPT-5.4 真跑"放在 NPD 之前是切断这条 regression 路径。
 
 ### Phase A: Shared environmental refactor（先动 CR 现有代码，要小心）
 
@@ -663,6 +700,27 @@ Phase A (shared refactor) → Phase B (preprocess restructure) → Phase C (NPD 
 
 → **Phase B 完了 chat user**：贴 schema diff + baseline regression 结果。
 
+### Phase B-end: CR end-to-end pipeline validation（USER GATE 0 准备）
+
+> 目的：在 NPD 沿用 shared layer 之前，先证明 shared refactor + preprocess restructure 整条 pipeline + GPT-5.4 真跑都没回归。
+>
+> **Scope 故意小**：1 scene per dataset = 3 scene total。不跑全 13 scene——主要价值是 manifest schema + path 相对化 + GPT trajectory 这 3 项 human-eyeball audit，不是 scale。
+
+9a. **CR full preprocess re-run**：跑 `assets/utils/generators/environmental/camera_relocalization/run_preprocess.sh`——含 shared phase-1 (`precompute_state_graph.py`) + CR phase-2 (`precompute_cr_difficulty.py`) + `generate_cr_manifest.py`，**1 scene per dataset = 3 scene total**（kujiale_0003 / internscenes-gen 任选 1 / scenesmith 任选 1）
+   - **验证**：`<scene>/walkable_cells.json` / `walkable_grid.png` / `visibility.json` 跟 refactor 前 byte-identical；新增 `<scene>/fov_cells.json` / `<scene>/pair_candidates.json` schema 通过；`<scene>/camera_relocalization/pairs.json`（rename from `difficulty_scores.json`）+ `len → L_opt` 字段 OK；`manifest_*.json` 字段 `pairs`（was `difficulty_scores`）+ `difficulty_counts` 正确
+   - **path 检查**：JSON dump 里所有 path 是相对的（参 §10.0 第 8 条），无 `/home/user/...` 绝对路径
+9b. **`validate_pipeline` HTML**：新建 `logs/validate_pipeline/index.html`（接 8889 port）展示：
+   - manifest entry 1-2 sample（含完整字段）
+   - walkable_grid.png + state graph 节点数
+   - pair_candidates 总数 / state_iou 分布直方图
+   - CR pairs.json d1/d2/d3 count + L_opt 分布
+   - 对比 refactor-前 baseline（数值 ±0.5% 之内才算 OK）
+9c. **GPT-5.4 multi-turn eval (CR)**：跑 K=2 × B=1 per dataset 的 GPT-5.4 eval；用现成 `tests_jingwen/camera_relocalization/run_eval_*.sh`（apt 时 update path 到新 manifest schema）
+9d. **`gpt54_eval` HTML**：新建 `logs/gpt54_eval_<YYYYMMDD>_<HHMMSS>/index.html` 展示 trajectory（per-env: system prompt + turn-0 goal+init image + 每 turn agent reply + view + success/fov_iou）
+   - 对比 refactor 前同 manifest 跑过的 baseline，`success_rate` / `avg_fov_iou` 应在 ±5%
+
+→ **🛑 USER GATE 0**：贴两个 HTML link 给 user；user 用 GPT 看 trajectory + manifest schema 逐项 verify shared/restructure OK。**等 user green-light 才进 Phase C**。
+
 ### Phase C: NPD task implementation（严格 mirror mental_rotation + camera_relocalization）
 
 10. **NPD task 目录骨架**（§6.1）：`__init__.py`, `constants.py`, `novel_path_discovery_env_cfg.py`, `_env.py`, `_metrics.py`, `demo_utils.py`——**对照 [mental_rotation/__init__.py](../../../../../spatial_gym_figural/spatial_gym/figural/mental_rotation/__init__.py)**（不开 FD-MC 第二个 gym ID；Phase G 再加）
@@ -671,36 +729,38 @@ Phase A (shared refactor) → Phase B (preprocess restructure) → Phase C (NPD 
     - **验证**：`@configclass` env-side + `@dataclass` VLM-side；`max_episode_steps` 字段从 cfg 取（Phase E `__init__` 时按 pair 覆写）
 12. **`constants.py`**：`ACTIONS = ("move_forward", "turn_left", "turn_right", "turn_back")`（4 个，无 done）、`ACT_IDX = make_act_idx(ACTIONS)`、`ACTION_RE = re.compile(rf"\b({'|'.join(ACTIONS)})\b(?:\s*(\d+))?", re.IGNORECASE)`；从 `environmental.constants` import `PoseState, YAW_ANGLES, FORWARD_DX/DY, ACTION_HELP_TEMPLATE`
     - **验证**：跟 [camera_relocalization/constants.py](../camera_relocalization/constants.py) 命名 + 注释风格一致；NO 下划线前缀；NO magic number
-13. **`*_env.py` 骨架**：`step_states` + `_get_dones` + `_reset_idx` + per-pair `max_step` (= `⌈0.85·L_demo⌉`) buffer + `_goal_entered` / `_step_count` / `_turn_count` 累积 flag
-    - **`step_states` 实现**：先做单 action（mult=1 默认），先**不要**做 action sequence——Q6 (sequence tensor encoding) 是 prototype-time decision，要 chat 跟 user 对齐细节再开
-    - **验证**：纯单 action 路径下，`step_states` 调用一次 → 一个 (act_idx, mult) 走完；`_get_dones` 在 goal_entered 时 terminate、step_count 超 max_step 时 truncate
-14. **🛑 sub-gate：单 action 路径过了再 chat user 讨论 sequence layout (Q6)**，确认完再做 sequence 扩展
-15. **Action sequence 扩展**（Q6 closed 后做）：wide-tensor `(N, K)` encoding + Python column loop + batched mask（§4.3）
-    - **验证**：构造小 test case (sequence with blocked / goal entry)，trace `_pos_idx` / `_step_info["extras"]["walked_cells"]` 跟 §4.2 expected 一致
-16. **`*_metrics.py`**：score = success × `(L_opt / used_steps)` × `1/(1 + 0.05·(turn_count − 1))` (`tracker_diff_metrics.md`)
+13. **`*_env.py` 骨架**：`step_states` + `_get_dones` + `_reset_idx` + per-pair `max_step` (= `⌈0.85·L_demo⌉`) buffer + `_goal_entered` / `_step_count` / `_turn_count` 累积 flag + demo image buffer `_demo_images (N, 16, H, W, 3)` + `_demo_K_count (N,)`
+    - **`step_states` 实现**：直接按 §4.3 lock 的 wide-tensor `(N, 10)` encoding + Python column loop (K_max=5) + batched mask；不分两阶段写
+    - **`_reset_idx` K-pass demo render**：见 §4.6——对照 [camera_relocalization_env.py:211](../camera_relocalization/camera_relocalization_env.py) render-twice 模式，扩展到 K 次
+    - **`_get_observations`**：按 §4.7 拼 `(N, 17, H, W, 3)`，前 16 col demo（unused 0）+ 末 col current
+    - **验证**：单 action `[mf, 1, 0, 0, ...]` → 走 1 cell；3-action `[mf, 3, tl, 1, mf, 2, 0, 0, 0, 0]` → 跑通 3 列且 blocked/goal_entered 短路正确；parse-fail row `[0]*10` → 整 turn NOOP
+    - **额外 boundary trace**（USER GATE 0 没覆盖到 `check_goal=True` 路径）：构造一个 (cur=Goal-adjacent, mf=2) case manual trace `apply_forward_tensor(..., check_goal=True, goal_pos=...)` 返回 `goal_entered=True` + `walked_cells=1`（partial-execute 进 Goal）
+14. **`*_env.py` VLMEnv 部分**：`parse_action` 按 §4.3 lock 实现 sequence parser（split by `[,，]` → 逐 token regex 匹配 → 检查 mult≥1 / K≤5 / 任意 token fail 整 turn fail）；`format_observation` 按 `tracker_interaction.md` §4a/§4b 拼模板（turn 0 K 张 image placeholder + label，turn ≥1 单张 + feedback）；`_extract_images` 按 §4.7 step-dependent slice；`sample_random_action` 跟 CR 一样 + 偶尔扩展到 2-3 chain
+    - **验证**：单 action / 多 action / parse-fail 三类输入 manual trace 通；random sampler 产 sequence 既要 demo K=1 也要 K=2-3
+15. **`*_metrics.py`**：score = success × `(L_opt / used_steps)` × `1/(1 + 0.05·(turn_count − 1))` (`tracker_diff_metrics.md`)
     - **对照 [camera_relocalization_metrics.py](../camera_relocalization/camera_relocalization_metrics.py)**：顶部 docstring 加 "Consumes `episode_info` keys" 表 + "Reads `fov_iou` from extras subdict" 表；`super().compute()` 起步；NOOP 过滤用 `self.real_turns(traj)`
-17. **`demo_utils.py`**：runtime 路径（**不算 demo**——demo 在 preprocess 写好；这里只 keyframe 提取 + format demo turn 0 prompt）
+16. **`demo_utils.py`**：runtime 路径（**不算 demo**——demo 在 preprocess 写好；这里只 keyframe 提取 + format demo turn 0 prompt）
 
 → **Phase C 完了 chat user**：贴 file 长度 + 关键 method 摘要。
 
 ### Phase D: NPD preprocess pipeline
 
-18. **`precompute_npd_demo.py`**：读 `pair_candidates.json` + `fov_cells.json` → filter state_iou ≤ 0.35 → filter L_opt ∈ [6, 12] → 跑 waypoint k=1 demo gen → 算 F1 d_score + tier → dump `<scene>/novel_path_discovery/pairs.json`
-19. **`generate_npd_manifest.py`**：生成 `manifest_npd_*.json`（per dataset）
-20. **跑 13 scene preprocess** → 验证 stats（accept ~50%，d1/d2/d3 比例 32/35/32）
+17. **`precompute_npd_demo.py`**：读 `pair_candidates.json` + `fov_cells.json` → filter state_iou ≤ 0.35 → filter L_opt ∈ [6, 12] → 跑 waypoint k=1 demo gen → 算 F1 d_score + tier → dump `<scene>/novel_path_discovery/pairs.json`
+18. **`generate_npd_manifest.py`**：生成 `manifest_npd_*.json`（per dataset）
+19. **跑 13 scene preprocess** → 验证 stats（accept ~50%，d1/d2/d3 比例 32/35/32）
 
 → **Phase D 完了 chat user**：贴每 scene accept 率 + difficulty bucket 实际分布。
 
 ### Phase E: NPD doc + smoke + viz HTML（user gate 准备）
 
-21. **新建 [doc/tasks/novel-path-discovery.md](../../../../../../../doc/tasks/novel-path-discovery.md)**——**对照 [doc/tasks/mental-rotation.md](../../../../../../../doc/tasks/mental-rotation.md)**（参考 main 已经放进去的 senior 版）：
+20. **新建 [doc/tasks/novel-path-discovery.md](../../../../../../../doc/tasks/novel-path-discovery.md)**——**对照 [doc/tasks/mental-rotation.md](../../../../../../../doc/tasks/mental-rotation.md)**（参考 main 已经放进去的 senior 版）：
     - 顶部"通用静态检查"段（parse-fail / action-failed / max-step / sequence-truncation）
     - 几个 smoke command（random agent K=2 × B=1 per dataset；GPT-5.4 K=2 × B=1 per dataset）
     - 期望（demo turn 0 出 K 张 keyframe / turn 1+ 单张 CURRENT / blocked / goal entry / max_step truncation / fov_iou 在 `extras`）
-22. **smoke (random agent)**：跑命令 + 自验 doc 里的期望全部 hit
-23. **GPT-5.4 smoke**（K=2 × B=1 per dataset）：验证 LLM 完整链路（demo keyframe inject、active phase navigation、success / fov_iou metric）
-24. **production-scale eval**：跨 13 scene × 3 difficulty 跑 baseline (random / gpt-5.4)
-25. **可视化 HTML**：新建 `doc/visualizations/novel-path-discovery/`——参 `doc/visualizations.md` @jingwen 行（"env 主体写完后 1 张 scene + agent + goal 概览 + 1 段 random-agent run"）；HTML 形式接入 8889 port，user 用 GPT 看 trajectory 逐项 verify
+21. **smoke (random agent)**：跑命令 + 自验 doc 里的期望全部 hit
+22. **GPT-5.4 smoke**（K=2 × B=1 per dataset）：验证 LLM 完整链路（demo keyframe inject、active phase navigation、success / fov_iou metric）
+23. **production-scale eval**：跨 13 scene × 3 difficulty 跑 baseline (random / gpt-5.4)
+24. **可视化 HTML**：新建 `tests_jingwen/novel_path_discovery/npd_task_viz/`（output → 8889 port 映射 + symlink 到 `doc/visualizations/novel-path-discovery/`）——参 `doc/visualizations.md` @jingwen 行（"env 主体写完后 1 张 scene + agent + goal 概览 + 1 段 random-agent run"），user 用 GPT 看 trajectory 逐项 verify
 
 → **🛑 USER GATE 1**：**这里 stop**——把 viz HTML link + smoke summary 给 user，user 用 GPT-5.4 逐项 verify NPD multi-turn 是不是真的全部 OK。**等 user 明确 green-light 才进 Phase F**。
 
@@ -708,12 +768,12 @@ Phase A (shared refactor) → Phase B (preprocess restructure) → Phase C (NPD 
 
 > 这部分对应 main 的 @jingwen todo："CR preprocess + manifest 验证 + 示例" + "CR smoke + 边界 + FD-MC + 示例"——FD-MC 段进 Phase G。
 
-26. **CR preprocess viz**：`doc/visualizations/cr-preprocess/` —— 1 张 `walkable_grid.png` + 1 个完整 manifest entry JSON + 1-2 scene 的 init/goal pose 渲染图 + 该 entry 的 `fov_iou` / `bfs_distance` 数值（参 `doc/visualizations.md` 表里的 spec）
-27. **CR smoke + 边界**（参 [doc/tasks/camera-relocalization.md](../../../../../../../doc/tasks/camera-relocalization.md) 的 3 个 smoke 段）：
+25. **CR preprocess viz**：`doc/visualizations/cr-preprocess/` —— 1 张 `walkable_grid.png` + 1 个完整 manifest entry JSON + 1-2 scene 的 init/goal pose 渲染图 + 该 entry 的 `fov_iou` / `bfs_distance` 数值（参 `doc/visualizations.md` 表里的 spec）
+26. **CR smoke + 边界**（参 [doc/tasks/camera-relocalization.md](../../../../../../../doc/tasks/camera-relocalization.md) 的 3 个 smoke 段）：
     - Smoke 1：3 个 difficulty 各 K=2 × B=2 random run；check step 0 goal+init 两张图、truncation 上限、per-variation seed 共享
     - Smoke 2：blocked move + 多步全或无（`move_forward 3` sub-step blocked 全 revert）
     - Smoke 3：`done` 终止 + success 判定 + `fov_iou` 落盘
-28. **CR viz**：`doc/visualizations/camera-relocalization/` —— start/goal pose overlay 到 walkable_grid + 1 段成功 trajectory image series（参 visualizations.md）
+27. **CR viz**：`doc/visualizations/camera-relocalization/` —— start/goal pose overlay 到 walkable_grid + 1 段成功 trajectory image series（参 visualizations.md）
 
 → **🛑 USER GATE 2**：CR side 完了再次让 user 确认。
 
@@ -760,3 +820,8 @@ Phase A (shared refactor) → Phase B (preprocess restructure) → Phase C (NPD 
 - ✅ 跨 file 一致性 check：tracker.md / tracker_interaction.md / tracker_demo_gen.md / tracker_diff_metrics.md 所有 `I-x` 旧编号已替换 `§4.x`；过时的 G1-G7 + Per-state FOV A/B/C 等已 close 内容全部清理
 - ✅ 2026-05-14 重组 §10：8 phase (A→H) + 2 个 USER GATE + §10.0 工作纪律 + Mirror priority 表（mental_rotation > camera_relocalization > active_closure）+ 显式 Phase E doc deliverable + 显式 Phase F/G viz folder deliverable + FD-MC 推到 Phase G（USER GATE 2 之后）
 - ✅ 2026-05-14 §1.2 file length 软化：不再 "≤400 行硬上限"，改为 responsibility cohesion 判断（trigger / anti-trigger）；§6.1 NPD file 行数估算移除
+- ✅ 2026-05-15 §4.3 close Q6：sequence tensor encoding flat `(N, 10)` + K_max=5 + action_space=10 + NOOP padding（read base API `vlm_env.py` 后 self-resolve）
+- ✅ 2026-05-15 §4.6 / §4.7 close Open-2 + Open-3：demo image render-at-reset K-pass loop + `_demo_images (N, 16, H, W, 3)` buffer + `_get_observations` `(N, 17, H, W, 3)` 拼接 + step-dependent slice
+- ✅ 2026-05-15 §10.1 add Phase B-end CR end-to-end validation + USER GATE 0（scope 1 scene/dataset = 3 scene total）：path 相对化 manual audit + manifest schema rename verify + GPT-5.4 trajectory eyeball check
+- ✅ 2026-05-15 §10.0 add 第 8 条：所有 commit 进去的 path 必须相对（runtime 用 `Path(manifest).parent / ...`，禁止 `/home/user/...` 绝对路径）
+- ✅ 2026-05-15 §9 标题 "杂项（待 implementation 时定）" → "杂项（locked 实施细节）"；内容本来就 locked，title 之前 sloppy
