@@ -16,10 +16,16 @@ Each task = 3 files: `__init__.py` (gym register), `{task}_env_cfg.py` (SceneCfg
 - **Modular over monolithic** — split code by responsibility; if a piece of code is likely to be reused across modules, place it under `spatial_gym_core/` instead of keeping it local to a single feature
 - **All config/data structures are dataclasses** — use `@configclass` for env configs, and `@dataclass` for wrapper/agent/orchestrator configs
 - **Type annotations on every function signature** — avoid `Any` unless it is truly unavoidable
-- **Docstrings** — use Google style; one-line docstrings for trivial methods, full docstrings for public APIs
 - **No Manager-based workflow** — all envs must inherit from `DirectRLEnv` via `BaseSpatialEnv`
 - **No VLM logic inside env** — envs should only handle tensors (the obs dict may contain an `"image"` tensor from a camera); text↔tensor mapping belongs in the VLM env layer
 - **Strict config boundaries** — `EnvCfg`, `VLMEnvCfg`, `AgentCfg`, and `OrchestratorCfg` must remain independent; never nest one config inside another
+
+## Comments
+
+- **Concise by default; verbose for base classes & public APIs** — terse one-liners for trivial/private methods; full Google-style docstrings (`Args:`/`Returns:`/`Raises:`) for base classes, public APIs, and complex functions
+- **Why, not what** — code + type hints show what; comment only non-obvious constraints, invariants, workarounds, or surprising behavior
+- **Declare side effects, preconditions, and justify magic numbers** — mutating functions must say so; e.g. `MAX_RESAMPLES = 20  # empirical, ~3σ of rollout variance`
+- **No commented-out code; no restating-the-code comments** — git keeps history; well-named code needs no `# increment counter`
 
 ## Naming
 

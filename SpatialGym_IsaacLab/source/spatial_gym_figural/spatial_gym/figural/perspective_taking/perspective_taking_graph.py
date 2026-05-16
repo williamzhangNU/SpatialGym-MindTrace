@@ -14,8 +14,8 @@ from dataclasses import dataclass
 
 from spatial_gym.core.dynamics import (
     BaseTaskGraph,
-    DistractorSampler,
     DistractorSamplerCfg,
+    StateDistractorSampler,
     StateNode,
 )
 
@@ -60,16 +60,16 @@ def grid_neighbors(
 
 
 @dataclass
-class PerspectiveNeighborDistractorSamplerCfg(DistractorSamplerCfg):
+class PerspectiveNeighborStateDistractorSamplerCfg(DistractorSamplerCfg):
     """Adds ``radius`` (Manhattan grid distance from GT) to base cfg."""
 
     radius: int = 2
 
 
-class PerspectiveTakingNeighborDistractorSampler(DistractorSampler):
+class PerspectiveTakingNeighborStateDistractorSampler(StateDistractorSampler):
     """Hard negatives: cells within ``radius`` grid steps of GT (visually close)."""
 
-    cfg: PerspectiveNeighborDistractorSamplerCfg
+    cfg: PerspectiveNeighborStateDistractorSamplerCfg
 
     def sample(
         self, task_graph: BaseTaskGraph, env_idx: int,
