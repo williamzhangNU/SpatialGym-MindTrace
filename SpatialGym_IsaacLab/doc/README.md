@@ -15,8 +15,9 @@
 | ↳ [tasks/spatial-relation.md](tasks/spatial-relation.md) | SR — 现状 checklist；重写见 [pending-tasks.md](pending-tasks.md) |
 | ↳ [tasks/camera-relocalization.md](tasks/camera-relocalization.md) | CR — navigate to goal pose (@jingwen) |
 | [pending-tasks.md](pending-tasks.md) | 未完成 task：SpatialRelation 重写 + NovelPathDiscovery 实现 + Mental Folding 新 task |
-| [dynamics/README.md](dynamics/README.md) | FD-MC 进度、task 接入、约定 |
-| ↳ [dynamics/debugging-recipes.md](dynamics/debugging-recipes.md) | 11 条 FD-MC 调试 recipe + assignment |
+| [dynamics/README.md](dynamics/README.md) | Dynamics MC 进度、task 接入、约定 (FD-MC + ID-MC) |
+| ↳ [dynamics/debugging-recipes.md](dynamics/debugging-recipes.md) | FD-MC + ID-MC 通用调试 recipes + assignment |
+| ↳ [dynamics/inverse-mc-plan.md](dynamics/inverse-mc-plan.md) | ID-MC 设计要点 + 接入其它 task 的 next-up checklist |
 | [state-api-refactor.md](state-api-refactor.md) | State API 重构进行中清单 |
 | [visualizations.md](visualizations.md) | 示例样本的统一约定 |
 
@@ -24,7 +25,7 @@
 
 | 模块 | 状态 | Owner | 说明 |
 |---|---|---|---|
-| MR / AC / PT / CR | ready | 见各 task 文档 | plain env + FD-MC 都已上线，state API 已迁移；smoke 检查见 [tasks/](tasks/) |
+| MR / AC / PT / CR | ready | 见各 task 文档 | plain env + FD-MC 已上线，state API 已迁移；MR 已上 ID-MC，其它 task ID-MC 接入见 [dynamics/inverse-mc-plan.md §3.2](dynamics/inverse-mc-plan.md#32-横向接入其它-task) |
 | SpatialRelation | env 即将重写 | @zhuangzhe | 详见 [pending-tasks.md §1](pending-tasks.md) |
 | NovelPathDiscovery | skeleton — env 未实现 | @jingwen | 详见 [pending-tasks.md §2](pending-tasks.md) |
 | Mental Folding | 待 design | @zhuangzhe | 新 task，类比 MR 但操作 2D→3D 折叠；详见 [pending-tasks.md §3](pending-tasks.md) |
