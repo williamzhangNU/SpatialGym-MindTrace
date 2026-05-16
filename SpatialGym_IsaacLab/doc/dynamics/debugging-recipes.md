@@ -1,249 +1,252 @@
-# Forward Dynamics 调试 recipes
+# Dynamics MC 调试 recipes (FD-MC + ID-MC)
 
-> 每节一条 `bash` 命令 + 看哪里 / 期望什么。挑一条跑、看结果。
-> 全部命令从 `SpatialGym_IsaacLab/` 运行；以 `SpatialGym-MentalRotation-FD-MC-v0` 为示例 task。
+> 每节 = 一段 bash + **期望** + **失败**。从 `SpatialGym_IsaacLab/` 跑。
+>
+> **FD/ID 同跑**：10 条 recipe 里 6 条（#1/#2/#3/#5/#6/#7）走 bash `{FD,ID}` brace expansion，单 bash block 把两种 form 跑完，单 jq 校验，FD/ID 同步进度零额外开销。只想跑一种就把 `{FD,ID}` 改成 `FD` 或 `ID`。
+>
+> **CLI**：`scripts/run_dynamics.py --task <gym_id> --agent {random,api} [--num_distractors N] [--path_length MIN MAX] --save_trajectories --log_dir DIR [--log_image_envs N]`；Hydra 覆盖 `env.xxx=val` / `agent.xxx=val`（如 `env.seed=42`）。
+>
+> **字段差异**：`per_env_metrics.jsonl` 中 FD 用 `.action`、ID 用 `.gt_path`；`acc_*` 前缀 FD = `action_name`、ID = `gt_path_name`；其它字段（`env_idx / valid / success / summary.json` 标量）同名。
+>
+> **落盘 glob**：`<log_dir>/*/*/run_*/<file>`（4 段 `log_dir / task / model / run_ts`，FD 和 ID 写同一 `log_dir` 互不冲突）。
+
+## Recipe 速查
+
+| Tier | # | Form | Recipe | 何时跑 |
+|---|---|---|---|---|
+| **A 必跑** | 1 | FD+ID | 端到端 smoke | 任何改动后第一项；不绿其它都没意义 |
+| A | 3 | FD+ID | 多步 path `→` 拼接 | 跑 `--path_length > 1` 之前 |
+| A | 7 | FD+ID | System prompt grep | VLM 回不出字母 / 乱码 |
+| A | 8 | FD | action_failed envs 剔 | 含非法动作的 task（PT/SR/CR） |
+| **B 统计 / 性能** | 2 | FD+ID | 随机命中率 ≈ 1/(D+1) | distractor 采样 / 题目打乱 |
+| B | 4 | FD | 多步不增渲染 (perf) | 大 path_length 反常慢 |
+| B | 5 | FD+ID | seed 复现 + K×B replay | 复现实验 / GRPO 前 |
+| **C Robustness** | 6 | FD+ID | 超长 path → invalid 剔 | 改 reset / valid mask 后 |
+| **D Offline** | 9 | FD+ID | Pure-python letter + metrics | 不开 Isaac Lab 隔离 parser / metric bug |
+| **E ID-only** | 10 | ID | Distractor retry tail | ID 新 task 接入后健康检查 |
+
+**Quick paths**
+
+- **新 task 接入** (FD 或 ID register 之后)：A 全跑 → 加 #10（如果是 ID 新 task）
+- **smoke 失败**：#1 → #9（隔离 parser/metric）→ #6（valid mask）
+- **统计数字反常**：#2 → #5（采样 vs 确定性）
 
 ## Assignment
 
-每个 task 的 FD-MC 调试由该 task 的 owner 负责。Owner 跑通 recipe #1 / #3 / #10 / #11 后按 [../visualizations.md](../visualizations.md) 在 `doc/visualizations/fd-<task>/` 放示例。
+每 task 的 FD/ID 调试由 owner 负责（task ↔ owner 映射 + ID 接入 todo 见 [../assignments.md](../assignments.md) 每位的 "Deferred" 段）。**Tier A 全绿** = 该 task 该 form 验收完成；之后按 [../visualizations.md](../visualizations.md) 在 `doc/visualizations/{fd,id}-<task>/` 放示例。
 
-| Task | FD gym id | Owner |
+| Task | FD gym id | ID gym id |
 |---|---|---|
-| MentalRotation | `SpatialGym-MentalRotation-FD-MC-v0` | @zhuangzhe |
-| PerspectiveTaking | `SpatialGym-PerspectiveTaking-FD-MC-v0` | @zhuangzhe |
-| ActiveClosure | `SpatialGym-ActiveClosure-FD-MC-v0` | @pingyue |
-| CameraRelocalization | `SpatialGym-CameraRelocalization-FD-MC-v0` | @jingwen |
-| SpatialRelation | `SpatialGym-SpatialRelation-FD-MC-v0` (待重写) | @zhuangzhe — 见 [../pending-tasks.md](../pending-tasks.md) |
-| NovelPathDiscovery | `SpatialGym-NovelPathDiscovery-FD-MC-v0` (未注册) | @jingwen — 见 [../pending-tasks.md](../pending-tasks.md) |
+| MentalRotation | `SpatialGym-MentalRotation-FD-MC-v0` | `SpatialGym-MentalRotation-ID-MC-v0` ✓ |
+| PerspectiveTaking | `SpatialGym-PerspectiveTaking-FD-MC-v0` | TBD |
+| ActiveClosure | `SpatialGym-ActiveClosure-FD-MC-v0` | TBD |
+| CameraRelocalization | `SpatialGym-CameraRelocalization-FD-MC-v0` | TBD |
+| SpatialRelation | `SpatialGym-SpatialRelation-FD-MC-v0` (待重写) | TBD |
+| NovelPathDiscovery | `SpatialGym-NovelPathDiscovery-FD-MC-v0` (未注册) | — |
 
-Recipe #8 / #9（pure-Python 单测，不依赖 isaaclab）由 dynamics 模块作者共同维护，不分配到 task owner。
-> 已注册的 FD-MC task ids（recipe #1-3 #10 #11 通用、把 `--task` 换成下面任一即可）：
->   - `SpatialGym-MentalRotation-FD-MC-v0`
->   - `SpatialGym-PerspectiveTaking-FD-MC-v0`
->   - `SpatialGym-ActiveClosure-FD-MC-v0`
->   - `SpatialGym-SpatialRelation-FD-MC-v0`
->   - `SpatialGym-CameraRelocalization-FD-MC-v0`
->
-> `run_forward_dynamics.py` 暴露 `--num_distractors`、`--path_length MIN MAX`、`--save_trajectories --log_dir <dir>`、`--log_image_envs N`，以及 Hydra 风格 `env.xxx=val` / `agent.xxx=val` 覆盖（如 `env.seed=42`）。
->
-> **结果优先从落盘文件读**。带 `--save_trajectories --log_dir <dir>` 时，orchestrator 在 `<dir>/<task>/<model>/run_<ts>/` 下生成：
-> - `summary.json` — 全部 `[RESULTS]` 标量（`avg_reward` / `success_rate` / `n_invalid_envs` / `acc_<action>`）
-> - `per_env_metrics.jsonl` — 每个 env 一行（`env_idx` / `valid` / `action` / `success` / ...）
-> - `trajectories.jsonl` — 每 env 的逐 turn 记录
-> - `conversations.jsonl` — 完整 system/user/assistant 对话
-> - `metadata.json` — task / agent_cfg / 时间戳 / `wall_time_s`
-> - `images/` — 渲染 PNG（受 `--log_image_envs` 限制）
->
-> 每个 recipe 的"看哪里"以落盘文件 + `jq` 为首选；stdout 的 `[RESULTS]` 块作为 fallback。
-> 落盘路径有 4 段（log_dir / task / model / run_ts），所以 glob 用 `<log_dir>/*/*/run_*/<file>`。
+Recipe #9（pure-Python，无需 isaaclab）由 dynamics 模块作者维护，不分配到 task owner。
 
 ---
 
-## 1. 端到端 smoke
+## 1. [FD+ID] 端到端 smoke
 
 ```bash
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    --save_trajectories --log_dir logs/dbg-smoke \
-    env.num_variations=2 env.num_repeats=2
+for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
+  python scripts/run_dynamics.py --task $task --agent random --headless \
+      --save_trajectories --log_dir logs/dbg-smoke \
+      env.num_variations=2 env.num_repeats=2
+done
 jq '{avg_reward, success_rate, n_invalid_envs}' logs/dbg-smoke/*/*/run_*/summary.json
 ```
 
-**看哪里**：上面 `jq` 输出（首选）；fallback 看 stdout 末尾 `[RESULTS]` 块。
-**期望**：`avg_reward / success_rate` 为合法浮点数；`n_invalid_envs == 0`；至少出现一个 `acc_<action_name>`；进程 exit 0。
+**期望**：两组 jq 输出 `n_invalid_envs == 0`、`avg_reward / success_rate` 合法浮点；进程 exit 0。
+**失败**：先跑 #9 隔离 letter / metric bug。
 
 ---
 
-## 2. 随机 agent 命中率 ≈ 1/(D+1)
+## 2. [FD+ID] 随机命中率 ≈ 1/(D+1)
 
 ```bash
-for D in 1 3 5; do
-  python scripts/run_forward_dynamics.py \
-      --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-      --num_distractors $D --save_trajectories --log_dir logs/dbg-rand-D$D \
-      env.num_variations=4 env.num_repeats=8
+for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
+  for D in 1 3 5; do
+    python scripts/run_dynamics.py --task $task --agent random --headless \
+        --num_distractors $D --save_trajectories --log_dir logs/dbg-rand-D$D \
+        env.num_variations=4 env.num_repeats=8
+  done
 done
 jq '.success_rate' logs/dbg-rand-D*/*/*/run_*/summary.json
 ```
 
-**看哪里**：上面 `jq` 的 3 个数（首选）；fallback 看每次 stdout 的 `Success Rate`。
-**期望**：`D=1 ≈ 0.50`，`D=3 ≈ 0.25`，`D=5 ≈ 0.17`（K·B=32 envs 噪声 ±0.10 内）。明显偏离说明 distractor 采样 / 题目打乱有 bug（GT 落在固定位置）。
+**期望**：D=1 ≈ 0.50, D=3 ≈ 0.25, D=5 ≈ 0.17（K·B=32 envs 噪声 ±0.10 内）。
+**失败**：偏离 → distractor 采样 / 题目打乱有 bug（GT 落固定位置）。
 
 ---
 
-## 3. 多步 path：`action.name` 用 `→` 拼接
+## 3. [FD+ID] 多步 path：`→` 拼接
 
 ```bash
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    --path_length 3 3 --save_trajectories --log_dir logs/dbg-multi \
-    env.num_variations=2 env.num_repeats=2
-jq -r '.action' logs/dbg-multi/*/*/run_*/per_env_metrics.jsonl
-```
-
-**看哪里**：上面 `jq` 输出（`action` 字符串只在落盘文件里，没有 stdout fallback）。
-**期望**：每行恰含 2 个 `→`（length 3 = 3 个 edge 名 + 2 个分隔符）；首尾不是 `→`。如果只有 0 个 `→` 但运行无报错，说明 `_rollout_random_paths` 没把多步 edge 累进 `chosen_edges`。
-
----
-
-## 4. D + 2 渲染数（性能 + 正确性）
-
-多步不应增加渲染次数。多步比单步显著变慢说明 capture 时机错了。
-
-```bash
-time python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    --path_length 1 1 --save_trajectories --log_dir logs/dbg-time-1 \
-    env.num_variations=2 env.num_repeats=2
-time python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    --path_length 5 5 --save_trajectories --log_dir logs/dbg-time-5 \
-    env.num_variations=2 env.num_repeats=2
-jq '.wall_time_s' logs/dbg-time-{1,5}/*/*/run_*/metadata.json
-```
-
-**看哪里**：上面 `jq` 的两个 `wall_time_s`（首选 — 只算 orchestrator，不含 AppLauncher 启动开销）；fallback 看两次 `time` 的 `real`。
-**期望**：`wall_time_5 / wall_time_1 < 1.5`（多 4 次 `env.step`，但 `_capture_images` 仍只调用 D+2 次）。比值 ≥ 2× 说明 `_rollout_random_paths` 中间步意外触发了相机 readout。
-
----
-
-## 5. 同 seed 复现
-
-```bash
-for run in run1 run2; do
-  python scripts/run_forward_dynamics.py \
-      --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-      env.seed=42 env.num_variations=2 env.num_repeats=2 \
-      --save_trajectories --log_dir logs/dbg-$run
+for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
+  python scripts/run_dynamics.py --task $task --agent random --headless \
+      --path_length 3 3 --save_trajectories --log_dir logs/dbg-multi \
+      env.num_variations=2 env.num_repeats=2
 done
-diff <(jq -c . logs/dbg-run1/*/*/run_*/conversations.jsonl) \
-     <(jq -c . logs/dbg-run2/*/*/run_*/conversations.jsonl)
+jq -r '.action // .gt_path' logs/dbg-multi/*/*/run_*/per_env_metrics.jsonl
 ```
 
-**看哪里**：上面 `diff` 输出（per-turn 内容只在落盘文件里，没有 stdout fallback）。
-**期望**：完全为空（除 image 路径外的全部 turn 内容一致）。非空说明 `derive_seed` 链路某处依赖了 wall-clock / process-id。
+**期望**：每行恰含 2 个 `→`（length 3 = 3 edge 名 + 2 分隔符）；首尾不是 `→`。
+**失败**：0 `→` 但无报错 → multi-step edge 没累进 path（FD `_rollout_random_paths` / ID `_sample_and_rollout_with_retry`）。
 
 ---
 
-## 6. K×B replay：B 个 repeat 共享 query
+## 4. [FD] (可选) 多步不增渲染（性能回归）
+
+> ID 固定 2 渲染/reset 与 D / L 无关，无等价测试。
 
 ```bash
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    env.num_variations=2 env.num_repeats=4 \
-    --save_trajectories --log_dir logs/dbg-kb
+for L in 1 5; do
+  time python scripts/run_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 \
+      --agent random --headless --path_length $L $L --save_trajectories \
+      --log_dir logs/dbg-time-$L env.num_variations=2 env.num_repeats=2
+done
+jq '.wall_time_s' logs/dbg-time-*/*/*/run_*/metadata.json
+```
+
+**期望**：`wall_time(L=5) / wall_time(L=1) < 1.5`。
+**失败**：比值 ≥ 2× → `_rollout_random_paths` 中间步意外触发渲染。
+
+---
+
+## 5. [FD+ID] 同 seed 复现 + K×B replay
+
+```bash
+# (a) seed 复现：同 seed 两次跑应字节相同
+for run in 1 2; do
+  for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
+    python scripts/run_dynamics.py --task $task --agent random --headless \
+        env.seed=42 env.num_variations=2 env.num_repeats=2 \
+        --save_trajectories --log_dir logs/dbg-seed$run
+  done
+done
+diff <(jq -c . logs/dbg-seed1/*/*/run_*/conversations.jsonl) \
+     <(jq -c . logs/dbg-seed2/*/*/run_*/conversations.jsonl)
+
+# (b) K×B replay：B 个 repeat 共享 query（env_idx 0-3 同 variation、4-7 同另一）
+python scripts/run_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
+    env.num_variations=2 env.num_repeats=4 --save_trajectories --log_dir logs/dbg-kb
 jq -r '"\(.env_idx)\t\(.action)"' logs/dbg-kb/*/*/run_*/per_env_metrics.jsonl | sort -n
 ```
 
-**看哪里**：上面 `sort` 输出按 env_idx 排序的 8 行（`env_idx` / `action` 只在落盘文件里，没有 stdout fallback）。
-**期望**：env_idx 0–3（variation 0 的 4 个 repeat）`action` 字符串完全一致；env_idx 4–7（variation 1）共享另一个值。两组若混了说明 RNG 没按 `variation_id` 派种。
+**期望**：(a) diff 输出为空（除 image 路径外）；(b) env_idx 0-3 字段值完全一致、4-7 共享另一值。
+**失败**：(a) → `derive_seed` 链路有 wall-clock / pid 依赖；(b) → RNG 没按 `variation_id` 派种。
 
 ---
 
-## 7. 超长 path → invalid envs 被剔除
+## 6. [FD+ID] 超长 path → invalid envs 剔除
 
 ```bash
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    --path_length 100 100 --save_trajectories --log_dir logs/dbg-invalid \
-    env.num_variations=2 env.num_repeats=2
+for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
+  python scripts/run_dynamics.py --task $task --agent random --headless \
+      --path_length 100 100 --save_trajectories --log_dir logs/dbg-invalid \
+      env.num_variations=2 env.num_repeats=2
+done
 jq '{n_invalid_envs, success_rate}' logs/dbg-invalid/*/*/run_*/summary.json
-jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.jsonl
+jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.jsonl | grep false
 ```
 
-**看哪里**：上面两条 `jq`（首选）；fallback 看 stdout 的 `Invalid envs (dropped)` 行。
-**期望**：`n_invalid_envs > 0`（具体取决于 `max_episode_steps`）；`success_rate` 仍是合法 0–1 浮点数（metric 在分母里剔了 invalid envs，没除 0）；`per_env_metrics.jsonl` 至少一行 `valid: false`。
+**期望**：`n_invalid_envs > 0`；`success_rate` 仍是 0–1 浮点（分母剔了 invalid）；至少一行 `valid: false`。
+> FD invalid 来源：GT rollout 触发 action_failed / terminated。
+> ID invalid 来源：GT retry 用尽 或 distractor MAX_RESAMPLES 用尽。
 
 ---
 
-## 8. Answer-tag + letter 解析边界（无需 Isaac Lab）
+## 7. [FD+ID] System prompt grep
 
-直接 `from spatial_gym.core...` 会触发 `core/utils/__init__.py` → `usd.py` → `import isaaclab` →
-`ModuleNotFoundError: No module named 'carb'`。这里用 `spec_from_file_location` 按文件加载
-纯 Python 的 `answer_tag.py`，并把 `_parse_letter` 的 regex 内联（vlm.py 整模块依赖太重，
-不值得为单测拉起来）。
+```bash
+for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
+  python scripts/run_dynamics.py --task $task --agent random --headless \
+      env.num_variations=1 env.num_repeats=1 \
+      --save_trajectories --log_dir logs/dbg-prompt
+done
+for tag in "Action vocabulary" "Inverse" "Pick exactly one" "<answer>"; do
+  echo -n "$tag: "
+  grep -c "$tag" logs/dbg-prompt/*/*/run_*/conversations.jsonl
+done
+```
+
+**期望**：每个 tag count ≥ 1（FD 出 `Action vocabulary`、ID 出 `Inverse`，两者共享 `Pick exactly one` / `<answer>`）。
+**失败定位**：
+- `Action vocabulary` = 0 → FD `action_help` 占位符没替换
+- `Inverse` = 0 → ID system prompt 模板没用上（`VLMInverseDynamicsMCEnvCfg` 没生效）
+- `Pick exactly one` = 0 → `letters / n_choices` 占位符没替换
+- `<answer>` = 0 → `with_answer_tag` / `ANSWER_TAG_INSTRUCTION` 没追加
+
+---
+
+## 8. [FD] action_failed envs 被剔除
+
+> 含"非法动作"概念的 task（PT 越界 el / SR 重复占位 / CR blocked move）。MR 不需要。
+> ID 同理（GT retry / distractor MAX_RESAMPLES 用尽 → `valid=False`），但 PT/CR/SR-ID 还没注册，等 [inverse-mc-plan.md §3.2](inverse-mc-plan.md#32-横向接入其它-task) 落地后照搬 task id 即可。
+
+```bash
+python scripts/run_dynamics.py --task SpatialGym-PerspectiveTaking-FD-MC-v0 --agent random --headless \
+    --path_length 5 5 --save_trajectories --log_dir logs/dbg-fail \
+    env.num_variations=2 env.num_repeats=4
+jq '{n_invalid_envs, success_rate}' logs/dbg-fail/*/*/run_*/summary.json
+jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-fail/*/*/run_*/per_env_metrics.jsonl | grep false
+```
+
+**期望**：`n_invalid_envs > 0`；至少一行 `valid: false`；`success_rate` 仍是 0–1 浮点（分母 = `num_envs - n_invalid_envs`）。
+**失败**：`valid` 全 true → task 没暴露 `info["action_failed"]`（PT 应 `is_el & ~valid`、SR 在 `_pre_physics_step` 设置、CR 把 `_move_blocked` 写进 `_step_info`）。
+
+---
+
+## 9. [FD+ID] Pure-python: letter parse + metrics 剔 invalid（无需 Isaac Lab）
+
+`from spatial_gym.core...` 会触发 isaaclab 导入；用 `spec_from_file_location` 加载纯 Python 模块、stub `core.vlm_env` 绕过整条 isaaclab 依赖链。一个 heredoc 同时跑 (a) letter parser + (b) metrics invalid drop。
 
 ```bash
 python <<'PY'
-import importlib.util, pathlib, re
+import sys, types, importlib.util, pathlib, re
+
+# --- (a) letter parse 边界（mc/letter.py 内联 regex） ---
 ROOT = pathlib.Path("source/spatial_gym_core/spatial_gym/core/utils")
 spec = importlib.util.spec_from_file_location("answer_tag", ROOT / "answer_tag.py")
 at = importlib.util.module_from_spec(spec); spec.loader.exec_module(at)
-
-# extract_answer_tag: 取最后一个 <answer>...</answer>，内外空白都剥掉
-assert at.extract_answer_tag("<answer>A</answer>") == "A"
-assert at.extract_answer_tag("foo <answer> B </answer> bar") == "B"
-assert at.extract_answer_tag("<answer>X</answer> mid <answer>Y</answer>") == "Y"
-assert at.extract_answer_tag("no tag here") is None
-assert at.extract_answer_tag("") is None
-
-# with_answer_tag: 模板已含 <answer> 时 NOT 追加（让 task 可 opt-out / 自定义）
-assert "answer tags" in at.with_answer_tag("do task")
-assert at.with_answer_tag("use <answer>X</answer>") == "use <answer>X</answer>"
-
-# _parse_letter 行为（regex 与 forward_mc/vlm.py 内联一致）
+assert at.extract_answer_tag("<answer>X</answer> mid <answer>Y</answer>") == "Y"  # 取最后一个
+assert at.extract_answer_tag("<answer> B </answer>") == "B"  # 去空白
+assert at.extract_answer_tag("no tag") is None
+assert at.with_answer_tag("use <answer>X</answer>") == "use <answer>X</answer>"  # 已含不追加
 LETTER_RE = re.compile(r"\b([A-Z])\b")
-def parse_letter(text, letters):
-    if not text: return None
-    for src in (at.extract_answer_tag(text), text):
+def parse(t, letters):
+    if not t: return None
+    for src in (at.extract_answer_tag(t), t):
         if not src: continue
-        token = src.strip().upper()
-        if token in letters: return token
+        tok = src.strip().upper()
+        if tok in letters: return tok
         for m in LETTER_RE.finditer(src):
             if m.group(1) in letters: return m.group(1)
     return None
+for inp, want in [("A","A"),("The answer is C.","C"),("AB",None),("Z",None),("<answer>D</answer>","D")]:
+    assert parse(inp, list("ABCD")) == want, (inp, want)
 
-ls = list("ABCD")
-cases = [("A","A"),("The answer is C.","C"),("hello",None),("AB",None),("",None),("Z",None),
-         ("<answer>D</answer>","D"),("noise <answer> b </answer>","B"),
-         ("<answer>X</answer> then <answer>C</answer>","C")]
-for inp, want in cases:
-    got = parse_letter(inp, ls)
-    assert got == want, (inp, got, want)
-print("OK")
-PY
-```
-
-**看哪里**：stdout（pure-Python 单测，无落盘）。
-**期望**：`OK`。失败定位：
-- `extract_answer_tag` → 取首个 / 不去空白都会让 `extract_answer_tag("<answer>X</answer> mid <answer>Y</answer>")` 不返回 `Y`
-- `with_answer_tag` → 模板已含 `<answer>` 时仍重复追加，prompt 多一段冗余
-- `parse_letter` → letter regex 退化（如 `[A-Z]+` 会让 `"AB"` 匹配上）
-
----
-
-## 9. Metrics 剔除 invalid（无需 Isaac Lab）
-
-`forward_mc/metrics.py` 走 `from ...metrics import ...`，触发 `core/metrics.py` →
-`core/vlm_env.py` → `core/utils/__init__.py` → `usd.py` → carb。绕法：用
-`spec_from_file_location` 加载，并提前把 `core.vlm_env` stub 成只暴露 `NOOP` 的空模块
-（`core/metrics.py` 唯一用的就是它），就跳过整条 isaaclab 依赖链。
-
-```bash
-python <<'PY'
-import sys, types, importlib.util, pathlib
+# --- (b) metrics 剔 invalid（BaseDynamicsMCMetrics 共享逻辑） ---
 CORE = pathlib.Path("source/spatial_gym_core/spatial_gym/core")
-
-# 用空 package + 假 vlm_env 顶替，跳过真 utils/__init__.py 触发的 isaaclab 导入
-for name in ("spatial_gym", "spatial_gym.core",
-             "spatial_gym.core.dynamics", "spatial_gym.core.dynamics.forward_mc"):
-    sys.modules[name] = types.ModuleType(name)
-fake_vlm_env = types.ModuleType("spatial_gym.core.vlm_env")
-fake_vlm_env.NOOP = "noop"
-sys.modules["spatial_gym.core.vlm_env"] = fake_vlm_env
-
+for n in ("spatial_gym", "spatial_gym.core", "spatial_gym.core.dynamics",
+         "spatial_gym.core.dynamics.mc", "spatial_gym.core.dynamics.forward_mc"):
+    sys.modules[n] = types.ModuleType(n)
+fake = types.ModuleType("spatial_gym.core.vlm_env"); fake.NOOP = "noop"
+sys.modules["spatial_gym.core.vlm_env"] = fake
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec); sys.modules[name] = mod
     spec.loader.exec_module(mod); return mod
-
 load("spatial_gym.core.metrics", CORE / "metrics.py")
+load("spatial_gym.core.dynamics.mc.base_metrics", CORE / "dynamics/mc/base_metrics.py")
 fd = load("spatial_gym.core.dynamics.forward_mc.metrics", CORE / "dynamics/forward_mc/metrics.py")
-
-m = fd.ForwardDynamicsMCMetrics()
-trajs = [[{"success": True}], [{"success": False}], [{"success": True}]]
-info = {"valid": [False, True, True], "action_name": ["x", "y", "y"]}
-r = m.compute(trajs, episode_info=info)
+r = fd.ForwardDynamicsMCMetrics().compute(
+    [[{"success": True}], [{"success": False}], [{"success": True}]],
+    episode_info={"valid": [False, True, True], "action_name": ["x", "y", "y"]},
+)
 assert r.scalars["n_invalid_envs"] == 1
 assert r.scalars["success_rate"] == 0.5
 assert r.scalars["acc_y"] == 0.5
@@ -251,53 +254,23 @@ print("OK")
 PY
 ```
 
-**看哪里**：stdout（pure-Python 单测，无落盘）。
-**期望**：`OK`。失败说明 metric 没把 `valid=False` 的 env 从 success_rate / per-action 分子分母里都剔掉。
+**期望**：`OK`。
+**失败**：
+- (a) → letter regex 退化（如 `[A-Z]+` 让 `"AB"` 匹配）/ `extract_answer_tag` 不取最后一个 / `with_answer_tag` 重复追加
+- (b) → metrics 没把 `valid=False` 从分子分母都剔
 
 ---
 
-## 10. System prompt 占位符替换 / `<answer>` 注入
+## 10. [ID] (可选) Distractor retry tail 健康检查
 
-跑一轮（任何 agent 都可以；random 最便宜），从 `conversations.jsonl` grep 三个必出现标记。每行 = 一个 env 的完整 conversation，所以 `grep -c` 数 = 命中 env 数。
-
-```bash
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    env.num_variations=1 env.num_repeats=1 \
-    --save_trajectories --log_dir logs/dbg-prompt
-for tag in "Action vocabulary" "Pick exactly one" "<answer>"; do
-  echo -n "$tag: "
-  grep -c "$tag" logs/dbg-prompt/*/*/run_*/conversations.jsonl
-done
-```
-
-**看哪里**：上面 `for` 循环 stdout，三行 `tag: <count>`。
-**期望**：三个 count 都 ≥ 1。失败定位：
-- `Action vocabulary` = 0 → `action_help` 占位符没替换（FD-MC system prompt 没注入 task graph 的 action 词典）
-- `Pick exactly one` = 0 → `letters` / `n_choices` 占位符没替换（模型不知道 MC 的字母集合）
-- `<answer>` = 0 → `with_answer_tag` / `ANSWER_TAG_INSTRUCTION` 没追加到 system prompt（模型不知道要包 `<answer>` tag，下游 `_parse_letter` 退回纯文本扫描）
-
----
-
-## 11. action_failed envs 被剔除（FD 行为）
-
-> 用于含"非法动作"概念的 task（PT 越界 el / SR 重复占位 / CR blocked move）。
-> 多步路径放大失败概率：每步都让 random sampler 有机会抽到非法 action，`valid=False` 应该集中出现。
-> 失败 env 的 obs 仍返回当前渲染图，task 的 `format_observation` 在文本里告知动作失败（这一条 recipe 只验证 FD-MC 的剔除，不验证渲染）。
+MR 上 D=5 / L=2 应近 0 invalid（撞 GT 概率 < 1/100）。action 词表小的 task（PT/AC/CR）后续上线后用此 recipe 监控。
 
 ```bash
-# 例：PT — 用 path_length 5 让 el 越界的概率显著提升
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-PerspectiveTaking-FD-MC-v0 --agent random --headless \
-    --path_length 5 5 --save_trajectories --log_dir logs/dbg-fail \
-    env.num_variations=2 env.num_repeats=4
-jq '{n_invalid_envs, success_rate}' logs/dbg-fail/*/*/run_*/summary.json
-jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-fail/*/*/run_*/per_env_metrics.jsonl
+python scripts/run_dynamics.py --task SpatialGym-MentalRotation-ID-MC-v0 --agent random --headless \
+    --num_distractors 5 --path_length 2 2 --save_trajectories --log_dir logs/dbg-retry \
+    env.num_variations=4 env.num_repeats=8
+jq '.n_invalid_envs' logs/dbg-retry/*/*/run_*/summary.json
 ```
 
-**看哪里**：上面两条 `jq`（首选）。
-**期望**：`n_invalid_envs > 0`；`valid=false` 的 env 在 metric 中被剔（`success_rate` 仍是 0–1 浮点数，分母 = `num_envs - n_invalid_envs`）。
-
-**失败定位**：
-- `valid` 全 true → task 没暴露 `info["action_failed"]`（PT 应 `is_el & ~valid`、SR 在 `_pre_physics_step` 设置、CR 把 `_move_blocked` 写进 `_step_info`）。
-- `n_invalid_envs` 数对但 `success_rate` 异常 → 看 `forward_mc/metrics.py` 是否把 `valid=False` 行从分子分母都剔了（参考 recipe #9）。
+**期望**：MR 上 `n_invalid_envs == 0`。
+**失败**：> 0 → distractor sampler 撞 GT / 重名概率高于预期，诊断 `RandomPathDistractorSampler` 或 `task_graph.sample_action_path` 分布。
