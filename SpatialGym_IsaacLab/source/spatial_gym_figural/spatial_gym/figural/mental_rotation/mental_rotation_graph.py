@@ -13,7 +13,7 @@ task implementation.
 Two entry points exposed:
 
 * :class:`MentalRotationGraph` — graph topology (action / state sampling).
-* :class:`MentalRotationNeighborDistractorSampler` — opt-in hard-negative
+* :class:`MentalRotationNeighborStateDistractorSampler` — opt-in hard-negative
   sampler. Distractors are 1..radius unit steps from GT (visually close).
 """
 
@@ -26,8 +26,8 @@ import torch
 
 from spatial_gym.core.dynamics import (
     BaseTaskGraph,
-    DistractorSampler,
     DistractorSamplerCfg,
+    StateDistractorSampler,
     StateNode,
 )
 
@@ -63,21 +63,21 @@ class MentalRotationGraph(BaseTaskGraph):
 
 
 @dataclass
-class NeighborDistractorSamplerCfg(DistractorSamplerCfg):
+class NeighborStateDistractorSamplerCfg(DistractorSamplerCfg):
     """Adds ``radius`` (BFS depth from GT) to base distractor cfg."""
 
     radius: int = 2
 
 
-class MentalRotationNeighborDistractorSampler(DistractorSampler):
+class MentalRotationNeighborStateDistractorSampler(StateDistractorSampler):
     """Hard-negative sampler — distractors that are 1..radius unit steps from GT.
 
     Visually close to GT, so the VLM cannot solve by gross-feature mismatch.
-    Swap in via ``ForwardDynamicsMCCfg(sampler_cls=MentalRotationNeighborDistractorSampler,
-    sampler_cfg=NeighborDistractorSamplerCfg(num_distractors=3, radius=2))``.
+    Swap in via ``ForwardDynamicsMCCfg(sampler_cls=MentalRotationNeighborStateDistractorSampler,
+    sampler_cfg=NeighborStateDistractorSamplerCfg(num_distractors=3, radius=2))``.
     """
 
-    cfg: NeighborDistractorSamplerCfg
+    cfg: NeighborStateDistractorSamplerCfg
 
     def sample(
         self,
@@ -110,7 +110,7 @@ class MentalRotationNeighborDistractorSampler(DistractorSampler):
 
         if len(candidates) < self.cfg.num_distractors:
             raise RuntimeError(
-                f"NeighborDistractorSampler: only {len(candidates)} unique "
+                f"NeighborStateDistractorSampler: only {len(candidates)} unique "
                 f"neighbors within radius={self.cfg.radius} (need "
                 f"{self.cfg.num_distractors}). Increase radius or distractor count."
             )

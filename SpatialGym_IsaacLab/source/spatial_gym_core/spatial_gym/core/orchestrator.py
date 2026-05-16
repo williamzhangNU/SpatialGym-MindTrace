@@ -79,7 +79,8 @@ class MultiTurnOrchestrator:
             ]
             conversations.append(conv)
 
-        active = [True] * num_envs
+        # Per-env validity mask from reset; tasks that omit "valid" default to all-active.
+        active = list(info.get("valid", [True] * num_envs))
         trajectories: list[list[dict]] = [[] for _ in range(num_envs)]
 
         # 2. Multi-turn loop
