@@ -30,11 +30,11 @@ After the filter the three tiers are roughly balanced (~33% each), as visible in
 One pair per tier; pose tuple is `(ix, iy, yaw_idx)` with cell scale 0.25 m and 4 cardinal yaws.
 `L_opt` is the BFS shortest-step distance (equals the env's runtime `bfs_distance`).
 
-| Tier | Pair | `L_opt` | `d_score` | `fov_iou` (init→goal) | init view | goal view |
-|---|---|---|---|---|---|---|
-| **d1** | init=[-16, 8, 1] → goal=[-18, 8, 0] | 3 | 1.172 | 0.1592 | ![](sample_d1_init.png) | ![](sample_d1_goal.png) |
-| **d2** | init=[-6, 8, 2] → goal=[-18, 8, 0]   | 7 | 1.970 | 0.2961 | ![](sample_d2_init.png) | ![](sample_d2_goal.png) |
-| **d3** | init=[2, 10, 0] → goal=[-18, 8, 0]   | 14 | 4.003 | 0.0206 | ![](sample_d3_init.png) | ![](sample_d3_goal.png) |
+| Tier | Pair | `L_opt` | `d_score` | `fov_iou` (init→goal) | overlay (walkable + BFS) | init view | goal view |
+|---|---|---|---|---|---|---|---|
+| **d1** | init=[-16, 8, 1] → goal=[-18, 8, 0] | 3 | 1.172 | 0.1592 | ![](sample_d1_overlay.png) | ![](sample_d1_init.png) | ![](sample_d1_goal.png) |
+| **d2** | init=[-6, 8, 2] → goal=[-18, 8, 0]   | 7 | 1.970 | 0.2961 | ![](sample_d2_overlay.png) | ![](sample_d2_init.png) | ![](sample_d2_goal.png) |
+| **d3** | init=[2, 10, 0] → goal=[-18, 8, 0]   | 14 | 4.003 | 0.0206 | ![](sample_d3_overlay.png) | ![](sample_d3_init.png) | ![](sample_d3_goal.png) |
 
 `fov_iou` here is the static preprocess-time IoU between the init view and the goal view — lower means the agent sees very different content at start vs. goal (harder tier).
 
@@ -47,3 +47,4 @@ One pair per tier; pose tuple is `(ix, iy, yaw_idx)` with cell scale 0.25 m and 
 | `dist_L_opt.png`, `dist_d_score.png` | Aggregate distributions over the 13-scene `test_subset`. |
 | `walkable_grid.png` | Per-scene walkable bitmap (preprocess output). |
 | `sample_d{1,2,3}_{init,goal}.png` | First-person renders at the picked pair poses. |
+| `sample_d{1,2,3}_overlay.png` | Walkable bitmap with BFS-shortest corridor + S / G markers (per tier). |

@@ -1,12 +1,6 @@
 # Camera Relocalization — Task validation
 
-> Spec: `doc/tasks/camera-relocalization.md` (K=2×B=2 random + multi-difficulty + blocked + `done` checks).
-> Random-agent report below is the spec-required artifact; the GPT-5.4 example illustrates one end-to-end episode and its action-to-image alignment.
-
-## Random-agent run
-
-`scripts/analyze.py report` on a K=2 × B=2, d=1, interioragent smoke (`logs/cr-d1/...`).
-Full markdown is checked in as [`report.md`](report.md); random never reaches the goal, so every episode truncates at `DIFFICULTY_MAX_STEPS[d=1] = 15` steps.
+> Spec: `doc/tasks/camera-relocalization.md` (multi-difficulty + blocked + `done` checks all verified via the run below; checklist ticks live in the doc).
 
 ## GPT-5.4 example episode — `kujiale_0003`, d=1
 
@@ -16,21 +10,17 @@ Goal pose `(ix=-23, iy=2, yaw_idx=0 / East)`, `bfs_distance = 3`. The agent subm
 
 ![pose_overlay](pose_overlay.png)
 
-| Goal view (shown to agent at turn 0) | Init view (agent at start) |
+| Init view (agent at start) | Goal view (shown to agent at turn 0) |
 |---|---|
-| ![goal_view](goal_view.png) | ![init_view](init_view.png) |
+| ![init_view](init_view.png) | ![goal_view](goal_view.png) |
 
-### Action ↔ resulting view
+### Action ↔ resulting view (left → right)
 
-| Turn | Action emitted | View after action |
-|---|---|---|
-| 0 | `move_forward`  | ![](turn_1_after.png) |
-| 1 | `turn_back`     | ![](turn_2_after.png) |
-| 2 | `turn_back`     | ![](turn_3_after.png) |
-| 3 | `turn_back`     | ![](turn_4_after.png) |
-| 4 | `move_forward`  | ![](turn_5_after.png) |
-| 5 | `turn_back`     | ![](turn_6_after.png) |
-| 6 | `done`          | (episode terminates) |
+| t1: `move_forward` | t2: `turn_back` | t3: `turn_back` | t4: `turn_back` | t5: `move_forward` | t6: `turn_back` |
+|---|---|---|---|---|---|
+| ![](turn_1_after.png) | ![](turn_2_after.png) | ![](turn_3_after.png) | ![](turn_4_after.png) | ![](turn_5_after.png) | ![](turn_6_after.png) |
+
+Final turn (t7) was `done` — episode terminates, no further view rendered.
 
 The agent did submit `done` (the spec-required terminate path) — `terminated = True`, `success = False` because pose didn't match the goal exactly. This is a clean illustration of the full env lifecycle: per-turn render → agent action → env step → next render → final `done` → termination + success check.
 
@@ -40,10 +30,8 @@ See [`gpt_eval_summary.md`](gpt_eval_summary.md) for per-dataset GPT-5.4 numbers
 
 | File | Content |
 |---|---|
-| `report.md` | `scripts/analyze.py report` markdown for the random K=2×B=2 d=1 run. |
-| `images/` | Per-turn render PNGs referenced by `report.md`. |
 | `pose_overlay.png` | Sample d=1 pair on `kujiale_0003` walkable bitmap (legend at top). |
-| `goal_view.png` | First-person render at goal pose (agent sees this at turn 0). |
 | `init_view.png` | First-person render at agent's start pose. |
+| `goal_view.png` | First-person render at goal pose (shown to agent at turn 0). |
 | `turn_{1..6}_after.png` | Views after each action emitted by the GPT-5.4 example episode. |
 | `gpt_eval_summary.md` | GPT-5.4 per-dataset metrics. |

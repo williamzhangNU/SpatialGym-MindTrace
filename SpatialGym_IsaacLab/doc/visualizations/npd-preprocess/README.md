@@ -23,11 +23,11 @@ Walkable bitmap (white = walkable cell, dark = wall):
 
 NPD demo paths are 1-waypoint detours: agent's demo route goes Start → Waypoint → Goal, longer than the BFS optimum so the agent can do better. One pair per tier below; pose tuple `(ix, iy, yaw_idx)`, cell scale 0.25 m, 4 cardinal yaws.
 
-| Tier | Pair | `L_opt` / `L_demo` | `d_score` | `fov_iou` (path) | init | waypoint | goal |
-|---|---|---|---|---|---|---|---|
-| **d1** | init=[-14, 10, 1] → wp=[-12, 10, 3] → goal=[-18, 8, 0]  | 6 / 9   | 9.103  | 0.9885 | ![](sample_d1_init.png) | ![](sample_d1_waypoint.png) | ![](sample_d1_goal.png) |
-| **d2** | init=[-6, 8, 2]   → wp=[-12, 10, 1] → goal=[-18, 8, 0]  | 7 / 12  | 13.634 | 0.8638 | ![](sample_d2_init.png) | ![](sample_d2_waypoint.png) | ![](sample_d2_goal.png) |
-| **d3** | init=[-8, 10, 2]  → wp=[-14, 8, 0]  → goal=[-18, 14, 0] | 9 / 14  | 15.613 | 0.8848 | ![](sample_d3_init.png) | ![](sample_d3_waypoint.png) | ![](sample_d3_goal.png) |
+| Tier | Pair | `L_opt` / `L_demo` | `d_score` | `fov_iou` (path) | overlay (walkable + demo) | init | waypoint | goal |
+|---|---|---|---|---|---|---|---|---|
+| **d1** | init=[-14, 10, 1] → wp=[-12, 10, 3] → goal=[-18, 8, 0]  | 6 / 9   | 9.103  | 0.9885 | ![](sample_d1_overlay.png) | ![](sample_d1_init.png) | ![](sample_d1_waypoint.png) | ![](sample_d1_goal.png) |
+| **d2** | init=[-6, 8, 2]   → wp=[-12, 10, 1] → goal=[-18, 8, 0]  | 7 / 12  | 13.634 | 0.8638 | ![](sample_d2_overlay.png) | ![](sample_d2_init.png) | ![](sample_d2_waypoint.png) | ![](sample_d2_goal.png) |
+| **d3** | init=[-8, 10, 2]  → wp=[-14, 8, 0]  → goal=[-18, 14, 0] | 9 / 14  | 15.613 | 0.8848 | ![](sample_d3_overlay.png) | ![](sample_d3_init.png) | ![](sample_d3_waypoint.png) | ![](sample_d3_goal.png) |
 
 At runtime the env writes `max_step = ⌈0.85 · L_demo⌉` — the agent must reach the goal in fewer steps than the demo, so success implies a strictly shorter path.
 
@@ -40,3 +40,4 @@ At runtime the env writes `max_step = ⌈0.85 · L_demo⌉` — the agent must r
 | `dist_d_score.png`, `dist_L_demo_per_bucket.png` | Aggregate distributions over the 13-scene test_subset. |
 | `walkable_grid.png` | Per-scene walkable bitmap. |
 | `sample_d{1,2,3}_{init,waypoint,goal}.png` | First-person renders at the picked pair poses. |
+| `sample_d{1,2,3}_overlay.png` | Walkable bitmap with demo polyline + S / wp / G markers (per tier). |
