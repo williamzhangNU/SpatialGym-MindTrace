@@ -38,7 +38,7 @@ SpatialGym/
 |---|---|---|
 | `BaseSpatialEnv` ([base_env.py](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/core/base_env.py)) | ❌ 不改 | 已是纯 tensor env；K×B `_variation_ids` 已对齐 GRPO group；`_reset_idx` 自动 partial-reset 已支持 |
 | `BaseVLMEnv` / `BaseMultiTurnVLMEnv` ([vlm_env.py](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/core/vlm_env.py)) | ❌ 不改 | 接口已是 Gymnasium-style `reset/step`，`text_actions → tensor` 转换已完备 |
-| `MultiTurnOrchestrator` ([orchestrator.py](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/core/orchestrator.py)) | ❌ 不改 | 仅用于 eval；training 复制其中的 `_build_user_content` 逻辑到 `train/utils/conversation.py`，不依赖 |
+| `MultiTurnOrchestrator` ([orchestrator.py](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/core/orchestrator.py)) | ⚠️ class 不动 / pure helper 抽出 | orchestrator class 仅 eval 用；其 module-level pure helper（`_build_user_content` 等）抽到新 `core/conversation_builder.py`，orchestrator + train 共享 import — train **不复制** |
 | `VLMAgent` / `APIAgent` ([agents/](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/core/agents/)) | ❌ 不改 | training 不用 agent 抽象，直接走 verl rollout worker |
 | Task envs（mental_rotation 等） | ❌ 不改 | 完全 task-agnostic |
 | `metrics.py`, `trajectory_logging.py` | ❌ 不改 | training 用 verl 自己的 logging；eval 仍走现有 |
@@ -85,14 +85,8 @@ class SpatialGymVecEnv:
 **唯一职责**：拥有 multi-turn 循环（policy → `env.step` → 拼接 conversation → policy → …），输出 GRPO 训练所需的 `Rollout` dataclass。
 
 ```python
-@dataclass
-class TurnRecord:
-    """Per-turn record, owned by train layer (≠ orchestrator 的 TurnRecord, 那个是 eval-only)."""
-    text_action: str
-    parsed_action: str | None      # None = parse failed
-    env_reward: float              # 来自 env._get_rewards (sim-aware)
-    done: bool
-    success: bool
+# 复用 spatial_gym.core.TurnRecord（已含 turn / raw_text / parsed_action /
+# reward / terminated / truncated / success）— train 不另起新类。
 
 @dataclass
 class Rollout:
@@ -103,7 +97,7 @@ class Rollout:
     reward: float                  # 由 reward.py 聚合 env_reward + trajectory rewards 得到
     turn_count: int
     success: bool
-    turns: list[TurnRecord]        # 给 reward.py 用
+    turns: list[TurnRecord]        # 复用 core.TurnRecord；给 reward.py 用
     info: dict
 
 class RolloutCollector:

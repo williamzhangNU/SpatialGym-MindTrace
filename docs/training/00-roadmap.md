@@ -1,29 +1,29 @@
 # Roadmap
 
-> Phase-level 长期 track（living）。Week-1 sprint detail 在 [01-week-1-checklist.md](01-week-1-checklist.md)。
+> Phase-level 长期 track（living）。Phase 0 sprint detail 在 [01-phase0-checklist.md](01-phase0-checklist.md)。
 > 状态标记：`[ ]` 未开始 · `[~]` 进行中 · `[x]` 完成。每个 phase 完成后回来 review。
 
 ## Phase 概览
 
 每个 phase 由其主导的"环境切换 primitive"区分；primitive 决定了进程模型和任务支持的形态。
 
-| Phase | 时间 | 进程数 | 关键 primitive | 任务形态 | 主要工作 |
-|---|---|---|---|---|---|
-| **0 — MVP** | Week 1 | 1 | `env.reset()`（variation 级 partial reset） | 单 task | 跑通 verl + GRPO，第一条 curve |
-| **1 — Reward & quality** | Week 2-4 | 1 | `env.reset()`（同上） | 单 task | reward registry + train shaping + sglang benchmark |
-| **2 — Multi-task curriculum** | Month 2 | 1 | **`env.close()` + `gym.make(<新 task>)`** | 多 task（顺序，每 N grad step 切） | curriculum scheduler |
-| **3 — Multi-process** | Month 3+ | N | **`@ray.remote` IsaacEnvActor** | 多 task（并发） | Ray actor 包 `SpatialGymVecEnv` |
+| Phase | 进程数 | 关键 primitive | 任务形态 | 主要工作 |
+|---|---|---|---|---|
+| **0 — MVP** | 1 | `env.reset()`（variation 级 partial reset） | 单 task | 跑通 verl + GRPO，第一条 curve |
+| **1 — Reward & quality** | 1 | `env.reset()`（同上） | 单 task | reward registry + train shaping + sglang benchmark |
+| **2 — Multi-task curriculum** | 1 | **`env.close()` + `gym.make(<新 task>)`** | 多 task（顺序，每 N grad step 切） | curriculum scheduler |
+| **3 — Multi-process** | N | **`@ray.remote` IsaacEnvActor** | 多 task（并发） | Ray actor 包 `SpatialGymVecEnv` |
 
 每个 phase 是上一阶段的纯加法升级 — primitive 换了，前一阶段的代码不动。
 
-## Phase 0 — MVP (Week 1) · primitive: `env.reset()`
+## Phase 0 — MVP · primitive: `env.reset()`
 
 目标：verl + Mental Rotation GRPO 跑通，第一条 reward 上升 curve。
-Day-by-day → [01-week-1-checklist.md](01-week-1-checklist.md)。
+Sprint detail → [01-phase0-checklist.md](01-phase0-checklist.md)。
 
 - [ ] Phase 0 全部完成 → MVP 1.0
 
-## Phase 1 — Reward & Training quality (Week 2-4) · primitive: `env.reset()`
+## Phase 1 — Reward & Training quality · primitive: `env.reset()`
 
 ### 1.1 实现每 task 的 env-side reward registry
 
@@ -64,7 +64,7 @@ Day-by-day → [01-week-1-checklist.md](01-week-1-checklist.md)。
 - [ ] sglang 同 config 跑 100 step，对比上述指标
 - [ ] 若 sglang 显著 win → 切换为 default backend，pin sglang commit hash
 
-## Phase 2 — Multi-task curriculum (Month 2) · primitive: `env.close()` + `gym.make()`
+## Phase 2 — Multi-task curriculum · primitive: `env.close()` + `gym.make()`
 
 设计：单进程 `env.close()` + `gym.make(<另一 task>)` 切 task（3-10s 摊销）。
 理由 → 见 [00-architecture.md](00-architecture.md) §单进程任务切换开销。
@@ -74,7 +74,7 @@ Day-by-day → [01-week-1-checklist.md](01-week-1-checklist.md)。
 - [ ] Cross-task eval：训练时定期跑 held-out task
 - [ ] (Stretch) UCB / difficulty-proportional task sampling
 
-## Phase 3 — Multi-process (Month 3+) · primitive: `@ray.remote` Actor
+## Phase 3 — Multi-process · primitive: `@ray.remote` Actor
 
 设计：Ray Actor 包 `SpatialGymVecEnv`，每 task 独占一个 Isaac Sim 进程。
 理由 → 见 [00-architecture.md](00-architecture.md) §三阶段升级路径。

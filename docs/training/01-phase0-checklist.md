@@ -1,9 +1,9 @@
-# Week 1 Checklist — Phase 0 MVP
+# Phase 0 MVP Checklist
 
 > 目标：跑通 verl + Mental Rotation GRPO，得到第一条 training curve。
 > 假设：MVP 阶段，单进程，单任务。Phase 1+ 长期 track → [00-roadmap.md](00-roadmap.md)。
 
-## Day 0（半天） — Scaffold
+## Scaffold
 
 - [ ] `git checkout main && git pull && git checkout -b rl-training`
 - [ ] 建 sibling extension 目录：
@@ -23,7 +23,7 @@
 - [ ] 跑一遍 verl 自己的 GRPO example（不接 SpatialGym）确认 verl 能跑
 - [ ] **Commit**：`feat(train): scaffold spatial_gym_train extension`
 
-## Day 1 — Gymnasium Adapter
+## Gymnasium Adapter
 
 - [ ] **先写测试**：`tests/test_gym_adapter.py`
   ```python
@@ -40,11 +40,11 @@
       assert rew.shape == (env.num_envs,)
   ```
 - [ ] **验证：测试 fail**
-- [ ] **实现** `gym_adapter.py`
+- [ ] **实现** `gym_adapter.py:SpatialGymVecEnv` — 包 `BaseVLMEnv`：batched reset/step + active mask + 暴露 system_prompt
 - [ ] **测试 pass**
 - [ ] **Commit**：`feat(train): SpatialGymVecEnv adapter`
 
-## Day 2 — Reward + 验证 GRPO group 性质
+## Reward + 验证 GRPO group 性质
 
 - [ ] 实现 `reward.py`：
   - `episode_success_reward` — 终态成功 → 1.0，否则 0.0
@@ -63,21 +63,21 @@
   如失败 → 是 task 实现的 bug，需要修该 task（不影响整体设计）。
 - [ ] **Commit**：`feat(train): reward functions + variation determinism test`
 
-## Day 3 — Rollout Collector
+## Rollout Collector
 
-- [ ] 把 `MultiTurnOrchestrator._build_user_content` 复制到 `train/utils/conversation.py`（不 import orchestrator）
-- [ ] 实现 `rollout_collector.py`：
+- [ ] **抽离** `orchestrator.py` 顶部 module-level pure helper（`_build_user_content` 等）到新文件 `spatial_gym/core/conversation_builder.py`；orchestrator 改为从该模块 import；train 也从该模块 import — **不在 train 复制**
+- [ ] **实现** `rollout_collector.py:RolloutCollector` + `Rollout` dataclass — 复用现有 `spatial_gym.core.TurnRecord`（已含 turn / raw_text / parsed_action / reward / terminated / truncated / success），**不另起新类**
   - 用 `RandomAgent` 当 mock policy_fn 先跑通流程
-  - 输出 `list[Rollout]`（含 prompt_ids, response_ids, reward, success）
+  - 输出 `list[Rollout]`（含 prompt_ids, response_ids, reward, success, turns: list[TurnRecord]）
   - **关键**：response_mask 标记哪些 token 计 loss（assistant turn 全标 1，user/system 全标 0）
 - [ ] **测试**：用 RandomAgent 收 8 个 rollout，验证 shape 正确
 - [ ] **Commit**：`feat(train): rollout collector`
 
-## Day 4 — verl 集成 + dry run
+## verl 集成 + dry run
 
 - [ ] 读 `verl/examples/agent_loop/` 找最接近的 multi-turn example
 - [ ] **钉死 env 对接形态**（callable / Ray Actor / `AgentLoopBase` subclass 三选一）→ 一句话 ADR 写进 [02-directory-structure.md](02-directory-structure.md) §3 `verl_runner.py` 段
-- [ ] 写 `verl_runner.py`：把 `SpatialGymVecEnv` + collector 注册成 verl 期望的 env type
+- [ ] **实现** `verl_runner.py:main(cfg)` — 装配 `SpatialGymVecEnv` + `RolloutCollector` + `TrainRewardCfg`，注册成 verl 期望的 env type 并调 `GRPOTrainer.fit()`
 - [ ] 写最小 verl config `configs/grpo_mental_rotation.yaml`：
   - **Actor model**: `Qwen3-VL-2B-Instruct`（dense 2B，单卡显存友好；verl Qwen 系列支持成熟）
     - Fallback：若 verl 当前 release 对 Qwen3-VL 有 issue → `Qwen2.5-VL-3B-Instruct`（verl 一类公民）
@@ -94,7 +94,7 @@
 - [ ] **失败时**：用 systematic-debugging skill 排查；**不要**加 try/except 绕过
 - [ ] **Commit**：`feat(train): first end-to-end GRPO step`
 
-## Day 5 — 100 step run + 文档
+## 100 step run + 文档
 
 - [ ] 跑 100 step 训练，确认 reward 有上升趋势（不要求收敛 / SOTA）
 - [ ] 截图存到 `docs/training/results/2026-05-mental-rotation-first-run.png`
@@ -102,7 +102,7 @@
 - [ ] **Commit**：`docs(train): MVP results`
 - [ ] **不**急着 merge 回 main — 让分支独立迭代到 paper-quality 再 squash merge
 
-## 一周结束应有的产出
+## 应有的产出
 
 - 工作的 verl + Mental Rotation GRPO pipeline
 - 可复现的 reward 上升 curve
@@ -117,4 +117,5 @@
 - ❌ 一上来就上 72B 模型
 - ❌ 一上来处理多任务 / 多进程
 - ❌ 改 `BaseVLMEnv` 接口
-- ❌ 复用 `MultiTurnOrchestrator` 进 training
+- ❌ 让 train 依赖 `MultiTurnOrchestrator` **class**（它绑 `agent.act()` 同步接口）— 但 orchestrator.py 顶部的 module-level pure helper 应抽到 `core/` 共享，**不复制**
+- ❌ 在 train 重复定义 `core/` 已有的 dataclass（如 `TurnRecord`）— 直接 import 复用

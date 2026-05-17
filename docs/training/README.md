@@ -21,6 +21,6 @@
 |---|---|
 | [00-roadmap.md](00-roadmap.md) | **长期 phase-level track**（living，每个 phase 完成后 review） |
 | [00-architecture.md](00-architecture.md) | Q1–Q4 答案 + tradeoff 表 + Ray Actor 升级路径 |
-| [01-week-1-checklist.md](01-week-1-checklist.md) | Phase 0 MVP sprint detail（Day 0–Day 5） |
+| [01-phase0-checklist.md](01-phase0-checklist.md) | Phase 0 MVP sprint detail |
 | [02-directory-structure.md](02-directory-structure.md) | 新代码目录布局 + 模块职责 + **现有代码需要适配什么** |
 | [03-references.md](03-references.md) | verl / OpenRLHF / SkyRL / GRPO 资料 |
