@@ -39,9 +39,9 @@ HuggingFace 预编 pack 已 ship `manifest.json`，本地不需要再生成。**
 
 | 类型 | 输出 | Smoke 命令 |
 |---|---|---|
-| `clevr` | `assets/data/clevr_objects/` | `python assets/utils/generate_asset.py clevr -o assets/data/clevr_objects -n 10 -d 1 2 3 --manifest` |
-| `random_blocks` | `assets/data/random_shapes/` | `python assets/utils/generate_asset.py random_blocks -o assets/data/random_shapes -n 10 -d 1 --manifest` |
-| `spatial_relation` | `assets/data/spatial_relation/` | `python assets/utils/generate_asset.py spatial_relation -o assets/data/spatial_relation -n 10` |
+| `clevr` | `assets/data/figural/clevr_objects/` | `python assets/utils/generate_asset.py clevr -o assets/data/figural/clevr_objects -n 10 -d 1 2 3 --manifest` |
+| `random_blocks` | `assets/data/figural/random_shapes/` | `python assets/utils/generate_asset.py random_blocks -o assets/data/figural/random_shapes -n 10 -d 1 --manifest` |
+| `spatial_relation` | `assets/data/figural/spatial_relation/` | `python assets/utils/generate_asset.py spatial_relation -o assets/data/figural/spatial_relation -n 10` |
 | `voxelize` (单文件) | `voxel.usd` | `python assets/utils/generate_asset.py voxelize --input assets/data/figural/random_shapes/<name>.usd --output voxel.usd --resolution 32` |
 | `voxelize` (批量) | `voxels/` | `python assets/utils/generate_asset.py voxelize --input assets/data/figural/objaverse++/ --output assets/data/figural/objaverse++_voxels/ --workers 4` |
 
