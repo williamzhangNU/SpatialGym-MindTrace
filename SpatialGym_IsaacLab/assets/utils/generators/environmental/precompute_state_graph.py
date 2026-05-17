@@ -49,6 +49,14 @@ _DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 # Default BFS cap — sized for the widest task. CR uses ≤20, NPD ≤12; 20 covers both.
 DEFAULT_MAX_PATH_LEN: int = 20
 
+# Shared init/goal pose quality filter — lock at phase-1 (§4.4):
+#   1. ``omni_vis ≥ MIN_OMNI_SCORE`` (per position): drop dead-corner positions.
+#   2. ``best_yaw_for_pos = argmax_y W_sums[(pos, y)]``: each valid position
+#      contributes 1 state at its most-informative yaw.
+# Both CR and NPD phase-2 consume the filtered ``pair_candidates::pairs`` +
+# ``valid_state_indices`` directly without re-applying the filter.
+MIN_OMNI_SCORE: float = 150.0
+
 
 # -- Open-position filter ------------------------------------------------------
 
@@ -177,6 +185,48 @@ def _reverse_bfs_distances(
     return dist
 
 
+def _compute_valid_state_indices(
+    open_positions: list[tuple[int, int]],
+    state_to_idx: dict[tuple[int, int, int], int],
+    W_sums: np.ndarray,
+    min_omni_score: float,
+) -> tuple[list[int], list[tuple[int, int]]]:
+    """Filter `(pos × 4 yaws)` states down to best-yaw-only valid states.
+
+    Mirrors CR's previous phase-2 ``omni_vis`` + ``best_yaw_for_pos`` logic,
+    now hoisted to shared phase-1 (§4.4 lock):
+
+    1. ``omni_vis_per_pos[pos] = Σ_y W_sums[(pos, y)]``
+    2. ``valid_positions = {pos : omni_vis ≥ min_omni_score}``
+    3. ``best_yaw_for_pos[pos] = argmax_y W_sums[(pos, y)]``  (per valid pos)
+
+    Returns:
+        ``(valid_state_indices, valid_positions)`` — ``valid_state_indices`` is a
+        **sorted** list of ints indexing into the ``states`` list, one per
+        valid position at its ``best_yaw``. ``valid_positions`` is the kept
+        ``(ix, iy)`` set for stats / logging.
+    """
+    fov_scores: dict[tuple[int, int, int], float] = {
+        (ix, iy, yaw): float(W_sums[state_to_idx[(ix, iy, yaw)]])
+        for ix, iy in open_positions for yaw in range(4)
+    }
+    omni_vis = {
+        pos: sum(fov_scores[(pos[0], pos[1], y)] for y in range(4))
+        for pos in open_positions
+    }
+    valid_positions = [pos for pos in open_positions if omni_vis[pos] >= min_omni_score]
+    # ``argmax_y`` over 4 yaws — ties broken by smallest yaw (matches Python
+    # ``max`` stable behaviour on iterables with equal values).
+    best_yaw_for_pos = {
+        pos: max(range(4), key=lambda y, p=pos: fov_scores[(p[0], p[1], y)])
+        for pos in valid_positions
+    }
+    valid_state_indices = sorted(
+        state_to_idx[(p[0], p[1], best_yaw_for_pos[p])] for p in valid_positions
+    )
+    return valid_state_indices, valid_positions
+
+
 def _enumerate_pairs(
     states: list[tuple[int, int, int]],
     state_to_idx: dict[tuple[int, int, int], int],
@@ -185,11 +235,21 @@ def _enumerate_pairs(
     W_sums: np.ndarray,
     overlap_matrix: np.ndarray,
     max_path_len: int,
+    valid_state_set: set[int],
 ) -> list[dict]:
-    """For each goal state, reverse BFS and emit (init_idx, goal_idx, L_opt, state_iou)."""
+    """For each VALID goal state, reverse BFS and emit pairs only when init is also valid.
+
+    ``valid_state_set`` is the result of :func:`_compute_valid_state_indices` —
+    enforces §4.4 ``omni_vis`` + ``best_yaw`` quality filter at phase-1 so
+    CR / NPD phase-2 don't re-filter.
+    """
     pairs: list[dict] = []
     n_done = 0
-    for goal in states:
+    # Sort goals by index so the order matches CR's original ``valid_goals``
+    # iteration (sorted by open_positions → state_to_idx). Critical for
+    # bit-identical CR pairs.json regression.
+    valid_goal_states = [states[gi] for gi in sorted(valid_state_set)]
+    for goal in valid_goal_states:
         gi = state_to_idx[goal]
         dist = _reverse_bfs_distances(goal, walkable, adjacency, max_path_len)
         g_w = float(W_sums[gi])
@@ -197,7 +257,7 @@ def _enumerate_pairs(
             if init == goal:
                 continue
             ii = state_to_idx.get(init)
-            if ii is None:
+            if ii is None or ii not in valid_state_set:
                 continue
             inter = float(overlap_matrix[ii, gi])
             union = float(W_sums[ii]) + g_w - inter
@@ -291,11 +351,26 @@ def _write_fov_cells(
 def _write_pair_candidates(
     out_path: Path,
     states: list[tuple[int, int, int]],
+    valid_state_indices: list[int],
     pairs: list[dict],
     config: dict,
     stats: dict,
 ) -> None:
-    """Write ``pair_candidates.json`` (state list + (init_idx, goal_idx, L_opt, state_iou))."""
+    """Write ``pair_candidates.json`` per §6.3 schema.
+
+    Schema:
+        ``config``: FOV / grid / pair-enumeration params + ``omni_vis_threshold``.
+        ``stats``:  pair counts + state_iou aggregates + ``n_valid_positions`` /
+                    ``n_valid_states``.
+        ``states``: ``[[ix, iy, yaw], ...]`` — ALL 4-yaw × open_positions
+                    (preserved for CR runtime ``VisibilityData::score`` lookup
+                    and NPD preprocess ``_path_fov_union`` over intermediate
+                    demo states; §4.4).
+        ``valid_state_indices``: sorted ``[int, ...]`` indexing into ``states``
+                                 for the best-yaw-per-valid-position subset.
+        ``pairs``:  only enumerated between ``valid_state_indices`` (CR / NPD
+                    phase-2 consume directly without re-filter).
+    """
     with open(out_path, "w") as f:
         f.write("{\n")
         f.write('  "config": ' + json.dumps(config, indent=2).replace("\n", "\n  ") + ",\n")
@@ -304,6 +379,11 @@ def _write_pair_candidates(
         for i, s in enumerate(states):
             suffix = "," if i < len(states) - 1 else ""
             f.write(f"    [{s[0]},{s[1]},{s[2]}]{suffix}\n")
+        f.write("  ],\n")
+        f.write('  "valid_state_indices": [\n')
+        for i, idx in enumerate(valid_state_indices):
+            suffix = "," if i < len(valid_state_indices) - 1 else ""
+            f.write(f"    {idx}{suffix}\n")
         f.write("  ],\n")
         f.write('  "pairs": [\n')
         for i, p in enumerate(pairs):
@@ -375,12 +455,24 @@ def compute_state_graph(
         f"W_matrix ({W_matrix.shape}), {W_matrix.nbytes / 1024 / 1024:.1f} MB"
     )
 
-    # Step 3: per-state BFS + pair enumeration.
-    print("  Step 3: reverse BFS + pair enumeration...")
+    # Step 2.5: shared init/goal pose quality filter (§4.4 lock) — drop
+    # dead-corner positions + collapse 4 yaws → best yaw per valid position.
+    print(f"  Step 2.5: omni_vis ≥ {MIN_OMNI_SCORE:.0f} + best_yaw filter...")
+    valid_state_indices, valid_positions = _compute_valid_state_indices(
+        open_positions, state_to_idx, W_sums, MIN_OMNI_SCORE,
+    )
+    valid_state_set = set(valid_state_indices)
+    print(
+        f"  Step 2.5 done: {len(valid_positions)}/{len(open_positions)} valid pos, "
+        f"{len(valid_state_indices)} valid states (best-yaw per pos)"
+    )
+
+    # Step 3: reverse BFS + pair enumeration (filtered to valid × valid).
+    print("  Step 3: reverse BFS + pair enumeration (valid × valid only)...")
     t3 = time.time()
     pairs = _enumerate_pairs(
         all_states, state_to_idx, walkable, adjacency,
-        W_sums, overlap_matrix, max_path_len,
+        W_sums, overlap_matrix, max_path_len, valid_state_set,
     )
     print(f"  Step 3 done: {time.time() - t3:.1f}s, {len(pairs)} pairs")
 
@@ -393,11 +485,14 @@ def compute_state_graph(
         "use_3d_fov": use_3d,
     }
     pair_cfg = {**fov_cfg, "move_step": move_step,
-                "min_open_depth": min_open_depth, "max_path_len": max_path_len}
+                "min_open_depth": min_open_depth, "max_path_len": max_path_len,
+                "omni_vis_threshold": MIN_OMNI_SCORE}
     siou_values = [p["state_iou"] for p in pairs]
     pair_stats = {
         "n_positions": len(open_positions),
         "n_states": len(all_states),
+        "n_valid_positions": len(valid_positions),
+        "n_valid_states": len(valid_state_indices),
         "n_pairs": len(pairs),
         "state_iou_p50": round(float(np.median(siou_values)), 4) if siou_values else 0.0,
         "state_iou_mean": round(float(np.mean(siou_values)), 4) if siou_values else 0.0,
@@ -407,11 +502,12 @@ def compute_state_graph(
     _write_fov_cells(scene_dir / "fov_cells.json",
                      all_states, fov_cache, fov_cfg)
     _write_pair_candidates(scene_dir / "pair_candidates.json",
-                           all_states, pairs, pair_cfg, pair_stats)
+                           all_states, valid_state_indices, pairs, pair_cfg, pair_stats)
 
     print(
         f"  {scene_dir.name}: {len(open_positions)} pos, {len(all_states)} states, "
-        f"{len(pairs)} pairs ({time.time() - t0:.1f}s)"
+        f"{len(valid_state_indices)} valid, {len(pairs)} pairs "
+        f"({time.time() - t0:.1f}s)"
     )
     return len(pairs)
 

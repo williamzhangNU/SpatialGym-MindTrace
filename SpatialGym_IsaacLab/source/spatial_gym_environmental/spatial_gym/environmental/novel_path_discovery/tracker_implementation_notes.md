@@ -14,7 +14,7 @@
 | 进度 + 索引 | `tracker.md` (同目录) | 当前进度 + Round 5 章节 TOC |
 | 交互 spec (v2) | `tracker_interaction.md` (同目录) | action sequence、feedback 模板、step/turn counting、prompt |
 | Demo 算法 (v2) | `tracker_demo_gen.md` (同目录) | Waypoint k=1 算法 + pre-filter at 0.35 |
-| 难度 + 指标 | `tracker_diff_metrics.md` (同目录) | F1 + 12/15 bucket、score 公式 |
+| 难度 + 指标 | `tracker_diff_metrics.md` (同目录) | F1 + 12.5/15.5 bucket、score 公式 |
 | 框架文档 | `doc/state-api-refactor.md` | `step_states / set_states / get_states / commit_states` 契约 + `StateNode` 默认 to/from_tensors |
 | 框架文档 | `doc/README.md` | 5 task 状态 + NPD 标记 skeleton |
 | 框架文档 | `doc/tasks/README.md` | 通用 task checklist（NOOP guard, parse fallback, smoke 命令）|
@@ -115,8 +115,8 @@
 - `{Task}Metrics(BaseTaskMetrics)` —— `compute(trajectories, task_settings=None, episode_info=None) → RunMetrics`
 - 必须 `super().compute(...)` 起步，再往 `result.per_env / result.scalars` 填字段
 - NOOP 过滤用 `self.real_turns(traj)`（**不**自己写 list comprehension）
-- 顶部 docstring 加 "Consumes `episode_info` keys" 表 + "Reads `fov_iou` from extras subdict" 表（mirror CR / figural）
-- Late-bound 指标（NPD 这里是 success / turn_count / step_count / final fov_iou-like）走 **`_step_info["extras"]` channel**，metrics 从 `traj[-1]["extras"]` 读
+- 顶部 docstring 加 "Consumes `episode_info` keys" 表 + "Reads per-turn `turn_count` / `step_count` from extras" 表（mirror CR / figural pattern；NPD **不** 走 fov_iou-in-extras 那条 — score 公式不需要）
+- Late-bound 指标（NPD：success / turn_count / step_count）走 **`_step_info["extras"]` channel**，metrics 从 `traj[-1]["extras"]` 读；CR-style runtime fov_iou 不适用 NPD（NPD fov_iou 是 preprocess-time pair metadata，pairs.json field）
 
 ---
 
@@ -174,34 +174,37 @@
 
 ### §4.3 多 action sequence per turn（state-API lifecycle）
 
-#### Tensor encoding（✅ closed 2026-05-15，详 §8 Q6）
+#### Tensor encoding（✅ closed 2026-05-16，详 §8 Q6）
 
 | 项 | 值 |
 |---|---|
-| `K_max` (sequence cap) | **5** |
-| `cfg.action_space` | **10** (= 2 × K_max) |
-| Tensor row layout | flat `(N, 10)`: `[act_0, mult_0, act_1, mult_1, ..., act_4, mult_4]` |
-| `parse_action` 返回 | `{"action": <first_action_name>, "extras": [mult_0, act_1_idx, mult_1, act_2_idx, mult_2, act_3_idx, mult_3, act_4_idx, mult_4]}` len=9 |
+| `K_max` (sequence cap) | **25** （defensive upper bound — see rationale below） |
+| `cfg.action_space` | **50** (= 2 × K_max) |
+| Tensor row layout | flat `(N, 50)`: `[act_0, mult_0, …, act_K-1, mult_K-1]` |
+| `parse_action` 返回 | `{"action": <first_action_name>, "extras": [mult_0, act_1_idx, mult_1, …, act_K-1_idx, mult_K-1]}` len = 2·K_max − 1 = 49 |
 | NOOP padding | act_idx=0, mult=0（短 sequence 尾巴 + parse-fail 全行）|
 | Parse fail trigger | empty / >K_max tokens / 任意 token 不在 `ACTION_RE` / mult<1 → `{"action": None}` 整 turn NOOP |
 
-→ base API 约束（[vlm_env.py:146-170](../../../../../spatial_gym_core/spatial_gym/core/vlm_env.py)）：第 0 列必须是 `action_set.index(action_name)`，所以 first action 的 name 走 `action`，其余 9 列走 `extras`。`make_act_idx(ACTIONS)` 给的 idx 跟 `action_set.index(name)` 完全 align（都是 NOOP=0 + 1-based actions）。
+K_max 选 25 的理由：per-pair 截断 `⌈0.85·L_demo⌉` 跟 spec `L_demo ≤ ⌊LEN_HI · L_OPT_HI⌋ = 21` 联合上界 `max_step ≤ 18`，所以任何能到 goal 的合法 sequence 都 ≤ 18 actions；K_max=25 是 defensive 上限，prompt 不向 agent 暴露具体上限。`step_states` column loop 内 `if not active.any(): break` 短路，K_max 调高不影响 runtime。
+
+→ base API 约束（[vlm_env.py:146-170](../../../../../spatial_gym_core/spatial_gym/core/vlm_env.py)）：第 0 列必须是 `action_set.index(action_name)`，所以 first action 的 name 走 `action`，其余 `2·K_max − 1` 列走 `extras`。`make_act_idx(ACTIONS)` 给的 idx 跟 `action_set.index(name)` 完全 align（都是 NOOP=0 + 1-based actions）。
 
 #### Lifecycle
 
 ```text
-1. VLM env parse 输入 → encode 成 wide tensor (N, 10)
-   row: [act_0, mult_0, ..., act_4, mult_4], short sequences trail NOOP
+1. VLM env parse 输入 → encode 成 wide tensor (N, 2·K_max)
+   row: [act_0, mult_0, ..., act_K-1, mult_K-1], short sequences trail NOOP
    parse-fail → all-zero row → 整 turn NOOP
 
 2. env.step_states(actions) once:
-   - K_max = actions.shape[1] // 2 == 5
-   - act_idx_cols = actions[:, 0::2].long()   # (N, 5)
+   - K_max = actions.shape[1] // 2
+   - act_idx_cols = actions[:, 0::2].long()   # (N, K_max)
    - mult_cols    = actions[:, 1::2].long().clamp(min=0)
    - blocked / goal_entered / walked_total init zero (N,)
    - for k in range(K_max):
        is_noop = (act_idx_cols[:, k] == 0)
        active = ~is_noop & ~blocked & ~goal_entered
+       if not active.any(): break        # short-circuit short sequences
        apply action_k masked to active envs (batched)
        update blocked / goal_entered / walked_total
 
@@ -213,18 +216,18 @@
 4. _get_observations() → returns single image of final pose
 ```
 
-**关键**：column loop 是 Python（K_max=5），但**每 column 内部全 batched**。GPU 友好。
+**关键**：column loop 是 Python（K_max=25），但 `active.any() == False` 短路 + 每 column 内部全 batched。GPU 友好。
 
 ### §4.6 Demo keyframe image lifecycle（✅ closed 2026-05-15）
 
 - **Render-at-reset，K-pass loop**（mirror CR render-twice 但 K 次）
-- Buffer `self._demo_images: (N, K_max_kf, H, W, 3) uint8`，**K_max_kf = 16**（mean=9.9, max=16，参 `tracker_interaction.md` §4c）
+- Buffer `self._demo_images: (N, K_max_kf, H, W, 3) uint8`，**K_max_kf = 22**（theoretical worst case = `L_demo_max + 1 = ⌊1.75×12⌋ + 1`；observed test_subset range [7, 17] mean 10.4，参 `tracker_interaction.md` §4c）
 - 配套 `self._demo_K_count: (N,) long` 存 per-env 真实 K
 - `_reset_idx` 流程：for k in 0..K_count[i]-1: `set_states([demo_path[k]])` → `commit_states` → `_sync_and_render` → `_demo_images[i, k] = current_rgb[i]`；最后 leave 在 demo_path[0]（= Start state = 第一个 CURRENT view）
 
 ### §4.7 Variable-K obs tensor 设计（✅ closed 2026-05-15）
 
-- `_get_observations`: `obs["image"]` shape **`(N, K_max_kf + 1, H, W, 3)`** = `(N, 17, ...)`
+- `_get_observations`: `obs["image"]` shape **`(N, K_max_kf + 1, H, W, 3)`** = `(N, 23, ...)` uint8
 - 前 16 col：demo images（unused slot 全 0）
 - 最后 col：current view（base `_get_observations` 拿到的 `camera_rgb`）
 - `_extract_images` step-dependent slice（mirror CR pattern）：
@@ -232,22 +235,39 @@
   - turn ≥1：`imgs[-1:]` 单张 current
 - 内存：N=4, 512²: 4×17×512²×3 ≈ 53 MB，OK
 
-### §4.4 S/G state-state IoU pair pre-filter（lock at 0.35）
+### §4.4 Init / Goal pose quality filter（lock at phase-1）
 
-**动机**：S 和 G 视野不能重叠太多，否则 task 退化为"识别已见物体"。
+**动机**：phase-2 (CR / NPD) 应该拿到的是已经 quality-checked 的 pair pool。Phase-1 在 `precompute_state_graph.py` 一次性做完三层过滤，task phase-2 直接 consume filtered output。
 
-**公式**（preprocess 阶段算）：
-```python
-S_idx = state_to_idx[(S.x, S.y, S.yaw)]
-G_idx = state_to_idx[(G.x, G.y, G.yaw)]
-inter = overlap[(min(S_idx, G_idx), max(S_idx, G_idx))]  # from visibility.json
-union = W_sums[S_idx] + W_sums[G_idx] - inter
-state_iou = inter / union if union > 0 else 0.0
-```
+**三层过滤**（全部在 phase-1）：
 
-**Threshold**：**0.35** lock（drop 48.2% → 保留 51.8%，~10,054 pair 跨 13 scene）
+1. **`omni_vis ≥ 150`** (per position)
+   - 计算：`omni_vis_per_pos[pos] = Σ_y W_sums[(pos, y)]`（4 个 yaw FOV 总权重）
+   - 阈值 `MIN_OMNI_SCORE = 150` lock（沿用 CR Phase B-end 标定）
+   - 目的：drop 死角位置（角落、壁橱），任何 yaw FOV 都几乎空
 
-**Dump 位置**：✅ closed — 进 shared `pair_candidates.json`（phase-1 输出）— 详 §6.3
+2. **`best_yaw_for_pos = argmax_y W_sums[(pos, y)]`** (per valid position)
+   - 每个 valid pos 只贡献 **1 个 state**（最 informative yaw）
+   - 目的：保证 init/goal 第一帧 / demo 最后一帧总是 informative；agent 起始视角不会朝墙
+   - NPD-agent-impact：**0 turn cost** — agent reset 时 `set_states(PoseState(ix, iy, best_yaw))` 直接 spawn 朝向；goal entry 是 cell-in 判定不要求 agent 匹配 goal yaw
+
+3. **`state_iou ≤ 0.35`** (per pair, NPD-specific filter)
+   - 计算：`inter / (W_sums[S] + W_sums[G] − inter)` from overlap matrix
+   - 目的：S/G 视野不能重叠太多，否则 task 退化为"识别已见物体"
+   - 这一条 **CR 不强制**（CR 的 fov_iou 是 task metric 不是 pair filter）；NPD 在 phase-2 加这条
+
+**Phase-1 输出位置**（详 §6.3）：
+- `pair_candidates.json::valid_state_indices` — 通过 omni_vis + best_yaw 的 state 索引列表
+- `pair_candidates.json::pairs` — 只包含 valid × valid 的 pair（每对带 `state_iou` 字段）
+- `pair_candidates.json::config.omni_vis_threshold` + `stats.n_valid_positions` / `stats.n_valid_states`
+
+**Visibility.json / fov_cells.json schema 不变**：保留全 4-yaw states，因为
+- CR runtime `VisibilityData::score(curr, goal)` 需要 lookup agent 任意 yaw 的 state
+- NPD preprocess `_path_fov_union(demo_path, state_to_fov)` 需要查 demo 中间 state（非 best-yaw）的 FOV
+
+### §4.5 max_turns lock at orchestrator level（不在 env 里）
+
+详 §4.1 末段。重申：**架构上不动 env、不动 core**。NPD 跟所有 task 共用 `OrchestratorCfg.max_turns` 字段，eval/train 配 25。
 
 ### §4.5 max_turns lock at orchestrator level（不在 env 里）
 
@@ -315,7 +335,7 @@ from spatial_gym.environmental.utils.scene import (
 - Waypoint k=1 demo 生成算法
 - **state_iou_SG 计算**（preprocess 阶段，从 visibility.json overlap + W_sums 算）
 - **Action sequence per turn**（wide-tensor lifecycle）⭐ 与所有现有 task 都不同
-- F1 difficulty `L_demo × (1 + (1 − FOV_iou))`
+- F1 difficulty `d_score = L_demo × (2 − FOV_iou)`
 - Metrics: `success × path_eff × turn_eff`，turn-count penalty `1/(1 + 0.05·(turn − 1))`
 - max_step per-pair（`⌈0.85·L_demo⌉`，随 episode 变化；不是固定 `DIFFICULTY_MAX_STEPS`）
 
@@ -332,8 +352,7 @@ from spatial_gym.environmental.utils.scene import (
 
 ```
 source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/
-├── __init__.py                       # gym register **currently disabled** until Phase C
-│                                     # (broken pre-state-API skeleton would crash on env.reset);
+├── __init__.py                       # gym register (主版本 enabled Phase C 2026-05-15);
 │                                     # FD-MC 第二个 ID 推迟见 §10 Phase G
 ├── constants.py                      # NPD-specific: ACTIONS (4个，无 done), ACT_IDX, ACTION_RE
 │                                     # imports shared from environmental.constants
@@ -469,7 +488,7 @@ assets/utils/generators/environmental/
 ├── precompute_state_graph.py            # ← NEW; shared phase-1: state graph + FOV + pairs + state_iou
 ├── camera_relocalization/
 │   ├── run_preprocess.sh                # 调 shared + CR-specific 两步
-│   ├── precompute_cr_difficulty.py      # 只 CR phase-2 (~150 行)
+│   ├── precompute_cr_difficulty.py      # 只 CR phase-2 (~150 行；omni_vis / best_yaw 已上移 phase-1)
 │   └── generate_cr_manifest.py
 └── novel_path_discovery/                # ← NEW
     ├── run_preprocess.sh
@@ -483,15 +502,23 @@ assets/utils/generators/environmental/
 
 ```json
 {
-  "config": {"grid_step": 0.25, "fov": {...}, "n_states": N},
-  "stats": {"n_pairs": int, "state_iou_mean": float, "state_iou_p50": float},
+  "config": {"grid_step": 0.25, "fov": {...}, "n_states": N,
+             "omni_vis_threshold": 150.0},
+  "stats": {"n_pairs": int, "state_iou_mean": float, "state_iou_p50": float,
+            "n_valid_positions": int, "n_valid_states": int},
   "states": [[ix, iy, yaw], ...],
+  "valid_state_indices": [int, ...],
   "pairs": [
     {"init_idx": int, "goal_idx": int, "L_opt": int, "state_iou": float},
     ...
   ]
 }
 ```
+
+**Filter semantics** (per §4.4 lock):
+- `states`: all 4-yaw states for all open positions（不变；CR runtime + NPD preprocess 需要全集）
+- `valid_state_indices`: indices into `states` that pass **omni_vis ≥ omni_vis_threshold** + **yaw == best_yaw_for_pos**（每个 valid pos 贡献 1 个 state）
+- `pairs`: only enumerated between `valid_state_indices`（CR + NPD 直接 consume，不需要自己再 filter）
 
 → pair 用 state_idx 紧凑表示（节省 ~30% disk vs 重复存 tuple）。下游 phase-2 用 `states[idx]` 反查 + denormalize 到自己的 `pairs.json`（runtime self-contained）。
 
@@ -551,7 +578,7 @@ assets/utils/generators/environmental/
   "config": {"len_lo": 1.5, "len_hi": 1.75, "iou_theta": 0.7,
              "fov_iou_lo": 0.7, "state_iou_cap": 0.35,
              "max_run": 3, "min_turns": 4,
-             "tier_thresholds": [12, 15]},
+             "tier_thresholds": [12.5, 15.5]},
   "stats": {"d1": 2137, "d2": 2338, "d3": 2148,
             "n_filtered_state_iou": 9339, "n_demo_accept": 6623},
   "pairs": [
@@ -605,7 +632,7 @@ assets/utils/generators/environmental/
 | max_step 跟 L_demo 走 | 在 `_reset_idx` 里按 pair 算 `⌈0.85·L_demo⌉`，写进 per-env buffer；`_get_dones` 比较 `self._step_count[i] >= self._max_step[i]` |
 | Goal entry partial-execute | `apply_forward_tensor` 扩展 per-cell goal check（§4.2） |
 | Demo 阶段 | turn 0 一次性 inject 多张 keyframe image + action label 文本；用 `format_observation` 配 `IMAGE_PLACEHOLDER` 重复展开 |
-| FOV-IoU 用法 | 跟 CR 同模式：env `_get_dones` 写 `self._step_info["extras"]["fov_iou"] = ...`；metrics 从 `traj[-1]["extras"]` 读 |
+| FOV-IoU 用法 | **跟 CR 不同**：NPD `fov_iou` 是 **preprocess-time pair metadata**（path-cumulative，在 pairs.json `fov_iou` 字段），用于 d_score / tier；runtime metric (§A'') 不用 fov_iou，所以 env extras 不带这个 channel — 如果将来 FD-MC 需要 live FOV-IoU 再加 |
 
 ---
 
@@ -618,7 +645,7 @@ assets/utils/generators/environmental/
 | Q3 | `apply_forward_tensor` goal check 扩展 | ✅ closed 2026-05-14 | (a) 加默认参 `check_goal: bool = False, goal_pos: Tensor \| None = None`；CR 行为不变 |
 | Q4 | constants.py 复用形式 | ✅ closed 2026-05-14 | `env/constants.py` 放 shared (`PoseState`, `YAW_ANGLES`, `FORWARD_DX/DY`, `ACTION_HELP_TEMPLATE`)；每 task 自己 `constants.py` 放 task-specific (`ACTIONS`, `ACT_IDX`, `ACTION_RE`, 难度阈值) |
 | Q5 | preprocess pipeline 拆分 | ✅ closed 2026-05-14 | Pre-A：`walkable_grid/` 上移 + shared phase-1 + per-task phase-2 子目录 — 详 §6.3 |
-| Q6 | Action sequence tensor encoding | ✅ closed 2026-05-15 | flat row `(N, 10)` = `[act_0, mult_0, ..., act_4, mult_4]`；`K_max=5`；`action_space=10`；NOOP padding act=0/mult=0；parse-fail trigger 见 §4.3。详 §4.3 |
+| Q6 | Action sequence tensor encoding | ✅ closed 2026-05-16 | flat row `(N, 2·K_max)` = `[act_0, mult_0, …, act_K-1, mult_K-1]`；**`K_max=25`**（defensive 上限，prompt 不暴露）；`action_space=50`；NOOP padding act=0/mult=0；parse-fail trigger 见 §4.3。详 §4.3 |
 | Q7 | `difficulty_counts` in manifest | ✅ closed 2026-05-14 | 用，schema 跟 CR 完全一致 (`{d1, d2, d3}`)；filter_fn 一样工作 |
 | Q8 | FD-MC graph 是否开 | ✅ closed 2026-05-14 | 第一版 **不开**；NPD multi-turn 主流程跑通后，单独 PR 设计**NPD 专属的** FD-MC（NPD 是 2-phase shorter-path，FD-MC framing 跟 CR 不能照搬） |
 | Q9 | per-pair demo persistence | ✅ closed 2026-05-14 | (A) preprocess dump `demo_path` 进 `<scene>/novel_path_discovery/pairs.json`；runtime 直接 load，不重算 |
@@ -636,10 +663,11 @@ assets/utils/generators/environmental/
 - **State buffer 名**：`_pos_idx (N, 2 long)` / `_yaw_idx (N long)` / `_goal_pos_idx` / `_goal_yaw_idx` / `_bfs_distance` / `_goal_entered` / `_step_count` / `_max_step` / `_turn_count` — 跟 CR 命名贯通
 - **`PoseState(StateNode)` reuse**：Q4 closed → NPD 直接 `from environmental.constants import PoseState`，不另起 PathState
 - **Camera 配置**：继承 CR 默认（width / height / FOV / move_step=0.5m / nav_height=1.6m）；NPD 没必要 override
-- **`_get_dones` 必须 override**：truncate when `step_count >= max_step`；terminate when `goal_entered`；`_step_info["success"] = goal_entered`；`_step_info["extras"] = {"turn_count": ..., "step_count": ..., "fov_iou": ...}`
+- **`_get_dones` 必须 override**：truncate when `step_count >= max_step`；terminate when `goal_entered`；`_step_info["success"] = goal_entered`；`_step_info["extras"]` = `{"walked_cells": ..., "turn_count": ..., "step_count": ...}`（per-turn extras 已经在 ``step_states`` populate；``_get_dones`` 只 set ``success``）。**Runtime 不算 ``fov_iou``** —— NPD ``fov_iou`` 是 preprocess-time pair metadata（pairs.json 里），不进 extras 通道；score 公式 (§A'') 也不用它。如果将来 FD-MC 要 live FOV-IoU 再加
 - **`turn_count` tracking**：env 维护 `self._turn_count (N long)`，每 `step_states` 被调 `+= 1`（含 NOOP / parse-fail）
 - **NOOP / parse-fail 不扣 step**：only `move_forward` walked cells + `turn_*` 各扣 1 step；NOOP turn → `_step_count` 不变；`_turn_count` 自增
-- **BFS path tie-break**：seeded shuffle（用 `derive_seed(scene_id, (S, G), namespace="demo")`），保证 reproducible + 不同 pair 不撞同一条
+- **BFS path tie-break**：seeded shuffle —— preprocess `precompute_npd_demo.py::_seed_for` 用 `int(md5(f"{scene_id}|{S}|{G}").hexdigest()[:8], 16)` 作 32-bit seed，shuffle 时再 `^ 0xCAFE` 做 candidate namespace（避免跟 BFS-tie-break 撞）。**不用 `spatial_gym.core.utils.seed.derive_seed`** —— preprocess script 是 standalone Python（无 IsaacLab / torch 依赖），core import 会拖一整票 deps；MD5 是 reproducibility-equivalent 的轻量替代
+- **Init / Goal quality (per §4.4)**: 三层过滤全部在 phase-1 (`precompute_state_graph.py`) 完成 — `omni_vis ≥ 150` (drop dead-corner pos) + `best_yaw_for_pos = argmax_y W_sums[(pos, y)]` (每 valid pos 单 yaw) + `state_iou ≤ 0.35` (NPD-only per-pair filter)。CR / NPD phase-2 直接读 `pair_candidates::valid_state_indices` + filtered `pairs`，不在 phase-2 重做 filter。Agent runtime 假设 manifest pair 都已 quality-checked，**不再重 filter**
 - **FD-MC**：见 Q8；如果开，按 CR `camera_relocalization_graph.py` 模板写 + 在 `__init__.py` 注册第二 gym ID + 加 `task_graph_entry_point` / `fd_cfg_entry_point` / `vlm_cfg_entry_point`
 
 ---
@@ -674,7 +702,9 @@ assets/utils/generators/environmental/
    - **inline alias 反向检查**：`d_idx = yaw_idx` / `stop_at_mid = mid_at_goal` 这种 1-line rename 没语义增益的，删掉直接用原名。
    - **comment 冗余度**：开源 delivery 标准 = 只留 WHY 注释；WHAT 由 name + type 表达；多行注释拆成 1-2 行最简版本。
    - **回头看上 phase 的产物**：Phase B 改动可能让 Phase A 某些东西过时（比如 schema rename 后 `pairs_field` kwarg 反而碍事）。每 phase 末 audit 时**回头看上 1-2 phase 加的代码**，问 "现在还需要吗？"。
-   - **外部 critic（如 codex）跑一轮**：phase 末做完自审后，把 spec doc + diff 给一个外部 audit (codex 等) 抠一遍 hard-rule literal compliance。人审容易漏的：(a) 隐式短路覆盖了 spec literal 但代码不显式 satisfy（如 active-mask 替代 cur 检查）；(b) silent fallback 把 hard rule 变 soft；(c) spec / impl 反向漂移（spec 比 impl 旧 → 不一定是 impl 错，可能 spec 该 update）。每个外部 critic finding 都要 critical 评估，不全 buy in。
+   - **跨 file dataflow 一致性**（Opus round 2 lesson）：env 端每个 `_step_info["extras"]` / `episode_info["per_env"]` emit 的字段，都要在 metric / viz / VLM env consumer 端 grep 一遍是否真被消费 + 消费形式是否跟 spec 一致。常见缺口：emit 但没读（dead emit），或读但 source 跟 spec 不一致（Phase C H1：metric 用 `len(real_turns)` 而不是 emit 的 `extras["turn_count"]`，导致 NOOP/parse-fail turn 被静默 filter，turn_eff 偏高 ~4%/NOOP）。grep checklist：每个 emit key → `grep -rn "extras.*<key>\|<key>.*extras"` 跨 env + metric + vlm_env + viz；再对 spec literal 确认 source.
+   - **Test-claim audit credibility**（Opus round 3 + Phase A O-1+2 重演 lesson）：任何 audit log 里 claim "X unit tests pass" 的，必须**grep 验证 test file 真存在** + **真能 standalone 跑**（exit 0）+ **case 覆盖 audit-fixed scenario**。Phase A O-1+2 (apply_forward_tensor unit test) 和 Phase C "13 unit tests" 都是 inline bash heredoc 跑过没 commit — 同 pattern 重演 2 次。新规：claim 测试存在 → 必须 git ls-files 看到 file → 必须 `python <test>` exit 0 → audit log 引用具体 file path + 测试数。
+   - **外部 critic（如 codex）跑一轮**：phase 末做完自审后，把 spec doc + diff 给一个外部 audit (codex 等) 抠一遍 hard-rule literal compliance。人审容易漏的：(a) 隐式短路覆盖了 spec literal 但代码不显式 satisfy（如 active-mask 替代 cur 检查）；(b) silent fallback 把 hard rule 变 soft；(c) spec / impl 反向漂移（spec 比 impl 旧 → 不一定是 impl 错，可能 spec 该 update）；(d) **跨 file dataflow mismatch**（emit 跟 consume 两端用了不同 source）。每个外部 critic finding 都要 critical 评估，不全 buy in。
 
 ### §10.1 Phase 顺序（CR shared/restructure 端到端验证 → NPD multi-turn → CR side 补全 → FD-MC）
 
@@ -762,7 +792,7 @@ assets/utils/generators/environmental/
   - 加 NPD-only 第 5 plot：`grid_iou` (demo cell-set vs corridor cell-set IoU)，可选
 - **Per-scene 加 NPD-specific** stats：
   - shared phase-1: 同 CR (n_states / n_pairs)
-  - NPD phase-2: `n_pairs_state_iou_passed`（state_iou ≤ 0.35 后） + `n_demo_accept` (waypoint k=1 accept rate) + `tier counts d1/d2/d3` (F1 12/15 thresh)
+  - NPD phase-2: `n_pairs_state_iou_passed`（state_iou ≤ 0.35 后） + `n_demo_accept` (waypoint k=1 accept rate) + `tier counts d1/d2/d3` (F1 12.5/15.5 thresh)
 - **Sample table** 改 NPD-specific：
   - 不只 init/goal — 还 render demo path 的 K 个 keyframe 序列（cap=3 合并后 mean=9.9，6-12 张），按 tier×demo_keyframes 列出
   - per-keyframe label：`Frame N (after move_forward 3): [image]` 等 (per `tracker_interaction.md §4c`)
@@ -800,13 +830,13 @@ assets/utils/generators/environmental/
     - **验证**：`@configclass` env-side + `@dataclass` VLM-side；`max_episode_steps` 字段从 cfg 取（Phase E `__init__` 时按 pair 覆写）
 12. **`constants.py`**：`ACTIONS = ("move_forward", "turn_left", "turn_right", "turn_back")`（4 个，无 done）、`ACT_IDX = make_act_idx(ACTIONS)`、`ACTION_RE = re.compile(rf"\b({'|'.join(ACTIONS)})\b(?:\s*(\d+))?", re.IGNORECASE)`；从 `environmental.constants` import `PoseState, YAW_ANGLES, FORWARD_DX/DY, ACTION_HELP_TEMPLATE`
     - **验证**：跟 [camera_relocalization/constants.py](../camera_relocalization/constants.py) 命名 + 注释风格一致；NO 下划线前缀；NO magic number
-13. **`*_env.py` 骨架**：`step_states` + `_get_dones` + `_reset_idx` + per-pair `max_step` (= `⌈0.85·L_demo⌉`) buffer + `_goal_entered` / `_step_count` / `_turn_count` 累积 flag + demo image buffer `_demo_images (N, 16, H, W, 3)` + `_demo_K_count (N,)`
-    - **`step_states` 实现**：直接按 §4.3 lock 的 wide-tensor `(N, 10)` encoding + Python column loop (K_max=5) + batched mask；不分两阶段写
+13. **`*_env.py` 骨架**：`step_states` + `_get_dones` + `_reset_idx` + per-pair `max_step` (= `⌈0.85·L_demo⌉`) buffer + `_goal_entered` / `_step_count` / `_turn_count` 累积 flag + demo image buffer `_demo_images (N, K_MAX_KEYFRAMES, H, W, 3)` + `_demo_K_count (N,)`
+    - **`step_states` 实现**：直接按 §4.3 lock 的 wide-tensor `(N, ACTION_SPACE)` encoding + Python column loop (K_max columns) + batched mask；不分两阶段写
     - **`_reset_idx` K-pass demo render**：见 §4.6——对照 [camera_relocalization_env.py:211](../camera_relocalization/camera_relocalization_env.py) render-twice 模式，扩展到 K 次
-    - **`_get_observations`**：按 §4.7 拼 `(N, 17, H, W, 3)`，前 16 col demo（unused 0）+ 末 col current
-    - **验证**：单 action `[mf, 1, 0, 0, ...]` → 走 1 cell；3-action `[mf, 3, tl, 1, mf, 2, 0, 0, 0, 0]` → 跑通 3 列且 blocked/goal_entered 短路正确；parse-fail row `[0]*10` → 整 turn NOOP
+    - **`_get_observations`**：按 §4.7 拼 `(N, K_MAX_KEYFRAMES + 1, H, W, 3)`，前 K_MAX_KEYFRAMES col demo（unused 0）+ 末 col current
+    - **验证**：单 action `[mf, 1, 0, 0, ...]` → 走 1 cell；3-action `[mf, 3, tl, 1, mf, 2, 0, ...]` → 跑通 3 列且 blocked/goal_entered 短路正确；parse-fail row 全 0 → 整 turn NOOP
     - **额外 boundary trace**（USER GATE 0 没覆盖到 `check_goal=True` 路径）：构造一个 (cur=Goal-adjacent, mf=2) case manual trace `apply_forward_tensor(..., check_goal=True, goal_pos=...)` 返回 `goal_entered=True` + `walked_cells=1`（partial-execute 进 Goal）
-14. **`*_env.py` VLMEnv 部分**：`parse_action` 按 §4.3 lock 实现 sequence parser（split by `[,，]` → 逐 token regex 匹配 → 检查 mult≥1 / K≤5 / 任意 token fail 整 turn fail）；`format_observation` 按 `tracker_interaction.md` §4a/§4b 拼模板（turn 0 K 张 image placeholder + label，turn ≥1 单张 + feedback）；`_extract_images` 按 §4.7 step-dependent slice；`sample_random_action` 跟 CR 一样 + 偶尔扩展到 2-3 chain
+14. **`*_env.py` VLMEnv 部分**：`parse_action` 按 §4.3 lock 实现 sequence parser（split by `[,，]` → 逐 token regex 匹配 → 检查 mult≥1 / K≤K_MAX / 任意 token fail 整 turn fail）；`format_observation` 按 `tracker_interaction.md` §4a/§4b 拼模板（turn 0 K 张 image placeholder + label，turn ≥1 单张 + feedback）；`_extract_images` 按 §4.7 step-dependent slice；`sample_random_action` 跟 CR 一样 + 偶尔扩展到 4-5 chain
     - **验证**：单 action / 多 action / parse-fail 三类输入 manual trace 通；random sampler 产 sequence 既要 demo K=1 也要 K=2-3
 15. **`*_metrics.py`**：score = success × `(L_opt / used_steps)` × `1/(1 + 0.05·(turn_count − 1))` (`tracker_diff_metrics.md`)
     - **对照 [camera_relocalization_metrics.py](../camera_relocalization/camera_relocalization_metrics.py)**：顶部 docstring 加 "Consumes `episode_info` keys" 表 + "Reads `fov_iou` from extras subdict" 表；`super().compute()` 起步；NOOP 过滤用 `self.real_turns(traj)`
@@ -892,7 +922,7 @@ assets/utils/generators/environmental/
 - ✅ 2026-05-14 重组 §10：8 phase (A→H) + 2 个 USER GATE + §10.0 工作纪律 + Mirror priority 表（mental_rotation > camera_relocalization > active_closure）+ 显式 Phase E doc deliverable + 显式 Phase F/G viz folder deliverable + FD-MC 推到 Phase G（USER GATE 2 之后）
 - ✅ 2026-05-14 §1.2 file length 软化：不再 "≤400 行硬上限"，改为 responsibility cohesion 判断（trigger / anti-trigger）；§6.1 NPD file 行数估算移除
 - ✅ 2026-05-15 §4.3 close Q6：sequence tensor encoding flat `(N, 10)` + K_max=5 + action_space=10 + NOOP padding（read base API `vlm_env.py` 后 self-resolve）
-- ✅ 2026-05-15 §4.6 / §4.7 close Open-2 + Open-3：demo image render-at-reset K-pass loop + `_demo_images (N, 16, H, W, 3)` buffer + `_get_observations` `(N, 17, H, W, 3)` 拼接 + step-dependent slice
+- ✅ 2026-05-15 §4.6 / §4.7 close Open-2 + Open-3：demo image render-at-reset K-pass loop + `_demo_images (N, 22, H, W, 3)` buffer (bumped 16→22 in Opus round 3 to cover spec-window worst case) + `_get_observations` `(N, 23, H, W, 3)` 拼接 + step-dependent slice
 - ✅ 2026-05-15 §10.1 add Phase B-end CR end-to-end validation + USER GATE 0（scope 1 scene/dataset = 3 scene total）：path 相对化 manual audit + manifest schema rename verify + GPT-5.4 trajectory eyeball check
 - ✅ 2026-05-15 §10.0 add 第 8 条：所有 commit 进去的 path 必须相对（runtime 用 `Path(manifest).parent / ...`，禁止 `/home/user/...` 绝对路径）
 - ✅ 2026-05-15 §9 标题 "杂项（待 implementation 时定）" → "杂项（locked 实施细节）"；内容本来就 locked，title 之前 sloppy
@@ -952,4 +982,145 @@ assets/utils/generators/environmental/
   - §6.1 NPD `__init__.py` 注释 update 反映 gym.register 已 disabled (Phase C 再 re-enable)
   - §10.1 Phase B-end deliverable 描述实际 13 scene 而非 spec 写的 1-scene-per-dataset
   - §10 Phase order block + audit log 全部 mark Phase A/B + USER GATE 0 done
-  - **下个 phase 入口**: Phase C — NPD env 重写 (rewrite skeleton)
+
+- ✅ 2026-05-15 Phase C — NPD env 重写 done (6 files):
+  - `__init__.py` re-enable gym.register
+  - `constants.py` — NPD ACTIONS=4 (no done), K_MAX=5, ACTION_SPACE=10, K_MAX_KEYFRAMES=22 (bumped 16→22 in Opus round 3 to cover spec-window worst case), KEYFRAME_FORWARD_CAP=3, TURN_PENALTY_ALPHA=0.05
+  - `novel_path_discovery_env_cfg.py` — SceneCfg + EnvCfg (action_space=10) + VLMEnvCfg (system_prompt per §4b)
+  - `novel_path_discovery_env.py` — Env (sequence column loop with check_goal=True, K-pass demo render, max_step=⌈0.85·L_demo⌉ truncation, no done action / latched goal_entered) + VLMEnv (sequence parse, turn-0 K-frame demo presentation, turn-N feedback per §4a)
+  - `novel_path_discovery_metrics.py` — score = success × (L_opt/used_steps) × 1/(1+0.05·(turn-1)) per `tracker_diff_metrics.md`
+  - `demo_utils.py` — extract_keyframes (§4c cap=3 algorithm) + format_executed (handles partial-goal walks)
+  - Phase C audit agent round — 12 findings, 6 actionable applied:
+    - B1: deleted `_visibility` / `VisibilityData` / `load_visibility_for_variation` dead code (NPD fov_iou 是 preprocess-time，runtime 不用)
+    - M1: fixed `format_executed` partial-goal walk display (mid-action goal entry now correctly counted as executed)
+    - N1: ACTION_RE aligned CR `\b…\b` style + caller `re.fullmatch` for strict per-token match
+    - N7: `_get_observations` uses `to_uint8_rgb` instead of manual `clamp(0,1)*255` (§2.2 reuse mandate)
+    - X3: `task_settings()` exposes `k_max_actions_per_turn` + `turn_penalty_alpha` (metric hyperparam logging)
+    - X4: K_count > K_MAX_KEYFRAMES now raises (was silent clamp — would hide preprocess regression)
+  - Audit credibility check: all 7 §10.1 Phase C steps (10-16) deliverables present, no TODO/FIXME placeholders
+  - Verification: 6 files py_compile clean + 13 unit tests pass (9 ACTION_RE token tests + 6 format_executed cases incl. partial-goal / blocked / dropped)
+  - **runtime smoke pending Phase D** — NPD pairs.json doesn't exist yet (Phase D creates it via `precompute_npd_demo.py`); Phase C is structural correctness only
+  - Codex Phase C critic round — 4/4 hits, all applied:
+    - F1: `_TOKEN_SEP_RE` 写成 `r"[,,]"` typo（两个 ASCII，不是 `r"[,，]"`）→ 改 ASCII + 全角逗号 char class，verified `"move_forward 2，turn_left"` split 正常
+    - F2: `sample_random_action` chain length `[1,1,2]` 永远不出 3 → 改 `[1,1,1,2,2,3]` 加权偏 1-action 但能出 3-action (500 sample 抽到 88 个 3-chain)
+    - F3: `ACTION_RE` 用 `\s+` 跟 spec/CR literal `\s*` 不一致（功能等价 — `\b` 阻挡 `move_forward3` 粘连，但 spec literal 严格）→ align CR `\s*`
+    - F4: `environmental/__init__.py` + tracker §6.1 NPD `__init__` 注释还说 "disabled until Phase C" 但 Phase C 已 done → sync 注释成 "enabled Phase C 2026-05-15"
+- ✅ 2026-05-15 Opus Phase C critic round 2 — 3 actionable hits applied (1 deferred, several LOW skipped); 这轮最锐的是一个 **dataflow consistency 盲点**，前两轮 audit + codex 都 miss：
+  - **H1 (HIGH) metric `turns` source 错配**：`novel_path_discovery_metrics.py` 用 `len(self.real_turns(traj))` 而不是 emit 的 `extras["turn_count"]`；`real_turns` 静默 filter NOOP/parse-fail turn，跟 spec §9 / §5 / §A'' literal 要求 turn_count 含 NOOP 不一致；每个 NOOP turn 让 score 偏高 ~4% (α=0.05)。修：`turns = int(last_extras.get("turn_count", len(self.real_turns(traj))))` — 主路径走 extras，legacy fallback 保留。Regression test 验 5-turn 含 1 NOOP → turns=5 / turn_eff=0.8333
+  - **M1 (MEDIUM) `_parse_sequence` 漏 multiplier 静默 drop**：`turn_left 3` regex match `(name="turn_left", arg="3")` 然后 `mult=3` 但 turn 类型只 rotate 一次（multiplier 在 step_states 里被忽略）→ 用户语义跟实际执行 mismatch。改 strict reject：`if arg is not None and name != "move_forward": return None`；保留 `move_forward N` / `turn_left`（无 arg）。Regression test 覆盖 turn_left/right/back 三种 + mid-seq + 全角逗号 + K_MAX boundary
+  - **M2 (MEDIUM) 双 parse**：原 `VLMEnv.step()` 在 base step() 之前 `[_parse_sequence(t) for t in text_actions]`，base 又通过 `_text_to_tensor → _parse_to_row → parse_action` 调一次 → 同 text 解两次。删 step() override，把 `self._last_sequence[env_idx] = seq` side-effect 挪进 parse_action（base 保证每 env 调一次）。Source-level verify 只 1 个 call site
+  - **M3 (DEFER) K-pass render perf**：reset 时每个 keyframe 全 env batch render 浪费；defer to Phase D smoke 再看，先确保 functional correctness
+  - **L1-L4 skipped**：nit / 主观 style / 跟当前 codebase pattern 不冲突
+  - **Audit credibility lesson** → §10.0 #9 加 "跨 file dataflow 一致性" 子条款 + 外部 critic checklist 加 (d) emit/consume mismatch：前两轮 audit + codex 都 miss H1 因为单看 env 文件 emit 对、单看 metric 文件读 dict 也"对"，但跨 file 看 source-of-truth 错配。grep `extras.*<key>` 两端是新 hard rule
+- ✅ 2026-05-15 Phase D — NPD preprocess pipeline done (3 deliverables under `assets/utils/generators/environmental/novel_path_discovery/`)：
+  - `precompute_npd_demo.py` (594 lines)：phase-2 = state_iou ≤ 0.35 + L_opt ∈ [6, 12] pre-filter → waypoint k=1 demo gen (forward BFS w/ parent + reverse BFS w/ parent + corridor + ≤80 candidate × shape/grid_iou/fov_iou check) → F1 d_score + tier；schema literal match §6.3 (11 fields per pair: init/goal/L_opt/L_demo/state_iou/grid_iou/fov_iou/d_score/tier/waypoint/demo_path)
+  - `generate_npd_manifest.py` (188 lines)：mirror CR generator (相对路径 + per-dataset filtering + min-counts)
+  - `run_preprocess.sh` + `README.md`：phase-1 prereq + WORKERS env var + 4 per-dataset manifests
+  - 13-scene full test_subset run: **327,843 ACCEPT pairs**, 4:32 wall (vs unoptimized ~1.7hr → **~22× speedup**)
+  - Aggregate tier split: d1=34.2% / d2=34.1% / d3=31.7% with **threshold 12.5/15.5** (was 12/15 → 26/35/39 on broader phase-1 pool; user chose 12.5/15.5 after sweep)
+  - **Performance optimizations (critical audit applied)**：
+    - **BFS dedup (forward by S, reverse by G)**：每对原来跑 2 fresh BFS；同一 S/G 在 ~330 pair 里 reuse → 内置 dict cache + sort eligible by (goal_idx, init_idx) keep cache warm. 单 scene 87s → 31s = 2.8×
+    - **Combined path-shape check**：3 个 O(L) 单独 traversal (`_has_cell_revisit`/`_max_consecutive_forwards`/`_count_turns`) 合 1 个 early-exit `_path_shape_ok` 单 pass
+    - **Cross-scene parallelism**：`--workers N` (ProcessPoolExecutor) — 13 scenes 跑 4 worker，dataset wall = max(scene)；interioragent dataset 578s sequential → 145s parallel ≈ 4×
+    - 联合 speedup ~22× (487s+87s+... sequential → 272s wall)
+  - **v1.5 hand-tuned Python pass (2026-05-15 后)**：tested 4 alternatives, picked bit-identical winner — 全 13 scene 跟 v1 完全等效 (n_accept + tier counts 0/13 mismatch):
+    - **Inline `_too_close`** (profile #1 hotspot 20%): function-call overhead × 54M dispatches → arithmetic inline; saved ~13%
+    - **Tighter `_compute_corridor`**: 2-pass setcomp → 1-pass dict.items() loop + `dist_G_get` local-bind
+    - **Inline path chains**: `_reconstruct_path` + `_walk_via_parent` deleted (function-call overhead × 1.9M); now inline `while` loops with `parent_S.get` / `parent_to_G.get` local-bound
+    - **Hot-fn local-bind** in waypoint loop body (`shape_ok` / `cells_full` / `grid_iou` / `fov_union` / `iou_theta` / `fov_iou_lo`)
+    - 13-scene wall **272s (v1) → 215s (v1.5)** = -21%; single kujiale_0035 31s → 25.4s = -18%; bit-identical verified
+  - **What didn't work — pivoted off** (kept here as a finding):
+    - **v2 numpy state graph + bit-vector FOV** was prototyped (`precompute_npd_demo_np.py`, since deleted) — slower than v1.1 (45.6s vs 27s on kujiale_0035) because per-pair `_path_shape_ok` / `_path_cells_full` etc. do small Python loops where each numpy scalar → Python int conversion costs more than tuple indexing saves. Lesson: numpy wins on big batch ops, loses to Python tuples on small variable-length inner loops. Only useful if you commit to vectorise the ENTIRE inner loop (would need numba/cython — numba broken in this env, cython not installed).
+    - **Combined `_path_shape_ok` + `_path_cells_full`** into one pass — slower (29s vs 27s) because shape-failing paths early-exit before the cells set matters; eager `cells.add()` for those wasted work.
+  - **Full-dataset estimate (per Data/README.md, 25+120+208 = 353 NPD-supportable scenes)**：CPU ~2 hr → wall ~17 min @ 8 workers, ~11 min @ 12 workers; phase-1 prereq (`precompute_state_graph.py` ray-cast) NOT included (~10 hr CPU one-time, CR's batch script's responsibility)
+- ✅ 2026-05-15 Codex Phase C/D round 3 critic — 5/5 actionable hits, all applied (spec-vs-impl drift on documentation; 0 runtime bugs)：
+  - **H1: NPD manifest 缺 visibility field**：spec §6.3 manifest schema 列 `visibility`，CR conditional 包含，NPD generator 漏写 → 加上 conditional `entry["visibility"] = _rel(vis_json) if vis_json.exists()`；4 个 manifest (mixed + 3 dataset) 全部 regenerate 含 visibility 字段 [generate_npd_manifest.py:80,120-124](../../../../../../assets/utils/generators/environmental/novel_path_discovery/generate_npd_manifest.py#L80-L124)
+  - **H2: tracker §9 + §2.4 + §7 fov_iou-in-extras drift**：spec 写 `_step_info["extras"]["fov_iou"] = ...`，但 NPD locked score 公式 (§A'') 是 `success × path_eff × turn_eff` 不用 fov_iou，code 也没 emit；NPD `fov_iou` 实际是 preprocess-time pair metadata（pairs.json field 用于 d_score / tier）。Update spec 三处：§9 _get_dones extras 描述 + §2.4 metric docstring 表 + §7 NPD-vs-CR 差异表 — 显式标注 NPD fov_iou ≠ CR runtime fov_iou，runtime extras 不带；live FOV-IoU 推到 Phase G FD-MC 范围
+  - **M1: env_cfg.py:82 注释 12/15 stale** → 12.5/15.5 (与 Phase D threshold lock 对齐)
+  - **M2: doc/README.md + doc/tasks/README.md NPD 标 skeleton**：Phase C/D 已 done 但 doc 没 update → 改成 "plain env ready (FD-MC pending)" + Phase C/D 落地时间 + 注册 ID + 12.5/15.5 thresholds reference
+  - **L1: run_preprocess.sh `|| true` 掩盖 dataset 失败**：`set -euo pipefail` + `|| true` 的组合让 pipeline 静默吞 error；改成 capture per-stage failures into `FAILURES[]` array + final non-zero exit + 显式 "FAILED stages: ..." log
+  - **All previous PASS items 仍 PASS**：parser strict M1 / single parse-site M2 / extras turn_count H1 fixes 都 stable；13/13 scenes pairs.json bit-identical; 4 manifest 全 relative paths; 0 absolute `/home/user` refs in committed code
+- ✅ 2026-05-16 Opus Phase C/D round 3 critic — 7/10 actionable applied (3 deferred to Phase E doc / Phase F CR-cleanup)：
+  - **B1 (BLOCKING) `OrchestratorCfg.max_turns` 默认 10 vs NPD spec 25 drift**：framework 默认 10，NPD §4.5 lock 25；不修任何 NPD smoke 都会被 orchestrator 截到 10 turn 污染 baseline。修：`task_settings()` emit `expected_orchestrator_max_turns: 25` 作 audit trail；Phase E doc 写 smoke 命令时必须显式 `--max_turns 25`（doc 落地时 enforce）。**前两轮 audit + codex 都 miss 因为只 grep NPD task files，跨 task framework constant 没 trace**
+  - **B2 (BLOCKING) K_count overflow 13 scene 全集没扫**：offline scan 327K pair 发现 24 个 K=17 outlier（主要 kujiale_0003 d3 L_demo=20-21；scene_120/scene_081/scene_047 各几个），runtime guard 第一次 reset 到那批 pair 就崩。修：`K_MAX_KEYFRAMES` 16→22（= ⌊LEN_HI × L_OPT_HI⌋ + 1 = ⌊1.75 × 12⌋ + 1，spec-window theoretical worst case），observed max 17 ≤ 22 ✓ runtime guard 永远不触发；test_npd_parse.py D 段加 worst-case keyframe count regression。Memory cost: buffer (N, 22 vs 16, H, W, 3) +43 MB 在 N=16 envs 384² 下，ignorable
+  - **B3 (BLOCKING) `cfg.max_episode_steps=25` 注释 vs `_max_step` 实际行为 drift + `episode_length_s` 没显式 set**：原注释说 cfg field 被 _reset_idx 覆写 — 实际是 per-env tensor `self._max_step[i]` 覆写。两条 truncation path 独立（cfg 给 DirectRLEnv turn counter，self._max_step 给 env-level step count）。改注释明确两 path 关系；外加 `cfg.episode_length_s = cfg.max_episode_steps * cfg.decimation * cfg.sim.dt` mirror CR `__init__` pattern，保证 DirectRLEnv 跟 orchestrator turn cap 一致不会在 25 turn 前 silently truncate
+  - **H2 (HIGH) spec `derive_seed` vs impl MD5 drift**：spec §9 说 BFS tie-break 用 `derive_seed(scene_id, (S, G), namespace="demo")`；impl 用 `md5(...)` 因为 preprocess 是 standalone Python（不能 depend `spatial_gym.core` import IsaacLab）。Update spec §9 描述说清这个 standalone constraint，保留 reproducibility-equivalent 语义
+  - **H4 (HIGH) `parse_action` side-effect 隐式契约文档化**：Phase C M2 fix 后 `self._last_sequence[env_idx] = seq` 是 side-effect — 假设 base 保证每 env 调一次。加详细 docstring (在 VLMEnv.__init__ + parse_action) 列契约 + 列 FD-MC (Phase G) 是最可能 break 这个 invariant 的 future path，明示"如果走自定义 step flow 必须 audit 这条"
+  - **H5 (HIGH audit credibility) Phase C "13 unit tests pass" claim 没 commit file**：跟 Phase A O-1+2 同 pattern 重演 — inline bash heredoc 跑过没落 file。修：`tests_jingwen/novel_path_discovery/test_npd_parse.py` (388 lines, mirror `test_apply_forward_parity.py` standalone pattern) — A/B/C/D 四段共 24 case：13 parser strict grammar (M1) + 6 format_executed (full / blocked / partial-goal / dropped-after-goal) + 3 metric turn_count source-of-truth (H1 fix) + 2 keyframe worst-case bound (D1 worst-case L=21 → K=22 ≤ K_CAP, D2 best-case 3-run merge → K=10). **24/24 pass + exit 0** verified
+  - **M2 (MEDIUM) `_get_observations` shape docstring 加 dtype `uint8`**：原 docstring 只说 shape，没明 dtype；加一句 "Both halves are uint8" + 解释 ``to_uint8_rgb`` 转换 base 的 float current 这个 implicit step
+  - **DEFERRED to Phase E doc**：B1 part 2 (`doc/tasks/novel-path-discovery.md` smoke 命令含 `--max_turns 25`)；M1 (K-pass render perf 加 timing log Phase E smoke 时收数据)；M8 (smoke 命令 doc audit)
+  - **DEFERRED to Phase F CR cleanup**：H1 (CR pairs.json stats schema flatten — 让 CR/NPD `count_dN` 一致)
+  - **SKIP** L1-L7 + M3-M7 (nit / style / informational only / future-use ground-truth that already serves trajectory dump)
+  - **Audit credibility 子条款** (§10.0 #9 强化)：H5 是 Phase A O-1+2 pattern 重演（claim "tests pass" 但 file 不在）；提议 §10.0 #9 加 sub-rule "**任何 audit log 里 claim 'X tests pass' 的，必须 grep 验证 file 真存在 + 真在 CI / pre-commit 里跑**"，跟 "跨 file dataflow consistency" 子条款并列
+- ✅ 2026-05-16 Opus Phase C/D round 4 critic + 跨 Phase A/B/C/D 一致性 sweep — opus 验上轮 3 BLOCKING + 5 HIGH 全闭环, 0 新 BLOCKING, 7/10 新 findings actionable applied + Explore-agent 50-point sweep 给 49 PASS / 1 WARN / 0 FAIL：
+  - **H-C (HIGH perf) `_extract_images` D2H 浪费**：base `_extract_images` 把 `(N, 23, H, W, 3)` 整个 cpu/numpy，turn ≥ 1 只用最后 1 张 → N=16/384²/22 turn 每 step 浪费 ~67 MB host transfer。修：override 在 tensor 空间 slice 后再 `.cpu()`；batch `.item()` 改成单次 `.cpu().tolist()` (M2 顺手) — 配套修能在 25 turn × 156 reset cycle Phase E smoke 里省 ~2.5 GB 无意义 D2H
+  - **M5 (defensive) `_preload_variations` grid_step 一致性 assertion**：原循环 `self._grid_step = wd.step` 每次覆盖 — manifest 混 step 会安静跑错。改 var_id==0 时记 step，后续 var 强制 `wd.step == self._grid_step` 否则 raise — episode_info() 转 metres 用单一 grid_step 现在 invariant 显式
+  - **M6 (cleanup) `FORWARD_STEP_CELLS = 2` 跨 file 魔数显式化**：源头 `environmental/constants.py` 加 named constant + 注释 derived from `move_step/grid_step`；NPD preprocess 3 site (`_path_cells_full == 2`, reverse BFS `× 2`, corridor next state `× 2`) 全部 reference 新 `_FORWARD_STEP_CELLS = 2` 本地变量 + 跨 module sync 注释。**CR phase-1/2 mirror defer to Phase F**（避免破坏 Phase B-end bit-identical baseline；Explore-agent 验过这点接受）
+  - **M7 (completeness) `task_settings()` 加 `K_max_keyframes` 字段**：post-hoc 分析 reproducibility，给 NPD trajectory metadata 完整 spec snapshot
+  - **M3 (style) `_TOKEN_SEP_RE` 搬 `constants.py`**：跟 `ACTION_RE` / `K_MAX` 同族 sequence-parser knob 集中放 — env.py 顶部 noise 减少，test_npd_parse.py 现在 import 同一 `const.TOKEN_SEP_RE`，不再 duplicate (lock-in-step preserved)
+  - **M10 (defensive→explicit) `extract_keyframes` if-len → assertion**：原 `if len(keyframes) > 1` 防 1-keyframe 退化情况 — 实际 preprocess invariant `L_demo ≥ 9` 保证 ≥ 2 keyframes；改 assert 明文表达不变量 + 注释 invariant 来源
+  - **L1 (test fidelity) traj dict key `action` → `parsed_action`**：原 stub 用 `action`，跟 production `orchestrator.py:117` 写的 `parsed_action` 不一致 — C 段测试 traj + stub `real_turns` 都 align production，测试更"真"
+  - **跨 Phase A/B/C/D Explore-agent sweep 49/50 PASS** (1 WARN = M6 CR-side mirror defer)：
+    1. FORWARD_STEP_CELLS A ↔ D 同值 ✓
+    2. pairs.json B-emit ↔ C-consume schema 一致 ✓
+    3. Shared phase-1 → NPD phase-2 dataflow (state order 显式 raise on mismatch) ✓
+    4. A → C imports (PoseState/YAW_ANGLES/apply_forward_tensor/build_adjacency_tensor/WalkableData/load_variation/configure_lighting) 全 ✓
+    5. C ↔ D constants 锁定（K_MAX_KEYFRAMES = ⌊LEN_HI × L_OPT_HI⌋ + 1 = 22）
+    6. apply_forward_tensor check_goal parity (test_apply_forward_parity 19/19) ✓
+    7. CR/NPD manifest schema parity (visibility/difficulty_counts 都 ✓ post Codex round 3)
+    8. §1.3 PR redlines: core/figural/scripts 未触 ✓
+    9. Tracker §4.x/§6.x/§9 spec ↔ impl 全对齐 (post Opus round 3 H2/M2 doc fix)
+    10. test_npd_parse.py 24/24 pass standalone ✓
+  - **DEFERRED 合理**：H-A (CR pairs.json stats flatten) → Phase F；H-B(a) (`doc/tasks/novel-path-discovery.md` smoke 显式 `--max_turns 25`) → Phase E doc 起手；M1 (K-pass render timing log) → Phase E；M4 (`sample_pair_for_tier` shared) → Phase F；M8/M9 → Phase E + user signoff
+  - **Verdict**: **Phase A↔D 全部跨 phase 一致性 verified，可以开 Phase E 无 correctness risk**
+- ✅ 2026-05-16 Phase A/B 回头改 — `omni_vis ≥ 150` + `best_yaw_for_pos` 从 CR phase-2 上移到 shared phase-1（user 反馈 NPD HTML 出现 init 朝墙 case → 决定 init/goal 都需要 informative → symmetric quality filter at shared layer）：
+  - **Plan doc** `tracker_restructure_preprocess.md` 写了 10 节详细 plan（motivation / 现状 / 期望 / file-by-file diff / schema change / validation strategy / risk / workflow / post-impl checklist / open questions），user 拍板 3 个 question：
+    1. NPD goal yaw 锁 best_yaw (跟 CR 对称) ✓
+    2. CR bit-identical 通过则不 re-gate；如有 diff 接受新 baseline（"反正交付前还会重 generate"）✓
+    3. NPD threshold sweep 给 user 拍板（沿用 Phase D pattern）✓
+  - **Phase-1 改动** (`precompute_state_graph.py`): 加 `MIN_OMNI_SCORE = 150.0` constant + `_compute_valid_state_indices()` 新 helper + `_enumerate_pairs(...)` 加 `valid_state_set` 参数 filter pair to valid × valid only + `_write_pair_candidates(...)` 加 `valid_state_indices` 字段 dump + config `omni_vis_threshold` + stats `n_valid_positions / n_valid_states` (~36 行 net add)
+  - **CR phase-2 简化** (`precompute_cr_difficulty.py`): 删 `omni_vis` / `best_yaw_for_pos` / `valid_goal_positions` / `valid_goals` 三段（line 253-276）+ 改主循环 `for goal in valid_goals` → 读 `candidate_pairs from pair_candidates::pairs` (已 filter) + cache reverse_bfs per unique goal (~30 行 net delete). 接 `_load_pair_candidates` 改 return tuple `(pairs, valid_state_indices, stats)`
+  - **NPD phase-2 不动** — preprocess code 完全不动，pair pool 因为 phase-1 filter 自动从 327K → 13.4K (24× drop, 符合预期)
+  - **Schema change** (`pair_candidates.json` 加 `valid_state_indices` + `config.omni_vis_threshold` + `stats.n_valid_positions / n_valid_states`)；visibility.json + fov_cells.json **不变** (CR runtime + NPD preprocess 都需要全 4-yaw 全集)
+  - **CR data delta** (vs Phase B-end USER GATE 0 baseline):
+    - 全 13 scene aggregate: 42,501 → **41,293** = -2.8% (1,208 pair 减少)
+    - Per-tier: d1 -1.8% / d2 -1.7% / d3 -5.0%
+    - 原因: 旧 CR 行为 asymmetric — goal 必须 valid pos (omni_vis ≥ 150)，但 init 可在 ANY open pos (即便 omni_vis < 150)；新行为 symmetric (init/goal 都需 valid pos)；旧 d3 偏多的 dead-corner init 被 drop 最多
+    - User 拍板接受 — 这正是 "init 和 goal 都 informative" 的修复
+  - **NPD distribution change + threshold re-sweep**:
+    - 12.5/15.5 在新 13K corpus 上 d1=29.8%/d2=39.1%/d3=31.1% (d2 偏重 max-gap 5.8%)
+    - Sweep 出最均衡 lock **13/15.5**: d1=35.0% / d2=33.9% / d3=31.1% (max-gap **2.2%**)
+    - 三处更新: `precompute_npd_demo.py::_TIER_T1=13.0` + `build_validate_pipeline_npd.py::_TIER_T1=13.0` + `tracker_diff_metrics.md §C` (含 calibration history v1→v2) + README + env_cfg.py 注释
+  - **Verification 全过** (§9 post-impl checklist):
+    - `pair_candidates.json` schema 加新字段 ✓
+    - `visibility.json` / `fov_cells.json` states 集合 unchanged (460 = 4 × 115 pos) ✓
+    - CR phase-2 中 `omni_vis/best_yaw_for_pos/valid_goal_positions` symbol 3 处剩余都是 docstring/log 不是代码 ✓
+    - CR aggregate delta -2.8% (user 接受 by design) ✓
+    - NPD aggregate 35/34/31 max-gap 2.2% ✓
+    - NPD accept_rate 48.1% (sanity 区间 [30%, 70%]) ✓
+    - 0 stale 12.5/15.5 ref 在 code (修了 env_cfg.py:82 一处)
+    - `test_npd_parse.py` 24/24 pass ✓
+    - `test_apply_forward_parity.py` 19/19 pass ✓
+    - 两个 HTML 重生成 (CR validate_pipeline + NPD validate_pipeline_npd) ✓
+    - Tracker §4.4 / §6.3 / §9 + tracker_demo_gen.md §B 全部更新
+- ✅ 2026-05-16 Validate-HTML sample-render 3-bug 大修 (user 看 6007 d1/d2 init 同 pose 不同图发现):
+  - **Bug 1 (HIGH, both NPD + CR renderer) — scene_id ↔ pairs 错配**: `select_and_flatten_assets(seed=...)` 内部 `rng.sample(pool, num_variations)` **shuffle** manifest，所以 `env._var_data[var_id]` (filtered/shuffled) 跟 `manifest["scenes"][var_id]` (manifest order) 不对应。Renderer 用后者拿 scene_id 名字 + 前者拿 pairs → HTML 上 "scene_X" 标签下显示的 image 实际是 scene_Y 的。修：renderer 镜像 env 的 dedup-by-id (`unique_entries = list({e.id: e for e in env._entries_per_env}.values())`) 然后 `unique_entries[var_id].id` 拿正确 scene_id。NPD + CR 两个 renderer 一起修
+  - **Bug 2 (HIGH) — 同 pose 不 byte-identical**: Isaac Sim RTX path tracer per-frame stochastic 不累积，每次 `set_camera_view` 累加器 reset，单次 `_sync_and_render` (1 sim.step + 8 warmup render) 拿到的图带 MC 噪声。Same pose render 两次 byte-different (verified md5 diff)。修：renderer 加 dedup by pose — 同 scene 内同 pose 只 render 一次，多 filename 共享 buffer + `.copy()` 保证 cached numpy array decoupled from camera buffer
+  - **Bug 3 (LOW) — Python stdout buffering**: renderer print 不 flush，subprocess termination 前 logfile redirect 还没拿到 buffer，看起来 print 没跑。加 `flush=True`
+  - **Eval-time render path 无影响**：`base_env._sync_and_render` 本身就 `sim.step + _render_warmup(num_render_warmup=8)`；每 task 的 `_pre_physics_step → step_states → commit_states → _render_warmup` lifecycle 自动 warmup。这 3 个 bug 都是 offline validate-HTML 工具范围，eval 阶段 agent input image 不受影响
+  - **Verification 全过**: 14/14 shared-pose groups 跨 13 scenes byte-identical (md5 验过)；dedup events 跟 pairs.json diagnostic 100% 对齐 (scene_id 现在指向正确的 pairs)
+  - **§10.0 #9 加 sub-rule "renderer-internals warning"**: 任何 1-time offline 工具用 `env._var_data[var_id]` / `env._entries_per_env` 等 internal state 必须**镜像 env init 时的同 ordering / dedup 逻辑** —— `var_id` 是 env-internal indexing 跟 manifest order 没强关联 (因 `rng.sample` shuffle)；想用 manifest order 必须显式 dedup-by-id mirror
+  - Correctness verification: 1-scene smoke (kujiale_0035) — `pairs.json` set-identical to baseline (n=26,832, count_d{1,2,3} bit-equal); bytewise diff = pair-array ordering only (sort by goal_idx for cache warmth)
+  - NPD validate_pipeline HTML at [logs/validate_pipeline_npd/index.html](../../../../../logs/validate_pipeline_npd/index.html) — 5 PNG plots (d_score tier-stacked + threshold lines / L_demo per-bucket 3-subplot dataset-stacked / fov_iou lavender+percentile / grid_iou lavender+percentile / L_opt lavender+percentile) + per-scene config/stats sections + aggregate tier counts
+  - Critical algorithm review documented as new §10.0 #9 sub-rule "performance audit"：phase-2 / per-pair compute path 必须先做 `(S, G)` 维度 dedup analysis（每个共享 endpoint 跨多少 pair？）— BFS / FOV / corridor 的 redundant compute 是默认 trap，O(N²) → O(N) 是 ~300× 量级
+- ✅ 2026-05-16 Phase E smoke 发现 + 修 success-aliasing bug (`_get_dones`):
+  - **Bug**: `_get_dones` 写 `self._step_info["success"] = terminated`，而 `terminated = self._goal_entered` 是 **alias**。Isaac Lab `DirectRLEnv.step` line 391-398 顺序：`reset_terminated[:] = _get_dones()[0]` (in-place copy → 独立) → `_reset_idx(reset_env_ids)` (清 `_goal_entered[i]=False`)。**alias 被一同清零**，导致 step() 返回时 `terminated[i]=True` 但 `info["success"][i]=False`。Orchestrator 拿 `success_flags = info["success"]` 写入 trajectory → 真 goal-entry episode 被错误记为 failure
+  - **影响**：trajectory 跨 S2 random + GPT-5.4 batch interioragent + scenesmith = 5 个 episodes terminated=True 但 success=False。`success_rate` / `avg_score` 全为 0（实际应 ~50% for GPT-5.4 1-difficulty）
+  - **Fix**: `_step_info["success"] = terminated.clone()` (1 行). CR 用 `terminated & pos_match & yaw_match` 自动新 allocate tensor，没此问题
+  - **Verify next run**: re-run S5 GPT-5.4 batch (3 datasets), 预期 interioragent / scenesmith 各 ~2/2 success, internscenes-gen 0/2
+  - **§10.0 #9 加 sub-rule "tensor-alias trap"**: 任何写 `self._step_info[key] = some_state_tensor` 必须 `.clone()`，否则 Isaac Lab auto-reset 会 silently 污染 info — `terminated` / `truncated` 通过 `reset_terminated[:] = …` 已 in-place 复制故 OK；但 derived flags 直接 alias 会 fail。CR pattern (`terminated & pos_match & yaw_match`) 自然 allocate 新 tensor 可参考
+- ✅ 2026-05-16 Phase E audit sweep — B-1 (system prompt) + K_max bump：
+  - **B-1 (BLOCKING) fix**：core `ANSWER_TAG_INSTRUCTION` 写 "exactly one valid action / choice"，跟 NPD multi-action 协议矛盾。base `with_answer_tag` 见 template 含 `<answer>` 才 short-circuit；NPD `system_prompt_template` 末尾追加 NPD-tailored `<answer>` 段（example 用 multi-action chain）→ opt-out 触发，core 那句不 append。**0 改 core**
+  - **K_max 5 → 25 (§8 Q6 amended)**：spec / prompt 不暴露具体 chain 上限；实际能 reach goal 的 sequence ≤ max_step ≤ ⌈0.85·L_demo⌉ ≤ 18，K_max=25 给 defensive 上限。`step_states` column loop 已有 `if not active.any(): break` 短路，runtime 跟 K_max=5 等同。`ACTION_SPACE` 10 → 50；tensor row width × 5 但 per-turn 内存 trivial（N=8 × 50 ints / turn）
+  - Test 同步：`test_npd_parse.py` A10/A11 改成动态用 `const.K_MAX`，K_MAX 调整时自动跟 boundary 移动
+  - Verify next run: re-run GPT-5.4 batch，应 (a) system prompt 末尾只看到 NPD 版本 `<answer>` 指令；(b) agent 能稳定 chain 多 action；(c) K_MAX=25 boundary 永远不触发 (随机 / GPT 真实 chain 长度 ≤10)

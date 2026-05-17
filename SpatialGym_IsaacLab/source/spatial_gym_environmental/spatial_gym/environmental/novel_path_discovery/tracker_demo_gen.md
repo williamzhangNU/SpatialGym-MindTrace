@@ -209,11 +209,16 @@ NPD preprocess pipeline 跟 CR 拆分 + 部分共享。**Pipeline 数据流**（
 ```
 Phase 1 (shared, env-domain):
   Scene USD → walkable_grid/ → walkable_cells.json + walkable_grid.png
-  → precompute_state_graph.py (state graph + per-state FOV + pairwise overlap + BFS + pair enumeration + state_iou)
-  → visibility.json + fov_cells.json (NEW, preprocess-only) + pair_candidates.json (NEW)
+  → precompute_state_graph.py
+    [state graph (pos × 4 yaws) + per-state FOV + pairwise overlap + BFS + pair enumeration + state_iou]
+    + omni_vis ≥ 150 filter (per pos, drop dead corners)         ← shared quality filter (lock §4.4)
+    + best_yaw_for_pos = argmax_y W_sums[(pos, y)] (per valid pos) ← shared quality filter
+    + valid_state_indices  (best-yaw × valid pos subset)         ← emitted in pair_candidates.json
+  → visibility.json (全 4-yaw states) + fov_cells.json (全 4-yaw states) +
+    pair_candidates.json (states + valid_state_indices + pairs filtered to valid × valid)
 
-Phase 2-NPD (task-specific):
-  → precompute_npd_demo.py (state_iou≤0.35 filter + L_opt∈[6,12] filter + waypoint k=1 demo + F1 d_score + tier)
+Phase 2-NPD (task-specific, consume filtered output):
+  → precompute_npd_demo.py (state_iou ≤ 0.35 filter + L_opt ∈ [6,12] filter + waypoint k=1 demo + F1 d_score + tier)
   → <scene>/novel_path_discovery/pairs.json (含 demo_path)
 
 Phase 3-NPD:

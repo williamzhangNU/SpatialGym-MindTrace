@@ -1,6 +1,15 @@
-"""Novel Path Discovery task — gym registration (disabled until Phase C).
+"""Novel Path Discovery task — gym registration."""
 
-The env body is a pre-Phase-A skeleton (overrides ``_pre_physics_step``,
-``_get_observations`` returns a stub) — instantiating it would crash. Phase
-C rewrites the env from scratch; ``gym.register`` is re-enabled there.
-"""
+import gymnasium as gym
+
+from .novel_path_discovery_env_cfg import NovelPathDiscoveryEnvCfg  # noqa: F401
+
+gym.register(
+    id="SpatialGym-NovelPathDiscovery-v0",
+    entry_point=f"{__name__}.novel_path_discovery_env:NovelPathDiscoveryEnv",
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.novel_path_discovery_env_cfg:NovelPathDiscoveryEnvCfg",
+        "random_cfg_entry_point": "spatial_gym.core.agents.random_agent:RandomAgentCfg",
+        "api_cfg_entry_point": "spatial_gym.core.agents.api_agent:APIAgentCfg",
+    },
+)

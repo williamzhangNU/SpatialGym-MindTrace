@@ -308,6 +308,12 @@ def main() -> None:
         out_dir=plot_dir,
     )
 
+    # Aggregate counts for the header (matches NPD validate HTML style).
+    n_pairs_total = len(agg["tier_post"])
+    counts = {t: sum(1 for x in agg["tier_post"] if x == t) for t in (1, 2, 3)}
+    pct = {t: 100 * counts[t] / n_pairs_total if n_pairs_total else 0 for t in (1, 2, 3)}
+    datasets = sorted({e["dataset_type"] for e in entries})
+
     html = f"""<!doctype html>
 <html><head><meta charset=utf-8><title>validate_pipeline</title>
 <style>
@@ -323,6 +329,7 @@ img {{ border: 1px solid #ccc; border-radius: 4px }}
 .overview-grid {{ display: grid; grid-template-columns: 1fr 1fr;
                  gap: 1em; margin-top: 0.6em }}
 .overview-grid img {{ width: 100%; height: auto; border: none }}
+h1 {{ margin-bottom: 0.3em }}
 h2 {{ margin-bottom: 0.3em }}
 h4 {{ margin-bottom: 0.3em }}
 small {{ color: #666; font-weight: normal }}
@@ -332,10 +339,17 @@ th, td {{ border: 1px solid #ddd; padding: 6px; text-align: left;
          vertical-align: top }}
 th {{ background: #f6f8fa }}
 code {{ font-size: 11px }}
+.tagline {{ color: #555; font-size: 0.95em; line-height: 1.5 }}
 </style></head><body>
-<h1>SpatialGym Phase B-end — validate_pipeline</h1>
-<p>USER GATE 0 verification across <b>{len(sections)} scenes</b> (full
-<code>test_subset</code> — interioragent + internscenes-gen + scenesmith).</p>
+<h1>CR validate_pipeline</h1>
+<p class="tagline">USER GATE 0 verification — <b>{n_pairs_total:,} pairs</b>
+across <b>{len(sections)} scenes</b> ({", ".join(datasets)}). Joint (D-score,
+L_opt) tier filter (<code>DIFFICULTY_CONSTRAINTS</code>):
+d1 <b>{counts[1]:,}</b> ({pct[1]:.1f}%) ·
+d2 <b>{counts[2]:,}</b> ({pct[2]:.1f}%) ·
+d3 <b>{counts[3]:,}</b> ({pct[3]:.1f}%).
+Manifests: <code>manifest_{{interioragent,internscenes-gen,scenesmith}}.json</code>
+under the data dir.</p>
 
 <section>
   <h2>Overall test_subset distributions (post-filter)</h2>

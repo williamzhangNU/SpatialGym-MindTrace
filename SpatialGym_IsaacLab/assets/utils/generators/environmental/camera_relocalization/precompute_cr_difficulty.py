@@ -1,17 +1,15 @@
 """Phase-2 (CR-specific) preprocess: D-score + tier per (init, goal) pair.
 
-Consumes shared phase-1 outputs (``visibility.json`` + ``fov_cells.json``)
-from the scene directory and writes ``<scene>/camera_relocalization/pairs.json``
-(renamed from the previous ``<scene>/difficulty_scores.json``; ``len``→``L_opt``,
-``d``→``d_score``).
+Consumes shared phase-1 outputs (``visibility.json`` + ``fov_cells.json`` +
+``pair_candidates.json``) from the scene directory and writes
+``<scene>/camera_relocalization/pairs.json``.
 
-CR-specific filters applied here:
-
-- ``min_fov_score``: drop positions whose omnidirectional FOV weight is too low
-  (dead-corner positions).
-- ``best_yaw_for_pos``: each kept position contributes ``yaw=argmax_y FOV_score(y)``;
-  the agent always starts/ends facing the most-informative direction.
-- Joint ``(d_score, L_opt)`` tier filter from ``DIFFICULTY_CONSTRAINTS``.
+Pose quality filtering (``omni_vis ≥ 150`` + ``best_yaw_for_pos`` per valid
+position) is **shared with NPD and applied at phase-1** — see §4.4 lock in
+``tracker_implementation_notes.md``. This script reads the already-filtered
+``pair_candidates::pairs`` + ``valid_state_indices`` directly; it only
+computes D-score + applies the joint ``(d_score, L_opt)`` tier filter from
+``DIFFICULTY_CONSTRAINTS``.
 
 D-score formula:
     ``d_score = L_opt × (1 − weighted_coverage_auc) × (1 − weighted_relevance_auc)``
@@ -82,19 +80,23 @@ def _load_visibility(path: Path) -> tuple[list[tuple[int, int, int]], np.ndarray
 
 def _load_pair_candidates(
     path: Path, states: list[tuple[int, int, int]],
-) -> dict[tuple[int, int], float]:
-    """Read ``pair_candidates.json`` → ``{(init_idx, goal_idx): state_iou}``.
+) -> tuple[list[dict], list[int], dict]:
+    """Read ``pair_candidates.json``.
 
-    Used to copy the precomputed raw S/G FOV-IoU into CR's per-pair ``fov_iou``
-    field without recomputing it from ``visibility.json`` aggregates.
+    Returns ``(pairs, valid_state_indices, stats)`` from the filtered phase-1
+    output (§4.4 lock — omni_vis + best_yaw applied upstream). The CR phase-2
+    only iterates ``pairs`` for D-score + tier filtering.
     """
     with open(path) as f:
         data = json.load(f)
     pc_states = [(int(s[0]), int(s[1]), int(s[2])) for s in data["states"]]
     if pc_states != states:
         raise RuntimeError("pair_candidates.json state order does not match visibility.json")
-    return {(int(p["init_idx"]), int(p["goal_idx"])): float(p["state_iou"])
-            for p in data["pairs"]}
+    return (
+        data["pairs"],
+        [int(i) for i in data.get("valid_state_indices", [])],
+        data.get("stats", {}),
+    )
 
 
 def _load_w_matrix(
@@ -233,7 +235,13 @@ def precompute_cr_difficulty(
     scene_dir: Path,
     min_fov_score: float = 150.0,
 ) -> int:
-    """Run CR phase-2 for one scene. Returns number of pairs, or ``-1`` on skip."""
+    """Run CR phase-2 for one scene. Returns number of pairs, or ``-1`` on skip.
+
+    ``min_fov_score`` is retained as a CLI knob for backward compatibility but
+    the actual filtering happens in phase-1 (``precompute_state_graph.py``).
+    The value passed here is dumped into ``stats`` for audit only — the
+    effective threshold is whatever phase-1 used.
+    """
     walkable_json = scene_dir / "walkable_cells.json"
     vis_json = scene_dir / "visibility.json"
     fov_json = scene_dir / "fov_cells.json"
@@ -248,72 +256,63 @@ def precompute_cr_difficulty(
     states, W_sums, overlap = _load_visibility(vis_json)
     state_to_idx = {s: i for i, s in enumerate(states)}
     W_matrix = _load_w_matrix(fov_json, states)
-    state_iou_lookup = _load_pair_candidates(pc_json, states)
+    candidate_pairs, valid_state_indices, pc_stats = _load_pair_candidates(pc_json, states)
 
-    # Per-position omnidirectional FOV + best yaw.
-    open_positions = sorted({(ix, iy) for ix, iy, _y in states})
-    fov_scores = {s: float(W_sums[i]) for i, s in enumerate(states)}
-    omni_vis: dict[tuple[int, int], float] = {
-        pos: sum(fov_scores.get((pos[0], pos[1], y), 0.0) for y in range(4))
-        for pos in open_positions
-    }
-    best_yaw_for_pos: dict[tuple[int, int], int] = {
-        pos: max(range(4), key=lambda y, p=pos: fov_scores.get((p[0], p[1], y), 0.0))
-        for pos in open_positions
-    }
-
-    valid_goal_positions = {
-        pos for pos, v in omni_vis.items() if v >= min_fov_score
-    }
-    valid_goals = [(p[0], p[1], best_yaw_for_pos[p]) for p in valid_goal_positions]
+    n_valid_positions = pc_stats.get("n_valid_positions", 0)
+    n_valid_states = pc_stats.get("n_valid_states", len(valid_state_indices))
+    n_open_positions = len(set((ix, iy) for ix, iy, _y in states))
     print(
-        f"  {len(valid_goals)} valid goals "
-        f"({len(valid_goal_positions)}/{len(open_positions)} pos, "
-        f"omni_vis ≥ {min_fov_score})"
+        f"  {n_valid_states} valid states "
+        f"({n_valid_positions}/{n_open_positions} pos, "
+        f"omni_vis ≥ {min_fov_score} applied at phase-1)"
     )
-    if not valid_goals:
-        print(f"  [SKIP] No valid goals in {scene_dir}")
+    if not candidate_pairs:
+        print(f"  [SKIP] No filtered pair candidates in {scene_dir}")
         return -1
 
-    # Per-goal: BFS, then for each reachable best-yaw init compute d_score + tier.
+    # Per-goal: cache reverse BFS + rel_lookup (path reconstruction reuses the
+    # parent map across all inits sharing this goal).
     safe_sums = np.where(W_sums > 1e-6, W_sums, 1.0)
+    goals_seen: dict[int, dict] = {}
     pairs: list[dict] = []
     pre_d_values: list[float] = []
     pre_len_values: list[int] = []
-    for n_done, goal in enumerate(valid_goals, 1):
-        gi = state_to_idx[goal]
-        dist_map, parent_map = _reverse_bfs(goal, adjacency, _MAX_PATH_LEN)
-        rel_lookup = overlap[gi] / safe_sums
-
-        for init, _d in dist_map.items():
-            if init == goal:
-                continue
-            ii = state_to_idx.get(init)
-            if ii is None:
-                continue
-            iix, iiy, iyaw = init
-            if iyaw != best_yaw_for_pos.get((iix, iiy)):
-                continue
-            path = _reconstruct_path(init, parent_map)
-            if len(path) < 2:
-                continue
-            path_idx = [state_to_idx[s] for s in path]
-            d_score, path_len = _d_score(path_idx, gi, W_matrix, W_sums, rel_lookup)
-            pre_d_values.append(d_score)
-            pre_len_values.append(path_len)
-            tier = _assign_tier(d_score, path_len)
-            if tier is None:
-                continue
-            pairs.append({
-                "init": list(init),
-                "goal": list(goal),
-                "L_opt": path_len,
-                "d_score": round(d_score, 3),
-                "fov_iou": round(state_iou_lookup.get((ii, gi), 0.0), 4),
-                "tier": tier,
-            })
-        if n_done % 100 == 0:
-            print(f"    {n_done}/{len(valid_goals)} goals done, {len(pairs)} pairs so far...")
+    n_cand = len(candidate_pairs)
+    for n_done, cand in enumerate(candidate_pairs, 1):
+        gi = int(cand["goal_idx"])
+        if gi not in goals_seen:
+            goal_state = states[gi]
+            dist_map, parent_map = _reverse_bfs(goal_state, adjacency, _MAX_PATH_LEN)
+            rel_lookup = overlap[gi] / safe_sums
+            goals_seen[gi] = {
+                "state": goal_state, "dist_map": dist_map,
+                "parent_map": parent_map, "rel_lookup": rel_lookup,
+            }
+        g = goals_seen[gi]
+        ii = int(cand["init_idx"])
+        init = states[ii]
+        if init not in g["dist_map"]:
+            continue
+        path = _reconstruct_path(init, g["parent_map"])
+        if len(path) < 2:
+            continue
+        path_idx = [state_to_idx[s] for s in path]
+        d_score, path_len = _d_score(path_idx, gi, W_matrix, W_sums, g["rel_lookup"])
+        pre_d_values.append(d_score)
+        pre_len_values.append(path_len)
+        tier = _assign_tier(d_score, path_len)
+        if tier is None:
+            continue
+        pairs.append({
+            "init": list(init),
+            "goal": list(g["state"]),
+            "L_opt": path_len,
+            "d_score": round(d_score, 3),
+            "fov_iou": round(float(cand["state_iou"]), 4),
+            "tier": tier,
+        })
+        if n_done % 5000 == 0:
+            print(f"    {n_done}/{n_cand} candidates done, {len(pairs)} pairs so far...")
 
     # Stats — kept compatible with manifest builder (count_d1 / count_d2 / count_d3).
     counts = {f"count_d{t}": sum(1 for p in pairs if p["tier"] == t) for t in (1, 2, 3)}
@@ -349,8 +348,8 @@ def precompute_cr_difficulty(
             "max_path_len": _MAX_PATH_LEN,
         },
         "stats": {
-            "n_goals": len(valid_goals),
-            "n_goal_positions": len(valid_goal_positions),
+            "n_goals": len(goals_seen),
+            "n_goal_positions": n_valid_positions,
             "n_pairs": len(pairs),
             "pre_filter": pre_filter_stats,
             "d_scores": d_stats,

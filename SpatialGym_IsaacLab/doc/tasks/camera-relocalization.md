@@ -1,6 +1,6 @@
-# Camera Relocalization — `SpatialGym-CameraRelocalization-v0`
+# Camera Relocalization — `SpatialGym-CameraRelocalization-v0` (@jingwen)
 
-> 通用 checklist 先看 [README.md](README.md)。预处理见 [../assets.md §4](../assets.md#4-camera-relocalization--preprocess--manifest)。
+> 通用 checklist 先看 [README.md](README.md)。预处理见 [../assets.md §3](../assets.md#3-camera-relocalization--preprocess--manifest-jingwen)。示例见 [../visualizations.md](../visualizations.md)。
 
 ## 通用静态检查
 
@@ -11,6 +11,9 @@
 - [ ] Manifest 必须 single-dataset —— mixed `dataset_type` 触发 env init 报错；用 `run_preprocess.sh` 产出的 per-dataset manifest
 - [ ] Manifest entry 必须有 `difficulty_counts`；若 `d{difficulty} <= 0` env init 报错
 - [ ] Lighting 依 `dataset_type`：`interioragent` 只用 scene 自带光；`internscenes-gen` 加 dome + distant；`scenesmith` 加 dome + per-env point
+- [ ] **Parse fail**：非法 action 字符串 → `{"action": None}`、回落 NOOP，不崩
+- [ ] **Action failed**：blocked move 触发 `info["action_failed"]=True`，下一 obs 文本前缀 `"Your last move was blocked."`
+- [ ] **Max step**：truncation 命中 `DIFFICULTY_MAX_STEPS[d]`；`fov_iou` 仍写入 `episode_info['per_env']`
 
 ---
 
@@ -42,7 +45,7 @@ python scripts/evaluate.py --task SpatialGym-CameraRelocalization-v0 --agent ran
 ```
 
 **期望**：
-- [ ] 出现 blocked move 时：env 原地不动；下一 obs 文本前缀 `"Your last move was blocked."`
+- [ ] 出现 blocked move 时：env 原地不动；`info["action_failed"]=True`；下一 obs 文本前缀 `"Your last move was blocked."`
 - [ ] `move_forward 3` 任一 sub-step 被挡 → 全步回滚至原 cell（`apply_forward_tensor` 的 all-or-nothing）
 - [ ] 4 cardinal yaw：`turn_left` 后 `turn_right` 回到原 yaw；`turn_back` 翻转 180°
 

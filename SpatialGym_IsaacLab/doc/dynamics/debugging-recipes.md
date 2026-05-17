@@ -2,6 +2,21 @@
 
 > 每节一条 `bash` 命令 + 看哪里 / 期望什么。挑一条跑、看结果。
 > 全部命令从 `SpatialGym_IsaacLab/` 运行；以 `SpatialGym-MentalRotation-FD-MC-v0` 为示例 task。
+
+## Assignment
+
+每个 task 的 FD-MC 调试由该 task 的 owner 负责。Owner 跑通 recipe #1 / #3 / #10 / #11 后按 [../visualizations.md](../visualizations.md) 在 `doc/visualizations/fd-<task>/` 放示例。
+
+| Task | FD gym id | Owner |
+|---|---|---|
+| MentalRotation | `SpatialGym-MentalRotation-FD-MC-v0` | @zhuangzhe |
+| PerspectiveTaking | `SpatialGym-PerspectiveTaking-FD-MC-v0` | @zhuangzhe |
+| ActiveClosure | `SpatialGym-ActiveClosure-FD-MC-v0` | @pingyue |
+| CameraRelocalization | `SpatialGym-CameraRelocalization-FD-MC-v0` | @jingwen |
+| SpatialRelation | `SpatialGym-SpatialRelation-FD-MC-v0` (待重写) | @zhuangzhe — 见 [../pending-tasks.md](../pending-tasks.md) |
+| NovelPathDiscovery | `SpatialGym-NovelPathDiscovery-FD-MC-v0` (未注册) | @jingwen — 见 [../pending-tasks.md](../pending-tasks.md) |
+
+Recipe #8 / #9（pure-Python 单测，不依赖 isaaclab）由 dynamics 模块作者共同维护，不分配到 task owner。
 > 已注册的 FD-MC task ids（recipe #1-3 #10 #11 通用、把 `--task` 换成下面任一即可）：
 >   - `SpatialGym-MentalRotation-FD-MC-v0`
 >   - `SpatialGym-PerspectiveTaking-FD-MC-v0`

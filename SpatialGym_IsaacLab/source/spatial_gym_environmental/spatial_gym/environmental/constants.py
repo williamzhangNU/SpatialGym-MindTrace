@@ -22,6 +22,16 @@ YAW_ANGLES: list[float] = [0.0, math.pi / 2, math.pi, 3 * math.pi / 2]
 FORWARD_DX: list[int] = [1, 0, -1, 0]
 FORWARD_DY: list[int] = [0, 1, 0, -1]
 
+# One ``move_forward`` action covers ``move_step / grid_step =
+# 0.5 / 0.25 = 2`` walkable cells. ``apply_forward_tensor`` encodes this
+# implicitly via ``mid = pos + delta; end = mid + delta`` (delta = unit step
+# along yaw, two applications = 2-cell move). Preprocess scripts under
+# ``assets/utils/generators/environmental/`` hard-code the literal ``2``
+# because they run as standalone Python (no isaaclab dependency, can't import
+# from this module) — any change here must be mirrored there (search ``2 *
+# FORWARD_DX``, ``abs(...) == 2``).
+FORWARD_STEP_CELLS: int = 2
+
 
 # Shared action help; consumer fills ``{step}``. Task-specific terminators
 # (e.g. CR's ``done``) are appended by each task's own template.

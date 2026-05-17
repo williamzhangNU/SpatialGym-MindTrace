@@ -1,15 +1,13 @@
-"""Generate an HTML viewer showing the full agent conversation for a saved run.
+"""HTML viewer for a single evaluate.py run.
 
-Reads conversations.jsonl + summary.json + images/ from a run directory and
-produces a single index.html that shows:
-  - System prompt (expandable)
-  - Every turn: user message text & images inline, then model response text
-  - Episode outcome (success / fail, BFS distance)
+Reads conversations.jsonl + summary.json + per_env_metrics.jsonl + images/ and
+produces ``index.html`` with system prompt, every turn (user text + images,
+model response), and the success / aggregate fields selected by the
+task-specific schema in :mod:`_eval_schemas`.
 
 Usage:
     python generate_eval_website.py --run-dir /path/to/run_XXXX
-    python generate_eval_website.py --run-dir /path/to/run_XXXX --out-dir /tmp/website
-    python generate_eval_website.py --latest --log-dir /path/to/logs
+    python generate_eval_website.py --latest --log-dir /path/to/logs --task <id>
 """
 
 from __future__ import annotations
@@ -18,6 +16,8 @@ import argparse
 import json
 import shutil
 from pathlib import Path
+
+from _eval_schemas import fmt_pct, get_schema
 
 
 def find_latest_run(log_dir: Path, task: str = "SpatialGym-CameraRelocalization-v0") -> Path | None:
@@ -58,25 +58,23 @@ def _esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
 
 
-def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
+def build_episode_html(env_id: int, conv: dict, metrics: dict | None, schema: dict) -> str:
     messages = conv.get("messages", [])
 
     success = bool(metrics.get("success", False)) if metrics else False
-    bfs_dist = metrics.get("bfs_distance", "?") if metrics else "?"
     action_seq = metrics.get("action_sequence", []) if metrics else []
-    fov_iou = metrics.get("fov_iou") if metrics else None
-    total_cost = metrics.get("total_cost") if metrics else None
-    submitted_done = metrics.get("submitted_done", False) if metrics else False
 
     badge_cls = "badge-ok" if success else "badge-fail"
     badge_txt = "SUCCESS" if success else "FAIL"
 
-    fov_iou_str = f"{fov_iou:.3f}" if isinstance(fov_iou, (int, float)) else "—"
-    cost_str = str(total_cost) if total_cost is not None else "—"
-    done_str = "✓" if submitted_done else "✗"
+    meta_parts: list[str] = []
+    for key, label, fmt in schema["ep_meta_fields"]:
+        v = metrics.get(key) if metrics else None
+        meta_parts.append(f'{label}: <b>{fmt(v)}</b>')
+    meta_html = " &nbsp;|&nbsp; ".join(meta_parts) if meta_parts else ""
 
     system_prompt = ""
-    turns: list[tuple[str, list[dict]]] = []  # (role, content)
+    turns: list[tuple[str, list[dict]]] = []
 
     for msg in messages:
         role = msg.get("role", "")
@@ -86,7 +84,6 @@ def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
         else:
             turns.append((role, content))
 
-    # Build turn rows: group consecutive user+assistant pairs
     turn_rows: list[str] = []
     i = 0
     step = 0
@@ -112,15 +109,14 @@ def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
         else:
             i += 1
 
-    sys_id = f"sys-{env_id}"
-    action_str = " → ".join(action_seq) if action_seq else "—"
+    action_str = _esc(" → ".join(action_seq)) if action_seq else "—"
 
     return f"""
 <div class="episode">
   <div class="ep-header">
     <span class="ep-title">Env {env_id}</span>
     <span class="badge {badge_cls}">{badge_txt}</span>
-    <span class="ep-meta">FOV IoU: <b>{fov_iou_str}</b> &nbsp;|&nbsp; done: {done_str} &nbsp;|&nbsp; BFS: {bfs_dist} &nbsp;|&nbsp; Cost: {cost_str} &nbsp;|&nbsp; Steps: {step - 1}</span>
+    <span class="ep-meta">{meta_html}</span>
   </div>
   <div class="ep-actions">Actions: <code>{action_str}</code></div>
 
@@ -135,29 +131,21 @@ def build_episode_html(env_id: int, conv: dict, metrics: dict | None) -> str:
 </div>"""
 
 
-def generate_html(episodes: list[str], summary: dict, out_dir: Path, task: str) -> None:
+def generate_html(episodes: list[str], summary: dict, out_dir: Path, task: str, schema: dict) -> None:
     n_ep = summary.get("n_episodes", len(episodes))
+    display_name = schema["display_name"]
 
-    def _fmt_pct(k: str) -> str:
-        v = summary.get(k)
-        return f"{v*100:.1f}%" if isinstance(v, (int, float)) else "—"
-
-    def _fmt_num(k: str, prec: int = 3) -> str:
-        v = summary.get(k)
-        return f"{v:.{prec}f}" if isinstance(v, (int, float)) else "—"
-
-    sr_str = _fmt_pct("success_rate")
-    iou_str = _fmt_num("avg_fov_iou")
-    cost_str = _fmt_num("avg_cost", 1)
-    done_str = _fmt_pct("done_rate")
-    eff_str = _fmt_num("avg_efficiency")
-    nact_str = _fmt_num("avg_num_actions", 1)
+    sr_str = fmt_pct(summary.get("success_rate"))
+    stats_parts = [f"Success: <b>{sr_str}</b>"]
+    for key, label, fmt in schema["header_stats"]:
+        stats_parts.append(f"{label}: <b>{fmt(summary.get(key))}</b>")
+    stats_html = " &nbsp;|&nbsp; ".join(stats_parts)
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>SpatialGym — Camera Relocalization Full Conversation</title>
+<title>SpatialGym — {display_name} Full Conversation</title>
 <style>
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;padding-bottom:60px}}
@@ -165,7 +153,6 @@ body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;
 .header h1{{font-size:20px;margin-bottom:4px}}
 .header .stats{{font-size:12px;color:#aaa}}
 
-/* Grid: episodes side-by-side */
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px;padding:0 20px}}
 
 .episode{{background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;
@@ -202,8 +189,8 @@ body{{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;
 </head>
 <body>
 <div class="header">
-  <h1>SpatialGym — Camera Relocalization: Full Agent Conversation</h1>
-  <div class="stats">Task: {task} &nbsp;|&nbsp; Episodes: {n_ep} &nbsp;|&nbsp; Success: <b>{sr_str}</b> &nbsp;|&nbsp; avg FOV IoU: <b>{iou_str}</b> &nbsp;|&nbsp; done rate: {done_str} &nbsp;|&nbsp; avg cost: {cost_str} &nbsp;|&nbsp; avg #actions: {nact_str} &nbsp;|&nbsp; avg efficiency (succ): {eff_str}</div>
+  <h1>SpatialGym — {display_name}: Full Agent Conversation</h1>
+  <div class="stats">Task: {task} &nbsp;|&nbsp; Episodes: {n_ep} &nbsp;|&nbsp; {stats_html}</div>
 </div>
 <div class="grid">{"".join(episodes)}</div>
 </body>
@@ -234,7 +221,6 @@ def main() -> None:
     out_dir = (args.out_dir or run_dir / "website").resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy images
     src_img = run_dir / "images"
     dst_img = out_dir / "images"
     if src_img.exists() and src_img != dst_img:
@@ -245,15 +231,16 @@ def main() -> None:
     convs = load_jsonl(run_dir / "conversations.jsonl")
     per_env = load_jsonl(run_dir / "per_env_metrics.jsonl")
     summary = load_json(run_dir / "summary.json")
+    schema = get_schema(args.task)
 
     print(f"Loaded {len(convs)} conversations, summary: {summary}")
 
     ep_htmls: list[str] = []
     for i, conv in enumerate(convs):
         metrics = per_env[i] if i < len(per_env) else None
-        ep_htmls.append(build_episode_html(i, conv, metrics))
+        ep_htmls.append(build_episode_html(i, conv, metrics, schema))
 
-    generate_html(ep_htmls, summary, out_dir, task=args.task)
+    generate_html(ep_htmls, summary, out_dir, task=args.task, schema=schema)
 
     rel = str(out_dir).replace("/home/user/", "")
     print(f"\nWebsite: {out_dir}/index.html")

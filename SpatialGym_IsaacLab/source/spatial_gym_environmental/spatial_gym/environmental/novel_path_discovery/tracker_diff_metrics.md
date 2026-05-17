@@ -5,7 +5,7 @@
 
 ---
 
-## §C — Difficulty Bucketing（F1 + fixed thresholds 12/15）
+## §C — Difficulty Bucketing（F1 + fixed thresholds 13/15.5）
 
 ### 公式
 
@@ -29,12 +29,16 @@ d_score = L_demo × (1 + (1 − FOV_iou))
 ### Threshold（固定值，跨场景 stable）
 
 ```
-d1: d_score < 12         (易)
-d2: 12 ≤ d_score < 15    (中)
-d3: d_score ≥ 15         (难)
+d1: d_score < 13           (易)
+d2: 13 ≤ d_score < 15.5    (中)
+d3: d_score ≥ 15.5         (难)
 ```
 
-### 实测分布（6 viz scene，6,623 ACCEPT pair；**v2 waypoint k=1**, 12/15 thresholds, post 2026-05-14）
+**Calibration history**：
+- v1 (Phase D pre-restructure，全 4-yaw pair pool, 327K pairs)：lock at 12.5/15.5，max gap 1.7%
+- v2 (Phase D post-restructure, omni_vis + best_yaw at phase-1, ~13K pairs)：12.5/15.5 偏 d2（29.8/39.1/31.1, gap 5.8%）→ re-sweep → lock 13/15.5（35.0/33.9/31.1, gap **2.2%**）
+
+### 实测分布（6 viz scene，6,623 ACCEPT pair；**v2 waypoint k=1**, 旧 12/15 thresholds, post 2026-05-14）
 
 | bucket | n | % | L_demo range / mean | μ FOV |
 |---|---|---|---|---|
@@ -42,13 +46,19 @@ d3: d_score ≥ 15         (难)
 | **d2** | 2,338 | **35.3%** | 10-14 (μ 12.1) | 0.897 |
 | **d3** | 2,148 | **32.4%** | 12-21 (μ 15.4) | 0.881 |
 
-→ 阈值 **12/15** 把 6.6k ACCEPT 分成接近完美 **33/33/33** 三等分，每桶都 ~32-35%。
+→ 6 viz scene 上 12/15 已接近 33/33/33。
 
-→ 长度域几乎完全分离（d1 max=11 ≤ d3 min=12），FOV 在 bucket 内做次级排序。
+### 13 scene 全 test_subset 重测（327,843 ACCEPT pair；2026-05-15 Phase D）
 
-→ 详细 HTML（含 histogram + per-scene table）：`/home/user/jingwen/Data/novel_path_demo_viz/difficulty.html`
+13 scene shared phase-1 把 pair pool 从 CR-best-yaw subset 扩到全 reachable state pairs（多 ~8×），分布 shift；threshold sweep 显示 **12.5/15.5** 让 13 scene aggregate 落在 34/34/32 (max gap 1.7%)，因此 lock 改成 12.5/15.5。
 
-> v1.2 barrier 旧分布（3,482 ACCEPT, 12/16 阈值）：d1=33.6% / d2=38.3% / d3=28.1%。v2 改算法 + 改阈值后接近 3 等分。
+| bucket | n | % | L_demo p25-p75 / μ |
+|---|---|---|---|
+| **d1** | 112,193 | **34.2%** | 9-11 (μ 10.3) |
+| **d2** | 111,840 | **34.1%** | 12-14 (μ 12.5) |
+| **d3** | 103,810 | **31.7%** | 14-17 (μ 15.7) |
+
+> 旧 12/15 在 13 scene aggregate 上跑出 26/35/39 (max gap 12.7%)。详细 threshold sweep + L_demo per-bucket plot：`http://localhost:8889/jingwen/SpatialGym/logs/validate_pipeline_npd/index.html` (Phase D).
 
 ### v1 → v2 旋钮（v1 不动）
 
@@ -56,7 +66,7 @@ d3: d_score ≥ 15         (难)
 |---|---|---|
 | `FOV_iou` 因子 | `(1 + (1-FOV))` | 也可以试 `1/FOV`、`exp(2·(1-FOV))` 等 |
 | Length input | `L_demo` raw | 试 `L_opt` raw / `L_demo - L_opt` |
-| Threshold | fixed 12 / 15 | quantile-based / scene-adaptive |
+| Threshold | fixed 12.5 / 15.5 | quantile-based / scene-adaptive |
 | Grid-IoU | not used | 加权融合（实验显示 grid 跟 FOV 部分相关，加 0.1 权重影响微小）|
 
 ---

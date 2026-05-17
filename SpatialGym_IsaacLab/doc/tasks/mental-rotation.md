@@ -1,13 +1,16 @@
-# Mental Rotation — `SpatialGym-MentalRotation-v0`
+# Mental Rotation — `SpatialGym-MentalRotation-v0` (@zhuangzhe)
 
-> 通用 checklist 先看 [README.md](README.md)。
+> 通用 checklist 先看 [README.md](README.md)。示例见 [../visualizations.md](../visualizations.md)。
 
 ## 通用静态检查
 
 读源码确认（不跑 episode）：
 
-- [ ] `turntable / tilt / roll [N]` 在 `parse_action` 中支持 signed integer multiplier，默认 `+1`
-- [ ] Step 走 world-frame 复合 —— 实际计算等价于 `quat_mul(delta, current)`（`turntable 1` 后 `tilt 1` 与直接复合两次 delta 结果一致）
+- [ ] `yaw / pitch / roll [N]` 在 `parse_action` 中支持 signed integer multiplier，默认 `+1`（旧名 `turntable / tilt / roll` 已废）
+- [ ] Step 走 world-frame 复合 —— 实际计算等价于 `quat_mul(delta, current)`（`yaw 1` 后 `pitch 1` 与直接复合两次 delta 结果一致）
+- [ ] **Parse fail**：非法 axis / 非整数 N → `{"action": None}`、回落 NOOP
+- [ ] **Action failed**：MR 无非法动作概念（rotation 总合法），不应暴露 `info["action_failed"]`
+- [ ] **Max step**：cfg `max_episode_steps` 命中即截断；`success=False` 落 summary
 
 ---
 
@@ -62,3 +65,12 @@ done
 
 **期望**：
 - [ ] 每 difficulty 的 8 个 `episode_info.shortest_steps` 取值都落在 `DIFFICULTY_RANGES[d]` 范围内
+
+## 5. BFS shortest-path + reachable-map 正确性
+
+[`rotation_utils.py::_bfs`](../../source/spatial_gym_figural/spatial_gym/figural/mental_rotation/rotation_utils.py) 与 `build_reachable_map` 是 MR 的核心 oracle —— `episode_info.shortest_steps` 的正确性、initial pose 采样的合法性都依赖它。需要显式 visualize 校验，呈现方式自由（独立脚本 / notebook / unit test + 画图都行）。
+
+**期望**：
+- [ ] 距离层 d=0 恰有 1 个状态（identity）；d=1 有 6 个（`±yaw / ±pitch / ±roll`）；总数与 grid 解析推导一致
+- [ ] 对任意 `q_target` 在 reachable map 中：`_bfs(q_start, q_target)` 返回的 action sequence 用 `quat_mul` 链复现能命中 `q_target`（容忍 quaternion 双覆盖：`q` 与 `-q` 视为同位姿）
+- [ ] 提交一张可读的 reachable-map 图（每距离层一张球面散点 / axis-angle 投影都可）+ 一条 bfs path overlay → [../visualizations.md](../visualizations.md)
