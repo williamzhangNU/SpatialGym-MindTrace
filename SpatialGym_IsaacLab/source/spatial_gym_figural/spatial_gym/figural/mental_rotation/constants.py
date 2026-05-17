@@ -13,8 +13,8 @@ from spatial_gym.core import StateNode, make_act_idx
 # Scene geometry — camera 3 m back along -X gazing at +X (so X = line of
 # sight, Z = up). The viewer-relative wording in ACTION_HELP_TEMPLATE below
 # depends on this convention.
-OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 0.75)
-CAMERA_EYE: tuple[float, float, float] = (-3.0, 0.0, 0.75)
+OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 0.95)
+CAMERA_EYE: tuple[float, float, float] = (-1.15, -1.15, 4.10)
 
 # Action name → world-frame rotation axis (depends on camera convention above).
 ROTATION_AXES: dict[str, tuple[float, float, float]] = {
