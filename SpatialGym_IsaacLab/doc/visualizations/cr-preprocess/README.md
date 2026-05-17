@@ -7,15 +7,16 @@
 
 Pairs are pre-filtered by `DIFFICULTY_CONSTRAINTS` — a joint constraint on
 `d_score = L_opt × (1 − weighted_coverage_auc) × (1 − weighted_relevance_auc)`
-(visibility-driven path difficulty) and BFS path length `L_opt`:
+(visibility-driven path difficulty) and BFS path length `L_opt`. Aggregate over
+the 13-scene `test_subset` (41,293 pairs after the joint filter):
 
-| Tier | `d_score` range | `L_opt` range |
-|---|---|---|
-| d1 | [0.0, 1.5)  | [1, 6]  |
-| d2 | [1.5, 2.5)  | [7, 11] |
-| d3 | [2.5, 5.0]  | [12, 20] |
+| Tier | `d_score` range | `L_opt` range | share of test_subset |
+|---|---|---|---|
+| d1 | [0.0, 1.5)  | [1, 6]  | 15,899 (38.5%) |
+| d2 | [1.5, 2.5)  | [7, 11] | 12,162 (29.5%) |
+| d3 | [2.5, 5.0]  | [12, 20] | 13,232 (32.0%) |
 
-After the filter the three tiers are roughly balanced (~33% each), as visible in the histograms below.
+The split is skewed toward d1 — short paths with high cross-state FOV overlap are the most common geometry; the joint filter doesn't try to force uniform shares across tiers.
 
 | `L_opt` distribution | `d_score` distribution |
 |---|---|

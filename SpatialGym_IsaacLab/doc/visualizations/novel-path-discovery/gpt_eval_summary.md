@@ -13,5 +13,5 @@ Score formula: `score = success × min(L_opt / used_steps, 1.0) × 1 / (1 + 0.05
 
 Two of the three datasets saw 100% success; in both cases the agent chained the entire path into a single turn (`avg_turns = 1`), which is what NPD's score function rewards (`turn_eff = 1.0`).
 
-The successful episode in [trajectory_series.png](trajectory_series.png) is `run_20260516_225839 / env1` (`scenesmith`):
-single-turn reply `turn_right, move_forward 5, turn_left` — 6 atomic steps vs. demo length 11, `L_opt = 7`, `score = 1.000`.
+The score-1.000 episode in this batch was `run_20260516_225839 / env1` (`scenesmith`):
+single-turn reply `turn_right, move_forward 5, turn_left` — 6 atomic steps executed vs. demo length 11, `L_opt = 7`, `score = 1.000`. This episode is the one walked through step-by-step in the parent [`README.md`](README.md).

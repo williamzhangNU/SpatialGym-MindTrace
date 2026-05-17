@@ -1,7 +1,7 @@
 # NPD Preprocess Validation
 
 > Source: `assets/utils/generators/environmental/novel_path_discovery/run_preprocess.sh`
-> Coverage: 13-scene `test_subset` (13,433 accepted pairs after the shared `omni_vis ≥ 150` filter).
+> Coverage: 13-scene `test_subset` (13,433 accepted pairs after the full NPD phase-2 filter chain: `state_iou ≤ 0.35` → `L_opt ∈ [6, 12]` → waypoint-k=1 acceptance — `grid_iou ≤ 0.7` + `fov_iou ≥ 0.7` + shape constraints + ≤80 waypoint tries).
 
 ## Aggregate distributions (post tier filter)
 
@@ -9,7 +9,13 @@ NPD difficulty:
 `d_score = L_demo × (2 − fov_iou)` (path-cumulative fov_iou, not single-pose).
 Tier thresholds: **d1 ≤ 13.0 < d2 ≤ 15.5 < d3** — drawn as vertical lines on the d_score plot.
 
-Distribution is balanced across the three tiers (35.0% / 33.9% / 31.1%, max-gap 2.2%).
+| Tier | `d_score` range | share of test_subset |
+|---|---|---|
+| d1 | (0, 13.0]   | 4,707 (35.0%) |
+| d2 | (13.0, 15.5] | 4,551 (33.9%) |
+| d3 | (15.5, ∞)   | 4,175 (31.1%) |
+
+Distribution is balanced across tiers (max-gap 3.9%), confirming the thresholds were tuned for roughly-uniform splits.
 
 | `d_score` (tier-stacked + threshold lines) | `L_demo` per tier (3 subplots) |
 |---|---|
