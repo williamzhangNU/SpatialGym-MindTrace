@@ -55,7 +55,7 @@ Each per-scene subdir contains: `walkable_grid.png` (per-cell bitmap), `manifest
 | **d2** | init=[35, 61, 0] → wp=[39, 55, 1] → goal=[33, 53, 1] | 8 / 14 | 14.596 | 0.9574 | ![](internscenes-gen_7209/sample_d2_overlay.png) | ![](internscenes-gen_7209/sample_d2_init.png) | ![](internscenes-gen_7209/sample_d2_waypoint.png) | ![](internscenes-gen_7209/sample_d2_goal.png) |
 | **d3** | init=[37, 63, 3] → wp=[39, 59, 1] → goal=[33, 53, 1] | 9 / 14 | 16.073 | 0.8519 | ![](internscenes-gen_7209/sample_d3_overlay.png) | ![](internscenes-gen_7209/sample_d3_init.png) | ![](internscenes-gen_7209/sample_d3_waypoint.png) | ![](internscenes-gen_7209/sample_d3_goal.png) |
 
-At runtime the env writes `max_step = ⌈0.85 · L_demo⌉` per pair — the agent must reach the goal in fewer atomic steps than the demo, so success implies a strictly shorter path. `demo_path` in `sample_pairs_info.json` is reconstructed as `BFS(init → waypoint) ++ BFS(waypoint → goal)` for visualization; the runtime preprocess uses the same BFS-then-concat structure but with seeded shuffle for tie-breaking.
+At runtime the env writes `max_step = ⌈0.85 · L_demo⌉` per pair — the agent must reach the goal in fewer atomic steps than the demo, so success implies a strictly shorter path. `demo_path` in `sample_pairs_info.json` is the actual preprocess-time output (passes [`_path_shape_ok`](../../../assets/utils/generators/environmental/novel_path_discovery/precompute_npd_demo.py): cell-level self-avoid + ≤3 consecutive forwards + ≥4 turns).
 
 ## Files
 
