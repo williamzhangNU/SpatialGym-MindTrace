@@ -1,0 +1,13 @@
+{
+  "id": "house/scene_099",
+  "usd": "scenesmith/house/scene_099/background.usd",
+  "dataset_type": "scenesmith",
+  "walkable_cells": "scenesmith/house/scene_099/walkable_cells.json",
+  "pairs": "scenesmith/house/scene_099/novel_path_discovery/pairs.json",
+  "difficulty_counts": {
+    "d1": 2699,
+    "d2": 2849,
+    "d3": 1969
+  },
+  "visibility": "scenesmith/house/scene_099/visibility.json"
+}

@@ -21,29 +21,49 @@ Distribution is balanced across tiers (max-gap 3.9%), confirming the thresholds 
 |---|---|
 | ![](dist_d_score.png) | ![](dist_L_demo_per_bucket.png) |
 
-## Sample scene — `kujiale_0035` (interioragent)
+## Sample scenes (one per dataset)
 
-Walkable bitmap (white = walkable cell, dark = wall):
+Each per-scene subdir contains: `walkable_grid.png` (per-cell bitmap), `manifest_entry.json` (runtime-loadable, paths relative), `sample_pairs_info.json` (the 3 picked pairs with reconstructed `demo_path`), `sample_d{1,2,3}_{init,waypoint,goal,overlay}.png`. Pose tuple `(ix, iy, yaw_idx)` with cell scale 0.25 m and 4 cardinal yaws. NPD demo paths are 1-waypoint detours: Start → Waypoint → Goal, longer than the BFS optimum so the agent can do better.
 
-![walkable_grid](walkable_grid.png)
+### interioragent — [`interioragent_kujiale_0035/`](interioragent_kujiale_0035/)
 
-NPD demo paths are 1-waypoint detours: agent's demo route goes Start → Waypoint → Goal, longer than the BFS optimum so the agent can do better. One pair per tier below; pose tuple `(ix, iy, yaw_idx)`, cell scale 0.25 m, 4 cardinal yaws.
+![walkable_grid](interioragent_kujiale_0035/walkable_grid.png)
 
-| Tier | Pair | `L_opt` / `L_demo` | `d_score` | `fov_iou` (path) | overlay (walkable + demo) | init | waypoint | goal |
+| Tier | Pair | `L_opt` / `L_demo` | `d_score` | `fov_iou` | overlay | init | waypoint | goal |
 |---|---|---|---|---|---|---|---|---|
-| **d1** | init=[-14, 10, 1] → wp=[-12, 10, 3] → goal=[-18, 8, 0]  | 6 / 9   | 9.103  | 0.9885 | ![](sample_d1_overlay.png) | ![](sample_d1_init.png) | ![](sample_d1_waypoint.png) | ![](sample_d1_goal.png) |
-| **d2** | init=[-6, 8, 2]   → wp=[-12, 10, 1] → goal=[-18, 8, 0]  | 7 / 12  | 13.634 | 0.8638 | ![](sample_d2_overlay.png) | ![](sample_d2_init.png) | ![](sample_d2_waypoint.png) | ![](sample_d2_goal.png) |
-| **d3** | init=[-8, 10, 2]  → wp=[-14, 8, 0]  → goal=[-18, 14, 0] | 9 / 14  | 15.613 | 0.8848 | ![](sample_d3_overlay.png) | ![](sample_d3_init.png) | ![](sample_d3_waypoint.png) | ![](sample_d3_goal.png) |
+| **d1** | init=[-14, 10, 1] → wp=[-12, 10, 3] → goal=[-18, 8, 0]  | 6 / 9  | 9.103  | 0.9885 | ![](interioragent_kujiale_0035/sample_d1_overlay.png) | ![](interioragent_kujiale_0035/sample_d1_init.png) | ![](interioragent_kujiale_0035/sample_d1_waypoint.png) | ![](interioragent_kujiale_0035/sample_d1_goal.png) |
+| **d2** | init=[-6, 8, 2]   → wp=[-12, 10, 1] → goal=[-18, 8, 0]  | 7 / 12 | 13.634 | 0.8638 | ![](interioragent_kujiale_0035/sample_d2_overlay.png) | ![](interioragent_kujiale_0035/sample_d2_init.png) | ![](interioragent_kujiale_0035/sample_d2_waypoint.png) | ![](interioragent_kujiale_0035/sample_d2_goal.png) |
+| **d3** | init=[-8, 10, 2]  → wp=[-14, 8, 0]  → goal=[-18, 14, 0] | 9 / 14 | 15.613 | 0.8848 | ![](interioragent_kujiale_0035/sample_d3_overlay.png) | ![](interioragent_kujiale_0035/sample_d3_init.png) | ![](interioragent_kujiale_0035/sample_d3_waypoint.png) | ![](interioragent_kujiale_0035/sample_d3_goal.png) |
 
-At runtime the env writes `max_step = ⌈0.85 · L_demo⌉` — the agent must reach the goal in fewer steps than the demo, so success implies a strictly shorter path.
+### scenesmith — [`scenesmith_scene_099/`](scenesmith_scene_099/)
+
+![walkable_grid](scenesmith_scene_099/walkable_grid.png)
+
+| Tier | Pair | `L_opt` / `L_demo` | `d_score` | `fov_iou` | overlay | init | waypoint | goal |
+|---|---|---|---|---|---|---|---|---|
+| **d1** | init=[12, 12, 1] → wp=[14, 10, 2] → goal=[8, 10, 0] | 6 / 9  | 9.412  | 0.9542 | ![](scenesmith_scene_099/sample_d1_overlay.png) | ![](scenesmith_scene_099/sample_d1_init.png) | ![](scenesmith_scene_099/sample_d1_waypoint.png) | ![](scenesmith_scene_099/sample_d1_goal.png) |
+| **d2** | init=[16, 12, 1] → wp=[14, 16, 2] → goal=[8, 10, 0] | 8 / 13 | 13.285 | 0.9781 | ![](scenesmith_scene_099/sample_d2_overlay.png) | ![](scenesmith_scene_099/sample_d2_init.png) | ![](scenesmith_scene_099/sample_d2_waypoint.png) | ![](scenesmith_scene_099/sample_d2_goal.png) |
+| **d3** | init=[20, 12, 1] → wp=[16, 16, 2] → goal=[8, 10, 0] | 10 / 17| 17.372 | 0.9781 | ![](scenesmith_scene_099/sample_d3_overlay.png) | ![](scenesmith_scene_099/sample_d3_init.png) | ![](scenesmith_scene_099/sample_d3_waypoint.png) | ![](scenesmith_scene_099/sample_d3_goal.png) |
+
+### internscenes-gen — [`internscenes-gen_7209/`](internscenes-gen_7209/)
+
+![walkable_grid](internscenes-gen_7209/walkable_grid.png)
+
+| Tier | Pair | `L_opt` / `L_demo` | `d_score` | `fov_iou` | overlay | init | waypoint | goal |
+|---|---|---|---|---|---|---|---|---|
+| **d1** | init=[35, 57, 0] → wp=[33, 59, 0] → goal=[33, 53, 1] | 6 / 10 | 10.122 | 0.9878 | ![](internscenes-gen_7209/sample_d1_overlay.png) | ![](internscenes-gen_7209/sample_d1_init.png) | ![](internscenes-gen_7209/sample_d1_waypoint.png) | ![](internscenes-gen_7209/sample_d1_goal.png) |
+| **d2** | init=[35, 61, 0] → wp=[39, 55, 1] → goal=[33, 53, 1] | 8 / 14 | 14.596 | 0.9574 | ![](internscenes-gen_7209/sample_d2_overlay.png) | ![](internscenes-gen_7209/sample_d2_init.png) | ![](internscenes-gen_7209/sample_d2_waypoint.png) | ![](internscenes-gen_7209/sample_d2_goal.png) |
+| **d3** | init=[37, 63, 3] → wp=[39, 59, 1] → goal=[33, 53, 1] | 9 / 14 | 16.073 | 0.8519 | ![](internscenes-gen_7209/sample_d3_overlay.png) | ![](internscenes-gen_7209/sample_d3_init.png) | ![](internscenes-gen_7209/sample_d3_waypoint.png) | ![](internscenes-gen_7209/sample_d3_goal.png) |
+
+At runtime the env writes `max_step = ⌈0.85 · L_demo⌉` per pair — the agent must reach the goal in fewer atomic steps than the demo, so success implies a strictly shorter path. `demo_path` in `sample_pairs_info.json` is reconstructed as `BFS(init → waypoint) ++ BFS(waypoint → goal)` for visualization; the runtime preprocess uses the same BFS-then-concat structure but with seeded shuffle for tie-breaking.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `manifest_entry.json` | Complete NPD manifest entry for `kujiale_0035`. |
-| `sample_pairs_info.json` | The three picked pairs above (`init`, `goal`, `waypoint`, `L_opt`, `L_demo`, `d_score`, `fov_iou`, `tier`, `demo_path`). |
-| `dist_d_score.png`, `dist_L_demo_per_bucket.png` | Aggregate distributions over the 13-scene test_subset. |
-| `walkable_grid.png` | Per-scene walkable bitmap. |
-| `sample_d{1,2,3}_{init,waypoint,goal}.png` | First-person renders at the picked pair poses. |
-| `sample_d{1,2,3}_overlay.png` | Walkable bitmap with demo polyline + S / wp / G markers (per tier). |
+| `dist_d_score.png`, `dist_L_demo_per_bucket.png` | Aggregate distributions over the 13-scene `test_subset`. |
+| `<dataset>_<scene>/manifest_entry.json` | NPD manifest entry (paths relative). |
+| `<dataset>_<scene>/sample_pairs_info.json` | The 3 picked pairs per scene (`init`, `goal`, `waypoint`, `L_opt`, `L_demo`, `d_score`, `fov_iou`, `grid_iou`, `tier`, `demo_path`). |
+| `<dataset>_<scene>/walkable_grid.png` | Per-scene walkable bitmap. |
+| `<dataset>_<scene>/sample_d{1,2,3}_{init,waypoint,goal}.png` | First-person renders at the picked pair poses. |
+| `<dataset>_<scene>/sample_d{1,2,3}_overlay.png` | Walkable bitmap with BFS-shortest corridor + demo polyline + S / wp / G markers. |

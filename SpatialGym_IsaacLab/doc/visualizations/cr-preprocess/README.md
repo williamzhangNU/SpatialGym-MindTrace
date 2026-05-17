@@ -22,20 +22,40 @@ The split is skewed toward d1 — short paths with high cross-state FOV overlap 
 |---|---|
 | ![](dist_L_opt.png) | ![](dist_d_score.png) |
 
-## Sample scene — `kujiale_0035` (interioragent)
+## Sample scenes (one per dataset)
 
-`walkable_grid.png` is a 1-pixel-per-cell bitmap (white = walkable, dark = wall / unreachable):
+Each per-scene subdir contains: `walkable_grid.png` (per-cell bitmap), `manifest_entry.json` (runtime-loadable, paths relative), `sample_pairs_info.json` (the 3 picked pairs), `sample_d{1,2,3}_{init,goal,overlay}.png`.
+Pose tuple `(ix, iy, yaw_idx)` with cell scale 0.25 m and 4 cardinal yaws. `L_opt` is the BFS shortest-step distance.
 
-![walkable_grid](walkable_grid.png)
+### interioragent — [`interioragent_kujiale_0035/`](interioragent_kujiale_0035/)
 
-One pair per tier; pose tuple is `(ix, iy, yaw_idx)` with cell scale 0.25 m and 4 cardinal yaws.
-`L_opt` is the BFS shortest-step distance (equals the env's runtime `bfs_distance`).
+![walkable_grid](interioragent_kujiale_0035/walkable_grid.png)
 
-| Tier | Pair | `L_opt` | `d_score` | `fov_iou` (init→goal) | overlay (walkable + BFS) | init view | goal view |
+| Tier | Pair | `L_opt` | `d_score` | `fov_iou` | overlay | init view | goal view |
 |---|---|---|---|---|---|---|---|
-| **d1** | init=[-16, 8, 1] → goal=[-18, 8, 0] | 3 | 1.172 | 0.1592 | ![](sample_d1_overlay.png) | ![](sample_d1_init.png) | ![](sample_d1_goal.png) |
-| **d2** | init=[-6, 8, 2] → goal=[-18, 8, 0]   | 7 | 1.970 | 0.2961 | ![](sample_d2_overlay.png) | ![](sample_d2_init.png) | ![](sample_d2_goal.png) |
-| **d3** | init=[2, 10, 0] → goal=[-18, 8, 0]   | 14 | 4.003 | 0.0206 | ![](sample_d3_overlay.png) | ![](sample_d3_init.png) | ![](sample_d3_goal.png) |
+| **d1** | init=[-16, 8, 1] → goal=[-18, 8, 0] | 3  | 1.172 | 0.1592 | ![](interioragent_kujiale_0035/sample_d1_overlay.png) | ![](interioragent_kujiale_0035/sample_d1_init.png) | ![](interioragent_kujiale_0035/sample_d1_goal.png) |
+| **d2** | init=[-6, 8, 2]  → goal=[-18, 8, 0] | 7  | 1.970 | 0.2961 | ![](interioragent_kujiale_0035/sample_d2_overlay.png) | ![](interioragent_kujiale_0035/sample_d2_init.png) | ![](interioragent_kujiale_0035/sample_d2_goal.png) |
+| **d3** | init=[2, 10, 0]  → goal=[-18, 8, 0] | 14 | 4.003 | 0.0206 | ![](interioragent_kujiale_0035/sample_d3_overlay.png) | ![](interioragent_kujiale_0035/sample_d3_init.png) | ![](interioragent_kujiale_0035/sample_d3_goal.png) |
+
+### scenesmith — [`scenesmith_scene_099/`](scenesmith_scene_099/)
+
+![walkable_grid](scenesmith_scene_099/walkable_grid.png)
+
+| Tier | Pair | `L_opt` | `d_score` | `fov_iou` | overlay | init view | goal view |
+|---|---|---|---|---|---|---|---|
+| **d1** | init=[10, 10, 1] → goal=[8, 10, 0] | 3  | 1.438 | 0.1222 | ![](scenesmith_scene_099/sample_d1_overlay.png) | ![](scenesmith_scene_099/sample_d1_init.png) | ![](scenesmith_scene_099/sample_d1_goal.png) |
+| **d2** | init=[18, 10, 1] → goal=[8, 10, 0] | 7  | 1.795 | 0.2697 | ![](scenesmith_scene_099/sample_d2_overlay.png) | ![](scenesmith_scene_099/sample_d2_init.png) | ![](scenesmith_scene_099/sample_d2_goal.png) |
+| **d3** | init=[24, 14, 2] → goal=[8, 10, 0] | 12 | 4.234 | 0.2668 | ![](scenesmith_scene_099/sample_d3_overlay.png) | ![](scenesmith_scene_099/sample_d3_init.png) | ![](scenesmith_scene_099/sample_d3_goal.png) |
+
+### internscenes-gen — [`internscenes-gen_7209/`](internscenes-gen_7209/)
+
+![walkable_grid](internscenes-gen_7209/walkable_grid.png)
+
+| Tier | Pair | `L_opt` | `d_score` | `fov_iou` | overlay | init view | goal view |
+|---|---|---|---|---|---|---|---|
+| **d1** | init=[35, 53, 1] → goal=[33, 53, 1] | 3  | 0.019 | 0.8139 | ![](internscenes-gen_7209/sample_d1_overlay.png) | ![](internscenes-gen_7209/sample_d1_init.png) | ![](internscenes-gen_7209/sample_d1_goal.png) |
+| **d2** | init=[35, 61, 0] → goal=[33, 53, 1] | 8  | 2.494 | 0.2009 | ![](internscenes-gen_7209/sample_d2_overlay.png) | ![](internscenes-gen_7209/sample_d2_init.png) | ![](internscenes-gen_7209/sample_d2_goal.png) |
+| **d3** | init=[39, 67, 3] → goal=[33, 53, 1] | 12 | 4.337 | 0.2483 | ![](internscenes-gen_7209/sample_d3_overlay.png) | ![](internscenes-gen_7209/sample_d3_init.png) | ![](internscenes-gen_7209/sample_d3_goal.png) |
 
 `fov_iou` here is the static preprocess-time IoU between the init view and the goal view — lower means the agent sees very different content at start vs. goal (harder tier).
 
@@ -43,9 +63,9 @@ One pair per tier; pose tuple is `(ix, iy, yaw_idx)` with cell scale 0.25 m and 
 
 | File | Content |
 |---|---|
-| `manifest_entry.json` | Complete manifest entry for `kujiale_0035` (runtime-loadable, paths relative). |
-| `sample_pairs_info.json` | The three picked pairs above (`init`, `goal`, `L_opt`, `d_score`, `fov_iou`, `tier`). |
 | `dist_L_opt.png`, `dist_d_score.png` | Aggregate distributions over the 13-scene `test_subset`. |
-| `walkable_grid.png` | Per-scene walkable bitmap (preprocess output). |
-| `sample_d{1,2,3}_{init,goal}.png` | First-person renders at the picked pair poses. |
-| `sample_d{1,2,3}_overlay.png` | Walkable bitmap with BFS-shortest corridor + S / G markers (per tier). |
+| `<dataset>_<scene>/manifest_entry.json` | Runtime-loadable manifest entry (paths relative). |
+| `<dataset>_<scene>/sample_pairs_info.json` | The 3 picked pairs per scene (`init`, `goal`, `L_opt`, `d_score`, `fov_iou`, `tier`). |
+| `<dataset>_<scene>/walkable_grid.png` | Per-scene walkable bitmap (preprocess output). |
+| `<dataset>_<scene>/sample_d{1,2,3}_{init,goal}.png` | First-person renders at the picked pair poses. |
+| `<dataset>_<scene>/sample_d{1,2,3}_overlay.png` | Walkable bitmap with BFS-shortest corridor + S / G markers (per tier). |

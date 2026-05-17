@@ -3,11 +3,11 @@
   "usd": "interioragent/kujiale_0035/kujiale_0035.usda",
   "dataset_type": "interioragent",
   "walkable_cells": "interioragent/kujiale_0035/walkable_cells.json",
-  "pairs": "interioragent/kujiale_0035/camera_relocalization/pairs.json",
+  "pairs": "interioragent/kujiale_0035/novel_path_discovery/pairs.json",
   "difficulty_counts": {
-    "d1": 1322,
-    "d2": 848,
-    "d3": 1161
+    "d1": 8159,
+    "d2": 9258,
+    "d3": 9415
   },
   "visibility": "interioragent/kujiale_0035/visibility.json"
 }
