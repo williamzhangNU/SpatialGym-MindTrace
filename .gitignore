@@ -10,7 +10,7 @@ downloaded_glbs/
 **/assets/data/
 
 # Images
-*.png
+# *.png
 *.jpg
 *.jpeg
 
