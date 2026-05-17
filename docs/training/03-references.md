@@ -16,11 +16,13 @@
 
 ## Inference / Rollout Engines
 
-| 项目 | URL | 备注 |
+Backend 分阶段策略（vLLM → sglang benchmark）见 [00-roadmap.md](00-roadmap.md) §1.4。
+
+| 项目 | URL | 用途 |
 |---|---|---|
-| **vLLM** | github.com/vllm-project/vllm | verl / OpenRLHF 默认 |
-| sglang | github.com/sgl-project/sglang | 高性能替代品，multimodal 支持好 |
-| LMDeploy | github.com/InternLM/lmdeploy | InternVL 官方推理引擎 |
+| **vLLM** | github.com/vllm-project/vllm | MVP default；verl 一类公民；Qwen3.5 有官方 recipe |
+| **sglang** | github.com/sgl-project/sglang | Phase 1+ multi-turn 优化候选（RadixAttention 跨 rollout/turn 共享 prefix）；verl 2025 Q3+ 官方支持 |
+| LMDeploy | github.com/InternLM/lmdeploy | InternVL 官方推理引擎；备选 |
 
 ## Algorithms / Papers
 

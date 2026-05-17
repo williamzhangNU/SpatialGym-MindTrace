@@ -36,17 +36,11 @@ Isaac Sim 是 `SimulationApp()` singleton，同进程只能 1 个 env 活跃。�
 
 **单进程 multi-task 完全可行**，前提是 task 切换频率 ≥ 100 gradient step 一次。5s 摊销到 100 step = 50ms/step，可忽略。**每 step 切 task 才不可行**。
 
-### 三阶段升级路径
+### 升级路径
 
-| 阶段 | 架构 | 进程数 | 触发条件 |
-|---|---|---|---|
-| **MVP** | 单进程 in-process | 1 | 第一个 paper / 单任务训练 |
-| **Phase 2** | 单进程 in-process + 周期性 close/rebuild | 1 | 多任务 curriculum / alternate batch |
-| **Phase 3** | Ray Actor（每 task 一 actor） | N | 需要 concurrent step 多 task 或多机训练 |
+→ 见 [00-roadmap.md](00-roadmap.md) Phase 概览。
 
-Phase 1→3 是**纯加法升级**：`SpatialGymVecEnv` 代码完全复用，只是被 `@ray.remote` 包一层。零 day-1 抽象成本。
-
-Phase 3 示例：
+Phase 3 示例（Ray Actor 包一层，前阶段代码不动）：
 ```python
 @ray.remote(num_gpus=1)
 class IsaacEnvActor:
@@ -132,13 +126,9 @@ class IsaacEnvActor:
 ### 结论
 **研究阶段单进程跑单任务；多任务用 close/rebuild 切换；并发多任务才上 Ray Actor**。
 
-### 三阶段表
+### 升级路径
 
-| 阶段 | 多任务策略 | 进程数 | 复杂度 |
-|---|---|---|---|
-| **MVP** | 单任务 | 1 | 低 |
-| **Phase 2** | 多任务 curriculum / alternate（每 N step 切 task） | 1 | 低 |
-| **Phase 3** | 多任务 concurrent step（混 batch） | N（Ray Actor） | 中 |
+→ 见 [00-roadmap.md](00-roadmap.md) Phase 概览。
 
 **90% 的多任务 paper 用 Phase 2 即可**（共享 policy + 按 task 分阶段训练 + cross-task eval）。
 

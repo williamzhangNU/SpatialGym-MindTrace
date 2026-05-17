@@ -80,35 +80,75 @@ class SpatialGymVecEnv:
 **禁止依赖**：verl, openrlhf, trl, ray
 **允许依赖**：`spatial_gym.core`
 
-### `rollout_collector.py` — multi-turn rollout 收集
-**唯一职责**：用 callable policy 在 env 上跑 rollout，输出 GRPO 训练所需的 `Rollout` dataclass。
+### `rollout_collector.py` — multi-turn rollout 主循环
+
+**唯一职责**：拥有 multi-turn 循环（policy → `env.step` → 拼接 conversation → policy → …），输出 GRPO 训练所需的 `Rollout` dataclass。
 
 ```python
 @dataclass
+class TurnRecord:
+    """Per-turn record, owned by train layer (≠ orchestrator 的 TurnRecord, 那个是 eval-only)."""
+    text_action: str
+    parsed_action: str | None      # None = parse failed
+    env_reward: float              # 来自 env._get_rewards (sim-aware)
+    done: bool
+    success: bool
+
+@dataclass
 class Rollout:
     prompt_ids: torch.Tensor       # 初始 conversation tokenized
-    response_ids: torch.Tensor     # 所有 assistant tokens
+    response_ids: torch.Tensor     # 所有 assistant tokens (turns 用 separator 拼接)
     response_log_probs: torch.Tensor
-    response_mask: torch.Tensor    # 哪些 token 计入 loss
-    reward: float
+    response_mask: torch.Tensor    # turn-boundary + padding mask；loss 只算 assistant tokens
+    reward: float                  # 由 reward.py 聚合 env_reward + trajectory rewards 得到
     turn_count: int
     success: bool
+    turns: list[TurnRecord]        # 给 reward.py 用
     info: dict
 
 class RolloutCollector:
     def __init__(self, env: SpatialGymVecEnv, tokenizer) -> None: ...
-    def collect(self, policy_fn, max_turns: int) -> list[Rollout]: ...
+    def collect(self, policy_fn: Callable[[list[Conversation]], list[str]], max_turns: int) -> list[Rollout]: ...
 ```
 
-**关键设计**：`policy_fn` 是 callable — 抽掉 vLLM/HF/verl 的细节。这一层不知道 backend 是什么。
+**关键设计**：
+- `policy_fn` 签名是 `list[Conversation] → list[str]`，抽掉 vLLM/HF/verl/Ray 的细节。collector 不知道 backend
+- **K×B 同组长度对齐**：B 个 env 在不同 turn done 时，`response_ids` 按最长 right-pad，`response_mask` 对 padding 位置标 0；`turn_count` 各自保留供 reward 用
+- **Inactive env**：done 的 env 在后续 turn 由 `vlm_env` 用 `null_action=NOOP` 填充，不进 conversation；K×B group 大小整段 rollout 内保持不变
 
-### `reward.py` — pure-function reward shaping
-```python
-def episode_success_reward(traj: list[TurnRecord]) -> float: ...
-def step_penalty_reward(traj: list[TurnRecord], penalty: float = -0.01) -> float: ...
-def format_compliance_reward(traj: list[TurnRecord]) -> float: ...
-```
-每函数无状态、可独立测。
+### `reward.py` — trajectory-level reward shaping（与 env._get_rewards 互补）
+
+#### 两层 switch（scalable + modular 的关键）
+
+同一 task 通常有多种 reward 配方（sparse / dense distance / potential / ...）。设计目标：加新 reward 变体 = 加一个函数 + 注册一行，不碰 base class、不碰 wrapper、不碰 train 层。
+
+| 层 | 拥有者 | 切换方式 | 范畴 |
+|---|---|---|---|
+| **Env-side registry** | task-specific（每 task） | `cfg.reward_name: str` 选 task 自己 registry 中的一项 | sim-aware atom：success / 距离 / 进度 / potential |
+| **Train-side composition** | task-agnostic（`train/reward.py`） | `TrainRewardCfg` 标量权重 | trajectory-level：success bonus / format penalty / step penalty / 是否启用 env atom |
+
+最终 scalar reward 由 collector 调用 train-side 聚合函数，对一条 rollout 内的 env atoms 和 trajectory shaping 求加权和。
+
+#### 设计哲学
+
+- **Scalable** — 加 reward 变体 = 加一个 pure function + registry 一行；core 接口不动
+- **Modular** — env 侧只暴露 sim atom；train 侧只做 trajectory aggregation；两层不互相依赖
+- **Config-driven** — reward 切换走 Hydra-style override（`env.reward_name=…` / `train.w_env=…`），不靠 swap class
+- **Eval/train consistent** — eval 和 training 走同一 env-side registry；区别只在 train 层是否再加 trajectory shaping
+- **Mask 即 weight=0** — "mask 中间 step reward" 不是单独的代码路径，而是 `TrainRewardCfg.w_env=0`；同一份代码切 sparse / dense / hybrid
+
+#### 命名 / 文件约定
+
+- 每 task 维护一个 reward registry（map: 配方名 → reward 函数）；必填 `"sparse"`（success → 1, else 0）作为兜底
+- Variants ≤ 3：registry 折在 `{task}_env.py` 顶端；> 3 拆到 `{task}_rewards.py`
+- Train-side 单一 dataclass `TrainRewardCfg`，每项 trajectory shaping 一个权重字段；新增 shaping = 加一个字段 + 聚合函数一行
+
+#### Anti-patterns
+
+- ❌ 在 `BaseSpatialEnv` 加 abstract `reward_registry` slot — registry 是 per-task 细节，不抬到 base
+- ❌ 在 RL wrapper 内算 task-specific reward — 破坏 wrapper 的 task-agnostic 约束（[§4 依赖图](#4-依赖图强制约束)）
+- ❌ Day-1 引入 multi-component composition（`reward_components: list[str]`）— YAGNI，single name + weights 已足够
+- ❌ 跨 env/train 双向 import — env 不知道 train 的存在，train 通过 `env.cfg.reward_name` 读配置即可
 
 ### `verl_runner.py` — **唯一**可 import verl 的文件
 ```python
@@ -149,11 +189,11 @@ verl_runner.py ────→ verl (external)
 
 超警戒线就 split，与现有 codebase 风格一致。
 
-## 6. 不要做的事
+## 6. Anti-patterns
 
-- ❌ 在 `spatial_gym_core` 下加任何 training 代码
-- ❌ 修改 `BaseVLMEnv` / `BaseSpatialEnv` 接口
-- ❌ 引入 framework-agnostic abstraction（`BaseTrainer` / `RunnerProtocol` 之类）
-- ❌ 把 reward shaping 写进 env
-- ❌ 复用 `MultiTurnOrchestrator` 进 training（它绑了 `agent.act()` 同步接口）
-- ❌ 引入 Hydra dependency（用现有 `isaaclab_tasks.utils.hydra.hydra_task_config`）
+- ❌ 引入 framework-agnostic abstraction（`BaseTrainer` / `RunnerProtocol`）— 换库时复制 `verl_runner.py`，不写 LCD
+- ❌ 把 trajectory-level / format-level reward 写进 `env._get_rewards` — env 只放 sim-aware shaping（见 §3 `reward.py` 职责边界表）
+- ❌ 引入 Hydra dependency — 用现有 `isaaclab_tasks.utils.hydra.hydra_task_config`
+- ❌ Day-1 引入 multi-process / Ray Actor — Phase 3 才需要，纯加法升级
+
+> "不改 `spatial_gym_core`" / "不复用 `MultiTurnOrchestrator`" / "不改 `BaseVLMEnv` 接口" 已在 §2 表中说明。

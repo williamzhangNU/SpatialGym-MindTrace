@@ -1,7 +1,7 @@
-# Week 1 Checklist
+# Week 1 Checklist — Phase 0 MVP
 
 > 目标：跑通 verl + Mental Rotation GRPO，得到第一条 training curve。
-> 假设：MVP 阶段，单进程，单任务。
+> 假设：MVP 阶段，单进程，单任务。Phase 1+ 长期 track → [00-roadmap.md](00-roadmap.md)。
 
 ## Day 0（半天） — Scaffold
 
@@ -75,17 +75,20 @@
 
 ## Day 4 — verl 集成 + dry run
 
-- [ ] 看 `verl/examples/agent_loop/` 或最接近的 multi-turn example
+- [ ] 读 `verl/examples/agent_loop/` 找最接近的 multi-turn example
+- [ ] **钉死 env 对接形态**（callable / Ray Actor / `AgentLoopBase` subclass 三选一）→ 一句话 ADR 写进 [02-directory-structure.md](02-directory-structure.md) §3 `verl_runner.py` 段
 - [ ] 写 `verl_runner.py`：把 `SpatialGymVecEnv` + collector 注册成 verl 期望的 env type
 - [ ] 写最小 verl config `configs/grpo_mental_rotation.yaml`：
-  - actor model: `Qwen2.5-VL-3B-Instruct`（**不要**一上来就上 72B）
-  - rollout: vLLM, tensor_parallel=1
+  - **Actor model**: `Qwen3-VL-2B-Instruct`（dense 2B，单卡显存友好；verl Qwen 系列支持成熟）
+    - Fallback：若 verl 当前 release 对 Qwen3-VL 有 issue → `Qwen2.5-VL-3B-Instruct`（verl 一类公民）
+    - 不用 `Qwen3.5-0.8B`：sparse MoE + Gated Delta Networks 新架构，verl FSDP 路径未明确验证
+  - rollout: vLLM, tensor_parallel=1（sglang 留到 Phase 1 benchmark，见 [00-roadmap.md](00-roadmap.md) §1.4）
   - **GRPO group_size = `env.num_repeats`**（这是关键对齐点）
   - num_variations 决定每 gradient step 的 unique prompt 数
 - [ ] 跑 5 step dry run：
   ```bash
   python scripts/train_grpo.py --config configs/grpo_mental_rotation.yaml \
-      trainer.max_steps=5 actor.model=Qwen/Qwen2.5-VL-3B-Instruct
+      trainer.max_steps=5 actor.model=Qwen/Qwen3-VL-2B-Instruct
   ```
 - [ ] 期望看到：rollout 不崩、reward shape 正确、第一个 gradient step 完成
 - [ ] **失败时**：用 systematic-debugging skill 排查；**不要**加 try/except 绕过
