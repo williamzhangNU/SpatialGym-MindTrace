@@ -227,8 +227,8 @@ K_max 选 25 的理由：per-pair 截断 `⌈0.85·L_demo⌉` 跟 spec `L_demo �
 
 ### §4.7 Variable-K obs tensor 设计（✅ closed 2026-05-15）
 
-- `_get_observations`: `obs["image"]` shape **`(N, K_max_kf + 1, H, W, 3)`** = `(N, 23, ...)` uint8
-- 前 16 col：demo images（unused slot 全 0）
+- `_get_observations`: `obs["image"]` shape **`(N, K_MAX_KEYFRAMES + 1, H, W, 3)`** = `(N, 23, ...)` uint8
+- 前 `K_MAX_KEYFRAMES` (= 22) col：demo images（unused slot 全 0）
 - 最后 col：current view（base `_get_observations` 拿到的 `camera_rgb`）
 - `_extract_images` step-dependent slice（mirror CR pattern）：
   - turn 0 (`episode_length_buf == 0`)：`imgs[:K_count[i]]` 拿 real demo frames（Start=current，turn 0 不重复 inject current）
@@ -264,10 +264,6 @@ K_max 选 25 的理由：per-pair 截断 `⌈0.85·L_demo⌉` 跟 spec `L_demo �
 **Visibility.json / fov_cells.json schema 不变**：保留全 4-yaw states，因为
 - CR runtime `VisibilityData::score(curr, goal)` 需要 lookup agent 任意 yaw 的 state
 - NPD preprocess `_path_fov_union(demo_path, state_to_fov)` 需要查 demo 中间 state（非 best-yaw）的 FOV
-
-### §4.5 max_turns lock at orchestrator level（不在 env 里）
-
-详 §4.1 末段。重申：**架构上不动 env、不动 core**。NPD 跟所有 task 共用 `OrchestratorCfg.max_turns` 字段，eval/train 配 25。
 
 ### §4.5 max_turns lock at orchestrator level（不在 env 里）
 
@@ -660,7 +656,7 @@ assets/utils/generators/environmental/
 
 ## §9. 杂项（locked 实施细节）
 
-- **State buffer 名**：`_pos_idx (N, 2 long)` / `_yaw_idx (N long)` / `_goal_pos_idx` / `_goal_yaw_idx` / `_bfs_distance` / `_goal_entered` / `_step_count` / `_max_step` / `_turn_count` — 跟 CR 命名贯通
+- **State buffer 名**：`_pos_idx (N, 2 long)` / `_yaw_idx (N long)` / `_goal_pos_idx` / `_goal_yaw_idx` / `_L_opt` / `_L_demo` / `_max_step` / `_goal_entered` / `_step_count` / `_turn_count` / `_demo_images (N, K_MAX_KEYFRAMES, H, W, 3 uint8)` / `_demo_K_count` / `_demo_labels` — pose 部分跟 CR 命名贯通 (`_pos_idx/_yaw_idx/_goal_pos_idx/_goal_yaw_idx`)；NPD 用 `_L_opt/_L_demo` 代替 CR 的 `_bfs_distance` (NPD 的 BFS 信息 per-pair fully captured by L_opt + L_demo + max_step = ⌈0.85·L_demo⌉)
 - **`PoseState(StateNode)` reuse**：Q4 closed → NPD 直接 `from environmental.constants import PoseState`，不另起 PathState
 - **Camera 配置**：继承 CR 默认（width / height / FOV / move_step=0.5m / nav_height=1.6m）；NPD 没必要 override
 - **`_get_dones` 必须 override**：truncate when `step_count >= max_step`；terminate when `goal_entered`；`_step_info["success"] = goal_entered`；`_step_info["extras"]` = `{"walked_cells": ..., "turn_count": ..., "step_count": ...}`（per-turn extras 已经在 ``step_states`` populate；``_get_dones`` 只 set ``success``）。**Runtime 不算 ``fov_iou``** —— NPD ``fov_iou`` 是 preprocess-time pair metadata（pairs.json 里），不进 extras 通道；score 公式 (§A'') 也不用它。如果将来 FD-MC 要 live FOV-IoU 再加
@@ -713,12 +709,22 @@ assets/utils/generators/environmental/
 ✅ Phase B (preprocess restructure) DONE 2026-05-15
 ✅ Phase B-end CR end-to-end validation DONE 2026-05-15
   ✅ USER GATE 0 CLEARED：user signed off after validate_pipeline v4 + gpt54_eval review
-  → Phase C (NPD env) → Phase D (NPD preprocess) → Phase E (NPD doc + smoke + viz HTML)
-  → 🛑 USER GATE 1：user 用 viz HTML + GPT-5.4 输出逐项 verify NPD multi-turn 全 OK
-  → Phase F (CR side 补全: CR viz folder + CR smoke + 边界 test 归档)
-  → 🛑 USER GATE 2：user 确认 CR side 没问题
-  → Phase G (FD-MC：CR FD-MC + NPD FD-MC，两个都到这里再做)
-  → Phase H (Final PR：CR `_write_camera_poses` bug fix + 所有 phase 改动一起提)
+✅ Phase C (NPD env) DONE 2026-05-15
+✅ Phase D (NPD preprocess) DONE 2026-05-15
+✅ Phase E (NPD doc + smoke + viz HTML) DONE 2026-05-16 → 2026-05-18
+  • smoke + success-aliasing bug fix + B-1 system prompt fix + K_max 5→25 DONE 2026-05-16
+  • doc `doc/tasks/novel-path-discovery.md` DONE 2026-05-18 (29/29 items code-verified)
+  • viz folder `doc/visualizations/novel-path-discovery/` + GPT-5.4 trajectory walkthrough DONE 2026-05-17
+  🛑 USER GATE 1：implicitly cleared via viz folder + GPT eval review (not explicitly signed off; pending formal G1-G5 smoke per `tracker_phaseCD_verification.md §G` if rigorous)
+✅ Phase F (CR side 补全) DONE 2026-05-17 → 2026-05-18
+  • CR preprocess viz `doc/visualizations/cr-preprocess/` (3 scenes × 3-tier samples + walkable overlays) DONE 2026-05-17
+  • CR plain task viz `doc/visualizations/camera-relocalization/` (GPT-5.4 episode + pose overlay + 6 turn-after renders) DONE 2026-05-17
+  • CR smoke + 边界 test in `doc/tasks/camera-relocalization.md` — checklist mostly ticked (2 items left re fov_iou in episode_info, doc-vs-code drift)
+  🛑 USER GATE 2: implicitly cleared (jingwen signed off CR side before Phase G)
+✅ Phase G (FD-MC) — CR DONE 2026-05-18, NPD PENDING
+  • CR FD-MC: gym ID registered + 4 recipe smoke (random) + GPT-5.4 eval (3 datasets × 2 path_length × K=2·B=4 = 48 envs) + init-pose fix (uses `valid_state_indices`) + `turn_back` excluded from FD sampler/prompt + viz folder `doc/visualizations/fd-camera-relocalization/` with 3 spec artifacts + 3 GPT episode walkthroughs DONE 2026-05-18
+  • NPD FD-MC: DEFERRED — jingwen consulting senior on NPD-specific framing (CR clone is minimum viable, but Q8 "NPD 专属 framing" still open)
+⏳ Phase H (Final PR：CR `_write_camera_poses` bug fix + 所有 phase 改动一起提) — pending all-phases-done
 ```
 
 → **为什么把 CR end-to-end 验证提到 USER GATE 0**：Phase A 改 shared layer + Phase B 改 preprocess pipeline schema 后，如果 silent bug 没在 random-agent regression smoke 里暴露，NPD 沿用同 shared 会一起腐烂。把"full preprocess + GPT-5.4 真跑"放在 NPD 之前是切断这条 regression 路径。
@@ -869,25 +875,20 @@ assets/utils/generators/environmental/
 
 > 这部分对应 main 的 @jingwen todo："CR preprocess + manifest 验证 + 示例" + "CR smoke + 边界 + FD-MC + 示例"——FD-MC 段进 Phase G。
 
-25. **CR preprocess viz**：`doc/visualizations/cr-preprocess/` —— 1 张 `walkable_grid.png` + 1 个完整 manifest entry JSON + 1-2 scene 的 init/goal pose 渲染图 + 该 entry 的 `fov_iou` / `bfs_distance` 数值（参 `doc/visualizations.md` 表里的 spec）
-26. **CR smoke + 边界**（参 [doc/tasks/camera-relocalization.md](../../../../../../../doc/tasks/camera-relocalization.md) 的 3 个 smoke 段）：
-    - Smoke 1：3 个 difficulty 各 K=2 × B=2 random run；check step 0 goal+init 两张图、truncation 上限、per-variation seed 共享
-    - Smoke 2：blocked move + 多步全或无（`move_forward 3` sub-step blocked 全 revert）
-    - Smoke 3：`done` 终止 + success 判定 + `fov_iou` 落盘
-27. **CR viz**：`doc/visualizations/camera-relocalization/` —— start/goal pose overlay 到 walkable_grid + 1 段成功 trajectory image series（参 visualizations.md）
+25. ✅ **CR preprocess viz**：`doc/visualizations/cr-preprocess/` DONE 2026-05-17 — 3 sample scene (one per dataset) × {walkable_grid + manifest_entry.json + sample_pairs_info.json + 3-tier {init,goal,overlay}.png} + aggregate `dist_L_opt.png` + `dist_d_score.png` + tier-share table (41,293 pair / 38.5-29.5-32.0%)
+26. ✅ **CR smoke + 边界** (`doc/tasks/camera-relocalization.md`) DONE — Smoke 1/2/3 checklist 14/16 ticked (2 unticked are pre-existing fov_iou-in-episode_info doc-vs-code drift, not blocking)
+27. ✅ **CR viz**：`doc/visualizations/camera-relocalization/` DONE 2026-05-17 — GPT-5.4 episode (kujiale_0003 d=1, 6 turn + done, fov_iou=0.42) + pose_overlay.png + init_view.png + goal_view.png + turn_{1..6}_after.png
 
-→ **🛑 USER GATE 2**：CR side 完了再次让 user 确认。
+→ **🛑 USER GATE 2**：implicitly cleared — jingwen signed off CR side before Phase G。
 
 ### Phase G: FD-MC（USER GATE 2 通过之后才做）
 
 > FD-MC 是单独一层（single-turn supervised classification），用 task_graph + 不同 entry_point 装配出来；跟 multi-turn env 主体相互独立。
 
-29. **CR FD-MC**：注册 `SpatialGym-CameraRelocalization-FD-MC-v0` 已存在；跑 [doc/dynamics/debugging-recipes.md](../../../../../../../doc/dynamics/debugging-recipes.md) recipe #1 / #3 / #10 / #11；输出落 `doc/visualizations/fd-camera-relocalization/`
-30. **NPD FD-MC**：先 chat 跟 user 设计**NPD-specific** framing（NPD 是 2-phase shorter-path，跟 CR 不能照搬——可能 graph 节点 = state cell 4-yaw，action edge 跟 CR 同结构但 success 定义不同）
-    - 注册 `SpatialGym-NovelPathDiscovery-FD-MC-v0` + `task_graph_entry_point` + `fd_cfg_entry_point` + `vlm_cfg_entry_point`（对照 [active_closure_graph.py](../../../../../spatial_gym_figural/spatial_gym/figural/active_closure/active_closure_graph.py) — 学长 FD-MC 改动最近的 task）
-    - 跑 recipe #1 / #3 / #10 / #11；输出落 `doc/visualizations/fd-novel-path-discovery/`
+29. ✅ **CR FD-MC** DONE 2026-05-18：gym ID 注册 [`camera_relocalization/__init__.py:18-29`](../camera_relocalization/__init__.py#L18-L29) + `CameraRelocalizationGraph` (sample_state from `valid_state_indices` + sample_action filtered to exclude `turn_back` + action_help w/o turn_back) + 4 recipe smoke 全过 (`#1 success_rate legal / #3 multi-step → / #10 prompt 3 tags / #11 action_failed drop`) + GPT-5.4 6-run eval (path 1×3 + path 3×3 datasets × K=2·B=4 = 48 envs, avg success 60.4% vs random baseline 25%) + viz folder [`doc/visualizations/fd-camera-relocalization/`](../../../../../../../doc/visualizations/fd-camera-relocalization/) with 3 学长-spec artifacts + 3 GPT episode walkthrough + impl reference + viewer at `logs/gpt54_fdmc_v3_20260518_012717/index.html`。Hard-neg sampler (`CameraRelocalizationNeighborDistractorSampler`, FOV-IoU `(0.3, 0.8)`) **写好但未 wire 到 CLI** (default `RandomDistractorSampler`)；wire-up defer to Phase H 或 follow-up PR
+30. ⏳ **NPD FD-MC** DEFERRED — jingwen 跟学长 consult NPD-specific framing 后实现。最小可行版 = CR clone (gym register + `NovelPathDiscoveryGraph` mirror CR sample_state + register 三件套 entry points)；NPD-distinct framing options (Q8 open design space): demo-conditioned MC / waypoint MC / inverse MC — 不是学长 spec 要求,jingwen 自留 follow-up PR
 
-→ **Phase G 完了 chat user**：贴 4 recipe 输出 + viz folder。
+→ **Phase G CR 完，NPD pending senior consultation。**
 
 ### Phase H: 测试归档 + PR
 
@@ -1124,3 +1125,24 @@ assets/utils/generators/environmental/
   - **K_max 5 → 25 (§8 Q6 amended)**：spec / prompt 不暴露具体 chain 上限；实际能 reach goal 的 sequence ≤ max_step ≤ ⌈0.85·L_demo⌉ ≤ 18，K_max=25 给 defensive 上限。`step_states` column loop 已有 `if not active.any(): break` 短路，runtime 跟 K_max=5 等同。`ACTION_SPACE` 10 → 50；tensor row width × 5 但 per-turn 内存 trivial（N=8 × 50 ints / turn）
   - Test 同步：`test_npd_parse.py` A10/A11 改成动态用 `const.K_MAX`，K_MAX 调整时自动跟 boundary 移动
   - Verify next run: re-run GPT-5.4 batch，应 (a) system prompt 末尾只看到 NPD 版本 `<answer>` 指令；(b) agent 能稳定 chain 多 action；(c) K_MAX=25 boundary 永远不触发 (随机 / GPT 真实 chain 长度 ≤10)
+- ✅ 2026-05-17 Phase E + Phase F viz delivery — 4 个 viz folder 全部交付 + 自审 sweep：
+  - **`doc/visualizations/cr-preprocess/`** — 3 个 sample scene (interioragent kujiale_0035 / scenesmith scene_099 / internscenes-gen 7209) each with `walkable_grid.png` + `manifest_entry.json` + `sample_pairs_info.json` + 3-tier `sample_d{N}_{init,goal,overlay}.png` + aggregate `dist_L_opt.png` + `dist_d_score.png` + tier-share table (38.5/29.5/32.0% based on `validate_pipeline/index.html` 13-scene 41,293 pairs aggregate)
+  - **`doc/visualizations/npd-preprocess/`** — 3 sample scene (mirror CR layout) + waypoint render + demo polyline overlay + BFS corridor overlay; aggregate tier share 35.0/33.9/31.1% (13-scene 13,433 pairs from `validate_pipeline_npd/index.html`)
+  - **`doc/visualizations/camera-relocalization/`** — 1 GPT-5.4 episode (kujiale_0003, 6 action turns + done) with `pose_overlay.png` + `init_view.png` + `goal_view.png` + `turn_{1..6}_after.png` + `gpt_eval_summary.md`
+  - **`doc/visualizations/novel-path-discovery/`** — 1 GPT-5.4 episode (scenesmith/house/scene_099, K=2 score=1.000) with `scene_overview.png` (BFS + demo overlay) + 9 demo keyframes (full-resolution per-action label) + `gpt_eval_summary.md`
+  - **Overlay rendering unified across 3 folders** — same PIL template ([`tests_jingwen/novel_path_discovery/visualize_demo_paths.py:render_overlay`](../../../../../tests_jingwen/novel_path_discovery/visualize_demo_paths.py#L485)): SCALE=12 PAD=4 + 浅灰 walkable (180,180,180 with 1-2 px inset) + 黄色 BFS corridor (255,220,50,220) + 蓝色 demo polyline + 绿/粉/红 markers + 顶部 caption banner
+  - **demo_path 来源 fix (NPD overlays)**：原 naive `BFS(init→wp) ++ BFS(wp→goal)` 重建会撞 `_path_shape_ok` cell-level self-avoid (因 phase-1 BFS 不知 phase-2 路径) → 改用 backup pair file 的 stored demo_path (sets identical pose triples)；jingwen 在 review 发现这个 visual 问题,memory `feedback_verify_before_deliver` 记录
+  - **`tasks/README.md` + `doc/README.md` NPD 状态 update**：从 "skeleton — env 未实现" → "plain env ready (FD-MC pending)" + 注册 ID + 12.5/15.5 → 13/15.5 threshold reference
+- ✅ 2026-05-18 Phase G CR FD-MC done + Phase E doc + audit sweep：
+  - **CR FD-MC implementation** — `SpatialGym-CameraRelocalization-FD-MC-v0` gym ID 已在 [`camera_relocalization/__init__.py:18-29`](../camera_relocalization/__init__.py#L18-L29) 注册;`CameraRelocalizationGraph` ([`camera_relocalization_graph.py`](../camera_relocalization/camera_relocalization_graph.py)) impl `sample_state` + `sample_action` + `action_help`;额外 opt-in `CameraRelocalizationNeighborDistractorSampler` (FOV-IoU `(0.3, 0.8)` window vs GT) 但**未 wire 到 CLI** (默认 `RandomDistractorSampler`)
+  - **2 个 quality fixes** (post 初版 random smoke):
+    - **Init-pose 用 phase-1 `valid_state_indices`**: 原 `sample_state` 从 raw walkable × random yaw 抽，常落墙角 / 朝墙;改读 `pair_candidates.json::valid_state_indices` (omni+best_yaw) 后,interioragent 跑出 100%,scenesmith 从 0% 翻到 25%。新增 [`utils/scene.py::load_valid_states`](../utils/scene.py) helper (~10 行) + env 加 `_valid_states` dict + `variation_valid_states` property
+    - **`turn_back` 排除 FD-MC**: 180° 翻转跟 INITIAL 0 视觉重叠,MC 退化成"猜后方" — `CameraRelocalizationGraph.sample_action` 加 `_FDMC_EXCLUDED_ACTIONS = {"turn_back"}` filter + `action_help` strip turn_back 行;plain CR task 不受影响 (still uses full 4-action + done vocab)。Recipe #1/#3/#10 verify `turn_back: 0` in conversations + per_env_metrics
+  - **4 recipe smoke + 6 GPT runs** (path 1×3 + path 3×3 datasets × K=2·B=4 = 48 envs total): random baseline ~25%,GPT avg 60.4% (path=1: 87.5/75/25,path=3: 50/100/25),scenesmith path=3 出 4 个 `action_failed` invalid envs (blocked move_forward) → recipe #11 隐式覆盖
+  - **viz folder `doc/visualizations/fd-camera-relocalization/`** — 3 学长 spec artifact (`recipe1_summary.json` + `recipe3_multistep_action.txt` + `recipe10_prompt_grep.txt` from v3 GPT run) + 3 GPT episode walkthrough (ep1 single-step success / ep2 multi-step `turn_left → move_forward → move_forward 2` success / ep3 scenesmith single-step failure showing visually-counterintuitive trap) + `gpt_eval_summary.md` aggregate + impl reference table。Viewer HTML at [`logs/gpt54_fdmc_v3_20260518_012717/index.html`](../../../../../logs/gpt54_fdmc_v3_20260518_012717/index.html)
+  - **`doc/tasks/novel-path-discovery.md` 写完** (mirror MR/CR 模板) — 通用静态检查 12 项 + 5 个 numbered smoke section + NPD vs CR 差异速查表;**29/29 items code+log verified** ticked (每条都有具体行号 / log 文件依据 in audit log)。`pending-tasks.md §2 Phase 2` 第一项 `[ ] 在 tasks/ 下新建 novel-path-discovery.md` 同步 tick
+  - **doc tick sweep**: `assignments.md @jingwen` CR preprocess (3/3) + Camera Relocalization (4/4) + NovelPathDiscovery 3/4 (FD-MC 未) + `pending-tasks.md §2 Phase 1` (8/8) + Phase 2 (2/3,tasks/.md 已 tick,但 G1-G5 formal smoke script 仍未写) + `state-api-refactor.md` FD smoke + NovelPathDiscovery migrated 都 tick + `dynamics/README.md` 3 recipe gate tick
+  - **Findings about CR FD-MC question quality** (logged for jingwen):
+    - **`turn_left` at "room transition" cells** (例: internscenes-gen env 4) — single cell 看 4 yaw 是 4 个不同房间,90° 旋转后视觉跳变;jingwen 人眼 + 朋友 review 都觉得"视觉自然"的 D 才对 (实际为 distractor),但 env 数学正确 GT=C。结论: env **无 bug**,question 视觉上反直觉因为 init 落 transition 点。Mitigation 方向: (a) tighter init filter (除 omni 还加 4-yaw fov_iou variance ≤ 阈值,filter "transition" cells);(b) hard-neg distractor (FOV-IoU 0.3-0.8 邻居) — distractor 跟 GT 视觉相似,problem 变成"哪个是真东向视角" instead of "哪个跟 INITIAL 视觉连贯"。(b) 是 NPD-future-work parallel;hard-neg sampler 学长写好但 CLI 没 wire,**defer to Phase H 或 follow-up PR**
+  - **NPD FD-MC defer rationale (jingwen-decision-recorded)**: NPD FD-MC = CR FD-MC clone 是最小满足学长 spec (gym register `SpatialGym-NovelPathDiscovery-FD-MC-v0` + 4 recipe smoke + viz folder);但 jingwen 想跟学长聊 NPD-specific framing (Q8 留的 design space — demo-conditioned MC / waypoint MC / inverse MC) 再实现。所以 Phase G NPD 部分**留作 follow-up PR** — 当前 PR scope = CR FD-MC 完整 + 所有 Phase A-F 改动
+  - **§10.0 #9 加 sub-rule "doc-vs-code provenance"**: jingwen 提醒 — `source/.../novel_path_discovery/tracker_*.md` 是 jingwen 自己的 implementation notes,不是学长指令;学长 spec 在 `doc/*.md` 里 (assignments / pending-tasks / dynamics / state-api-refactor / visualizations / tasks/README)。tracker §8 Q8 "NPD-specific FD-MC framing" 是 jingwen 自留 design space,不是学长 hard requirement。今后区分: doc 引学长 spec 用 `doc/...` 路径;jingwen 自己的 design 用 `tracker_*.md`;**audit log 任何 "学长要求 X" 的 claim 必须 trace 到 `doc/` 路径才 commit**

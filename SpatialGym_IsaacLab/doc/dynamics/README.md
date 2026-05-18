@@ -6,9 +6,9 @@
 
 ## 1. 端到端验证（三条都跑通再开 §2）
 
-- [ ] recipe #1（单步 smoke）：`avg_reward / success_rate` 是合法浮点数、`n_invalid_envs == 0`
-- [ ] recipe #3（多步 path）：`path_length=3` 时 action 字符串恰含 2 个 `→`
-- [ ] recipe #10（system prompt）：`Action vocabulary` / `Pick exactly one` / `<answer>` 三个标记都在
+- [x] recipe #1（单步 smoke）：`avg_reward / success_rate` 是合法浮点数、`n_invalid_envs == 0`
+- [x] recipe #3（多步 path）：`path_length=3` 时 action 字符串恰含 2 个 `→`
+- [x] recipe #10（system prompt）：`Action vocabulary` / `Pick exactly one` / `<answer>` 三个标记都在
 
 ## 2. 接入新 task
 
