@@ -11,8 +11,10 @@ Public API:
   :meth:`VisibilityData.score` returns a similarity score between two camera
   states (thresholded weighted FOV-IoU).
 - :func:`load_walkable_data` / :func:`load_visibility`: low-level JSON loaders.
-- :func:`load_variation` / :func:`load_visibility_for_variation`: convenience
-  wrappers that resolve manifest entry paths.
+- :func:`load_variation` / :func:`load_visibility_for_variation` /
+  :func:`load_valid_states`: convenience wrappers that resolve manifest entry
+  paths. ``load_valid_states`` reads preprocess phase-1's omni-filtered +
+  best-yaw subset for use as FD-MC init pool.
 - :func:`configure_lighting`: dataset-aware lighting preset (interioragent /
   internscenes-gen / scenesmith).
 """
@@ -132,6 +134,31 @@ def load_variation(entry: AssetEntry, manifest_dir: Path) -> WalkableData:
         f"{len(data.cells)} walkable, {len(data.pairs)} pairs (step={data.step}m)"
     )
     return data
+
+
+def load_valid_states(entry: AssetEntry, manifest_dir: Path) -> list[tuple[int, int, int]]:
+    """Load preprocess phase-1 omni-filtered + best-yaw states for one variation.
+
+    Reads ``pair_candidates.json`` (sibling of ``walkable_cells.json``) and slices
+    ``states`` by ``valid_state_indices`` — the post-``omni_vis ≥ 150`` filter +
+    ``argmax_y W_sums`` best-yaw winners. One ``(ix, iy, yaw_idx)`` per valid cell.
+
+    Use this for FD-MC ``sample_state`` so init poses don't land in dead corners
+    or face walls (raw ``walkable_cells`` × random yaw ignores the quality filter
+    that phase-1 already applied).
+    """
+    walkable_path = _resolve(entry.meta.get("walkable_cells", ""), manifest_dir)
+    pc_path = walkable_path.parent / "pair_candidates.json"
+    if not pc_path.exists():
+        raise FileNotFoundError(
+            f"pair_candidates.json not found at {pc_path} — "
+            f"rerun phase-1 preprocess (precompute_state_graph.py)."
+        )
+    with open(pc_path) as f:
+        data = json.load(f)
+    states = data["states"]
+    valid_idx = data["valid_state_indices"]
+    return [(int(states[i][0]), int(states[i][1]), int(states[i][2])) for i in valid_idx]
 
 
 # -- Pairwise visibility (weighted-FOV-IOU metric) -----------------------------

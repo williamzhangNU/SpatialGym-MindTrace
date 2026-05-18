@@ -28,6 +28,7 @@ from spatial_gym.environmental.utils.scene import (
     VisibilityData,
     WalkableData,
     configure_lighting,
+    load_valid_states,
     load_variation,
     load_visibility_for_variation,
 )
@@ -114,6 +115,8 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         # Per-variation data + padded adjacency stack for batched gather.
         self._var_data: dict[int, WalkableData] = {}
         self._visibility: dict[int, VisibilityData] = {}
+        # Phase-1 omni-filtered + best-yaw states; FD-MC `sample_state` source.
+        self._valid_states: dict[int, list[tuple[int, int, int]]] = {}
         self._grid_step: float = 0.25
         self._adj_t_stack, self._adj_offsets = self._preload_variations(unique_entries)
 
@@ -270,6 +273,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             vis = load_visibility_for_variation(entry, manifest_dir)
             if vis is not None:
                 self._visibility[var_id] = vis
+            self._valid_states[var_id] = load_valid_states(entry, manifest_dir)
             per_var_adj[var_id] = build_adjacency_tensor(wd, self.device)
 
         assert len(unique_entries) == self.cfg.num_variations
@@ -319,6 +323,16 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
     def variation_walkable_cells(self) -> dict[int, set[tuple[int, int]]]:
         """Per-variation walkable ``(ix, iy)`` cell sets."""
         return {var_id: data.cells for var_id, data in self._var_data.items()}
+
+    @property
+    def variation_valid_states(self) -> dict[int, list[tuple[int, int, int]]]:
+        """Per-variation omni-filtered + best-yaw ``(ix, iy, yaw_idx)`` states.
+
+        Source of truth for FD-MC init sampling — phase-1 already dropped
+        dead-corner positions (``omni_vis < 150``) and picked ``argmax_y W_sums``
+        as the canonical yaw per valid cell.
+        """
+        return dict(self._valid_states)
 
     def _pose_tuple(self, idx: int, *, goal: bool = False) -> tuple[int, int, int]:
         """Per-env ``(ix, iy, yaw_idx)`` for current pose (or goal if ``goal=True``)."""

@@ -11,6 +11,7 @@ import random
 from dataclasses import dataclass
 
 from spatial_gym.core.dynamics import (
+    ActionEdge,
     BaseTaskGraph,
     DistractorSampler,
     DistractorSamplerCfg,
@@ -23,26 +24,64 @@ from spatial_gym.environmental.utils.scene import VisibilityData
 from .camera_relocalization_env import CameraRelocalizationEnv
 
 
+# FD-MC excludes turn_back: 180° flip has zero visual overlap with INITIAL,
+# so the MC question collapses to pure pose matching against random distractors.
+_FDMC_EXCLUDED_ACTIONS: frozenset[str] = frozenset({"turn_back"})
+
+# Per-env render of ``ACTION_HELP_TEMPLATE`` with the excluded actions stripped.
+# Used in :class:`CameraRelocalizationGraph.action_help` (FD-MC prompt only —
+# plain task still sees the full vocab).
+_FDMC_ACTION_HELP_TEMPLATE: str = "\n".join(
+    line for line in ACTION_HELP_TEMPLATE.splitlines()
+    if not any(f"  {a}" in line for a in _FDMC_EXCLUDED_ACTIONS)
+)
+
+
 class CameraRelocalizationGraph(BaseTaskGraph):
-    """``BaseTaskGraph`` for :class:`CameraRelocalizationEnv`."""
+    """``BaseTaskGraph`` for :class:`CameraRelocalizationEnv`.
+
+    FD-MC variant excludes ``turn_back`` from random path sampling and from the
+    prompt's action vocabulary block — 180° flips degrade the MC question into
+    pure visual matching against random distractors (no spatial anchor in the
+    INITIAL view). The plain task still uses the full action set; only this
+    graph (used by ``SpatialGym-CameraRelocalization-FD-MC-v0``) sees the
+    restricted variant.
+    """
 
     def __init__(self, env: CameraRelocalizationEnv) -> None:
         super().__init__(env)
-        self.action_help: str = ACTION_HELP_TEMPLATE.format(
+        self.action_help: str = _FDMC_ACTION_HELP_TEMPLATE.format(
             step=env.cfg.move_step,
         )
 
+    def sample_action(self, env_idx: int, rng: random.Random) -> ActionEdge:
+        """Default sampler with ``turn_back`` filtered out (FD-MC quality)."""
+        for _ in range(64):
+            edge = super().sample_action(env_idx, rng)
+            if edge.name not in _FDMC_EXCLUDED_ACTIONS:
+                return edge
+        raise RuntimeError(
+            f"CameraRelocalizationGraph.sample_action: 64 retries all hit "
+            f"{_FDMC_EXCLUDED_ACTIONS} — action_set may have collapsed."
+        )
+
     def sample_state(self, env_idx: int, rng: random.Random) -> PoseState:
-        """Sample a uniformly random ``(walkable cell, yaw_idx)`` for this env's variation."""
+        """Sample a uniformly random pose from phase-1's omni-filtered + best-yaw set.
+
+        Uses :attr:`CameraRelocalizationEnv.variation_valid_states` (one state per
+        walkable cell that passed ``omni_vis ≥ 150``, with ``argmax_y W_sums`` yaw)
+        so FD-MC init poses don't land in dead corners or face walls.
+        """
         env: CameraRelocalizationEnv = self.env  # type: ignore[assignment]
         var_id = int(env.variation_ids[env_idx].item())
-        cells = env.variation_walkable_cells[var_id]
-        if not cells:
+        valid = env.variation_valid_states[var_id]
+        if not valid:
             raise RuntimeError(
-                f"CameraRelocalizationGraph: variation {var_id} has no walkable cells."
+                f"CameraRelocalizationGraph: variation {var_id} has no valid states "
+                f"in pair_candidates.json (omni filter dropped everything)."
             )
-        ix, iy = rng.choice(list(cells))
-        return PoseState(pos_ix=ix, pos_iy=iy, yaw_idx=rng.randrange(4))
+        ix, iy, yaw_idx = rng.choice(valid)
+        return PoseState(pos_ix=ix, pos_iy=iy, yaw_idx=yaw_idx)
 
 
 # ---------------------------------------------------------------------------
