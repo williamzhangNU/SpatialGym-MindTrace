@@ -1,0 +1,13 @@
+{
+  "id": "livingroom/7209",
+  "usd": "internscenes-gen/livingroom/7209/background.usd",
+  "dataset_type": "internscenes-gen",
+  "walkable_cells": "internscenes-gen/livingroom/7209/walkable_cells.json",
+  "pairs": "internscenes-gen/livingroom/7209/camera_relocalization/pairs.json",
+  "difficulty_counts": {
+    "d1": 1484,
+    "d2": 625,
+    "d3": 354
+  },
+  "visibility": "internscenes-gen/livingroom/7209/visibility.json"
+}

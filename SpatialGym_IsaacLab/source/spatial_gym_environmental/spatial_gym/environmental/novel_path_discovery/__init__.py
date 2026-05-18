@@ -2,7 +2,7 @@
 
 import gymnasium as gym
 
-from .novel_path_discovery_env_cfg import NovelPathDiscoveryEnvCfg
+from .novel_path_discovery_env_cfg import NovelPathDiscoveryEnvCfg  # noqa: F401
 
 gym.register(
     id="SpatialGym-NovelPathDiscovery-v0",

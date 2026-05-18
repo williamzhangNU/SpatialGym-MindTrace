@@ -1,0 +1,13 @@
+{
+  "id": "house/scene_099",
+  "usd": "scenesmith/house/scene_099/background.usd",
+  "dataset_type": "scenesmith",
+  "walkable_cells": "scenesmith/house/scene_099/walkable_cells.json",
+  "pairs": "scenesmith/house/scene_099/camera_relocalization/pairs.json",
+  "difficulty_counts": {
+    "d1": 522,
+    "d2": 240,
+    "d3": 130
+  },
+  "visibility": "scenesmith/house/scene_099/visibility.json"
+}

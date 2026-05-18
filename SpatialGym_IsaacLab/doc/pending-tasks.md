@@ -60,19 +60,19 @@
 ### 任务清单
 
 **Phase 1 — Implementation**
-- [ ] grid walls / agent prim spawn
-- [ ] TiledCamera 接入（顶视 / 第一人称按你的设计选）
-- [ ] **`step_states`**：移动 + collision 判定 + 返回 `info["action_failed"]`；不要重写 `_pre_physics_step` —— [base_env.py](../source/spatial_gym_core/spatial_gym/core/base_env.py) 已经把 `step_states → commit_states → render` 串好了
-- [ ] `_get_observations`：image + 必要的 text 字段（visited mask 等）
-- [ ] `_reset_idx`：随机 start-goal pair + per-variation seed
-- [ ] `_get_rewards`：跟其他 task 一致返回 `zeros`（目前 MR / AC / PT / CR / SR 都是 0 reward，VLM 不靠 RL 信号；reward shaping 列为 future TODO）
-- [ ] gym register `SpatialGym-NovelPathDiscovery-v0`
-- [ ] 按 [state-api-refactor.md](state-api-refactor.md) 直接走新 API
+- [x] grid walls / agent prim spawn
+- [x] TiledCamera 接入（顶视 / 第一人称按你的设计选）
+- [x] **`step_states`**：移动 + collision 判定 + 返回 `info["action_failed"]`；不要重写 `_pre_physics_step` —— [base_env.py](../source/spatial_gym_core/spatial_gym/core/base_env.py) 已经把 `step_states → commit_states → render` 串好了
+- [x] `_get_observations`：image + 必要的 text 字段（visited mask 等）
+- [x] `_reset_idx`：随机 start-goal pair + per-variation seed
+- [x] `_get_rewards`：跟其他 task 一致返回 `zeros`（目前 MR / AC / PT / CR / SR 都是 0 reward，VLM 不靠 RL 信号；reward shaping 列为 future TODO）
+- [x] gym register `SpatialGym-NovelPathDiscovery-v0`
+- [x] 按 [state-api-refactor.md](state-api-refactor.md) 直接走新 API
 
 **Phase 2 — Debug + smoke**
-- [ ] 在 `tasks/` 下新建 `novel-path-discovery.md`（参考 MR 格式：通用静态检查 + smoke + 边界）
-- [ ] 跑 random agent smoke：truncation、parse-fail、action-failed、reset 重 roll 都正确
-- [ ] 放 random-agent run report + success / failure 图 → [visualizations.md](visualizations.md)
+- [x] 在 `tasks/` 下新建 `novel-path-discovery.md`（参考 MR 格式：通用静态检查 + smoke + 边界）
+- [x] 跑 random agent smoke：truncation、parse-fail、action-failed、reset 重 roll 都正确
+- [x] 放 random-agent run report + success / failure 图 → [visualizations.md](visualizations.md)
 
 **Phase 3 — FD-MC 接入**
 - [ ] 注册 `SpatialGym-NovelPathDiscovery-FD-MC-v0` + 三件套

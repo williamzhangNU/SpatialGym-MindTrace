@@ -19,31 +19,26 @@ from spatial_gym.core.utils import (
 )
 from spatial_gym.core.utils.answer_tag import extract_answer_tag
 from spatial_gym.core.vlm_env import IMAGE_PLACEHOLDER
-
-from .camera_relocalization_env_cfg import (
-    CameraRelocalizationEnvCfg,
-    CameraRelocalizationVLMEnvCfg,
-)
-from .camera_relocalization_metrics import CameraRelocalizationMetrics
-from .constants import (
-    ACT_IDX,
-    ACTION_RE,
-    DIFFICULTY_MAX_STEPS,
-    YAW_ANGLES,
-    PoseState,
-)
-from .navigation_utils import (
+from spatial_gym.environmental.constants import PoseState, YAW_ANGLES
+from spatial_gym.environmental.utils.navigation import (
     apply_forward_tensor,
     build_adjacency_tensor,
-    sample_pair_for_tier,
 )
-from .scene_utils import (
+from spatial_gym.environmental.utils.scene import (
     VisibilityData,
     WalkableData,
     configure_lighting,
     load_variation,
     load_visibility_for_variation,
 )
+
+from .camera_relocalization_env_cfg import (
+    CameraRelocalizationEnvCfg,
+    CameraRelocalizationVLMEnvCfg,
+)
+from .camera_relocalization_metrics import CameraRelocalizationMetrics
+from .constants import ACT_IDX, ACTION_RE, DIFFICULTY_MAX_STEPS
+from .navigation_utils import sample_pair_for_tier
 
 
 class CameraRelocalizationEnv(BaseSpatialEnv):
@@ -59,8 +54,10 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
     Actions ``(N, 2)`` — ``[action_idx, multiplier]``:
         move_forward [N], turn_left, turn_right, turn_back, done.
 
-    Per-variation walkable grid + visibility data live in
-    :mod:`navigation_utils`; this class only orchestrates the DirectRL hooks.
+    Per-variation walkable grid + visibility loaders live in
+    :mod:`spatial_gym.environmental.utils.scene`; tensor-batched forward
+    kinematics in :mod:`spatial_gym.environmental.utils.navigation`. This
+    class only orchestrates the DirectRL hooks.
     """
 
     cfg: CameraRelocalizationEnvCfg
@@ -92,7 +89,9 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
         )
 
         # Dataset-driven lighting preset (dataset is uniform after the check above).
-        configure_lighting(cfg, next(iter(dataset_types)))
+        configure_lighting(
+            cfg, next(iter(dataset_types)), prim_prefix="CameraRelocalization",
+        )
 
         super().__init__(cfg, render_mode, **kwargs)
 
@@ -162,7 +161,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
         # Use pre-update yaw — move and turn are mutually exclusive per env.
         old_yaw = self._yaw_idx
-        self._pos_idx, move_blocked = apply_forward_tensor(
+        self._pos_idx, move_blocked, _, _ = apply_forward_tensor(
             self._pos_idx, old_yaw, multiplier, is_move,
             self._variation_ids, self._adj_t_stack, self._adj_offsets,
         )
@@ -228,7 +227,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
             )
             goals_list.append(pair["goal"])
             inits_list.append(pair["init"])
-            lens_list.append(pair["len"])
+            lens_list.append(pair["L_opt"])
 
         goals_t = torch.tensor(goals_list, device=self.device, dtype=torch.long)
         inits_t = torch.tensor(inits_list, device=self.device, dtype=torch.long)
@@ -289,17 +288,18 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
     def _write_camera_poses(self, env_ids: torch.Tensor | None = None) -> None:
         """Set TiledCamera world poses from current ``_pos_idx`` and ``_yaw_idx``.
 
+        Builds full ``(num_envs, 3)`` eye/target tensors and lets
+        :func:`set_camera_view_from_env` slice with ``env_ids`` — the helper
+        re-indexes per-env tensors by ``env_ids``, so the inputs must be in
+        absolute env-order (passing pre-sliced rows + ``env_ids`` triggers
+        out-of-bounds indexing when ``env_ids`` is a strict subset).
+
         Args:
             env_ids: Env indices to update. Defaults to all envs.
         """
-        ids = (
-            torch.arange(self.num_envs, device=self.device)
-            if env_ids is None else env_ids.long()
-        )
-
-        pos_x = self._pos_idx[ids, 0].float() * self._grid_step
-        pos_y = self._pos_idx[ids, 1].float() * self._grid_step
-        yaw = self._yaw_angles[self._yaw_idx[ids]]
+        pos_x = self._pos_idx[:, 0].float() * self._grid_step
+        pos_y = self._pos_idx[:, 1].float() * self._grid_step
+        yaw = self._yaw_angles[self._yaw_idx]
 
         eye_local = torch.stack(
             [pos_x, pos_y, torch.full_like(pos_x, self.cfg.nav_height)], dim=-1,
@@ -310,7 +310,7 @@ class CameraRelocalizationEnv(BaseSpatialEnv):
 
         set_camera_view_from_env(
             self.scene["camera"], self.scene.env_origins,
-            eye_local=eye_local, target_local=target_local, env_ids=ids,
+            eye_local=eye_local, target_local=target_local, env_ids=env_ids,
         )
 
     # -- State I/O --

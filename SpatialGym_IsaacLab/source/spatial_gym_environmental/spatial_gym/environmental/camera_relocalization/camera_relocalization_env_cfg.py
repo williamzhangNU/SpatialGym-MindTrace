@@ -11,8 +11,9 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from spatial_gym.core import BaseSpatialEnvCfg, BaseSpatialSceneCfg, VLMEnvCfg
+from spatial_gym.environmental.constants import ACTION_HELP_TEMPLATE
 
-from .constants import ACTION_HELP_TEMPLATE, ACTIONS
+from .constants import ACTIONS
 
 
 @configclass
@@ -21,7 +22,7 @@ class CameraRelocalizationSceneCfg(BaseSpatialSceneCfg):
 
     Lighting is set dynamically in ``CameraRelocalizationEnv.__init__`` based on
     the dataset type (``interioragent`` / ``internscenes-gen`` / ``scenesmith``)
-    via :func:`navigation_utils.configure_lighting`.
+    via :func:`spatial_gym.environmental.utils.scene.configure_lighting`.
     """
 
     ground = None
@@ -80,8 +81,8 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
     # Lighting: backdrop visibility (True = white/textured bg, False = black bg)
     visible_in_primary_ray: bool = True
 
-    # Overridden per-difficulty in the env ctor via DIFFICULTY_MAX_STEPS
-    # (matches the spatial_relation pattern — field value is a safe fallback).
+    # Default fallback; overridden per-difficulty in the env ctor via
+    # DIFFICULTY_MAX_STEPS.
     max_episode_steps: int = 20
 
     viewer: ViewerCfg = ViewerCfg(

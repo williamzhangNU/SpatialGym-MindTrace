@@ -2,8 +2,9 @@
 # SpatialGym navigation — end-to-end preprocessing + runtime manifest.
 #
 # Runs two stages:
-#   1. Scene preprocessing (walkable_cells.json, difficulty_scores.json,
-#      walkable_grid.png per scene) via batch_precompute.py.
+#   1. Per-scene pipeline (walkable_cells.json → visibility.json + fov_cells.json
+#      + pair_candidates.json → camera_relocalization/pairs.json + walkable_grid.png)
+#      via batch_precompute.py.
 #   2. Runtime manifest generation at <data-dir>/manifest.json via
 #      generate_camera_reloc_manifest.py (no min-pair filtering).
 #

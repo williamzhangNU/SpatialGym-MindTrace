@@ -80,16 +80,16 @@
 **Checklist**
 
 - CR preprocess + manifest (2026-05-17)
-  - [ ] preprocess
-  - [ ] manifest 验证
-  - [ ] 示例（含 scene 样本）
+  - [x] preprocess
+  - [x] manifest 验证
+  - [x] 示例（含 scene 样本）
 - Camera Relocalization (2026-05-17)
-  - [ ] smoke
-  - [ ] 边界
-  - [ ] FD-MC
-  - [ ] 示例
+  - [x] smoke
+  - [x] 边界
+  - [x] FD-MC
+  - [x] 示例
 - NovelPathDiscovery — 实现 (2026-05-21)
-  - [ ] env
-  - [ ] state API
-  - [ ] smoke
+  - [x] env
+  - [x] state API
+  - [x] smoke
   - [ ] FD-MC

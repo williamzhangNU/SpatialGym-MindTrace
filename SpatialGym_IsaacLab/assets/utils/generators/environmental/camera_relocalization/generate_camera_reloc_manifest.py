@@ -1,8 +1,8 @@
 """Generate the runtime manifest JSON for camera relocalization scenes.
 
-Scans a data directory for preprocessed scenes (walkable_cells.json +
-difficulty_scores.json) and writes a manifest the env consumes at startup.
-See ``README.md`` for the manifest schema and CLI options.
+Scans a data directory for preprocessed scenes (``walkable_cells.json`` +
+``camera_relocalization/pairs.json``) and writes a manifest the env consumes
+at startup. See ``README.md`` for the manifest schema and CLI options.
 """
 
 from __future__ import annotations
@@ -78,20 +78,20 @@ def build_entry(
         Entry dict, or ``None`` if the scene should be skipped.
     """
     walkable_json = scene_dir / "walkable_cells.json"
-    diff_json = scene_dir / "difficulty_scores.json"
+    pairs_json = scene_dir / "camera_relocalization" / "pairs.json"
     vis_json = scene_dir / "visibility.json"
 
-    if not walkable_json.exists() or not diff_json.exists():
+    if not walkable_json.exists() or not pairs_json.exists():
         return None
 
     usd = _find_usd(scene_dir, dataset_type)
     if usd is None:
         return None
 
-    with open(diff_json) as f:
-        diff_data = json.load(f)
+    with open(pairs_json) as f:
+        pairs_data = json.load(f)
 
-    d_scores = diff_data.get("stats", {}).get("d_scores", {})
+    d_scores = pairs_data.get("stats", {}).get("d_scores", {})
     d1 = int(d_scores.get("count_d1", 0))
     d2 = int(d_scores.get("count_d2", 0))
     d3 = int(d_scores.get("count_d3", 0))
@@ -99,23 +99,28 @@ def build_entry(
     if d1 < min_counts["d1"] or d2 < min_counts["d2"] or d3 < min_counts["d3"]:
         return None
 
-    # USD path relative to manifest dir so load_manifest can resolve it
-    try:
-        usd_rel = usd.relative_to(manifest_dir)
-    except ValueError:
-        usd_rel = usd  # fallback: absolute path (cross-drive or outside manifest dir)
+    # All data paths must be relative to the manifest dir — runtime resolves
+    # via ``Path(manifest).parent / entry[field]``. Cross-drive layouts are
+    # rejected so the manifest stays portable.
+    def _rel(p: Path) -> str:
+        try:
+            return str(p.relative_to(manifest_dir))
+        except ValueError as e:
+            raise RuntimeError(
+                f"Cannot make {p} relative to manifest dir {manifest_dir}. "
+                "Place the manifest under the data root so paths stay relative."
+            ) from e
 
     entry: dict = {
         "id": scene_dir.name,
-        "usd": str(usd_rel),
+        "usd": _rel(usd),
         "dataset_type": dataset_type,
-        "walkable_cells": str(walkable_json.resolve()),
-        "difficulty_scores": str(diff_json.resolve()),
+        "walkable_cells": _rel(walkable_json),
+        "pairs": _rel(pairs_json),
         "difficulty_counts": {"d1": d1, "d2": d2, "d3": d3},
     }
-    # Visibility is optional — enables the fov_iou metric when present.
     if vis_json.exists():
-        entry["visibility"] = str(vis_json.resolve())
+        entry["visibility"] = _rel(vis_json)
     return entry
 
 
