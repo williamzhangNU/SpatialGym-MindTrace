@@ -23,7 +23,12 @@ from .scene_utils import VisibilityData
 
 
 class CameraRelocalizationGraph(BaseTaskGraph):
-    """``BaseTaskGraph`` for :class:`CameraRelocalizationEnv`."""
+    """``BaseTaskGraph`` for :class:`CameraRelocalizationEnv`.
+
+    ``sample_action`` inherited (full vocab, state-independent; blocked moves
+    handled downstream via ``info["action_failed"]``). Override to subset the
+    vocab or condition on state — see :class:`ActiveClosureGraph`.
+    """
 
     def __init__(self, env: CameraRelocalizationEnv) -> None:
         super().__init__(env)

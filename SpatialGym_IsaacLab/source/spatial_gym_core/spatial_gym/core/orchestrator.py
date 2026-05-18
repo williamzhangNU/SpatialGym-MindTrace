@@ -68,6 +68,9 @@ class MultiTurnOrchestrator:
         num_envs = self.vlm_env.num_envs
         system_prompt = self.vlm_env.get_system_prompt()
         task_settings = self.vlm_env.env.cfg.task_settings()
+        # Unwrap dyn wrappers (BaseDynamicsEnv exposes inner BaseSpatialEnv as .env).
+        base_env = getattr(self.vlm_env.env, "env", self.vlm_env.env)
+        env_settings = base_env.cfg.env_settings()
         episode_info = self.vlm_env.env.episode_info()
 
         # Init per-env conversations
@@ -147,6 +150,7 @@ class MultiTurnOrchestrator:
                 "task": self.vlm_env.task_name,
                 "agent_cfg": dataclasses.asdict(self.agent.cfg),
                 "agent_class": self.agent.__class__.__name__,
+                "env_settings": env_settings,
                 "task_settings": task_settings,
                 "episode_info": episode_info,
                 "max_turns": self.cfg.max_turns,

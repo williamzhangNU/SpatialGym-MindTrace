@@ -4,9 +4,10 @@ Public surface:
     - Primitives:               StateNode, ActionEdge, ActionPath
     - ABCs:                     BaseTaskGraph, BaseDynamicsEnv
     - MC payloads:              ForwardMCQuestion, InverseMCQuestion
-    - State distractor sampling:
-        StateDistractorSampler, RandomStateDistractorSampler, DistractorSamplerCfg
-    - Path distractor sampling:
+    - Shared cfg:               DistractorSamplerCfg
+    - State distractor sampling (FD-MC):
+        StateDistractorSampler, RandomStateDistractorSampler
+    - Path distractor sampling (ID-MC):
         PathDistractorSampler, RandomPathDistractorSampler
     - FD-MC sim/VLM/metrics:
         ForwardDynamicsMCEnv, ForwardDynamicsMCCfg, ForwardDynamicsMCMetrics,
@@ -27,6 +28,8 @@ from .forward_mc import (
     ForwardDynamicsMCCfg,
     ForwardDynamicsMCEnv,
     ForwardDynamicsMCMetrics,
+    RandomStateDistractorSampler,
+    StateDistractorSampler,
     VLMForwardDynamicsMCEnv,
     VLMForwardDynamicsMCEnvCfg,
 )
@@ -34,6 +37,8 @@ from .inverse_mc import (
     InverseDynamicsMCCfg,
     InverseDynamicsMCEnv,
     InverseDynamicsMCMetrics,
+    PathDistractorSampler,
+    RandomPathDistractorSampler,
     VLMInverseDynamicsMCEnv,
     VLMInverseDynamicsMCEnvCfg,
 )
@@ -41,8 +46,4 @@ from .mc import (
     DistractorSamplerCfg,
     ForwardMCQuestion,
     InverseMCQuestion,
-    PathDistractorSampler,
-    RandomPathDistractorSampler,
-    RandomStateDistractorSampler,
-    StateDistractorSampler,
 )

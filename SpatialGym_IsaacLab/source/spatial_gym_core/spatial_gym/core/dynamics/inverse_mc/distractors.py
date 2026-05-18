@@ -1,17 +1,18 @@
-"""Path distractor sampling for the inverse-MC form.
+"""Path distractor sampling for the ID-MC form.
 
-Returns ``ActionPath`` distractors of a fixed length. The ID-MC sim env owns
-collision detection (= rolling out the path and comparing the resulting state
-against GT) and per-env path-name dedup; the sampler only emits independent
-random samples.
+Returns one ``ActionPath`` of fixed length. The sim env owns collision /
+dedup; the sampler only emits independent samples. GT context (``s_init``,
+``gt_path``, ``gt_end_state``) is passed in so hard-negative subclasses
+(perturb-GT-edge, prefix-shared; see ``doc/dynamics/future-enhancements.md``)
+can early-reject without re-deriving it.
 """
 
 from __future__ import annotations
 
 import random
 
-from ..base import ActionEdge, ActionPath, BaseTaskGraph
-from .distractors import DistractorSamplerCfg
+from ..base import ActionEdge, ActionPath, BaseTaskGraph, StateNode
+from ..mc import DistractorSamplerCfg
 
 
 class PathDistractorSampler:
@@ -24,10 +25,13 @@ class PathDistractorSampler:
         self,
         task_graph: BaseTaskGraph,
         env_idx: int,
+        s_init: StateNode,
+        gt_path: ActionPath,
+        gt_end_state: StateNode,
         length: int,
         rng: random.Random,
     ) -> ActionPath:
-        """Return one random ``ActionPath`` of exactly ``length`` edges."""
+        """Return one ``ActionPath`` of exactly ``length`` edges (GT context unused by random; see module docstring)."""
         raise NotImplementedError
 
 
@@ -38,9 +42,13 @@ class RandomPathDistractorSampler(PathDistractorSampler):
         self,
         task_graph: BaseTaskGraph,
         env_idx: int,
+        s_init: StateNode,
+        gt_path: ActionPath,
+        gt_end_state: StateNode,
         length: int,
         rng: random.Random,
     ) -> ActionPath:
+        del s_init, gt_path, gt_end_state  # random sampling ignores GT context
         edges: list[ActionEdge] = [
             task_graph.sample_action(env_idx, rng) for _ in range(length)
         ]

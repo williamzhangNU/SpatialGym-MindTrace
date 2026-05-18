@@ -24,7 +24,11 @@ from .perspective_taking_env import PerspectiveTakingEnv
 
 
 class PerspectiveTakingGraph(BaseTaskGraph):
-    """``BaseTaskGraph`` for :class:`PerspectiveTakingEnv`."""
+    """``BaseTaskGraph`` for :class:`PerspectiveTakingEnv`.
+
+    ``sample_action`` inherited (full vocab, state-independent). Override to
+    subset the vocab or condition on state — see :class:`ActiveClosureGraph`.
+    """
 
     def __init__(self, env: PerspectiveTakingEnv) -> None:
         super().__init__(env)

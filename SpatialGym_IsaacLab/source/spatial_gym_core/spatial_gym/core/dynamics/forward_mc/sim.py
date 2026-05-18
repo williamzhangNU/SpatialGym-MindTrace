@@ -12,7 +12,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ..base import ActionPath, BaseTaskGraph, StateNode
-from ..mc import BaseDynamicsMCEnv, ForwardMCQuestion, StateDistractorSampler
+from ..mc import BaseDynamicsMCEnv, ForwardMCQuestion
+from .distractors import StateDistractorSampler
 from .cfg import ForwardDynamicsMCCfg
 from .metrics import ForwardDynamicsMCMetrics
 

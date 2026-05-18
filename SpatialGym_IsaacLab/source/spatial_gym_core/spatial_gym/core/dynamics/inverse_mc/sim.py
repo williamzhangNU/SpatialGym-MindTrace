@@ -13,8 +13,9 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ..base import ActionPath, BaseTaskGraph, StateNode
-from ..mc import BaseDynamicsMCEnv, InverseMCQuestion, PathDistractorSampler
+from ..mc import BaseDynamicsMCEnv, InverseMCQuestion
 from .cfg import InverseDynamicsMCCfg
+from .distractors import PathDistractorSampler
 from .metrics import InverseDynamicsMCMetrics
 
 if TYPE_CHECKING:
@@ -72,7 +73,9 @@ class InverseDynamicsMCEnv(BaseDynamicsMCEnv):
         gt_valid = [c == 1 for c in gt_counts]
 
         # 3. Fill D distractor slots; reject collisions with GT end-state and
-        #    duplicate edge-name tuples within each env.
+        #    duplicate edge-name tuples within each env. ``sample_fn`` closes
+        #    over GT context so the retry loop's generic ``(env_idx, length)``
+        #    sample signature stays shared with FD.
         seen: list[set[tuple[str, ...]]] = [set() for _ in range(n)]
 
         def accept(i: int, cand: ActionPath, end_state: StateNode) -> bool:
@@ -82,8 +85,18 @@ class InverseDynamicsMCEnv(BaseDynamicsMCEnv):
             seen[i].add(key)
             return True
 
+        def sample_fn(env_idx: int, length: int) -> ActionPath:
+            return self.sampler.sample(
+                self.task_graph, env_idx,
+                s_init=s_inits[env_idx],
+                gt_path=gt_paths[env_idx],
+                gt_end_state=gt_states[env_idx],
+                length=length,
+                rng=self._rngs[env_idx],
+            )
+
         distractor_paths, distractor_states, _, distractor_counts = self._sample_and_rollout_with_retry(
-            s_inits, lengths, self._sample_distractor_path,
+            s_inits, lengths, sample_fn,
             capture_img=False, n_slots=D, accept_fn=accept,
         )
 
@@ -101,12 +114,6 @@ class InverseDynamicsMCEnv(BaseDynamicsMCEnv):
         return self._questions
 
     # -- Pipeline helpers --
-
-    def _sample_distractor_path(self, env_idx: int, length: int) -> ActionPath:
-        """Per-env distractor path via the configured ``PathDistractorSampler`` (analogue to FD's ``_sample_distractor_states``)."""
-        return self.sampler.sample(
-            self.task_graph, env_idx, length, self._rngs[env_idx],
-        )
 
     def _build_question(
         self,

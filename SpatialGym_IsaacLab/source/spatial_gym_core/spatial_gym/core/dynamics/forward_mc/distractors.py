@@ -1,26 +1,18 @@
-"""State distractor sampling for MC-form dynamics tasks.
+"""State distractor sampling for the FD-MC form.
 
 Decoupled from graph topology: subclass :class:`StateDistractorSampler` for
 hard-negative strategies (see e.g. ``MentalRotationNeighborStateDistractorSampler``).
 
 For path-based distractors used by the inverse-MC form, see
-:mod:`.path_distractors`.
+:mod:`spatial_gym.core.dynamics.inverse_mc.distractors`.
 """
 
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
 
 from ..base import BaseTaskGraph, StateNode
-
-
-@dataclass
-class DistractorSamplerCfg:
-    """Config for distractor sampling — shared by state and path samplers."""
-
-    num_distractors: int = 3
-    max_resamples: int = 20
+from ..mc import DistractorSamplerCfg
 
 
 class StateDistractorSampler:

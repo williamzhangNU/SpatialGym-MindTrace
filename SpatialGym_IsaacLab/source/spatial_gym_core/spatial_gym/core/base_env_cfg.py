@@ -79,6 +79,21 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
         """Task-specific settings for logging. Override in subclasses."""
         return {}
 
+    def env_settings(self) -> dict:
+        """Env-level reproducibility settings for run-metadata logging.
+
+        Kept separate from :meth:`task_settings` so task subclasses don't need
+        ``super()`` discipline. Add base-cfg fields here as they become
+        relevant to reproducing a run.
+        """
+        return {
+            "seed": self.seed,
+            "num_variations": self.num_variations,
+            "num_repeats": self.num_repeats,
+            "max_episode_steps": self.max_episode_steps,
+            "manifest": self.manifest,
+        }
+
     def __post_init__(self) -> None:
         """Derive num_envs from K × B, and episode_length_s from max_episode_steps."""
         self.scene.num_envs = self.num_variations * self.num_repeats

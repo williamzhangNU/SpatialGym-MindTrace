@@ -39,9 +39,8 @@ from .rotation_utils import build_reachable_map, random_grid_quaternion
 class MentalRotationGraph(BaseTaskGraph):
     """``BaseTaskGraph`` for :class:`MentalRotationEnv`.
 
-    ``sample_action`` is inherited — :class:`MentalRotationVLMEnv.sample_random_action`
-    already excludes ``done``, so the default delegation in
-    :class:`BaseTaskGraph` covers FD random rollouts directly.
+    ``sample_action`` inherited (full vocab, state-independent; VLM env already
+    excludes ``done``). Override to subset or condition on state — see :class:`ActiveClosureGraph`.
     """
 
     def __init__(self, env: MentalRotationEnv) -> None:
