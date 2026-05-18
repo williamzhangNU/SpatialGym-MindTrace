@@ -123,6 +123,7 @@
 ## §3. CR PR review 关键 lesson（NPD 必须 mirror）
 
 源：`camera_relocalization/pr_review_3.txt` + `pr_review_3_feedback.txt` + 4 个 pr_comment_*.txt
+**这些 pr_*.txt 不进 PR**(per [workflow](../../../../../../../../.claude/projects/-home-user/memory/spatialgym_pr_workflow.md))，所以 §3 + §3.1 把审核要点折叠进 tracker 自身，让审核者只看 tracker 就能 run 完整 audit。
 
 | 类型 | 要点 |
 |---|---|
@@ -136,6 +137,115 @@
 | **不在 task 里另起炉灶** | 任何 core 提供的 helper（`select_and_flatten_assets` / `derive_seed` / `make_per_env_torch_generators` / `make_act_idx` / `extract_answer_tag` / `with_answer_tag` / `to_uint8_rgb` / `set_camera_view_from_env` / `BaseTaskMetrics.real_turns` / `IMAGE_PLACEHOLDER`）必须直接用，**禁止**自己写 |
 | **`@hydra_task_config`** | 通过 `gym.register` 的 `entry_point` 生效，AppLauncher 在入口脚本先 init |
 | **`apply_forward_tensor` 等** | navigation_utils 共用代码：**严格 reuse**，扩展时改原文件而不是 fork |
+
+### §3.1 Quick audit checklist (folded-in from pr_review_3.txt 第 2-4 节)
+
+> Run these greps / inspections on the cherry-picked PR branch (e.g. `jingwen-clean`). Each "FAIL ❌" pattern below should produce 0 hits or be explicitly justified.
+
+**File structure parity (§2.1 of pr_review_3)**:
+- [ ] NPD dir has exactly: `__init__.py`, `constants.py`, `novel_path_discovery_env.py`, `novel_path_discovery_env_cfg.py`, `novel_path_discovery_metrics.py`, `demo_utils.py` — no other `.py` (NPD-FD-MC `_graph.py` stays out per Q8 / Phase G deferral)
+- [ ] CR dir has the analogous 6 + `navigation_utils.py` + (post-sync) `camera_relocalization_graph.py` — NPD adds NO graph file
+- [ ] Mirror class-naming convention `{TaskName}Env / EnvCfg / VLMEnv / VLMEnvCfg / SceneCfg / Metrics` (full name, no `Reloc` / `Nav` abbreviations)
+
+**`__init__.py` (§2.2)**:
+- [ ] Only `gym.register(...)` calls — no other code
+- [ ] Gym ID `"SpatialGym-NovelPathDiscovery-v0"` (full name, hyphen-separated, `-v0` suffix)
+- [ ] `entry_point=f"{__name__}.{module}:{Class}"` — not hardcoded module paths
+
+**Reuse mandate (§3 "不得另起炉灶")** — these MUST be used, not reimplemented:
+```bash
+# Every NPD task should import from spatial_gym.core.* (verify each line):
+grep -nE "from spatial_gym\.core" source/.../novel_path_discovery/*.py
+# Expected: BaseSpatialEnv, BaseMultiTurnVLMEnv (or BaseVLMEnv for FD-MC), select_and_flatten_assets,
+# make_per_env_torch_generators, derive_seed, make_act_idx, extract_answer_tag, with_answer_tag,
+# IMAGE_PLACEHOLDER, to_uint8_rgb, set_camera_view_from_env, BaseTaskMetrics.real_turns
+```
+- [ ] No `for i in range(N): ...item()` Python loops in step / state-API hot path (must be batched tensor)
+- [ ] No manual `random.Random()` instance — accept `rng: random.Random` from `RandomProxyAgent` via base
+- [ ] No `sim.render()` / `scene.write_data_to_sim` directly — use `_sync_and_render()` / `commit_states()`
+- [ ] `_extract_images(obs)` either inherits unchanged OR calls `super()._extract_images(obs)` then post-processes (see [`mental_rotation_env.py`](../../../../../spatial_gym_figural/spatial_gym/figural/mental_rotation/mental_rotation_env.py) `_extract_images`)
+- [ ] Metrics `compute()` starts with `super().compute(...)`; NOOP filter via `self.real_turns(traj)` not local list-comp
+
+**Section dividers (§2.8)**:
+```bash
+# Must be empty:
+grep -rn $'─' source/.../novel_path_discovery/
+grep -rnE "[─═┌┐└┘├┤┬┴┼]" source/.../novel_path_discovery/
+# Use `# -- section name --` or `# ---` ASCII only
+```
+
+**Constants style (§2.7 / §1.6)**:
+- [ ] No leading underscores on public constants: `ACTIONS`, `ACT_IDX`, `ACTION_RE`, `K_MAX`, `K_MAX_KEYFRAMES`, `TURN_PENALTY_ALPHA`, `KEYFRAME_FORWARD_CAP`
+- [ ] `ACT_IDX = make_act_idx(ACTIONS)` — not hand-written index dict
+- [ ] No hardcoded magic numbers like `1.5707963` — use `math.pi / 2`
+- [ ] `ACTION_RE` uses `\b...\b` word-boundary to prevent prefix collision (`r"\b(move_forward|turn_left|turn_right|turn_back)\b(?:\s*(\d+))?"`)
+
+**State-API contract (§2.3 + main_branch_update_impact §1)** — NPD must implement:
+- [ ] `step_states(actions: Tensor) → dict | None` — never override `_pre_physics_step` (base provides the lifecycle)
+- [ ] Side effects via return dict, **not** direct `self._step_info[key] = ...` (except `_get_dones` writing `success` / `extras`)
+- [ ] `get_states(env_ids=None) → list[StateNode]` + `set_states(states, env_ids=None)` + `commit_states(env_ids=None)` quartet implemented per [`doc/state-api-refactor.md`](../../../../../../../doc/state-api-refactor.md)
+- [ ] `_get_dones` writes `self._step_info["success"] = terminated.clone()` (not raw `= terminated` — auto-reset alias trap, per audit 2026-05-16)
+
+**VLM env contract (§2.4 + main_branch_update_impact §2)**:
+- [ ] `parse_action(text, env_idx)` returns `{"action": <name>, "extras": [...]}` or `{"action": None}` on parse-fail
+- [ ] `parse_action` body starts with `scope = extract_answer_tag(text) or text` — uses `<answer>` tag first, falls through to raw text
+- [ ] `sample_random_action(env_idx, rng: random.Random)` — explicit rng param, not internal `_rng`
+- [ ] `system_prompt_template` lives in `*_env_cfg.py:VLMEnvCfg` default value (mirror CR)
+- [ ] Template format placeholders (`{step}`, `{action_help}`, etc) match what `get_system_prompt()` fills
+
+**Cfg boundary (§2.5)**:
+- [ ] `SceneCfg` / `EnvCfg` = `@configclass`; `VLMEnvCfg` = `@dataclass`; `PoseState` / `WalkableData` / `VisibilityData` = `@dataclass(frozen=True)` for state structs
+- [ ] No nesting: `EnvCfg` / `VLMEnvCfg` / `AgentCfg` / `OrchestratorCfg` are siblings, never nested
+- [ ] `action_set` **excludes `noop`** (base auto-prepends at index 0)
+- [ ] NPD `action_set` excludes `done` (NPD has no `done` action — auto-terminate on goal cell entry)
+
+**Lighting + scene (§1 + per main_branch_update_impact)**:
+- [ ] Uses shared `configure_lighting(cfg, dataset_type, prim_prefix=...)` — not inline light spawning per task
+- [ ] Prim path: `/World/NovelPathDiscovery_*` for shared (dome / distant); `{ENV_REGEX_NS}/...` for per-env (point / scene / camera)
+- [ ] `replicate_physics=False` on `MultiUsdFileCfg` (because per-env asset variation)
+
+**K×B parallelism (§4.3)**:
+- [ ] No manual `num_envs = K * B` — `BaseSpatialEnvCfg.__post_init__` derives
+- [ ] No manual `_variation_ids = env_id // B` — base provides
+- [ ] B-repeats share `(init, goal, demo_path)` triplet (seeded by `variation_id`, not `env_id`) — per [`memory:spatialgym_kxb_convention`](../../../../../../../../.claude/projects/-home-user/memory/spatialgym_kxb_convention.md)
+
+**Core 不可动 (§3.1)** — hard constraint:
+```bash
+# Must produce 0 lines of diff (except authorized `pkgutil.extend_path` 3-liner in spatial_gym/__init__.py if applicable):
+diff -r origin/main:source/spatial_gym_core/ HEAD:source/spatial_gym_core/ --exclude=__pycache__
+diff -r origin/main:source/spatial_gym_figural/ HEAD:source/spatial_gym_figural/ --exclude=__pycache__
+diff -r origin/main:scripts/ HEAD:scripts/
+diff -r origin/main:tests/ HEAD:tests/
+# Same for: doc/dynamics/, doc/state-api-refactor.md if senior owns them on main
+```
+
+**NPD-specific gotchas** (post-impl, found in audit log 2026-05-15 → 2026-05-18):
+- [ ] `_parse_sequence` returns `None` on ANY failure (empty / >K_MAX / illegal token / mult on non-`move_forward` / mult<1) → integer-turn NOOP, not silent token drop
+- [ ] `K_MAX_KEYFRAMES = 22` (= ⌊LEN_HI × L_OPT_HI⌋ + 1, bumped from 16 to cover spec-window worst case)
+- [ ] `K_MAX = 25` (defensive cap, not exposed in prompt; runtime always shorts via `if not active.any(): break`)
+- [ ] `_step_info["success"] = terminated.clone()` (NOT alias — auto-reset trap)
+- [ ] `_step_info["extras"]["fov_iou"]` channel doesn't exist for NPD (fov_iou is preprocess-time pair metadata in pairs.json, not runtime metric — different from CR)
+- [ ] `max_step = ⌈0.85 × L_demo⌉` per-pair (NOT cfg-level fixed)
+- [ ] Goal-entry success uses cell-only match (NOT pose-with-yaw match) — `terminated = _goal_entered` derived only from `(pos_idx == goal_pos_idx).all(dim=-1)`
+- [ ] `task_settings()` emits `expected_orchestrator_max_turns: 25` — smoke commands must `--max_turns 25`
+
+**FD-MC related (must be ABSENT in this PR per Phase G defer)**:
+- [ ] No `camera_relocalization_graph.py` in PR diff (senior provides on main)
+- [ ] No FD-MC `gym.register` block in `camera_relocalization/__init__.py` (senior provides on main)
+- [ ] No `_valid_states` / `variation_valid_states` / `load_valid_states` in CR env / scene.py (FD-MC init-pose fix is senior's now)
+- [ ] No `novel_path_discovery_graph.py` (NPD FD-MC deferred; no file ever created)
+- [ ] No `SpatialGym-NovelPathDiscovery-FD-MC-v0` register
+
+**Jingwen-only files (must be DELETED before PR per [pr_process.md](pr_process.md) Step 3)**:
+```bash
+# These should all 0-hit on jingwen-clean:
+find . -path './SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/pr_*.txt'
+find . -path './SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/camera_relocalization/main_branch_update_impact.md'
+find . -path './SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/tracker_*.md'
+find . -path './SpatialGym_IsaacLab/source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/{current,description,discussion,feedback,pr_process}.md'
+find . -path '*/tests_jingwen/*' -o -path '*/Navigation/*'
+# Any hit → revert (left over from cherry-pick)
+```
 
 ---
 
