@@ -16,7 +16,8 @@ Three extensions (deps never cross): `spatial_gym_core` (base env, VLM env, orch
 - **`DirectRLEnv` only** via `BaseSpatialEnv` — never Manager-based workflow or `ManagerTermCfg`
 
 ### Comments
-- Terse one-liners for trivial/private; full Google-style docstrings (`Args:`/`Returns:`/`Raises:`) only for base classes, public APIs, and complex logic
+- **Concise, intuitive, no fluff** — every comment/docstring earns its place; trim verbose phrasing
+- Terse one-liners for trivial/private; complex or important functions need docstrings documenting inputs + outputs (`In:`/`Out:` style, or full Google `Args:`/`Returns:`/`Raises:` for base classes & public APIs)
 - **Why, not what** — only non-obvious constraints, invariants, workarounds; justify magic numbers; declare side effects/preconditions
 - No commented-out code; no restating-the-code comments
 
