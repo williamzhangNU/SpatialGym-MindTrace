@@ -1,24 +1,18 @@
-"""Metrics — structured run metrics with scalar/per-env separation."""
+"""Metrics — structured run metrics with scalar/per-env separation.
+
+:class:`TurnRecord` is defined in :mod:`spatial_gym.protocol` and re-exported
+here so existing ``from spatial_gym.core.metrics import TurnRecord`` imports
+keep working.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
 
-from .vlm_env import NOOP
+from spatial_gym.protocol import NOOP, TurnRecord
 
-
-@dataclass
-class TurnRecord:
-    """Single turn record in a trajectory."""
-
-    turn: int
-    raw_text: str
-    parsed_action: str
-    reward: float
-    terminated: bool
-    truncated: bool
-    success: bool
+__all__ = ["BaseTaskMetrics", "RunMetrics", "TurnRecord"]
 
 
 @dataclass

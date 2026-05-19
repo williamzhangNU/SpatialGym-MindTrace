@@ -18,6 +18,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 import torch
 
+from spatial_gym.protocol import IMAGE_PLACEHOLDER, NOOP  # noqa: F401  — re-exported for back-compat
+
 from .utils.answer_tag import with_answer_tag
 from .utils.env_meta import resolve_task_name
 from .utils.image import to_uint8_rgb
@@ -25,12 +27,6 @@ from .vlm_env_cfg import VLMEnvCfg
 
 if TYPE_CHECKING:
     from .base_env import BaseSpatialEnv
-
-IMAGE_PLACEHOLDER = "<IMAGE>"
-
-# Reserved action name auto-prepended by ``BaseMultiTurnVLMEnv`` at index 0
-# — both parse-failure fallback and inactive-env filler. Tasks must not list it.
-NOOP: str = "noop"
 
 
 def make_act_idx(actions: tuple[str, ...] | list[str]) -> dict[str, int]:

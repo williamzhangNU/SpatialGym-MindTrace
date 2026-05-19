@@ -2,46 +2,26 @@
 
 from __future__ import annotations
 
-import dataclasses
+import dataclasses  # used in metadata serialization below
 import time
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-import numpy as np
 from tqdm import tqdm
 
-from .agents.vlm_agent import Conversation, Message, MessageContent
-from .metrics import TurnRecord
+from spatial_gym.protocol import (
+    Conversation,
+    append_assistant,
+    append_user,
+    init_conversation,
+    make_turn_record,
+)
 from .orchestrator_cfg import OrchestratorCfg
 from .trajectory_logging import save_run
-from .vlm_env import IMAGE_PLACEHOLDER
 
 if TYPE_CHECKING:
     from .agents.vlm_agent import VLMAgent
     from .vlm_env import BaseVLMEnv
-
-
-def _build_user_content(text: str, images: list[np.ndarray]) -> list[MessageContent]:
-    """Split text on ``<IMAGE>`` placeholders and interleave with images.
-
-    If text contains no placeholders, all images are prepended before the text.
-    """
-    num_placeholders = text.count(IMAGE_PLACEHOLDER)
-    if num_placeholders == 0:
-        # produces "<IMAGE>...<IMAGE>" + text — same as appending images first.
-        text = IMAGE_PLACEHOLDER * len(images) + text
-        num_placeholders = len(images)
-
-    assert num_placeholders == len(images), (
-        f"Expected {num_placeholders} images for {num_placeholders} placeholders, got {len(images)}"
-    )
-    content: list[MessageContent] = []
-    for i, part in enumerate(text.split(IMAGE_PLACEHOLDER)):
-        if part.strip():
-            content.append(MessageContent(type="text", text=part.strip()))
-        if i < num_placeholders:
-            content.append(MessageContent(type="image", image=images[i]))
-    return content
 
 
 class MultiTurnOrchestrator:
@@ -71,13 +51,10 @@ class MultiTurnOrchestrator:
         episode_info = self.vlm_env.env.episode_info()
 
         # Init per-env conversations
-        conversations: list[Conversation] = []
-        for i in range(num_envs):
-            conv: Conversation = [
-                Message(role="system", content=[MessageContent(type="text", text=system_prompt)]),
-                Message(role="user", content=_build_user_content(obs["text"][i], obs["image"][i])),
-            ]
-            conversations.append(conv)
+        conversations: list[Conversation] = [
+            init_conversation(system_prompt, obs["text"][i], obs["image"][i])
+            for i in range(num_envs)
+        ]
 
         # Per-env validity mask from reset; tasks that omit "valid" default to all-active.
         active = list(info.get("valid", [True] * num_envs))
@@ -108,29 +85,21 @@ class MultiTurnOrchestrator:
 
             # Update conversations, trajectories, and active status
             for i in active_indices:
-                conversations[i].append(
-                    Message(role="assistant", content=[MessageContent(type="text", text=text_actions[i])])
-                )
-
-                turn_dict = dataclasses.asdict(TurnRecord(
+                append_assistant(conversations[i], text_actions[i])
+                trajectories[i].append(make_turn_record(
                     turn=turn,
                     raw_text=text_actions[i],
                     parsed_action=parsed_actions[i],
                     reward=rewards[i].item(),
-                    terminated=terminated[i].item(),
-                    truncated=truncated[i].item(),
-                    success=success_flags[i].item(),
+                    terminated=bool(terminated[i].item()),
+                    truncated=bool(truncated[i].item()),
+                    success=bool(success_flags[i].item()),
+                    extras={k: v[i].item() for k, v in extras.items()} if extras else None,
                 ))
-                # Namespace extras to avoid colliding with TurnRecord fields.
-                if extras:
-                    turn_dict["extras"] = {k: v[i].item() for k, v in extras.items()}
-                trajectories[i].append(turn_dict)
-
                 if terminated[i] or truncated[i]:
                     active[i] = False
                 else:
-                    content = _build_user_content(obs["text"][i], obs["image"][i])
-                    conversations[i].append(Message(role="user", content=content))
+                    append_user(conversations[i], obs["text"][i], obs["image"][i])
 
         # 3. Aggregate
         finished_at = datetime.now()

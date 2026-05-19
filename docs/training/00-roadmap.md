@@ -21,6 +21,9 @@
 目标：verl + Mental Rotation GRPO 跑通，第一条 reward 上升 curve。
 Sprint detail → [01-phase0-checklist.md](01-phase0-checklist.md)。
 
+- [~] 代码侧完成（gym_adapter / reward / rollout_collector / verl_runner stub / configs +
+  protocol 契约层 + 22/22 tests）。下一步：install + verl 集成 + dry run + 100-step curve
+  （详见 [01-phase0-checklist.md](01-phase0-checklist.md) §下一步）
 - [ ] Phase 0 全部完成 → MVP 1.0
 
 ## Phase 1 — Reward & Training quality · primitive: `env.reset()`
@@ -29,6 +32,11 @@ Sprint detail → [01-phase0-checklist.md](01-phase0-checklist.md)。
 
 现状：所有 task 用 `return torch.zeros(self.num_envs, device=self.device)` 占位。
 设计哲学（两层 switch / scalable / modular）→ 见 [02-directory-structure.md](02-directory-structure.md) §3 `reward.py`。
+
+**先做（cross-task 一次性）**：在每个 task 的 `*EnvCfg` 上加 `reward_name: str = "sparse"`，
+`_get_rewards` 按它 dispatch 到 registry。否则 Phase 0 的
+[grpo_base.yaml](../../SpatialGym_RLTraining/configs/_base/grpo_base.yaml)
+里的 `env.cfg_overrides.reward_name` 是 silent no-op（setattr 写上但 env 不读）。
 
 每 task 至少注册：
 - `"sparse"`（success → 1, else 0）作为兜底

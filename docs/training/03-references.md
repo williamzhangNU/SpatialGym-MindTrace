@@ -68,3 +68,17 @@ VLM-RL 是 2025–2026 演进非常快的领域。verl main 每月都有 breakin
 - 项目期间 **pin commit hash**（`pip install verl@<sha>`）
 - 不追最新 main
 - 项目周期 > 6 个月 → 预算 2 周做 verl 升级
+
+### Phase 0 pin
+
+**`bec9ef74768dd201881cd4e54cd0385e87caae27`** = tag `v0.7.1`，2026-03-16 release。
+
+选择理由：
+- 是带 tag 的稳定 release，不是 main HEAD；release notes 标 FSDP + Megatron production-ready
+- 自带 Qwen3-VL-8B / Qwen3-VL-30B 的 GRPO 训练脚本（FSDP + vLLM 后端）
+- 含 vLLM 0.17.0 + SGLang 0.5.9 集成，匹配 [00-roadmap.md](00-roadmap.md) §1.4 的 backend benchmark 路径
+
+Bump 流程：见 [00-roadmap.md](00-roadmap.md) §Cross-phase 维护。同步更新：
+- `SpatialGym_RLTraining/README.md` § verl version pin
+- `SpatialGym_RLTraining/configs/_base/grpo_base.yaml` 末尾的 `verl_commit:` 字段
+- `docs/training/01-phase0-checklist.md` §Scaffold

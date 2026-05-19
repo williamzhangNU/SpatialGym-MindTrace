@@ -1,0 +1,49 @@
+# GRPO base config — shared defaults across tasks.
+# Per-task configs (e.g. grpo_mental_rotation.yaml) include this and override
+# only what differs.
+
+# Top-level layout (after ``hydra_train_config`` pops ``env:`` into env_cfg):
+#   env     → patches the task's EnvCfg dataclass (resolved from gym registry)
+#   train   → our collector / reward shaping knobs
+#   actor   → verl policy + GRPO hyper
+#   rollout → verl inference backend
+#   trainer → verl training loop
+# Task id itself is a CLI flag (--task) on scripts/train_grpo.py.
+
+env:
+  # K×B parallelism: Isaac Lab creates K*B parallel sims; each env generates
+  # its own prompt at reset(); B envs sharing variation_id form one GRPO group.
+  # ``num_repeats`` MUST equal ``actor.grpo.group_size`` — asserted in verl_runner.
+  num_variations: 4    # K: unique prompts per gradient step
+  num_repeats: 4       # B: GRPO group size
+
+train:
+  reward:
+    # Trajectory-level shaping (see spatial_gym.train.reward.TrainRewardCfg)
+    w_env: 1.0
+    w_success: 1.0   # +1 bonus on terminal success
+    w_step: 1.0      # -0.01 per real-action turn
+    w_format: 1.0    # -0.10 per parse-failure turn
+  max_turns: 10      # collector-side cap; should match env's max_episode_steps
+
+actor:
+  # model: filled by per-task config
+  optim:
+    lr: 1.0e-6
+    weight_decay: 0.0
+  grpo:
+    group_size: 4    # must equal env.num_repeats — verl_runner asserts this
+    clip_ratio: 0.2
+    kl_coef: 0.001
+
+rollout:
+  backend: vllm           # Phase 0 default; benchmark sglang in Phase 1 (see 00-roadmap §1.4)
+  tensor_parallel_size: 1 # single GPU MVP
+  max_new_tokens: 256
+  temperature: 1.0
+
+trainer:
+  max_steps: 100         # MVP: 100 steps for first curve
+  save_freq: 50
+  eval_freq: 0           # eval handled by separate scripts/eval_checkpoint.py
+  log_dir: outputs/train

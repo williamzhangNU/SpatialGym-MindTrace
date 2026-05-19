@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spatial_gym_train"
+version = "0.1.0"
+description = "SpatialGym RL training extension — verl + Mental Rotation GRPO"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "SpatialGym Developers" }]
+keywords = ["isaaclab", "spatial", "vlm", "rl", "verl", "grpo"]
+
+# numpy / torch / gymnasium typically arrive via isaacsim's pip install — listing
+# them keeps `pip install -e .` standalone-installable (e.g. unit tests without
+# Isaac). All three are light + always-used by the train package's public API.
+dependencies = [
+    "numpy",
+    "torch",
+    "gymnasium",
+]
+
+[project.optional-dependencies]
+# Lightweight training glue + hydra config loading. vllm is heavy (CUDA build)
+# but a hard requirement for verl rollouts.
+train = ["hydra-core", "omegaconf", "vllm"]
+# verl pin — bump in lockstep with docs/training/03-references.md.
+verl = [
+    "verl @ git+https://github.com/volcengine/verl@bec9ef74768dd201881cd4e54cd0385e87caae27",
+]
+dev = ["pytest>=7"]
+# Back-compat alias for `pip install -e .[test]`.
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["source"]
+include = ["spatial_gym*"]
+namespaces = true

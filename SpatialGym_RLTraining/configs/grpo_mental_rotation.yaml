@@ -1,0 +1,25 @@
+# Mental Rotation GRPO — Phase 0 MVP target.
+# Includes _base/grpo_base.yaml; override only what differs.
+# Invoked as: python scripts/train_grpo.py --task SpatialGym-MentalRotation-v0 \
+#                                          --train_config grpo_mental_rotation
+
+defaults:
+  # @_global_ merges the base at root level instead of nesting it under
+  # ``_base/grpo_base``; without it Hydra namespaces subdir configs by group.
+  - _base/grpo_base@_global_
+  - _self_     # ← Hydra 1.1+: explicit "this file overrides base"; without it
+               # the default ordering (self before base) would silently invert
+
+actor:
+  # Phase 0 default — Qwen3-VL-2B-Instruct (dense 2B, single-GPU friendly).
+  # Fallback if verl's current release has a Qwen3-VL issue:
+  #   model: Qwen/Qwen2.5-VL-3B-Instruct
+  # Avoid Qwen3.5-0.8B (sparse MoE + Gated-Delta-Networks; verl FSDP path
+  # unverified at the pinned commit).
+  model: Qwen/Qwen3-VL-2B-Instruct
+
+train:
+  max_turns: 20    # matches MentalRotationEnvCfg.max_episode_steps
+
+trainer:
+  max_steps: 100   # Phase 0: 100-step "first curve" run
