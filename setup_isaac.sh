@@ -8,8 +8,9 @@
 #   - Isaac Sim binary     → ~/isaacsim/  (+ post_install.sh)
 #   - Isaac Sim pip pkg    → inside conda env (isaacsim[all,extscache])
 #   - Isaac Lab            → ~/IsaacLab/  (git clone + ./isaaclab.sh --install)
-#   - objaverse, hf_hub    → inside conda env
-#   - trimesh              → inside conda env
+#   - spatial_gym_core (editable, with [api,assets] extras → anthropic, openai,
+#     objaverse, huggingface_hub, trimesh). Extras declared in
+#     SpatialGym_IsaacLab/source/spatial_gym_core/pyproject.toml
 #
 # Log: ./setup_isaac.log
 set -euo pipefail
@@ -163,14 +164,19 @@ cmd_isaaclab() {
 }
 
 ############################################################
-# 5. Extras (objaverse, huggingface_hub, trimesh)
+# 5. spatial_gym_core (editable) + its declared extras
+#    Deps live in each extension's pyproject.toml — see
+#    SpatialGym_IsaacLab/source/spatial_gym_core/pyproject.toml.
+#    Figural/Environmental/RLTraining are installed on demand by the user.
 ############################################################
 cmd_extras() {
   ensure_user "extras" || return 0
   _activate_env
-  log_info "Installing objaverse, huggingface_hub, trimesh"
-  pip install -q -U objaverse huggingface_hub trimesh
-  log_ok "Extras installed (objaverse, huggingface_hub, trimesh)"
+  local repo_dir
+  repo_dir="$(cd "$(dirname "$0")" && pwd)"
+  log_info "Installing spatial_gym_core[api,assets] (editable)"
+  pip install -q -e "${repo_dir}/SpatialGym_IsaacLab/source/spatial_gym_core[api,assets]"
+  log_ok "spatial_gym_core installed (extras: api, assets)"
 }
 
 ############################################################
@@ -209,7 +215,7 @@ Commands:
   binary         Install Isaac Sim binary
   isaacsim-pip   Conda env + Isaac Sim pip
   isaaclab       Install Isaac Lab
-  extras         Install objaverse, huggingface_hub, trimesh
+  extras         Install spatial_gym_core (editable) + its [api,assets] extras
   assets         Download & prepare figural assets
   verify         Verify imports
   all            Full setup

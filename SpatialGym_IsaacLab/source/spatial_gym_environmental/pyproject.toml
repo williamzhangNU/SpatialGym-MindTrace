@@ -1,3 +1,19 @@
 [build-system]
-requires = ["setuptools<82.0.0", "wheel", "toml"]
+requires = ["setuptools<82.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
+
+# Metadata mirrors config/extension.toml. Keep in sync when bumping.
+[project]
+name = "spatial_gym_environmental"
+version = "0.1.0"
+description = "Environmental-scale spatial reasoning tasks for SpatialGym."
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "SpatialGym Developers" }]
+keywords = ["isaaclab", "spatial", "environmental", "navigation"]
+# spatial_gym_core is editable-installed from this repo; install it first.
+dependencies = ["spatial_gym_core"]
+
+[tool.setuptools.packages.find]
+include = ["spatial_gym*"]
+namespaces = true

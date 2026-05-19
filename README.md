@@ -72,31 +72,61 @@ spatial_gym.environmental  — navigation tasks
 
 ## Setup
 
-Run from a fresh machine in this order (each step skips if already done):
+Run from a fresh machine in this order (each step is idempotent):
 
 ```bash
 sudo bash setup_system.sh    # NVIDIA driver + Vulkan loader
-bash setup_isaac.sh          # Miniconda, conda env, PyTorch, Isaac Sim & Lab
-sudo bash setup_display.sh   # GPU-accelerated X display + AnyDesk (remote)
+bash setup_isaac.sh          # Miniconda, conda env `spatial_gym`, PyTorch (cu128),
+                             # Isaac Sim & Lab, spatial_gym_core editable + extras,
+                             # and figural USD assets.
+sudo bash setup_display.sh   # GPU-accelerated X display + AnyDesk (remote, optional)
 ```
 
-Then download the figural USD assets:
+Install the three editable extensions (order matters — `core` first; the
+`extras` step of `setup_isaac.sh` already does the first line, but listing
+it here keeps the install layout symmetric and lets you re-run after
+editing `core`'s deps):
 
 ```bash
-bash setup_isaac.sh assets   # → SpatialGym_IsaacLab/assets/data/figural/
+conda activate spatial_gym
+pip install -e "SpatialGym_IsaacLab/source/spatial_gym_core[api,assets]"
+pip install -e SpatialGym_IsaacLab/source/spatial_gym_figural
+pip install -e SpatialGym_IsaacLab/source/spatial_gym_environmental
+```
+
+For GRPO training (optional, heavy — pulls `verl` + `vllm`):
+
+```bash
+pip install -e "SpatialGym_RLTraining[train,verl]"
+```
+
+### Where dependencies live
+
+CUDA-bound / non-PyPI installs stay in `setup_isaac.sh`; everything else lives
+in `pyproject.toml` extras (`pip install -e .[<extras>]`):
+
+| Package (→ `pyproject.toml`) | Extras |
+|---|---|
+| [`spatial_gym_core`](SpatialGym_IsaacLab/source/spatial_gym_core/pyproject.toml) | `api` (anthropic, openai) · `assets` (objaverse, huggingface_hub, trimesh) · `dev` |
+| `spatial_gym_figural` / `_environmental` | — (depend on `core`) |
+| [`spatial_gym_train`](SpatialGym_RLTraining/pyproject.toml) | `train` (hydra, omegaconf, vllm) · `verl` (pinned git URL) · `dev` |
+
+### Sub-commands of `setup_isaac.sh`
+
+Skip ahead by running individual steps:
+
+```bash
+bash setup_isaac.sh install-conda    # Miniconda only
+bash setup_isaac.sh binary           # Isaac Sim binary
+bash setup_isaac.sh isaacsim-pip     # Conda env + PyTorch + Isaac Sim pip
+bash setup_isaac.sh isaaclab         # Clone + install Isaac Lab
+bash setup_isaac.sh extras           # spatial_gym_core[api,assets]
+bash setup_isaac.sh assets           # Download figural USD assets
+bash setup_isaac.sh verify           # Smoke-import Isaac Sim + PyTorch
 ```
 
 See [`SpatialGym_IsaacLab/assets/README.md`](SpatialGym_IsaacLab/assets/README.md)
-for the asset layout, manifest format, and how to generate assets locally.
-
-Install the three editable extensions (order matters — `core` first):
-
-```bash
-cd SpatialGym_IsaacLab
-pip install -e source/spatial_gym_core
-pip install -e source/spatial_gym_figural
-pip install -e source/spatial_gym_environmental
-```
+for asset layout, manifests, and local generation.
 
 ## Usage
 

@@ -1,3 +1,30 @@
 [build-system]
-requires = ["setuptools<82.0.0", "wheel", "toml"]
+requires = ["setuptools<82.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
+
+# Metadata mirrors config/extension.toml. Keep in sync when bumping.
+[project]
+name = "spatial_gym_core"
+version = "0.1.0"
+description = "SpatialGym core: base env, VLM env, orchestrator, agents, metrics."
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "SpatialGym Developers" }]
+keywords = ["isaaclab", "spatial", "vlm", "benchmark"]
+dependencies = [
+    "psutil",
+    "Pillow",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+# API-based VLM providers (anthropic_provider.py, openai_provider.py).
+api = ["anthropic", "openai"]
+# Offline asset pipeline tooling under SpatialGym_IsaacLab/assets/ — not
+# runtime deps of the extension itself.
+assets = ["objaverse", "huggingface_hub", "trimesh"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["spatial_gym*"]
+namespaces = true
