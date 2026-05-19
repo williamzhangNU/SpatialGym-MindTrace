@@ -26,6 +26,10 @@ DIFFICULTY_COMPACTNESS_BIAS: dict[int, float] = {1: 1.8, 2: 0.0, 3: -1.8}
 DEFAULT_COLOR: tuple[float, float, float] = (0.0, 0.78, 1.0)  # cyan
 BLACK: tuple[float, float, float] = (0.0, 0.0, 0.0)
 EDGE_RATIO: float = 0.02
+# CLEVR PBR presets (roughness, metallic) — mirror figural/primitives.py MATERIALS.
+RUBBER: tuple[float, float] = (0.85, 0.00)
+METAL: tuple[float, float] = (0.35, 1.00)
+DEFAULT_MATERIAL: tuple[float, float] = RUBBER
 
 GridPos = tuple[int, int, int]
 EdgeKey = tuple[int, GridPos]  # (axis, lower-end vertex)
@@ -292,24 +296,57 @@ def export_usd(
     path: Path,
     cube_size: float = 0.4,
     color: tuple[float, float, float] = DEFAULT_COLOR,
+    material: tuple[float, float] = DEFAULT_MATERIAL,
     edges: bool = True,
+    target_half_extent: float = 0.8,
 ) -> None:
-    """Export a connected-block shape to USD, centred at the block centroid."""
-    stage, root = create_stage(path)
-    centroid = Gf.Vec3d(
-        sum(p[0] for p in positions) / len(positions) * cube_size,
-        sum(p[1] for p in positions) / len(positions) * cube_size,
-        sum(p[2] for p in positions) / len(positions) * cube_size,
+    """Export a connected-block shape to USD, bbox-centred and size-normalized.
+
+    Translation puts the **bounding-box centre** at the origin (not the centroid
+    of cube centres, which would be shape-asymmetric). ``cube_size`` is rescaled
+    so the largest |axis| half-extent equals ``target_half_extent`` (default
+    0.8 m, matching the SpatialGym ±0.8 asset convention).
+
+    ``material`` is a ``(roughness, metallic)`` PBR pair — defaults to CLEVR
+    rubber (``(0.85, 0.0)``); use :data:`METAL` for the CLEVR metal preset.
+    """
+    xs = [p[0] for p in positions]
+    ys = [p[1] for p in positions]
+    zs = [p[2] for p in positions]
+    bbox_min = (min(xs), min(ys), min(zs))
+    bbox_max = (max(xs), max(ys), max(zs))
+    bbox_center = (
+        (bbox_min[0] + bbox_max[0]) / 2.0,
+        (bbox_min[1] + bbox_max[1]) / 2.0,
+        (bbox_min[2] + bbox_max[2]) / 2.0,
+    )
+    # Largest half-extent in cube-size units. Cube faces extend ±0.5 from cube
+    # centres; wireframe edges then shift outward by ``thickness = cube_size *
+    # EDGE_RATIO`` from the outermost faces, so the final bbox half-extent in
+    # the largest axis is ``cube_size * (raw_grid_half + edge_pad)``. Solve for
+    # the cube_size that makes this exactly ``target_half_extent``.
+    raw_grid_half = max(
+        max(bbox_max[i] - bbox_center[i], bbox_center[i] - bbox_min[i]) + 0.5
+        for i in range(3)
+    )
+    edge_pad = EDGE_RATIO if edges else 0.0
+    cube_size = target_half_extent / (raw_grid_half + edge_pad)
+    center = Gf.Vec3d(
+        bbox_center[0] * cube_size,
+        bbox_center[1] * cube_size,
+        bbox_center[2] * cube_size,
     )
 
-    cube_mat = create_material(stage, "/Root/CubeMat", color, roughness=0.65)
+    stage, root = create_stage(path)
+    roughness, metallic = material
+    cube_mat = create_material(stage, "/Root/CubeMat", color, roughness=roughness, metallic=metallic)
     for i, (ix, iy, iz) in enumerate(positions):
         cube = UsdGeom.Cube.Define(stage, f"/Root/Cube_{i:02d}")
         cube.GetSizeAttr().Set(cube_size)
         cube.AddTranslateOp().Set(Gf.Vec3d(
-            ix * cube_size - centroid[0],
-            iy * cube_size - centroid[1],
-            iz * cube_size - centroid[2],
+            ix * cube_size - center[0],
+            iy * cube_size - center[1],
+            iz * cube_size - center[2],
         ))
         bind_material(cube.GetPrim(), cube_mat)
 
@@ -319,11 +356,12 @@ def export_usd(
         positions_set = set(positions)
         _build_edge_mesh(
             stage, "/Root/Edges", boundary_edges(positions_set), positions_set,
-            cube_size, thickness, centroid, edge_mat,
+            cube_size, thickness, center, edge_mat,
         )
 
     root.GetPrim().SetCustomDataByKey("num_cubes", len(positions))
     root.GetPrim().SetCustomDataByKey("cube_size", cube_size)
+    root.GetPrim().SetCustomDataByKey("target_half_extent", target_half_extent)
     stage.Save()
 
 
@@ -345,6 +383,8 @@ def add_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--color", type=float, nargs=3, default=list(DEFAULT_COLOR),
                         metavar=("R", "G", "B"),
                         help="Cube RGB colour 0-1 (default: 0.0 0.78 1.0 = cyan).")
+    parser.add_argument("--material", choices=["rubber", "metal"], default="rubber",
+                        help="CLEVR PBR preset (default: rubber).")
     parser.add_argument("--no-edges", action="store_true",
                         help="Omit black wireframe edges.")
     parser.add_argument("--manifest", action="store_true",
@@ -355,18 +395,21 @@ def run(args: argparse.Namespace) -> None:
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
+    material = METAL if args.material == "metal" else RUBBER
     entries: list[dict] = []
     for i, difficulty in enumerate(even_difficulties(args.difficulty, args.count)):
         shape_seed = rng.randint(0, 2**31)
         positions = generate_positions(shape_seed, difficulty)
         filename = f"d{difficulty}_sample{i:04d}.usd"
-        export_usd(positions, out / filename, args.cube_size, tuple(args.color), not args.no_edges)  # type: ignore[arg-type]
+        export_usd(positions, out / filename, args.cube_size, tuple(args.color),  # type: ignore[arg-type]
+                   material, not args.no_edges)
         entries.append({
             "id": filename[:-4],
             "usd": filename,
             "difficulty": difficulty,
             "num_cubes": len(positions),
             "seed": shape_seed,
+            "material": args.material,
         })
     if args.manifest:
         print(f"Manifest: {write_manifest(out, entries)}")
