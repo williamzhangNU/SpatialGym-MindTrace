@@ -14,8 +14,12 @@
 #
 # Layouts produced:
 #   assets/data/figural/                                            ← figural
-#     ├── clevr_objects/  objaverse++/  random_shapes/  scenes/
-#     └── manifest.json   (merged across subdirs)
+#     ├── clevr_objects/           manifest.json + d{1,2,3}_sample*.usd
+#     ├── mental_rotation_studio/  pedestal_room.usd + floor_grid.usd + textures/
+#     ├── objaverse++/             manifest.json + obj_*.usd + _raw/
+#     ├── random_shapes/           manifest.json + d{1,2,3}_sample*.usd
+#     ├── scenes/                  manifest.json + *.usd
+#     └── spatial_relation/        manifest.json + scene_*/targets.usd + scene_*/background.usd
 #   assets/data/environmental/camera_relocalization/test_subset/    ← camera_relocalization
 #     └── <scene>/walkable_cells.json, difficulty_scores.json, …
 set -euo pipefail
@@ -23,6 +27,18 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DATA_DIR="${SCRIPT_DIR}/data"
 GEN_MANIFEST="${SCRIPT_DIR}/utils/generate_manifest.py"
+
+# HF archives shipped under spatialgym/assets. Each archive extracts to a
+# self-contained subdir with its own manifest.json (mental_rotation_studio
+# is the exception — it ships raw USD scene props, no manifest).
+FIGURAL_ARCHIVES=(
+  clevr_objects.tar.gz
+  mental_rotation_studio.tar.gz
+  "objaverse++.tar.gz"
+  random_shapes.tar.gz
+  scenes.tar.gz
+  spatial_relation.tar.gz
+)
 
 download_figural() {
   local out="${DATA_DIR}/figural"
@@ -33,10 +49,12 @@ download_figural() {
   huggingface-cli download spatialgym/assets --repo-type dataset --local-dir .
   [[ -d assets ]] && mv assets/* . && rmdir assets
 
-  for archive in clevr_objects.tar.gz "objaverse++.tar.gz" random_shapes.tar.gz scenes.tar.gz; do
+  for archive in "${FIGURAL_ARCHIVES[@]}"; do
     if [[ -f "${archive}" ]]; then
       echo "[figural] Extracting ${archive}"
       tar xzf "${archive}"
+    else
+      echo "[figural] WARN: ${archive} not found in download"
     fi
   done
 
@@ -49,7 +67,7 @@ download_figural() {
 
   echo "[figural] Quick-check: USD counts per subdir"
   for d in "${dirs[@]}"; do
-    n=$(find "$d" -maxdepth 1 -name '*.usd' | wc -l)
+    n=$(find "$d" -name '*.usd' | wc -l)
     printf "  %-40s %d usd files\n" "$(basename "$d")" "$n"
   done
   echo "[figural] Done. Assets ready at ${out}"
