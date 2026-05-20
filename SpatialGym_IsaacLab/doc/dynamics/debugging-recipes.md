@@ -54,7 +54,8 @@ Recipe #9（pure-Python，无需 isaaclab）由 dynamics 模块作者维护，�
 for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
   python scripts/run_dynamics.py --task $task --agent random --headless \
       --save_trajectories --log_dir logs/dbg-smoke \
-      env.num_variations=2 env.num_repeats=2
+      env.num_variations=2 env.num_repeats=2 \
+      env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 done
 jq '{avg_reward, success_rate, n_invalid_envs}' logs/dbg-smoke/*/*/run_*/summary.json
 ```
@@ -71,7 +72,8 @@ for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
   for D in 1 3 5; do
     python scripts/run_dynamics.py --task $task --agent random --headless \
         --num_distractors $D --save_trajectories --log_dir logs/dbg-rand-D$D \
-        env.num_variations=4 env.num_repeats=8
+        env.num_variations=4 env.num_repeats=8 \
+        env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
   done
 done
 jq '.success_rate' logs/dbg-rand-D*/*/*/run_*/summary.json
@@ -88,7 +90,8 @@ jq '.success_rate' logs/dbg-rand-D*/*/*/run_*/summary.json
 for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
   python scripts/run_dynamics.py --task $task --agent random --headless \
       --path_length 3 3 --save_trajectories --log_dir logs/dbg-multi \
-      env.num_variations=2 env.num_repeats=2
+      env.num_variations=2 env.num_repeats=2 \
+      env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 done
 jq -r '.action // .gt_path' logs/dbg-multi/*/*/run_*/per_env_metrics.jsonl
 ```
@@ -106,7 +109,8 @@ jq -r '.action // .gt_path' logs/dbg-multi/*/*/run_*/per_env_metrics.jsonl
 for L in 1 5; do
   time python scripts/run_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 \
       --agent random --headless --path_length $L $L --save_trajectories \
-      --log_dir logs/dbg-time-$L env.num_variations=2 env.num_repeats=2
+      --log_dir logs/dbg-time-$L env.num_variations=2 env.num_repeats=2 \
+      env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 done
 jq '.wall_time_s' logs/dbg-time-*/*/*/run_*/metadata.json
 ```
@@ -124,7 +128,8 @@ for run in 1 2; do
   for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
     python scripts/run_dynamics.py --task $task --agent random --headless \
         env.seed=42 env.num_variations=2 env.num_repeats=2 \
-        --save_trajectories --log_dir logs/dbg-seed$run
+        --save_trajectories --log_dir logs/dbg-seed$run \
+        env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
   done
 done
 diff <(jq -c . logs/dbg-seed1/*/*/run_*/conversations.jsonl) \
@@ -132,7 +137,8 @@ diff <(jq -c . logs/dbg-seed1/*/*/run_*/conversations.jsonl) \
 
 # (b) K×B replay：B 个 repeat 共享 query（env_idx 0-3 同 variation、4-7 同另一）
 python scripts/run_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless \
-    env.num_variations=2 env.num_repeats=4 --save_trajectories --log_dir logs/dbg-kb
+    env.num_variations=2 env.num_repeats=4 --save_trajectories --log_dir logs/dbg-kb \
+    env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 jq -r '"\(.env_idx)\t\(.action)"' logs/dbg-kb/*/*/run_*/per_env_metrics.jsonl | sort -n
 ```
 
@@ -147,7 +153,8 @@ jq -r '"\(.env_idx)\t\(.action)"' logs/dbg-kb/*/*/run_*/per_env_metrics.jsonl | 
 for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
   python scripts/run_dynamics.py --task $task --agent random --headless \
       --path_length 100 100 --save_trajectories --log_dir logs/dbg-invalid \
-      env.num_variations=2 env.num_repeats=2
+      env.num_variations=2 env.num_repeats=2 \
+      env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 done
 jq '{n_invalid_envs, success_rate}' logs/dbg-invalid/*/*/run_*/summary.json
 jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.jsonl | grep false
@@ -165,7 +172,8 @@ jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.json
 for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
   python scripts/run_dynamics.py --task $task --agent random --headless \
       env.num_variations=1 env.num_repeats=1 \
-      --save_trajectories --log_dir logs/dbg-prompt
+      --save_trajectories --log_dir logs/dbg-prompt \
+      env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 done
 for tag in "Action vocabulary" "Inverse" "Pick exactly one" "<answer>"; do
   echo -n "$tag: "
@@ -268,7 +276,8 @@ MR 上 D=5 / L=2 应近 0 invalid（撞 GT 概率 < 1/100）。action 词表小�
 ```bash
 python scripts/run_dynamics.py --task SpatialGym-MentalRotation-ID-MC-v0 --agent random --headless \
     --num_distractors 5 --path_length 2 2 --save_trajectories --log_dir logs/dbg-retry \
-    env.num_variations=4 env.num_repeats=8
+    env.num_variations=4 env.num_repeats=8 \
+    env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 jq '.n_invalid_envs' logs/dbg-retry/*/*/run_*/summary.json
 ```
 

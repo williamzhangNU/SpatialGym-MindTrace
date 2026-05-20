@@ -8,11 +8,11 @@
 
 - [ ] recipe #1（单步 smoke）：`avg_reward / success_rate` 是合法浮点数、`n_invalid_envs == 0`
 - [ ] recipe #3（多步 path）：`path_length=3` 时 action 字符串恰含 2 个 `→`
-- [ ] recipe #10（system prompt）：`Action vocabulary` / `Pick exactly one` / `<answer>` 三个标记都在
+- [ ] recipe #7（system prompt）：`Action vocabulary` / `Pick exactly one` / `<answer>` 三个标记都在
 
 ## 2. 接入新 task
 
-> 步骤见上游 README "To opt a new task in"。每接入一个 task 跑 recipe #1 / #3 / #10 通过，再写 task 自己的边界测试。
+> 步骤见上游 README "To opt a new task in"。每接入一个 task 跑 recipe #1 / #3 / #7 通过，再写 task 自己的边界测试。
 
 每个新 task 要做的：
 
@@ -43,5 +43,8 @@
 
 ## 4. 后续扩展（可选）
 
-- [ ] `inverse_mc.py` —— 给 initial + final 反推 action
+- [x] `inverse_mc.py` —— 给 initial + final 反推 action（已落地，见 [`inverse-mc-plan.md`](inverse-mc-plan.md)）
 - [ ] `forward_freeform.py` —— 让 VLM 直接生成下一帧描述，绕开 MC
+
+> 其余跨 FD/ID 的非 MVP 方向（prefix-shared distractor、action 分类采样等）见
+> [`future-enhancements.md`](future-enhancements.md)。

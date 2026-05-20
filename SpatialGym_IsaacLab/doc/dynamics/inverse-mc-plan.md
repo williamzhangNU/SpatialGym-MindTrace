@@ -16,7 +16,7 @@
 | `ForwardDynamicsMC{Cfg,Env,Metrics}` | `InverseDynamicsMC{Cfg,Env,Metrics}` |
 | `VLMForwardDynamicsMCEnv{,Cfg}` | `VLMInverseDynamicsMCEnv{,Cfg}` |
 
-共享：`mc/{base_sim,base_metrics,base_vlm}.py` 三层 base（FD/ID 都是薄壳）、`mc/payload.py` 双 question dataclass、`mc/letter.py` 的 `parse_letter`。`PathDistractorSampler` ABC 在 `mc/path_distractors.py`，与 `mc/distractors.py` 的 `StateDistractorSampler` 形态对称。
+共享：`mc/{base_sim,base_metrics,base_vlm}.py` 三层 base（FD/ID 都是薄壳）、`mc/payload.py` 双 question dataclass、`mc/letter.py` 的 `parse_letter`、`mc/distractor_cfg.py` 的 `DistractorSamplerCfg`。`PathDistractorSampler` ABC 落在 `inverse_mc/distractors.py`，与 `forward_mc/distractors.py` 的 `StateDistractorSampler` 各归各家、形态对称。
 
 ### 1.2 Cost model
 
@@ -99,3 +99,6 @@ gym.register(
 - `acc_len_<L>` length-bucketed accuracy（FD/ID 共享改进，替代稀疏的 `acc_<full_path_name>`）
 - `inverse_freeform`：agent 直接生成 path 字符串，复用 sim 层 GT rollout，VLM 层换 free-form parser
 - per-env retry 计数外露到 `episode_info`，让 recipe #10 能直接看分布而不是只看 invalid 兜底
+
+> 跨 FD/ID 的方向（prefix-shared distractor、action 分类采样等）汇总在
+> [`future-enhancements.md`](future-enhancements.md)。
