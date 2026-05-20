@@ -9,14 +9,15 @@ from dataclasses import dataclass
 import torch
 
 from spatial_gym.core import StateNode, make_act_idx
+# Re-export scene geometry (scene is the single source of truth).
+from spatial_gym.core.scenes.mental_rotation_studio import CAMERA_EYE, OBJECT_CENTER
 
-# Scene geometry — camera 3 m back along -X gazing at +X (so X = line of
-# sight, Z = up). The viewer-relative wording in ACTION_HELP_TEMPLATE below
-# depends on this convention.
-OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 0.75)
-CAMERA_EYE: tuple[float, float, float] = (-3.0, 0.0, 0.75)
+__all__ = ["CAMERA_EYE", "OBJECT_CENTER"]
 
-# Action name → world-frame rotation axis (depends on camera convention above).
+# Camera at -X looking +X (X = line of sight, Z = up) — ACTION_HELP_TEMPLATE
+# below uses viewer-relative wording that depends on this convention.
+
+# Action name → world-frame rotation axis.
 ROTATION_AXES: dict[str, tuple[float, float, float]] = {
     "yaw":   (0.0, 0.0, 1.0),  # vertical (camera up)
     "pitch": (0.0, 1.0, 0.0),  # horizontal (camera left-right)

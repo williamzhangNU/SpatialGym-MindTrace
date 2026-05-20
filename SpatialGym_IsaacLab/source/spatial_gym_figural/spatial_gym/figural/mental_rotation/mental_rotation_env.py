@@ -313,6 +313,13 @@ class MentalRotationVLMEnv(BaseMultiTurnVLMEnv):
             )
         return f"Step {step}: current orientation is {IMAGE_PLACEHOLDER}"
 
+    def get_fail_prompt(self, env_idx: int, info: dict) -> str:
+        """Remind the agent of the valid grammar; include the current view."""
+        return (
+            f"Unparseable. Use yaw/pitch/roll <signed N> or done. "
+            f"Current orientation: {IMAGE_PLACEHOLDER}"
+        )
+
     @staticmethod
     def sample_random_action(env_idx: int, rng: random.Random) -> str:
         """Sample a random rotation action (excludes done). E.g. ``"yaw 2"`` or ``"roll -1"``.

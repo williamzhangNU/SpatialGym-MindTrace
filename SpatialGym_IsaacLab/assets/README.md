@@ -4,12 +4,18 @@
 assets/
 ├── README.md         ← you are here
 ├── download.sh       ← fetch figural USDs / camera_relocalization scenes (HuggingFace)
-├── data/             ← USDs, textures, manifests (gitignored)
+├── scenes/           ← scene-defining USDs (git-tracked; ship with the repo)
+│   └── mental_rotation_studio/
+├── data/             ← swappable task data — USDs, textures, manifests (gitignored)
 │   ├── figural/
 │   ├── environmental/
 │   └── common/
 └── utils/            ← asset + manifest generators (see utils/README.md)
 ```
+
+`scenes/` holds scene-defining USDs (props, floors, fixtures referenced from a
+`SceneCfg`) — small, git-tracked, ships with the repo. `data/` holds bulk
+swappable task data (object sets, nav scenes) fetched from HuggingFace.
 
 ## Download pre-built assets
 

@@ -490,6 +490,15 @@ class SpatialRelationVLMEnv(BaseMultiTurnVLMEnv):
         parts.extend(status_lines)
         return "\n".join(parts)
 
+    def get_fail_prompt(self, env_idx: int, info: dict) -> str:
+        """Remind the agent of the valid grammar; include the current top-down view."""
+        gs = self.env.cfg.grid_size
+        max_col = chr(ord("A") + gs - 1)
+        return (
+            f"Unparseable. Use place(<target>, <cell>) or done. "
+            f"Cells are A1..{max_col}{gs}. {IMAGE_PLACEHOLDER}"
+        )
+
     def sample_random_action(self, env_idx: int, rng: random.Random) -> str:
         """Random ``place(desc, cell)``; no ``done``, duplicates harmless."""
         env = self.env
