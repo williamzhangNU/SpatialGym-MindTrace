@@ -90,9 +90,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
         # CUDA illegal-memory bug on MultiUsdFileCfg kinematic prims.
         cfg.scene.target_objects.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths["target"], random_choice=False,
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(
-                kinematic_enabled=False, disable_gravity=True,
-            ),
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
         )
         cfg.scene.background_objects.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths["background"], random_choice=False,

@@ -15,7 +15,6 @@
 # Layouts produced:
 #   assets/data/figural/                                            ← figural
 #     ├── clevr_objects/           manifest.json + d{1,2,3}_sample*.usd
-#     ├── mental_rotation_studio/  pedestal_room.usd + floor_grid.usd + textures/
 #     ├── objaverse++/             manifest.json + obj_*.usd + _raw/
 #     ├── random_shapes/           manifest.json + d{1,2,3}_sample*.usd
 #     ├── scenes/                  manifest.json + *.usd
@@ -33,7 +32,6 @@ GEN_MANIFEST="${SCRIPT_DIR}/utils/generate_manifest.py"
 # is the exception — it ships raw USD scene props, no manifest).
 FIGURAL_ARCHIVES=(
   clevr_objects.tar.gz
-  mental_rotation_studio.tar.gz
   "objaverse++.tar.gz"
   random_shapes.tar.gz
   scenes.tar.gz
