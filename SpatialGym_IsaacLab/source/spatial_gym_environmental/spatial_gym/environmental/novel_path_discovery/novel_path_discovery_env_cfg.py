@@ -80,7 +80,7 @@ class NovelPathDiscoveryEnvCfg(BaseSpatialEnvCfg):
     move_step: float = 0.5
     nav_height: float = 1.6
 
-    # F1 difficulty tier — ``d_score = L_demo × (2 − fov_iou)`` thresholds 13/15.5.
+    # Difficulty tier — ``d_score = L_demo × (2 − fov_iou)`` thresholds 13 / 15.5.
     difficulty: int = 1   # 1=easy, 2=medium, 3=hard
 
     # Lighting: backdrop visibility (True = white/textured bg, False = black bg).

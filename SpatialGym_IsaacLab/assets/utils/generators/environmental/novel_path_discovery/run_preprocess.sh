@@ -17,7 +17,7 @@
 
 set -euo pipefail
 
-if [ $# -lt 1 ]; then
+if [ $# -ne 1 ]; then
     echo "Usage: $0 <data-dir>" >&2
     exit 1
 fi

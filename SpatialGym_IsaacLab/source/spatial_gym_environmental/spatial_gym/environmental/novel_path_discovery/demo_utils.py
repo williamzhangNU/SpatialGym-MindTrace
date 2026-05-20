@@ -63,14 +63,11 @@ def extract_keyframes(
             tname = _YAW_DIFF_TO_TURN.get(yaw_diff, "turn_left")
             keyframes.append((cur, f"after {tname}"))
 
-    # Invariant: preprocess emits ``L_demo ≥ 9`` (= 1.5 × L_opt_LO),
-    # so any accepted demo path has ≥ 2 keyframes (start + ≥ 1 transition).
-    # The empty-path early-exit above already covers the degenerate
-    # ``state_path == []`` case.
-    assert len(keyframes) > 1, (
-        "preprocess invariant violated: extracted keyframes < 2 "
-        "(demo_path must have ≥ 1 transition, i.e. len(state_path) ≥ 2)"
-    )
+    if len(keyframes) < 2:
+        raise RuntimeError(
+            "preprocess invariant violated: extracted keyframes < 2 "
+            "(demo_path must have ≥ 1 transition, i.e. len(state_path) ≥ 2)",
+        )
     last_state, last_label = keyframes[-1]
     keyframes[-1] = (last_state, f"{last_label} (Goal state)")
     return keyframes

@@ -5,11 +5,10 @@ Consumes shared phase-1 outputs (``visibility.json`` + ``fov_cells.json`` +
 ``<scene>/camera_relocalization/pairs.json``.
 
 Pose quality filtering (``omni_vis ≥ 150`` + ``best_yaw_for_pos`` per valid
-position) is **shared with NPD and applied at phase-1** — see §4.4 lock in
-``tracker_implementation_notes.md``. This script reads the already-filtered
-``pair_candidates::pairs`` + ``valid_state_indices`` directly; it only
-computes D-score + applies the joint ``(d_score, L_opt)`` tier filter from
-``DIFFICULTY_CONSTRAINTS``.
+position) is **shared with NPD and applied at phase-1**. This script reads the
+already-filtered ``pair_candidates::pairs`` + ``valid_state_indices`` directly;
+it only computes D-score + applies the joint ``(d_score, L_opt)`` tier filter
+from ``DIFFICULTY_CONSTRAINTS``.
 
 D-score formula:
     ``d_score = L_opt × (1 − weighted_coverage_auc) × (1 − weighted_relevance_auc)``
@@ -38,7 +37,6 @@ from walkable_grid import find_scene_dirs, load_walkable_cells  # noqa: E402
 # Forward direction per yaw_idx (East=0, North=1, West=2, South=3).
 _FORWARD_DX = [1, 0, -1, 0]
 _FORWARD_DY = [0, 1, 0, -1]
-_DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 
 # Joint (d_score, L_opt) tier filter — kept in sync with
 # ``camera_relocalization/constants.py::DIFFICULTY_CONSTRAINTS``.
@@ -84,8 +82,8 @@ def _load_pair_candidates(
     """Read ``pair_candidates.json``.
 
     Returns ``(pairs, valid_state_indices, stats)`` from the filtered phase-1
-    output (§4.4 lock — omni_vis + best_yaw applied upstream). The CR phase-2
-    only iterates ``pairs`` for D-score + tier filtering.
+    output (omni_vis + best_yaw applied upstream). CR phase-2 only iterates
+    ``pairs`` for D-score + tier filtering.
     """
     with open(path) as f:
         data = json.load(f)
@@ -143,12 +141,10 @@ def _reverse_bfs(
         a_dx, a_dy = _FORWARD_DX[yaw], _FORWARD_DY[yaw]
         px, py = ix - 2 * a_dx, iy - 2 * a_dy
         mid_px, mid_py = ix - a_dx, iy - a_dy
-        d_idx = _DIR_MAP.get((a_dx, a_dy))
         adj1 = adjacency.get((px, py))
         adj2 = adjacency.get((mid_px, mid_py))
-        if (d_idx is not None
-                and adj1 is not None and adj1[d_idx]
-                and adj2 is not None and adj2[d_idx]):
+        if (adj1 is not None and adj1[yaw]
+                and adj2 is not None and adj2[yaw]):
             rev.append((px, py, yaw))
         # Neighbour order matters: it determines parent_map when multiple
         # shortest paths exist. Match the legacy ordering — (yaw-1, yaw+1,
@@ -231,17 +227,8 @@ def _write_pairs(out_path: Path, output: dict) -> None:
 
 # -- Main ---------------------------------------------------------------------
 
-def precompute_cr_difficulty(
-    scene_dir: Path,
-    min_fov_score: float = 150.0,
-) -> int:
-    """Run CR phase-2 for one scene. Returns number of pairs, or ``-1`` on skip.
-
-    ``min_fov_score`` is retained as a CLI knob for backward compatibility but
-    the actual filtering happens in phase-1 (``precompute_state_graph.py``).
-    The value passed here is dumped into ``stats`` for audit only — the
-    effective threshold is whatever phase-1 used.
-    """
+def precompute_cr_difficulty(scene_dir: Path) -> int:
+    """Run CR phase-2 for one scene. Returns number of pairs, or ``-1`` on skip."""
     walkable_json = scene_dir / "walkable_cells.json"
     vis_json = scene_dir / "visibility.json"
     fov_json = scene_dir / "fov_cells.json"
@@ -263,8 +250,8 @@ def precompute_cr_difficulty(
     n_open_positions = len(set((ix, iy) for ix, iy, _y in states))
     print(
         f"  {n_valid_states} valid states "
-        f"({n_valid_positions}/{n_open_positions} pos, "
-        f"omni_vis ≥ {min_fov_score} applied at phase-1)"
+        f"({n_valid_positions}/{n_open_positions} pos; "
+        f"omni_vis filter applied at phase-1)"
     )
     if not candidate_pairs:
         print(f"  [SKIP] No filtered pair candidates in {scene_dir}")
@@ -338,13 +325,12 @@ def precompute_cr_difficulty(
         "n_kept": len(pairs),
         "d_bin_edges": [round(float(x), 2) for x in d_edges],
         "d_bin_counts": [int(c) for c in d_hist],
-        "len_bin_edges": [int(x) for x in len_edges],
+        "len_bin_edges": [round(float(x), 1) for x in len_edges],
         "len_bin_counts": [int(c) for c in len_hist],
     }
 
     output = {
         "config": {
-            "min_fov_score": min_fov_score,
             "max_path_len": _MAX_PATH_LEN,
         },
         "stats": {
@@ -375,15 +361,13 @@ def main() -> None:
     parser.add_argument("--dataset-dir", type=Path, default=None)
     parser.add_argument("--dataset-type", type=str, default="interioragent",
                         choices=["interioragent", "internscenes-gen", "scenesmith"])
-    parser.add_argument("--min-fov-score", type=float, default=150.0,
-                        help="Minimum omni-FOV score for valid goals.")
     args = parser.parse_args()
 
     if args.scene_dir is None and args.dataset_dir is None:
         parser.error("Provide --scene-dir or --dataset-dir.")
 
     if args.scene_dir:
-        precompute_cr_difficulty(args.scene_dir.resolve(), args.min_fov_score)
+        precompute_cr_difficulty(args.scene_dir.resolve())
     else:
         scene_dirs = find_scene_dirs(args.dataset_dir.resolve(), args.dataset_type)
         if not scene_dirs:
@@ -391,7 +375,7 @@ def main() -> None:
             return
         total = 0
         for sd in scene_dirs:
-            n = precompute_cr_difficulty(sd, args.min_fov_score)
+            n = precompute_cr_difficulty(sd)
             if n > 0:
                 total += n
         print(f"\nDone. {len(scene_dirs)} scene(s), {total} total pairs.")

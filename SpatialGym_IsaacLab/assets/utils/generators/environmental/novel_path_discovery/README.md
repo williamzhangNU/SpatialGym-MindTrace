@@ -8,7 +8,7 @@ of the **shared phase-1** outputs (`visibility.json`, `fov_cells.json`,
 paths + difficulty tiers, then assembles per-dataset runtime manifests.
 
 > Requires a conda env with `usd-core` (pxr); **must not** be the Isaac Sim env.
-> See [`../../README.md`](../../README.md).
+> See [`../../../README.md`](../../../README.md).
 
 ## Prerequisite — phase-1 outputs
 
@@ -82,19 +82,13 @@ Per pair from `pair_candidates.json`:
 
 ### Difficulty score + tiers (locked)
 
-```
+```text
 d_score = L_demo × (2 − fov_iou)
 
 tier = 1  if d_score < 13     (easy)
        2  if d_score < 15.5   (medium)
        3  otherwise            (hard)
 ```
-
-`L_demo` dominates; `fov_iou` only modulates within ±15%. With the locked
-acceptance band (`fov_iou ≥ 0.7`), the multiplier sits in `[1.0, 1.3]`. See
-[`../../../source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/tracker_diff_metrics.md`]
-(../../../source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/tracker_diff_metrics.md)
-for derivation + calibration.
 
 ### Determinism
 
@@ -120,7 +114,7 @@ processes — we avoid it for reproducibility.
 | `pairs[i].L_demo` | Demo path length (state steps; will be `1.5·L_opt ≤ L_demo ≤ 1.75·L_opt`). |
 | `pairs[i].state_iou` | Pre-filter S/G FOV-IoU (copy of `pair_candidates.json::state_iou`). |
 | `pairs[i].grid_iou` | Grid-cell IoU between demo and original corridor (≤ 0.7). |
-| `pairs[i].fov_iou` | **Path-cumulative** FOV-IoU: `\|FOV(demo) ∩ FOV(corridor)\| / \|union\|` over binary cell membership (≥ 0.7). NPD-specific — semantically different from CR's state-state `fov_iou`. See `tracker_implementation_notes.md §6.3`. |
+| `pairs[i].fov_iou` | **Path-cumulative** FOV-IoU: `\|FOV(demo) ∩ FOV(corridor)\| / \|union\|` over binary cell membership (≥ 0.7). NPD-specific — semantically different from CR's state-state `fov_iou`. |
 | `pairs[i].d_score` | `L_demo × (2 − fov_iou)`. |
 | `pairs[i].tier` | `1`/`2`/`3` (fixed thresholds 13/15.5 on `d_score`). |
 | `pairs[i].waypoint` | `[ix, iy, yaw]` off-corridor anchor state. |
@@ -140,10 +134,10 @@ processes — we avoid it for reproducibility.
 }
 ```
 
-`visibility` is preserved for §6.3 manifest-schema parity with CR (NPD runtime
-does not consume it; only included when `visibility.json` exists in the scene
-dir). All paths are relative to the manifest's directory at runtime (§10.0 #8
-lock).
+`visibility` is preserved for cross-task manifest-schema parity with CR (NPD
+runtime does not consume it; only included when `visibility.json` exists in
+the scene dir). All paths in the manifest are relative to the manifest's
+directory.
 
 ## Runtime usage
 
@@ -159,9 +153,9 @@ NPD reuses the same `test_subset/` data tree as CR — no separate download.
 ## Performance
 
 Per-scene phase-2: ~5–60s (depends on `n_eligible` after pre-filter; mostly
-BFS + FOV union, no ray-casting). 13-scene test subset: ~5–10 min sequential.
+BFS + FOV union, no ray-casting).
 
-## Expected stats (waypoint k=1 over 6 viz scenes + extrapolation)
+## Expected stats (waypoint k=1)
 
 | Metric | Value |
 |---|---|
@@ -169,6 +163,3 @@ BFS + FOV union, no ray-casting). 13-scene test subset: ~5–10 min sequential.
 | Tier split | d1: 32% / d2: 35% / d3: 32% |
 | L_demo mean | 9.8 / 12.1 / 15.4 by tier |
 | FOV-IoU mean | 0.91 / 0.90 / 0.88 by tier |
-
-See `tracker_demo_gen.md §v2` for the reference experiment (6 scenes,
-6,623 ACCEPT pairs).

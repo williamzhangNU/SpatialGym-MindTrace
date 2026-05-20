@@ -1,8 +1,5 @@
 # Novel Path Discovery — Task validation
 
-> Pending task per [`pending-tasks.md §2`](../../pending-tasks.md#2-novelpathdiscovery--实现-jingwen).
-> Env + preprocess + smoke all green; FD-MC integration still pending.
-
 Example pair from `scenesmith/house/scene_099`, d=1:
 `init=(10, 10, yaw=1 / N)` → `waypoint=(16, 12, yaw=3 / S)` → `goal=(20, 10, yaw=1 / N)`, `L_opt=7`, `L_demo=11`.
 
@@ -20,7 +17,7 @@ The env injects all 9 demo keyframes captioned with the action that produced eac
 
 | 1: Start | 2: `move_forward 1` | 3: `turn_right` | 4: `move_forward 3` | 5: `turn_right` | 6: `move_forward 1` | 7: `turn_left` | 8: `move_forward 2` | 9: `turn_left` (Goal) |
 |---|---|---|---|---|---|---|---|---|
-| ![](demo_kf_01.png) | ![](demo_kf_02.png) | ![](demo_kf_03.png) | ![](demo_kf_04.png) | ![](demo_kf_05.png) | ![](demo_kf_06.png) | ![](demo_kf_07.png) | ![](demo_kf_08.png) | ![](demo_kf_09.png) |
+| ![demo keyframe 1](demo_kf_01.png) | ![demo keyframe 2](demo_kf_02.png) | ![demo keyframe 3](demo_kf_03.png) | ![demo keyframe 4](demo_kf_04.png) | ![demo keyframe 5](demo_kf_05.png) | ![demo keyframe 6](demo_kf_06.png) | ![demo keyframe 7](demo_kf_07.png) | ![demo keyframe 8](demo_kf_08.png) | ![demo keyframe 9](demo_kf_09.png) |
 
 Pose at each keyframe end: `(10,10,1) → (10,12,1) → (10,12,0) → (16,12,0) → (16,12,3) → (16,10,3) → (16,10,0) → (20,10,0) → (20,10,1)`.
 
@@ -28,7 +25,7 @@ Pose at each keyframe end: `(10,10,1) → (10,12,1) → (10,12,0) → (16,12,0) 
 
 Single-turn response:
 
-```
+```text
 <answer>turn_right, move_forward 5, turn_left</answer>
 ```
 

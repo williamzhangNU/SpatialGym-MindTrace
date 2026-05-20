@@ -9,8 +9,9 @@ downloaded_glbs/
 # Assets — data/ contains USDs, textures, manifests (not version-controlled)
 **/assets/data/
 
-# Images
-# *.png
+# Images — globally ignored, except viz artifacts shipped with the repo.
+*.png
+!SpatialGym_IsaacLab/doc/visualizations/**/*.png
 *.jpg
 *.jpeg
 

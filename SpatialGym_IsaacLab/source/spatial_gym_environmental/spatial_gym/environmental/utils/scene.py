@@ -36,8 +36,8 @@ from spatial_gym.core.utils.rotation import euler_xyz_to_quat
 
 # Weighted-FOV-IoU rescaling threshold for :meth:`VisibilityData.score`.
 # Raw IoUs below this are treated as 0; values above are linearly rescaled
-# to ``[0, 1]``. Calibrated from CR's test_subset pair distribution (T=0.5 ≈
-# p95 of stored pairs): below this views barely overlap, no partial credit.
+# to ``[0, 1]``. Below the threshold the two views barely overlap so no
+# partial credit is awarded.
 FOV_IOU_THRESHOLD: float = 0.5
 
 

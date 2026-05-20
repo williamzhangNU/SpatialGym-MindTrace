@@ -18,13 +18,13 @@ Goal pose `(ix=-23, iy=2, yaw_idx=0 / East)`, `bfs_distance = 3`. The agent subm
 
 | t1: `move_forward` | t2: `turn_back` | t3: `turn_back` | t4: `turn_back` | t5: `move_forward` | t6: `turn_back` |
 |---|---|---|---|---|---|
-| ![](turn_1_after.png) | ![](turn_2_after.png) | ![](turn_3_after.png) | ![](turn_4_after.png) | ![](turn_5_after.png) | ![](turn_6_after.png) |
+| ![turn 1 result](turn_1_after.png) | ![turn 2 result](turn_2_after.png) | ![turn 3 result](turn_3_after.png) | ![turn 4 result](turn_4_after.png) | ![turn 5 result](turn_5_after.png) | ![turn 6 result](turn_6_after.png) |
 
 Final turn (t7) was `done` — episode terminates, no further view rendered.
 
 The agent did submit `done` (the spec-required terminate path) — `terminated = True`, `success = False` because pose didn't match the goal exactly. This is a clean illustration of the full env lifecycle: per-turn render → agent action → env step → next render → final `done` → termination + success check.
 
-See [`gpt_eval_summary.md`](gpt_eval_summary.md) for per-dataset GPT-5.4 numbers across `interioragent` / `internscenes-gen` / `scenesmith` from an earlier batch.
+See [`gpt_eval_summary.md`](gpt_eval_summary.md) for per-dataset GPT-5.4 numbers across `interioragent` / `internscenes-gen` / `scenesmith`.
 
 ## Files
 

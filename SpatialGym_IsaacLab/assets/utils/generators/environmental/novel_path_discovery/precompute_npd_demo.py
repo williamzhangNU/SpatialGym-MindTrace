@@ -6,16 +6,15 @@ Consumes shared phase-1 outputs (``pair_candidates.json`` + ``fov_cells.json`` +
 
 NPD-specific pipeline:
 
-1. Filter pair candidates by ``state_iou ≤ 0.35`` (§4.4 lock) and
-   ``L_opt ∈ [6, 12]`` (``tracker_demo_gen.md`` §v2).
-2. Per pair, run **waypoint k=1** demo gen (``tracker_demo_gen.md`` §v2):
-   pick an off-corridor state ``w`` with ``dist(S,w) + dist(w,G) ∈
-   [1.5, 1.75] · L_opt``; route ``demo = BFS(S→w) ++ BFS(w→G)``;
-   accept iff grid-IoU(demo, corridor) ≤ 0.7, FOV-IoU(demo, corridor) ≥ 0.7,
-   no cell revisit, ≤ 3 consecutive forwards, ≥ 4 turn sub-steps.
-3. d_score = ``L_demo × (2 − fov_iou)`` (``tracker_diff_metrics.md`` §C);
-   tier = ``1`` if < 13, ``2`` if < 15.5, else ``3`` (fixed thresholds — calibrated
-   post-restructure on 13-scene best-yaw × best-yaw corpus).
+1. Filter pair candidates by ``state_iou ≤ 0.35`` and ``L_opt ∈ [6, 12]``.
+2. Per pair, run **waypoint k=1** demo gen: pick an off-corridor state ``w``
+   with ``dist(S,w) + dist(w,G) ∈ [1.5, 1.75] · L_opt``; route
+   ``demo = BFS(S→w) ++ BFS(w→G)``; accept iff grid-IoU(demo, corridor) ≤ 0.7,
+   FOV-IoU(demo, corridor) ≥ 0.7, no cell revisit, ≤ 3 consecutive forwards,
+   ≥ 4 turn sub-steps.
+3. d_score = ``L_demo × (2 − fov_iou)``; tier = ``1`` if < 13, ``2`` if < 15.5,
+   else ``3`` (fixed empirical thresholds; resweep on the target dataset if
+   the produced tier distribution skews).
 4. Dump ``<scene>/novel_path_discovery/pairs.json`` with config + stats + pairs.
 
 Determinism: waypoint candidate shuffle is seeded via MD5(scene_id|S|G) so the
@@ -50,9 +49,8 @@ _FORWARD_DY = [0, 1, 0, -1]
 # Any change here MUST be mirrored in the env-side constant.
 _FORWARD_STEP_CELLS: int = 2
 
-# Algorithm constants — locked by ``tracker_demo_gen.md`` §v2 + ``§4.4`` +
-# ``tracker_diff_metrics.md §C``. Do NOT loosen without spec update.
-_STATE_IOU_CAP: float = 0.35           # §4.4 S/G state-state IoU pre-filter
+# Algorithm constants. Do NOT loosen without spec update.
+_STATE_IOU_CAP: float = 0.35           # S/G state-state IoU pre-filter
 _L_OPT_LO: int = 6                     # L_opt acceptance window (inclusive)
 _L_OPT_HI: int = 12
 _LEN_LO: float = 1.5                   # demo length ratio L_demo / L_opt
@@ -87,7 +85,7 @@ def _load_state_fov(
     """Read ``fov_cells.json`` → per-state visible-cell ``set`` aligned with ``states``.
 
     Weights are discarded — NPD's FOV-IoU is over binary cell membership
-    (``tracker_demo_gen.md §B``: ``path_FOV(P) = ⋃_s visible_cells(s).keys()``).
+    (``path_FOV(P) = ⋃_s visible_cells(s).keys()``).
     """
     with open(path) as f:
         data = json.load(f)
@@ -191,11 +189,6 @@ def _reverse_bfs_with_parent(
     return dist, parent
 
 
-# Path reconstruction is inlined into ``_generate_demo_waypoint``'s hot loop
-# (was previously two helper functions; profile showed the function-call
-# overhead added ~5% on 1.9M calls per scene).
-
-
 # -- Path geometry / overlap ---------------------------------------------------
 
 def _path_cells_full(state_path: list[tuple[int, int, int]]) -> set[tuple[int, int]]:
@@ -278,8 +271,8 @@ def _compute_corridor(
     fdy = _FORWARD_DY
     dist_S_get = dist_S.get
     for s in state_corridor:
-        sx = s[0]; sy = s[1]; yaw = s[2]
-        dx = fdx[yaw]; dy = fdy[yaw]
+        sx, sy, yaw = s[0], s[1], s[2]
+        dx, dy = fdx[yaw], fdy[yaw]
         cells.add((sx, sy))
         ns = (sx + _FORWARD_STEP_CELLS * dx, sy + _FORWARD_STEP_CELLS * dy, yaw)
         if ns in state_corridor and dist_S_get(ns) == dist_S[s] + 1:
@@ -305,7 +298,7 @@ def _path_fov_union(
 # -- d_score + tier ------------------------------------------------------------
 
 def _d_score(L_demo: int, fov_iou: float) -> float:
-    """``tracker_diff_metrics.md §C``: ``L_demo × (2 − fov_iou)``."""
+    """``L_demo × (2 − fov_iou)``."""
     return L_demo * (2.0 - fov_iou)
 
 
@@ -364,7 +357,7 @@ def _generate_demo_waypoint(
         dg = dist_G_get(w_state)
         if dg is None:
             continue
-        wx = w_state[0]; wy = w_state[1]
+        wx, wy = w_state[0], w_state[1]
         if (wx, wy) in corridor_cells:
             continue
         dx_S = wx - S_x

@@ -37,6 +37,7 @@ from .constants import (
     K_MAX,
     K_MAX_KEYFRAMES,
     KEYFRAME_FORWARD_CAP,
+    MAX_STEP_RATIO,
     TOKEN_SEP_RE,
 )
 from .demo_utils import extract_keyframes, format_executed
@@ -269,7 +270,13 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
         return torch.zeros(self.num_envs, device=self.device)
 
     def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
-        """Terminate on Goal entry; truncate when per-pair step budget exhausted."""
+        """Terminate on Goal entry; truncate when per-pair step budget exhausted.
+
+        ``truncated = step_count >= max_step`` is the latched form: ``step_count``
+        is monotonically non-decreasing (``step_states`` only adds ``walked_total``),
+        so the inequality flips True once and never back — equivalent to
+        ``flag |= cond`` without the extra buffer.
+        """
         terminated = self._goal_entered
         truncated = self._step_count >= self._max_step
         # clone() — DirectRLEnv auto-reset after `_get_dones` clears `_goal_entered`;
@@ -316,9 +323,9 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
         self._L_opt[env_ids_t] = torch.tensor(l_opt_list, device=self.device, dtype=torch.long)
         self._L_demo[env_ids_t] = torch.tensor(l_demo_list, device=self.device, dtype=torch.long)
 
-        # Per-pair max_step = ⌈0.85 × L_demo⌉.
+        # Per-pair max_step = ⌈MAX_STEP_RATIO × L_demo⌉.
         max_step_t = torch.ceil(
-            self._L_demo[env_ids_t].float() * 0.85
+            self._L_demo[env_ids_t].float() * MAX_STEP_RATIO
         ).long().clamp(min=1)
         self._max_step[env_ids_t] = max_step_t
 
@@ -335,7 +342,7 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
         if max_K_seen > K_MAX_KEYFRAMES:
             raise RuntimeError(
                 f"Demo has {max_K_seen} keyframes > K_MAX_KEYFRAMES={K_MAX_KEYFRAMES}; "
-                "preprocess emitted a pair outside the spec L_demo window."
+                "preprocess emitted a pair outside the expected L_demo window."
             )
         self._demo_K_count[env_ids_t] = torch.tensor(
             K_counts, device=self.device, dtype=torch.long,

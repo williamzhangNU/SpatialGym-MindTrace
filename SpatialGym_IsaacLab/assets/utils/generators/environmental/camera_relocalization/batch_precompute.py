@@ -55,7 +55,7 @@ def run_scene(args: tuple) -> tuple[str, int, float, str]:
         ``(name, n_pairs, elapsed, status_message)``.
     """
     scene_dir, dataset_type, step, camera_height, h_fov, v_fov, \
-        move_step, min_fov, force = args
+        move_step, force = args
     t0 = time.time()
     status_parts: list[str] = []
 
@@ -83,7 +83,7 @@ def run_scene(args: tuple) -> tuple[str, int, float, str]:
     # CR phase-2: D-score + tier per pair.
     pj = scene_dir / "camera_relocalization" / "pairs.json"
     if force or not pj.exists():
-        n_pairs = precompute_cr_difficulty(scene_dir, min_fov_score=min_fov)
+        n_pairs = precompute_cr_difficulty(scene_dir)
         n_pairs = max(n_pairs, 0)
         status_parts.append(f"pairs={n_pairs:,}")
     else:
@@ -122,7 +122,6 @@ def main() -> None:
     parser.add_argument("--h-fov", type=float, default=90.0)
     parser.add_argument("--v-fov", type=float, default=90.0)
     parser.add_argument("--move-step", type=float, default=0.5)
-    parser.add_argument("--min-fov-score", type=float, default=150.0)
     parser.add_argument("--force", action="store_true",
                         help="Force regenerate even if output files exist.")
     args = parser.parse_args()
@@ -151,7 +150,7 @@ def main() -> None:
 
     tasks = [
         (sd, dt, args.step, args.camera_height, args.h_fov, args.v_fov,
-         args.move_step, args.min_fov_score, args.force)
+         args.move_step, args.force)
         for sd, dt in all_scenes
     ]
 

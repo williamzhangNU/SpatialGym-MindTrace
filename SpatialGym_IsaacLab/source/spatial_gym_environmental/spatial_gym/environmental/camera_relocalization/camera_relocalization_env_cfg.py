@@ -81,8 +81,8 @@ class CameraRelocalizationEnvCfg(BaseSpatialEnvCfg):
     # Lighting: backdrop visibility (True = white/textured bg, False = black bg)
     visible_in_primary_ray: bool = True
 
-    # Overridden per-difficulty in the env ctor via DIFFICULTY_MAX_STEPS
-    # (matches the spatial_relation pattern — field value is a safe fallback).
+    # Default fallback; overridden per-difficulty in the env ctor via
+    # DIFFICULTY_MAX_STEPS.
     max_episode_steps: int = 20
 
     viewer: ViewerCfg = ViewerCfg(

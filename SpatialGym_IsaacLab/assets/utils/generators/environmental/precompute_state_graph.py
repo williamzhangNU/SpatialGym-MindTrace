@@ -44,12 +44,11 @@ from walkable_grid import (  # noqa: E402
 # Forward direction per yaw_idx (East=0, North=1, West=2, South=3).
 _FORWARD_DX = [1, 0, -1, 0]
 _FORWARD_DY = [0, 1, 0, -1]
-_DIR_MAP = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
 
 # Default BFS cap — sized for the widest task. CR uses ≤20, NPD ≤12; 20 covers both.
 DEFAULT_MAX_PATH_LEN: int = 20
 
-# Shared init/goal pose quality filter — lock at phase-1 (§4.4):
+# Shared init/goal pose quality filter applied at phase-1:
 #   1. ``omni_vis ≥ MIN_OMNI_SCORE`` (per position): drop dead-corner positions.
 #   2. ``best_yaw_for_pos = argmax_y W_sums[(pos, y)]``: each valid position
 #      contributes 1 state at its most-informative yaw.
@@ -165,12 +164,10 @@ def _reverse_bfs_distances(
         a_dx, a_dy = _FORWARD_DX[yaw], _FORWARD_DY[yaw]
         px, py = ix - 2 * a_dx, iy - 2 * a_dy
         mid_px, mid_py = ix - a_dx, iy - a_dy
-        d_idx = _DIR_MAP.get((a_dx, a_dy))
         adj1 = adjacency.get((px, py))
         adj2 = adjacency.get((mid_px, mid_py))
-        if (d_idx is not None
-                and adj1 is not None and adj1[d_idx]
-                and adj2 is not None and adj2[d_idx]):
+        if (adj1 is not None and adj1[yaw]
+                and adj2 is not None and adj2[yaw]):
             neighbour = (px, py, yaw)
             if neighbour not in dist:
                 dist[neighbour] = cur_dist + 1
@@ -193,8 +190,7 @@ def _compute_valid_state_indices(
 ) -> tuple[list[int], list[tuple[int, int]]]:
     """Filter `(pos × 4 yaws)` states down to best-yaw-only valid states.
 
-    Mirrors CR's previous phase-2 ``omni_vis`` + ``best_yaw_for_pos`` logic,
-    now hoisted to shared phase-1 (§4.4 lock):
+    Applies the shared phase-1 quality filter:
 
     1. ``omni_vis_per_pos[pos] = Σ_y W_sums[(pos, y)]``
     2. ``valid_positions = {pos : omni_vis ≥ min_omni_score}``
@@ -240,8 +236,8 @@ def _enumerate_pairs(
     """For each VALID goal state, reverse BFS and emit pairs only when init is also valid.
 
     ``valid_state_set`` is the result of :func:`_compute_valid_state_indices` —
-    enforces §4.4 ``omni_vis`` + ``best_yaw`` quality filter at phase-1 so
-    CR / NPD phase-2 don't re-filter.
+    enforces the shared ``omni_vis`` + ``best_yaw`` quality filter at phase-1
+    so CR / NPD phase-2 don't re-filter.
     """
     pairs: list[dict] = []
     n_done = 0
@@ -326,9 +322,13 @@ def _write_fov_cells(
     fov_cache: dict[tuple[int, int, int], dict[tuple[int, int], float]],
     config: dict,
 ) -> None:
-    """Write ``fov_cells.json`` (per-state list of [ix, iy, weight] entries).
+    """Write ``fov_cells.json`` (per-state list of ``[ix, iy, weight]`` entries).
 
     Consumed by phase-2 scripts to rebuild ``W_matrix`` without re-casting rays.
+    NPD's phase-2 uses only ``(ix, iy)`` for binary cell-membership FOV-IoU and
+    silently drops the weight column; CR's phase-2 uses the full triple. Keeping
+    weight in the file means a future CR variant (e.g. weighted-path-FOV) can be
+    added without re-running ray casts.
     """
     with open(out_path, "w") as f:
         f.write("{\n")
@@ -356,7 +356,7 @@ def _write_pair_candidates(
     config: dict,
     stats: dict,
 ) -> None:
-    """Write ``pair_candidates.json`` per §6.3 schema.
+    """Write ``pair_candidates.json``.
 
     Schema:
         ``config``: FOV / grid / pair-enumeration params + ``omni_vis_threshold``.
@@ -365,7 +365,7 @@ def _write_pair_candidates(
         ``states``: ``[[ix, iy, yaw], ...]`` — ALL 4-yaw × open_positions
                     (preserved for CR runtime ``VisibilityData::score`` lookup
                     and NPD preprocess ``_path_fov_union`` over intermediate
-                    demo states; §4.4).
+                    demo states).
         ``valid_state_indices``: sorted ``[int, ...]`` indexing into ``states``
                                  for the best-yaw-per-valid-position subset.
         ``pairs``:  only enumerated between ``valid_state_indices`` (CR / NPD
@@ -415,6 +415,15 @@ def compute_state_graph(
     t0 = time.time()
     (step, cells_list, walkable, _room_ids, adjacency,
      components, height_map, room_cells) = load_walkable_cells(walkable_json)
+    # The state-graph transitions and downstream BFS hard-code a 2-cell forward
+    # move (see line 165 and ``_FORWARD_STEP_CELLS`` consumers in phase-2). If
+    # ``move_step / step`` ever changes from 2, reachability and ``L_opt`` will
+    # silently diverge from the runtime env, so fail fast.
+    if abs(move_step / step - 2.0) > 1e-6:
+        raise ValueError(
+            f"Unsupported move_step={move_step} for grid step={step}: "
+            "phase-1/phase-2 assume a 2-cell forward move (move_step / step == 2)."
+        )
     if not cells_list:
         print(f"  [SKIP] No walkable cells in {scene_dir}")
         return -1
@@ -455,8 +464,8 @@ def compute_state_graph(
         f"W_matrix ({W_matrix.shape}), {W_matrix.nbytes / 1024 / 1024:.1f} MB"
     )
 
-    # Step 2.5: shared init/goal pose quality filter (§4.4 lock) — drop
-    # dead-corner positions + collapse 4 yaws → best yaw per valid position.
+    # Step 2.5: shared init/goal pose quality filter — drop dead-corner
+    # positions + collapse 4 yaws → best yaw per valid position.
     print(f"  Step 2.5: omni_vis ≥ {MIN_OMNI_SCORE:.0f} + best_yaw filter...")
     valid_state_indices, valid_positions = _compute_valid_state_indices(
         open_positions, state_to_idx, W_sums, MIN_OMNI_SCORE,

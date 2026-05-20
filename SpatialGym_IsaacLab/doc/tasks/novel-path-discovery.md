@@ -12,9 +12,9 @@
 - [x] Manifest 必须 single-dataset —— mixed `dataset_type` 触发 env init 报错；用 NPD `run_preprocess.sh` 产出的 per-dataset manifest（`manifest_npd_{interioragent,internscenes-gen,scenesmith}.json`）
 - [x] Manifest entry 必须有 `difficulty_counts`；若 `d{difficulty} <= 0` env init 报错（mirror CR）
 - [x] Lighting 依 `dataset_type`：跟 CR 共用 `configure_lighting`（interioragent 自带光；internscenes-gen + dome + distant；scenesmith + dome + per-env point）
-- [x] **Parse fail**：任一 token 不匹配 `ACTION_RE` → 整 turn `{"action": None}`、回落 NOOP（all-or-nothing；mirror NPD §4.3 / D3）
+- [x] **Parse fail**：任一 token 不匹配 `ACTION_RE` → 整 turn `{"action": None}`、回落 NOOP（all-or-nothing）
 - [x] **Action failed**：`move_forward [N]` 任一 sub-step 被挡 → 整 multi-step 回滚 + `info["action_failed"]=True`（CR-asymmetric all-or-nothing for blocked, per `apply_forward_tensor(check_goal=True)`）
-- [x] **Goal-entry partial walk**：`move_forward N` mid-step 落入 goal cell → 截断在 goal cell，`walked_cells` 计入到那一步（NPD-asymmetric per §4.2 / D4）
+- [x] **Goal-entry partial walk**：`move_forward N` mid-step 落入 goal cell → 截断在 goal cell，`walked_cells` 计入到那一步（NPD-asymmetric vs CR's all-or-nothing revert）
 - [x] **Max step (per-pair)**：`max_step = ⌈0.85 · L_demo⌉` 在 `_reset_idx` 写入 `self._max_step[i]`；truncation 当 `_step_count >= _max_step`
 - [x] **`episode_info()['per_env']`** 含 `goal_pos / goal_yaw_idx / L_opt / L_demo / max_step`，长度 = `num_envs`
 - [x] **`task_settings()`** emit `expected_orchestrator_max_turns: 25` —— smoke 命令必须显式 `--max_turns 25`（默认 10 会过早 truncate 多 turn episode）
@@ -28,7 +28,7 @@ for d in 1 2 3; do
   python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
       --agent random --headless --max_turns 25 \
       env.difficulty=$d env.num_variations=2 env.num_repeats=4 \
-      env.manifest=/tmp/phaseBend/data/manifest_npd_interioragent.json \
+      env.manifest=assets/data/environmental/camera_relocalization/test_subset/manifest_npd_interioragent.json \
       --save_trajectories --log_image_envs 2 --log_dir logs/npd-d$d
 done
 ```
@@ -47,7 +47,7 @@ done
 python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
     --agent random --headless --max_turns 25 \
     env.difficulty=2 env.num_variations=4 env.num_repeats=2 \
-    env.manifest=/tmp/phaseBend/data/manifest_npd_interioragent.json \
+    env.manifest=assets/data/environmental/camera_relocalization/test_subset/manifest_npd_interioragent.json \
     --save_trajectories --log_dir logs/npd-multi
 ```
 
@@ -63,7 +63,7 @@ python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
 python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
     --agent random --headless --max_turns 25 \
     env.difficulty=1 env.num_variations=4 env.num_repeats=2 \
-    env.manifest=/tmp/phaseBend/data/manifest_npd_interioragent.json \
+    env.manifest=assets/data/environmental/camera_relocalization/test_subset/manifest_npd_interioragent.json \
     --save_trajectories --log_image_envs 4 --log_dir logs/npd-block
 ```
 
@@ -79,14 +79,14 @@ python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
 python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
     --agent random --headless --max_turns 25 \
     env.difficulty=1 env.num_variations=8 env.num_repeats=1 \
-    env.manifest=/tmp/phaseBend/data/manifest_npd_interioragent.json \
+    env.manifest=assets/data/environmental/camera_relocalization/test_subset/manifest_npd_interioragent.json \
     --save_trajectories --log_dir logs/npd-goal
 ```
 
 **期望**：
 - [x] Goal entry 自动 terminate —— `_goal_entered` latched flag 在 `_get_dones` 返回 `terminated = self._goal_entered.clone()`（clone 避免 auto-reset 清除 success）
-- [x] success 当且仅当 agent 进入 goal **cell**（不检 yaw）—— NPD 的 goal-check 是 cell-only per §4.1
-- [x] `summary.json` 的 `score` 字段 = `success × min(L_opt / used_steps, 1.0) × 1 / (1 + 0.05 · (turn_count − 1))` per `tracker_diff_metrics.md`；`used_steps` 是 `walked_cells` 累加，`turn_count` 是 turn 数（含 NOOP / parse-fail turn 都+1）
+- [x] success 当且仅当 agent 进入 goal **cell**（不检 yaw）—— NPD 的 goal-check 是 cell-only
+- [x] `summary.json` 的 `score` 字段 = `success × min(L_opt / used_steps, 1.0) × 1 / (1 + 0.05 · (turn_count − 1))`；`used_steps` 是 `walked_cells` 累加，`turn_count` 是 turn 数（含 NOOP / parse-fail turn 都+1）
 
 ## 5. K demo keyframe budget + `K_MAX_KEYFRAMES=22` boundary
 
@@ -94,7 +94,7 @@ python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
 python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
     --agent random --headless --max_turns 25 \
     env.difficulty=3 env.num_variations=4 env.num_repeats=1 \
-    env.manifest=/tmp/phaseBend/data/manifest_npd_interioragent.json \
+    env.manifest=assets/data/environmental/camera_relocalization/test_subset/manifest_npd_interioragent.json \
     --save_trajectories --log_image_envs 4 --log_dir logs/npd-kmax
 ```
 
@@ -111,10 +111,10 @@ python scripts/evaluate.py --task SpatialGym-NovelPathDiscovery-v0 \
 | Action vocab | 4 nav + `done` | 4 nav（**无 `done`**） |
 | Action per turn | 1 个 | 1..K_MAX 个 sequence |
 | 终止 | `done` action OR cell+yaw match | Goal **cell** entry（不检 yaw） |
-| `max_step` | `DIFFICULTY_MAX_STEPS[d]` 固定（15/20/30） | per-pair `⌈0.85 · L_demo⌉`（动态） |
+| `max_step` | `DIFFICULTY_MAX_STEPS[d]` 固定（15/20/30） | per-pair `⌈MAX_STEP_RATIO · L_demo⌉`（动态） |
 | Turn 0 obs | INIT + GOAL 两张图 | K demo keyframes（**有 demo phase**） |
 | Blocked semantics | all-or-nothing revert | all-or-nothing revert (asymmetric vs goal-entry) |
 | Goal-entry semantics | n/a（done 显式） | **partial walk**（mid-step 进 goal cell 即截断在 goal） |
 | Orchestrator `max_turns` | 框架默认 10 | **必须 `--max_turns 25`** |
 
-详细 spec 见 [`tracker_interaction.md`](../../source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/tracker_interaction.md)（v2 lock）+ [`tracker_diff_metrics.md`](../../source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/tracker_diff_metrics.md)（metric formula）。
+实现细节见 `source/spatial_gym_environmental/spatial_gym/environmental/novel_path_discovery/` 中的代码注释（`novel_path_discovery_env.py` interaction loop + `constants.py` 锁定参数）。

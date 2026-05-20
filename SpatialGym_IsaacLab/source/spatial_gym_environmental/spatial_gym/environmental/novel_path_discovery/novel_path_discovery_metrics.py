@@ -63,8 +63,10 @@ class NovelPathDiscoveryMetrics(BaseTaskMetrics):
             ]
             last_extras = traj[-1].get("extras", {}) if traj else {}
             # turn_count from env extras counts NOOP / parse-fail turns;
-            # `real_turns` would filter them and inflate `turn_eff`.
-            turns = int(last_extras.get("turn_count", len(self.real_turns(traj))))
+            # use ``len(traj)`` as the fallback (also includes every turn) so
+            # the fallback matches that semantics. ``real_turns`` would filter
+            # NOOP / parse-fail turns and inflate ``turn_eff``.
+            turns = int(last_extras.get("turn_count", len(traj)))
             used_steps = int(last_extras.get("step_count", 0))
             success = bool(traj[-1].get("success", False)) if traj else False
 

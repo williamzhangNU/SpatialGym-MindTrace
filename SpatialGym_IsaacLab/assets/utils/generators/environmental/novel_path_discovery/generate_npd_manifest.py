@@ -73,8 +73,8 @@ def build_entry(
     Args:
         scene_dir: Absolute path to the scene root directory.
         dataset_type: One of ``"interioragent"``, ``"internscenes-gen"``, ``"scenesmith"``.
-        manifest_dir: Directory where the manifest file will be written (used for
-            relative path computation per §10.0 #8 all-paths-relative rule).
+        manifest_dir: Directory where the manifest file will be written
+            (anchors the all-relative path computation).
         min_counts: Minimum pair counts per difficulty level (``d1``/``d2``/``d3``).
 
     Returns:
@@ -111,10 +111,9 @@ def build_entry(
                 "Place the manifest under the data root so paths stay relative."
             ) from e
 
-    # ``visibility`` is included for parity with the §6.3 shared manifest
+    # ``visibility`` is kept for parity with the shared cross-task manifest
     # schema (CR consumes it for runtime fov_iou; NPD doesn't read it today
-    # but the field is preserved so FD-MC / future viz can rely on a uniform
-    # cross-task manifest layout).
+    # but downstream tooling expects a uniform layout).
     entry: dict = {
         "id": scene_dir.name,
         "usd": _rel(usd),

@@ -6,18 +6,18 @@ dataset before launching the env. Not registered as an asset generator (no USDs
 emitted) — invoke directly.
 
 > Requires a conda env with `usd-core` (pxr); **must not** be the Isaac Sim env.
-> See [`../../README.md`](../../README.md).
+> See [`../../../README.md`](../../../README.md).
 
 ## Pipeline
 
 ### 1. Download data
 
-Fetch via [`assets/download.sh`](../../../README.md#download-pre-built-assets) —
+Fetch via [`assets/download.sh`](../../../../README.md#download-pre-built-assets) —
 the HuggingFace dataset already ships preprocessed JSONs per scene, so step 2
 is only needed when regenerating from raw geometry.
 
 ```bash
-bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization          # test_subset (~ MB)
+bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization          # test_subset
 bash SpatialGym_IsaacLab/assets/download.sh camera_relocalization --full   # full 311 GB
 ```
 
@@ -109,13 +109,21 @@ tier; NPD by `state_iou ≤ 0.35` + waypoint demo gen).
 
 | Field | Meaning |
 |---|---|
-| `config` | `min_fov_score`, `max_path_len`. |
+| `config` | `max_path_len`. |
 | `stats` | Per-tier counts + D-score quartiles + pre-filter histograms. |
 | `pairs[i].init`, `.goal` | `[ix, iy, yaw]` start / goal state. |
 | `pairs[i].L_opt` | BFS path length in state steps. |
 | `pairs[i].d_score` | `L_opt × (1 − w_cov) × (1 − w_rel)`. |
-| `pairs[i].fov_iou` | **State-state** raw S/G FOV-IoU: ``inter / (W_sums[init] + W_sums[goal] − inter)`` between the init pose's visibility and the goal pose's visibility, no thresholding. Copied from `pair_candidates.json::state_iou`. Per-pair difficulty descriptor — NOT cumulative-path (CR has no path concept here; the path-walking happens at runtime, not at preprocess time). NPD's `fov_iou` is path-cumulative and is task-specific — see `novel_path_discovery/pairs.json` schema in `tracker_implementation_notes.md §6.3`. |
+| `pairs[i].fov_iou` | State-state raw S/G FOV-IoU; copied from `pair_candidates.json::state_iou`. See **Notes** below. |
 | `pairs[i].tier` | Difficulty tier `1`/`2`/`3` after joint (D, L_opt) filter (see ``constants.py::DIFFICULTY_CONSTRAINTS``). Pairs matching no tier are dropped. |
+
+**Notes on `pairs[i].fov_iou`:** computed as
+``inter / (W_sums[init] + W_sums[goal] − inter)`` between the init pose's
+visibility and the goal pose's visibility, no thresholding. Per-pair
+difficulty descriptor — **not** cumulative-path (CR has no path concept here;
+the path-walking happens at runtime, not at preprocess time). NPD's
+`fov_iou` is path-cumulative and task-specific — see the
+`novel_path_discovery/pairs.json` schema in the NPD task doc.
 
 #### `walkable_grid.png`
 
