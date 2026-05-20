@@ -20,12 +20,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 from pathlib import Path
 
 VARIANTS = ["v0", "v1", "v2"]
 DATASETS = ["interioragent", "internscenes-gen", "scenesmith"]
 DIFFS = [1, 2, 3]
+MAX_STEP_RATIO = 0.85  # max_step = ceil(MAX_STEP_RATIO * L_demo)
 
 VARIANT_LABEL = {
     "v0": "V0 baseline — demo images + view image",
@@ -37,6 +39,30 @@ META_FIELDS = [  # (key, label)
     ("score", "score"), ("steps", "steps"), ("L_opt", "L_opt"),
     ("L_demo", "L_demo"), ("turns", "turns"),
 ]
+
+
+def corrected(m: dict) -> dict:
+    """Apply the step-budget truncation the env's per-turn check misses.
+
+    The env checks ``truncated`` once per turn (``_get_dones``), so a single
+    multi-action turn can overshoot ``max_step = ceil(0.85 * L_demo)``. Because
+    ``step_states`` stops counting once the goal is entered, the logged
+    ``steps`` equals the step count at goal entry — so ``steps > max_step``
+    means the goal was only reached *after* the budget was exhausted, which a
+    correct truncation would have failed. Re-derivable from logs, no re-run.
+    """
+    L_demo = int(m.get("L_demo", 0) or 0)
+    steps = int(m.get("steps", 0) or 0)
+    max_step = math.ceil(MAX_STEP_RATIO * L_demo) if L_demo else 0
+    over = max_step > 0 and steps > max_step
+    succ = bool(m.get("success", False)) and not over
+    return {
+        "success": succ,
+        "score": (float(m.get("score", 0.0) or 0.0) if succ else 0.0),
+        "overshot": over,
+        "max_step": max_step,
+        "orig_success": bool(m.get("success", False)),
+    }
 
 
 # -- IO helpers ----------------------------------------------------------------
@@ -84,13 +110,24 @@ def render_content(content: list[dict], tag: str) -> str:
 def render_episode(conv: dict, metric: dict, tag: str, variant: str,
                    env_id: int) -> str:
     """One episode card: header + collapsible system prompt + turn-by-turn."""
-    success = bool(metric.get("success", False))
-    badge_cls = "ok" if success else "fail"
-    badge_txt = "SUCCESS" if success else "FAIL"
+    c = corrected(metric)
+    success = c["success"]
+    if c["overshot"] and c["orig_success"]:
+        badge_cls, badge_txt = "trunc", "TRUNCATED"
+    else:
+        badge_cls = "ok" if success else "fail"
+        badge_txt = "SUCCESS" if success else "FAIL"
 
-    meta = " &nbsp;|&nbsp; ".join(
-        f"{label}: <b>{fmt(metric.get(key))}</b>" for key, label in META_FIELDS
-    )
+    parts = []
+    for key, label in META_FIELDS:
+        v = c["score"] if key == "score" else metric.get(key)
+        parts.append(f"{label}: <b>{fmt(v)}</b>")
+    if c["overshot"]:
+        parts.append(
+            f'<span class="ovwarn">&#9888; steps {metric.get("steps")} '
+            f'&gt; budget {c["max_step"]}</span>'
+        )
+    meta = " &nbsp;|&nbsp; ".join(parts)
 
     system_prompt = ""
     turns: list[tuple[str, list[dict]]] = []
@@ -164,6 +201,10 @@ body{background:#f0f0f0;color:#222;font-family:'Segoe UI',system-ui,sans-serif;
 .header .sub{font-size:12px;color:#aaa}
 .section{background:#fff;margin:18px 20px;border:1px solid #ddd;border-radius:8px;padding:16px 20px}
 .section h2{font-size:16px;margin-bottom:12px;border-left:4px solid #3949ab;padding-left:10px}
+.section h3{font-size:13px;margin:16px 0 6px;color:#444}
+.note{font-size:12px;color:#555;background:#fffbe6;border:1px solid #f0e0a0;
+  border-radius:5px;padding:8px 12px;margin:6px 0 4px;line-height:1.5}
+.note code{background:#eee;padding:1px 4px;border-radius:3px;font-size:11px}
 table{border-collapse:collapse;font-size:13px;margin-top:6px}
 th,td{border:1px solid #ddd;padding:5px 12px;text-align:center}
 th{background:#f5f5f5}
@@ -179,6 +220,10 @@ th{background:#f5f5f5}
 .panel{padding:4px 0}
 .taskhdr{background:#eef;border-radius:6px;padding:8px 12px;margin:14px 0 8px;
   font-size:13px;font-weight:600}
+.taskhdr .overlay{display:block;max-height:340px;width:auto;margin:8px 0 4px;
+  border:1px solid #bbb;border-radius:4px;background:#181820}
+.taskhdr .taskgeo{font-size:11px;color:#555;font-weight:400}
+.taskhdr .ovlegend{font-size:10px;color:#777;font-weight:400;margin-bottom:2px}
 .epcard{background:#fff;border:1px solid #ddd;border-radius:8px;margin-bottom:14px;
   overflow:hidden}
 .ep-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fafafa;
@@ -188,6 +233,8 @@ th{background:#f5f5f5}
 .badge{padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700}
 .badge.ok{background:#d4edda;color:#155724}
 .badge.fail{background:#f8d7da;color:#721c24}
+.badge.trunc{background:#fff3cd;color:#856404}
+.ovwarn{color:#c0392b;font-weight:700}
 .sys{margin:8px 14px}
 .sys summary{cursor:pointer;font-size:11px;color:#666;font-weight:600}
 .sysb{background:#f0f0f0;border-radius:4px;padding:8px 12px;font-size:11px;
@@ -253,34 +300,64 @@ def build(index_path: Path, out_dir: Path) -> None:
             "tag": tag,
         }
 
-    # -- overall results table --
+    # Per-task walkable-grid overlays (optional — produced by
+    # render_task_overlays.py into out_dir/pairs_resolved.json + overlays/).
+    pairs_idx: dict[tuple, dict] = {}
+    pr = out_dir / "pairs_resolved.json"
+    if pr.exists():
+        for rec in json.loads(pr.read_text()):
+            pairs_idx[(rec["dataset"], int(rec["difficulty"]), int(rec["env"]))] = rec
+
+    # -- overall results --
+    # Metrics aggregated from per_env_metrics (the per-episode source of
+    # truth) — success is binary, but score / path_eff / turn_eff carry the
+    # nuance success_rate alone drops (a goal reached with extra steps is
+    # success=1 yet score<1).
+    METRICS = [
+        ("success", "success rate"), ("score", "avg score"),
+        ("path_eff", "avg path_eff"), ("turn_eff", "avg turn_eff"),
+        ("steps", "avg steps"), ("turns", "avg turns"),
+    ]
+
+    def _agg(ms: list[dict]) -> dict:
+        n = len(ms)
+        if not n:
+            return {k: 0.0 for k, _ in METRICS}
+        out = {}
+        for k, _ in METRICS:
+            if k in ("success", "score"):  # truncation-corrected
+                vals = [float(corrected(m)[k]) for m in ms]
+            else:
+                vals = [float(m.get(k, 0) or 0) for m in ms]
+            out[k] = sum(vals) / n
+        return out
+
+    # per-variant table — aggregated over all 18 episodes
+    pv_head = "".join(f"<th>{lbl}</th>" for _, lbl in METRICS)
+    pv_rows = []
+    for v in VARIANTS:
+        ms = [m for ds in DATASETS for d in DIFFS
+              for m in data.get((v, ds, d), {}).get("metrics", [])]
+        a = _agg(ms)
+        tds = "".join(f"<td>{a[k]:.3f}</td>" for k, _ in METRICS)
+        pv_rows.append(f"<tr><td><b>{v.upper()}</b> (n={len(ms)})</td>{tds}</tr>")
+    pv_table = (f'<table><tr><th>variant</th>{pv_head}</tr>'
+                f'{"".join(pv_rows)}</table>')
+
+    # per-(dataset, difficulty) grid — success rate / avg score per cell
     head = "".join(f"<th>{v.upper()}</th>" for v in VARIANTS)
     rows = []
     for ds in DATASETS:
         for d in DIFFS:
             cells = []
             for v in VARIANTS:
-                s = data.get((v, ds, d), {}).get("summary", {})
-                sr = s.get("success_rate")
-                cells.append(f"<td>{fmt(sr)}</td>")
+                a = _agg(data.get((v, ds, d), {}).get("metrics", []))
+                cells.append(
+                    f'<td>{a["success"]:.2f} / {a["score"]:.2f}</td>'
+                )
             rows.append(f"<tr><td>{ds}</td><td>d{d}</td>{''.join(cells)}</tr>")
-    table = (
-        f'<table><tr><th>dataset</th><th>diff</th>{head}</tr>'
-        f'{"".join(rows)}</table>'
-    )
-
-    # per-variant roll-up (weighted: total successes / total episodes)
-    rollup = []
-    for v in VARIANTS:
-        succ = tot = 0
-        for ds in DATASETS:
-            for d in DIFFS:
-                ms = data.get((v, ds, d), {}).get("metrics", [])
-                succ += sum(1 for m in ms if m.get("success"))
-                tot += len(ms)
-        rate = (succ / tot) if tot else 0.0
-        rollup.append(f"{v.upper()}: <b>{rate:.3f}</b> ({succ}/{tot})")
-    rollup_html = " &nbsp;&nbsp; ".join(rollup)
+    grid = (f'<table><tr><th>dataset</th><th>diff</th>{head}</tr>'
+            f'{"".join(rows)}</table>')
 
     # -- per-task panels --
     panels = []
@@ -292,8 +369,25 @@ def build(index_path: Path, out_dir: Path) -> None:
                 n_scenes = max(n_scenes, len(data.get((v, ds, d), {}).get("convs", [])))
             cards = []
             for env_id in range(n_scenes):
+                rec = pairs_idx.get((ds, d, env_id))
+                if rec:
+                    geo = (
+                        f'init={rec["init"]} · waypoint={rec["waypoint"]} · '
+                        f'goal={rec["goal"]} · L_opt={rec["L_opt"]} · '
+                        f'L_demo={rec["L_demo"]}'
+                    )
+                    overlay = (
+                        '<div class="ovlegend">walkable (gray) · BFS corridor '
+                        '(yellow) · demo path (blue) · S (green) · waypoint '
+                        '(pink) · G (red)</div>'
+                        f'<img class="overlay" src="{rec["overlay"]}" loading="lazy">'
+                        f'<div class="taskgeo">{esc(geo)}</div>'
+                    )
+                else:
+                    overlay = ""
                 cards.append(
-                    f'<div class="taskhdr">Task — {ds} / scene {env_id} / d{d}</div>'
+                    f'<div class="taskhdr">Task — {ds} / scene {env_id} / d{d}'
+                    f'{overlay}</div>'
                 )
                 for v in VARIANTS:
                     run = data.get((v, ds, d))
@@ -342,8 +436,17 @@ def build(index_path: Path, out_dir: Path) -> None:
         '<div class="sub">V0 baseline · V1 demo-as-text · V2 pure-text (no images)'
         '</div></div>'
         '<div class="section"><h2>Overall results</h2>'
-        + table
-        + f'<div class="rollup">Per-variant success rate &nbsp; {rollup_html}</div>'
+        '<div class="note">success / score are <b>truncation-corrected</b>: the '
+        'env checks the step budget only once per turn, so a multi-action turn '
+        'can overshoot <code>max_step = ceil(0.85 &middot; L_demo)</code>. An '
+        'episode that reaches the goal only after exceeding its budget is '
+        'counted as a fail here (flagged <span class="badge trunc">TRUNCATED'
+        '</span> in its card). path_eff / turn_eff / steps / turns are raw.'
+        '</div>'
+        '<h3>Per-variant — aggregated over all 18 tasks (n = episodes)</h3>'
+        + pv_table
+        + '<h3>Per (dataset, difficulty) slice — success rate / avg score</h3>'
+        + grid
         + '</div>'
         '<div class="section"><h2>Per-task case studies</h2>'
         '<div class="tabs">' + variant_tabs + '</div>'

@@ -209,7 +209,13 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
             act_k = act_idx_cols[:, k]
             mult_k = mult_cols[:, k]
             is_noop = act_k == 0
-            active = ~is_noop & ~blocked & ~new_goal_this_turn & ~self._goal_entered
+            # Per-pair step budget enforced here, not only per-turn in
+            # ``_get_dones``: a multi-action turn must not overshoot
+            # ``max_step = ⌈0.85 · L_demo⌉``. ``budget_left`` is the number of
+            # steps the agent may still take this episode.
+            budget_left = self._max_step - self._step_count - walked_total
+            active = (~is_noop & ~blocked & ~new_goal_this_turn
+                      & ~self._goal_entered & (budget_left > 0))
             if not active.any():
                 break
 
@@ -220,8 +226,11 @@ class NovelPathDiscoveryEnv(BaseSpatialEnv):
             is_turn = is_left | is_right | is_back
 
             if is_move.any():
+                # Clamp the forward count to the remaining budget so a single
+                # ``move_forward N`` cannot step past ``max_step``.
+                mult_eff = torch.minimum(mult_k, budget_left.clamp(min=0))
                 new_pos, blk, ge, walked = apply_forward_tensor(
-                    self._pos_idx, self._yaw_idx, mult_k, is_move,
+                    self._pos_idx, self._yaw_idx, mult_eff, is_move,
                     self._variation_ids, self._adj_t_stack, self._adj_offsets,
                     check_goal=True, goal_pos=self._goal_pos_idx,
                 )
