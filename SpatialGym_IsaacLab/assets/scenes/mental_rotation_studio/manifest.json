@@ -1,0 +1,14 @@
+{
+  "props": [
+    {
+      "id": "pedestal_room",
+      "usd": "pedestal_room.usd",
+      "description": "Compass pedestal: dark matte disk (r=1.2 m) + brass rim + 12 white tick marks at 30° intervals."
+    },
+    {
+      "id": "floor_grid",
+      "usd": "floor_grid.usd",
+      "description": "10x10 m studio floor with tiled grid texture (18 tiles per axis, ~0.55 m per tile)."
+    }
+  ]
+}
