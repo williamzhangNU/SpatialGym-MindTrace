@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import math
 import random
+import warnings
 from itertools import permutations, product
 from pathlib import Path
 
@@ -16,11 +17,9 @@ DIRECTIONS: list[tuple[int, int, int]] = [
     (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
 ]
 DIFFICULTY_BLOCKS: dict[int, int] = {1: 4, 2: 6, 3: 8}
-SYMMETRY_REJECT_RETRIES: int = 200  # cap on resampling attempts for asymmetric shapes
-# Frontier-expansion bias by difficulty. Positive beta favours candidates far
-# from the running centroid (chain shapes with landmark "arms" → easier
-# rotation reasoning), negative beta favours close ones (compact / clustered
-# shapes that collapse orientation cues → harder). Zero is uniform.
+SYMMETRY_REJECT_RETRIES: int = 200
+# beta per difficulty: positive → far candidates (chain-like, easy rotation),
+# negative → close candidates (compact, hard). See ``generate_positions``.
 DIFFICULTY_COMPACTNESS_BIAS: dict[int, float] = {1: 1.8, 2: 0.0, 3: -1.8}
 
 DEFAULT_COLOR: tuple[float, float, float] = (0.0, 0.78, 1.0)  # cyan
@@ -29,6 +28,7 @@ EDGE_RATIO: float = 0.02
 # CLEVR PBR presets (roughness, metallic) — mirror figural/primitives.py MATERIALS.
 RUBBER: tuple[float, float] = (0.85, 0.00)
 METAL: tuple[float, float] = (0.35, 1.00)
+MATERIALS: dict[str, tuple[float, float]] = {"rubber": RUBBER, "metal": METAL}
 DEFAULT_MATERIAL: tuple[float, float] = RUBBER
 
 GridPos = tuple[int, int, int]
@@ -120,21 +120,24 @@ def _grow_one(rng: random.Random, n: int, beta: float) -> list[GridPos]:
 def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
     """Frontier expansion biased by distance-to-centroid; rejects rotation-symmetric shapes.
 
-    Each step picks an empty cell adjacent to the current shape, weighted by
-    ``softmax(beta * normalized_distance_to_centroid)`` where ``beta`` comes
-    from ``DIFFICULTY_COMPACTNESS_BIAS``. Difficulty controls the bias:
+    Each step picks an empty neighbour weighted by ``exp(beta * d/dmax)`` with
+    ``beta`` from ``DIFFICULTY_COMPACTNESS_BIAS``:
 
-    * **d=1** (beta > 0): chain-like; far candidates are preferred so the
-      shape grows landmark arms that anchor orientation.
-    * **d=2** (beta = 0): uniform; baseline frontier expansion.
-    * **d=3** (beta < 0): compact / clustered; close candidates are preferred,
-      collapsing orientation cues so rotation reasoning is genuinely harder.
+    * **d=1** (beta > 0): chain-like, landmark arms anchor orientation → easier.
+    * **d=2** (beta = 0): uniform frontier expansion → baseline.
+    * **d=3** (beta < 0): compact clusters, orientation cues collapse → harder.
 
-    After each attempt the shape is checked against the 24-element cube
-    rotation group; samples whose orbit collapses (any non-identity rotation
-    fixes the shape) are resampled, since they would give the rotation task
-    multiple equivalent goal poses. Falls back to the last attempt after
-    ``SYMMETRY_REJECT_RETRIES`` retries.
+    Rotation-symmetric samples (orbit < 24 under the cube rotation group) are
+    rejected — they would give the task multiple equivalent goal poses. After
+    ``SYMMETRY_REJECT_RETRIES`` retries, returns the last attempt with a
+    ``RuntimeWarning``.
+
+    Args:
+        seed: RNG seed for reproducibility.
+        difficulty: 1, 2, or 3 — selects block count and compactness bias.
+
+    Returns:
+        Connected list of integer grid positions, length ``DIFFICULTY_BLOCKS[difficulty]``.
     """
     rng = random.Random(seed)
     n = DIFFICULTY_BLOCKS.get(difficulty, 6)
@@ -145,7 +148,12 @@ def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
         last = _grow_one(rng, n, beta)
         if not is_rotation_symmetric(last):
             return last
-    return last  # exhausted retries — return the last attempt (still connected)
+    warnings.warn(
+        f"shape (seed={seed}, d={difficulty}) fell back to a rotation-symmetric "
+        f"sample after {SYMMETRY_REJECT_RETRIES} retries",
+        RuntimeWarning, stacklevel=2,
+    )
+    return last
 
 
 # ---------------------------------------------------------------------------
@@ -155,9 +163,8 @@ def generate_positions(seed: int, difficulty: int) -> list[GridPos]:
 def boundary_edges(positions: set[GridPos]) -> list[EdgeKey]:
     """Return the shape's exterior edges — one key per unique edge.
 
-    A grid edge is surrounded by up to 4 cubes sharing it. An edge is *interior*
-    (hidden inside the shape) iff all 4 of those cubes are present; otherwise it
-    lies on the silhouette and should be drawn.
+    An edge is shared by up to 4 cubes; it's interior (hidden) iff all 4 are
+    present, otherwise on the silhouette.
     """
     edges: set[EdgeKey] = set()
     for x, y, z in positions:
@@ -223,13 +230,11 @@ def _build_edge_mesh(
     centroid: Gf.Vec3d,
     material: UsdShade.Material,
 ) -> UsdGeom.Mesh:
-    """Merge every silhouette edge into a single flat-shaded ``UsdGeom.Mesh`` prim.
+    """Merge silhouette edges into one flat-shaded ``UsdGeom.Mesh``.
 
-    Each edge becomes a thin box extruded ``thickness`` on the 2 off-axis dims and
-    slightly extended on the axis dim to close the tiny gap at shared corners.
-    The box is shifted outward into the empty quadrant(s) so its full thickness
-    is visible — without the shift, edges shared by 2/3 cubes get partially
-    buried in cube material and look thinner than lone-cube edges.
+    Each edge is a thin box (``thickness`` on off-axis dims, extended on its
+    axis to close shared-corner gaps), shifted outward into empty quadrants so
+    shared edges (2–3 cubes) aren't buried in cube material.
     """
     points: list[Gf.Vec3f] = []
     counts: list[int] = []
@@ -302,13 +307,20 @@ def export_usd(
 ) -> None:
     """Export a connected-block shape to USD, bbox-centred and size-normalized.
 
-    Translation puts the **bounding-box centre** at the origin (not the centroid
-    of cube centres, which would be shape-asymmetric). ``cube_size`` is rescaled
-    so the largest |axis| half-extent equals ``target_half_extent`` (default
-    0.8 m, matching the SpatialGym ±0.8 asset convention).
+    Origin is the **bounding-box centre** (not cube-centroid, which is
+    shape-asymmetric for L/T shapes). ``cube_size`` is rescaled so the largest
+    |axis| half-extent equals ``target_half_extent`` (SpatialGym ±0.8 m
+    convention). ``material`` is a ``(roughness, metallic)`` PBR pair — see
+    :data:`MATERIALS` for CLEVR presets.
 
-    ``material`` is a ``(roughness, metallic)`` PBR pair — defaults to CLEVR
-    rubber (``(0.85, 0.0)``); use :data:`METAL` for the CLEVR metal preset.
+    Args:
+        positions: Integer grid positions of the connected cubes.
+        path: Output ``.usd`` file path.
+        cube_size: Initial cube side length in metres — rescaled internally.
+        color: Cube RGB colour in 0-1.
+        material: ``(roughness, metallic)`` PBR pair.
+        edges: If True, add black wireframe edges (silhouette only).
+        target_half_extent: Final bbox half-extent on the largest axis (metres).
     """
     xs = [p[0] for p in positions]
     ys = [p[1] for p in positions]
@@ -320,15 +332,9 @@ def export_usd(
         (bbox_min[1] + bbox_max[1]) / 2.0,
         (bbox_min[2] + bbox_max[2]) / 2.0,
     )
-    # Largest half-extent in cube-size units. Cube faces extend ±0.5 from cube
-    # centres; wireframe edges then shift outward by ``thickness = cube_size *
-    # EDGE_RATIO`` from the outermost faces, so the final bbox half-extent in
-    # the largest axis is ``cube_size * (raw_grid_half + edge_pad)``. Solve for
-    # the cube_size that makes this exactly ``target_half_extent``.
-    raw_grid_half = max(
-        max(bbox_max[i] - bbox_center[i], bbox_center[i] - bbox_min[i]) + 0.5
-        for i in range(3)
-    )
+    # Solve cube_size so largest-axis half-extent = target_half_extent.
+    # Half-extent = cube_size * (grid_half + 0.5 cube-face + EDGE_RATIO).
+    raw_grid_half = max((bbox_max[i] - bbox_min[i]) / 2 + 0.5 for i in range(3))
     edge_pad = EDGE_RATIO if edges else 0.0
     cube_size = target_half_extent / (raw_grid_half + edge_pad)
     center = Gf.Vec3d(
@@ -383,7 +389,7 @@ def add_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--color", type=float, nargs=3, default=list(DEFAULT_COLOR),
                         metavar=("R", "G", "B"),
                         help="Cube RGB colour 0-1 (default: 0.0 0.78 1.0 = cyan).")
-    parser.add_argument("--material", choices=["rubber", "metal"], default="rubber",
+    parser.add_argument("--material", choices=list(MATERIALS), default="rubber",
                         help="CLEVR PBR preset (default: rubber).")
     parser.add_argument("--no-edges", action="store_true",
                         help="Omit black wireframe edges.")
@@ -395,14 +401,19 @@ def run(args: argparse.Namespace) -> None:
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(args.seed)
-    material = METAL if args.material == "metal" else RUBBER
+    material = MATERIALS[args.material]
     entries: list[dict] = []
     for i, difficulty in enumerate(even_difficulties(args.difficulty, args.count)):
         shape_seed = rng.randint(0, 2**31)
         positions = generate_positions(shape_seed, difficulty)
         filename = f"d{difficulty}_sample{i:04d}.usd"
-        export_usd(positions, out / filename, args.cube_size, tuple(args.color),  # type: ignore[arg-type]
-                   material, not args.no_edges)
+        export_usd(
+            positions, out / filename,
+            cube_size=args.cube_size,
+            color=tuple(args.color),  # type: ignore[arg-type]
+            material=material,
+            edges=not args.no_edges,
+        )
         entries.append({
             "id": filename[:-4],
             "usd": filename,
