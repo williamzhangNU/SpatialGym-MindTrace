@@ -86,8 +86,11 @@ class SpatialRelationEnv(BaseSpatialEnv):
             cfg.manifest, cfg.num_variations, cfg.num_repeats, cfg.seed,
             filter_fn=lambda e: e.meta.get("difficulty") == cfg.difficulty,
         )
+        # disable_gravity (not kinematic) avoids an Isaac Sim 5.0 GpuRigidBodyView
+        # CUDA illegal-memory bug on MultiUsdFileCfg kinematic prims.
         cfg.scene.target_objects.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths["target"], random_choice=False,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
         )
         cfg.scene.background_objects.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths["background"], random_choice=False,
@@ -158,6 +161,7 @@ class SpatialRelationEnv(BaseSpatialEnv):
         for i in range(N_MAX_TARGETS):
             ensure_rigid_body_api(
                 self.cfg.scene.__dict__[f"target_{i}"].prim_path,
+                self.cfg.scene.target_objects.spawn.rigid_props,
             )
 
     # ------------------------------------------------------------------
