@@ -38,8 +38,8 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     num_repeats: int = 1  # B: repeats per variation
 
     # Camera rendering (used by both env and VLM wrapper)
-    camera_width: int = 512
-    camera_height: int = 512
+    camera_width: int = 768
+    camera_height: int = 768
 
     # Episode limits
     max_episode_steps: int = 10
@@ -50,16 +50,19 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     # Assets — manifest JSON path (absolute or relative to CWD; empty = use default shapes)
     manifest: str = ""
 
-    # Extra render steps for in-reset image captures (RTX path tracing convergence)
-    num_render_warmup: int = 4
+    # Extra render steps for in-reset image captures (RTX quality mode needs
+    # more frames than the default to converge).
+    num_render_warmup: int = 8
 
     # Debug
     debug_viz: bool = False
 
-    # Simulation defaults — kinematics only (no physics integration)
+    # Simulation defaults — kinematics only (no physics integration).
+    # RTX renderer: quality mode + DLAA anti-aliasing for all SpatialGym tasks.
     decimation = 1
     sim: sim_utils.SimulationCfg = sim_utils.SimulationCfg(
         dt=0.1, render_interval=1, gravity=(0.0, 0.0, 0.0),
+        render=sim_utils.RenderCfg(rendering_mode="quality", antialiasing_mode="DLAA"),
     )
     scene: BaseSpatialSceneCfg = BaseSpatialSceneCfg(num_envs=1, env_spacing=4.0, replicate_physics=True)
 

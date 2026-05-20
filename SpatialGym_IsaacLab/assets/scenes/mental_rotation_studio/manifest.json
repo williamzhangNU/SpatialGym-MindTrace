@@ -6,6 +6,26 @@
       "description": "Compass pedestal: dark matte disk (r=1.2 m) + brass rim + 12 white tick marks at 30° intervals."
     },
     {
+      "id": "table_base_0008",
+      "usd": "table_bases/base_kujiale0003_table0008.usd",
+      "description": "Display-base option: white round table (Kujiale interioragent), scaled to Ø2.5 m / radius 1.25 m, 1.25 m tall. Active display_base."
+    },
+    {
+      "id": "table_base_0007",
+      "usd": "table_bases/base_kujiale0003_table0007.usd",
+      "description": "Display-base option: white round table (Kujiale interioragent), scaled to Ø2.5 m / radius 1.25 m, 0.92 m tall."
+    },
+    {
+      "id": "table_base_0009",
+      "usd": "table_bases/base_kujiale0003_table0009.usd",
+      "description": "Display-base option: wood round table (Kujiale interioragent), scaled to Ø2.5 m / radius 1.25 m, 1.35 m tall."
+    },
+    {
+      "id": "table_base_0035",
+      "usd": "table_bases/base_kujiale0035_table0002.usd",
+      "description": "Display-base option: grey round table (Kujiale interioragent), scaled to Ø2.5 m / radius 1.25 m, 1.21 m tall."
+    },
+    {
       "id": "floor_grid",
       "usd": "floor_grid.usd",
       "description": "10x10 m studio floor with tiled grid texture (18 tiles per axis, ~0.55 m per tile)."

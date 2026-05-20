@@ -1,8 +1,8 @@
 """Scene for the Mental Rotation task.
 
-A dark studio booth: matte near-black walls and ceiling, a grid-textured
-floor, a low compass-style pedestal at the centre, a soft warm overhead
-key (its shadow falls centered on the pedestal), and a cool corner rim
+A dark studio booth: matte near-black walls and ceiling, a matte grey
+floor, a round-table display base at the centre, a soft warm overhead
+key (its shadow falls centered on the base), and a cool corner rim
 to separate the object silhouette from the dark back wall.
 
 Exports :data:`OBJECT_CENTER` and :data:`CAMERA_EYE`
@@ -21,12 +21,20 @@ from spatial_gym.core import BaseSpatialSceneCfg
 from spatial_gym.core.utils import XformCfg, look_at_quat
 
 _ASSETS = Path(__file__).parents[5] / "assets" / "scenes" / "mental_rotation_studio"
-_PEDESTAL_USD = str(_ASSETS / "pedestal_room.usd")
-_FLOOR_USD = str(_ASSETS / "floor_grid.usd")
+
+# Display base — the prop the object is rotated above. Swappable: point
+# ``_DISPLAY_BASE_USD`` at any option below (the tables are scaled to
+# radius 1.25 m; see ``assets/scenes/mental_rotation_studio/table_bases/``):
+#   table_bases/base_kujiale0003_table0008.usd  — white round table, 1.25 m tall (active)
+#   table_bases/base_kujiale0003_table0007.usd  — white round table, 0.92 m tall
+#   table_bases/base_kujiale0003_table0009.usd  — wood  round table, 1.35 m tall
+#   table_bases/base_kujiale0035_table0002.usd  — grey  round table, 1.21 m tall
+#   pedestal_room.usd                           — original compass pedestal
+_DISPLAY_BASE_USD = str(_ASSETS / "table_bases" / "base_kujiale0003_table0008.usd")
 
 # World-frame geometry — re-exported by figural.mental_rotation.constants.
-OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 1.2)
-CAMERA_EYE: tuple[float, float, float] = (-4.0, 0.0, 1.2)
+OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 1.65)
+CAMERA_EYE: tuple[float, float, float] = (-4.7, 0.0, 1.65)
 
 _BOOTH_HALF = 5.0
 _BOOTH_HEIGHT = 7.0
@@ -35,9 +43,14 @@ _BOOTH_SIZE = _BOOTH_HALF * 2
 _WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.05, 0.05, 0.06), roughness=0.95, metallic=0.0,
 )
+# Matte grey floor — catches the key light evenly and lifts the booth. A
+# tiled-grid alternative is kept at ``floor_grid.usd`` for a textured floor.
+_FLOOR_MATERIAL = sim_utils.PreviewSurfaceCfg(
+    diffuse_color=(0.13, 0.13, 0.14), roughness=0.90, metallic=0.0,
+)
 
-# Key is directly overhead → single shadow centered on the pedestal.
-# Rim sits high in a back corner → its shadow lands on the floor off-pedestal.
+# Key is directly overhead → single shadow centered on the base.
+# Rim sits high in a back corner → its shadow lands on the floor off-base.
 _KEY_POS = (0.0, 0.0, 4.5)
 _RIM_POS = (3.0, 2.5, 4.5)
 _KEY_ROT = look_at_quat(_KEY_POS, OBJECT_CENTER)
@@ -46,13 +59,14 @@ _RIM_ROT = look_at_quat(_RIM_POS, OBJECT_CENTER)
 
 @configclass
 class MentalRotationStudioSceneCfg(BaseSpatialSceneCfg):
-    """Dark studio booth with a compass pedestal for the Mental Rotation task.
+    """Dark studio booth with a round-table display base for the Mental Rotation task.
 
     Booth: 6-face enclosure (10x10x7 m) with matte near-black walls/ceiling
-    and a grid-textured floor. Pedestal (radius 1 m) carries 12 white tick
-    marks at every 30 degrees and a thin brass rim. Lighting is a warm
-    overhead key (single centered shadow on the pedestal) + a cool corner
-    rim for silhouette separation + a faint cool dome for ambient lift.
+    and a matte grey floor. The display base is a round table (radius
+    1.25 m), swappable via ``_DISPLAY_BASE_USD`` (see the options listed
+    there). Lighting is a warm overhead key (single centered shadow on the
+    base) + a cool corner rim for silhouette separation + a faint cool dome
+    for ambient lift.
     """
 
     ground = None
@@ -67,7 +81,9 @@ class MentalRotationStudioSceneCfg(BaseSpatialSceneCfg):
 
     booth_ground = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Booth/Ground",
-        spawn=sim_utils.UsdFileCfg(usd_path=_FLOOR_USD),
+        spawn=sim_utils.CuboidCfg(
+            size=(_BOOTH_SIZE, _BOOTH_SIZE, 0.02), visual_material=_FLOOR_MATERIAL,
+        ),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
     ceiling = AssetBaseCfg(
@@ -108,7 +124,7 @@ class MentalRotationStudioSceneCfg(BaseSpatialSceneCfg):
 
     display_base = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Booth/DisplayBase",
-        spawn=sim_utils.UsdFileCfg(usd_path=_PEDESTAL_USD),
+        spawn=sim_utils.UsdFileCfg(usd_path=_DISPLAY_BASE_USD),
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
 
@@ -131,6 +147,8 @@ class MentalRotationStudioSceneCfg(BaseSpatialSceneCfg):
         prim_path="{ENV_REGEX_NS}/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.0), convention="world"),
         spawn=sim_utils.PinholeCameraCfg(focal_length=24.0, horizontal_aperture=20.955),
+        # width/height are placeholders — BaseSpatialEnv overwrites them at
+        # runtime from cfg.camera_width / cfg.camera_height.
         width=1024,
         height=1024,
         data_types=["rgb"],
