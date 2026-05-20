@@ -1,9 +1,4 @@
-"""``SpatialGymVecEnv`` — batched VLM env adapter for RL training.
-
-Wraps a ``BaseVLMEnv`` so the rollout collector gets a clean batched env API:
-reset / step + an ``active_mask`` that latches done envs + accessors for
-``system_prompt`` / ``null_action`` / K-B geometry. Adds no game logic.
-"""
+"""``SpatialGymVecEnv`` — ``BaseVLMEnv`` + GRPO accessors (``num_repeats`` / ``num_variations`` / ``variation_id``)."""
 
 from __future__ import annotations
 
@@ -20,16 +15,10 @@ if TYPE_CHECKING:
 
 
 class SpatialGymVecEnv:
-    """Batched ``BaseVLMEnv`` with monotone per-env active mask.
-
-    - Inactive env slots in ``step(text_actions)`` are auto-rewritten to
-      ``null_action`` (caller-safe: callers can leave any string there).
-    - ``active_mask`` only ever transitions ``True → False`` (until ``reset``).
-    """
+    """``BaseVLMEnv`` + GRPO geometry accessors. No game logic, no extra state."""
 
     def __init__(self, vlm_env: BaseVLMEnv) -> None:
         self.vlm_env = vlm_env
-        self._active: list[bool] = [True] * vlm_env.num_envs
 
     # -- accessors --
 
@@ -47,7 +36,7 @@ class SpatialGymVecEnv:
 
     @property
     def active_mask(self) -> list[bool]:
-        return list(self._active)
+        return self.vlm_env.active_mask
 
     @property
     def task_name(self) -> str:
@@ -70,30 +59,12 @@ class SpatialGymVecEnv:
     # -- lifecycle --
 
     def reset(self) -> tuple[dict, dict]:
-        """Reset all envs; init ``active_mask`` from ``info.get("valid", ...)``."""
-        obs, info = self.vlm_env.reset()
-        self._active = list(info.get("valid", [True] * self.num_envs))
-        return obs, info
+        return self.vlm_env.reset()
 
     def step(
         self, text_actions: list[str],
     ) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict[str, Any]]:
-        """Batched step. Inactive envs forced to ``null_action`` first.
-
-        After return, ``active_mask[i]`` is False for every env that just
-        terminated or truncated.
-        """
-        assert len(text_actions) == self.num_envs, (
-            f"Expected {self.num_envs} actions, got {len(text_actions)}"
-        )
-        null = self.null_action
-        sanitised = [a if self._active[i] else null for i, a in enumerate(text_actions)]
-        obs, rewards, terminated, truncated, info = self.vlm_env.step(sanitised)
-
-        # Latch deactivation: was active AND (terminated OR truncated).
-        done = (terminated | truncated).tolist()
-        self._active = [a and not d for a, d in zip(self._active, done)]
-        return obs, rewards, terminated, truncated, info
+        return self.vlm_env.step(text_actions)
 
 
 def make_vlm_env(task_id: str, env_cfg: BaseSpatialEnvCfg) -> BaseVLMEnv:

@@ -7,15 +7,19 @@ See [`docs/training/`](../docs/training) for full design notes.
 
 ## Layout
 
+Mirrors the per-extension layout under `SpatialGym_IsaacLab/source/` — each
+extension owns its `pyproject.toml` next to its `spatial_gym/<subpkg>/` source.
+
 ```
 SpatialGym_RLTraining/
-├── pyproject.toml
-├── source/spatial_gym_train/spatial_gym/train/
-│   ├── gym_adapter.py        # BaseVLMEnv → batched vec-env (no verl dep)
-│   ├── rollout_collector.py  # multi-turn rollout loop (no verl dep)
-│   ├── reward.py             # trajectory-level reward shaping (pure functions)
-│   ├── verl_runner.py        # the ONLY file allowed to import verl
-│   └── utils/                # conversation_builder re-export, seed helpers
+├── source/spatial_gym_train/
+│   ├── pyproject.toml        # this extension's build/install metadata
+│   └── spatial_gym/train/
+│       ├── gym_adapter.py        # BaseVLMEnv → batched vec-env (no verl dep)
+│       ├── rollout_collector.py  # multi-turn rollout loop (no verl dep)
+│       ├── reward.py             # trajectory-level reward shaping (pure functions)
+│       ├── verl_runner.py        # the ONLY file allowed to import verl
+│       └── utils/                # conversation_builder re-export, seed helpers
 ├── configs/
 │   ├── _base/grpo_base.yaml
 │   └── grpo_mental_rotation.yaml
@@ -27,18 +31,18 @@ SpatialGym_RLTraining/
 
 ## Install
 
-All deps are declared in [`pyproject.toml`](pyproject.toml) — install via extras:
+All deps are declared in [`source/spatial_gym_train/pyproject.toml`](source/spatial_gym_train/pyproject.toml) — install via extras:
 
 ```bash
 # Lightweight glue only (numpy + torch + this package)
-pip install -e SpatialGym_RLTraining/
+pip install -e SpatialGym_RLTraining/source/spatial_gym_train
 
 # + Hydra config + vllm rollout engine
-pip install -e "SpatialGym_RLTraining/[train]"
+pip install -e "SpatialGym_RLTraining/source/spatial_gym_train[train]"
 
 # + Pinned verl (see docs/training/03-references.md "Honest Disclaimer").
 # Combine flags as needed: [train,verl,dev]
-pip install -e "SpatialGym_RLTraining/[verl]"
+pip install -e "SpatialGym_RLTraining/source/spatial_gym_train[verl]"
 
 # Smoke-check the package imports without Isaac Lab
 python -c "import spatial_gym.train; print(spatial_gym.train.SpatialGymVecEnv)"

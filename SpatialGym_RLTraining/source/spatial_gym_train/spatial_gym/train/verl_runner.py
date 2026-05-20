@@ -1,21 +1,30 @@
 """verl-specific assembly — the ONLY file in ``spatial_gym.train`` that imports verl.
 
-ADR (Phase 0): we adapt to verl via an ``AgentLoopBase`` subclass.
+ADR (Phase 0, to evaluate at D2): plug a custom **sync** ``AgentLoopManager``
+via ``config.actor_rollout_ref.rollout.agent.agent_loop_manager_class`` (FQN
+string). Its ``generate_sequences(DataProto) -> DataProto`` wraps
+``RolloutCollector.collect()``, tokenises the K×B conversations, and emits
+one row per rollout grouped by ``variation_id`` for GRPO.
 
-Rationale:
-- verl ≥ v0.7 ships ``verl/experimental/agent_loop`` as the documented integration
-  surface for multi-turn agentic RL (matches SpatialGym's observe → act → step).
-- The subclass owns one rollout's worth of conversation history and yields
-  text actions back to verl's rollout worker, which keeps tokenisation,
-  log-probs, and KV-cache reuse inside verl. We do NOT roll our own tokeniser
-  in the training loop.
-- The Ray-Actor option is reserved for Phase 3 (multi-process); the callable
-  option duplicates a lot of agent-loop infrastructure for no gain.
+Why not ``AgentLoopBase`` (verl's documented multi-turn surface):
+- ``AgentLoopWorker.generate_sequences`` runs one asyncio coroutine per
+  rollout — ``asyncio.gather`` over ``len(batch)`` (agent_loop.py:521-529).
+  Assumes per-rollout env independence.
+- Isaac Sim is a process-level singleton; K×B envs share one simulator and
+  MUST step together. Per-rollout coroutines would need an asyncio barrier
+  to rendezvous on each batched ``env.step`` — doable, but buys nothing
+  (single vLLM server ⇒ verl's per-rollout LB is irrelevant).
+- A sync manager: one driver, one batched ``env.step`` per turn, K×B rows
+  out per call; ~100 LoC for DataProto construction + Ray-actor wrapping.
+
+Phase 0 = 1 Ray actor hosting (vec_env + collector + manager). Phase 3
+(multi-task ⇒ multiple Ray actors) unchanged; "callable" option still
+rejected (duplicates verl plumbing).
 
 Until verl is installed (see ``SpatialGym_RLTraining/README.md`` "Install"),
-this module raises ``ModuleNotFoundError`` on import — that's intentional and
-expected. The lighter ``gym_adapter`` / ``rollout_collector`` / ``reward`` are
-testable without verl and live in this package's unit tests.
+this module raises ``ModuleNotFoundError`` on import — intentional. The
+lighter ``gym_adapter`` / ``rollout_collector`` / ``reward`` are verl-free
+and unit-tested in this package.
 """
 
 from __future__ import annotations
@@ -54,15 +63,19 @@ def main(task_id: str, cfg: DictConfig) -> None:
     reward_cfg = TrainRewardCfg(**OmegaConf.to_container(cfg.train.reward, resolve=True))
     collector = RolloutCollector(vec_env, reward_cfg)
 
-    # TODO(phase-0): concrete AgentLoopBase subclass:
-    #   1. Override ``run`` to call ``collector.collect(generate_fn, max_turns)``
-    #      where ``generate_fn`` wraps verl's ``server_manager.generate``.
-    #   2. Tokenise each ``Rollout.conversation`` with the trainer's tokenizer
-    #      and emit (prompt_ids, response_ids, response_mask, advantage) tuples.
-    #   3. Group by ``Rollout.variation_id`` for GRPO's group-relative advantage.
+    # TODO(D2) — implement per ADR above:
+    #   1. Ray actor owning vec_env + collector (Isaac-Sim singleton ⇒ 1 process).
+    #   2. Subclass AgentLoopManager; override generate_sequences(DataProto) to
+    #      call collector.collect(generate_fn, max_turns) where generate_fn calls
+    #      server.generate.remote(prompt_ids=..., sampling_params=...) per active
+    #      conversation and tokenises via the trainer tokenizer.
+    #   3. Build per-rollout (prompt_ids, response_ids, response_mask); group by
+    #      Rollout.variation_id; compute GRPO advantages (r - μ)/σ within group.
+    #   4. Point config.actor_rollout_ref.rollout.agent.agent_loop_manager_class
+    #      at the new class's FQN.
     raise NotImplementedError(
-        "Phase 0 task: implement the AgentLoopBase subclass. "
-        "See docs/training/01-phase0-checklist.md §verl integration + dry run."
+        "D2: implement SpatialGymAgentLoopManager — see ADR above and "
+        "docs/training/01-phase0-checklist.md §D."
     )
 
 

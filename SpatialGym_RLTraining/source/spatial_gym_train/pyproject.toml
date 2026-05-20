@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "spatial_gym_train"
 version = "0.1.0"
 description = "SpatialGym RL training extension — verl + Mental Rotation GRPO"
-readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "SpatialGym Developers" }]
@@ -34,6 +33,5 @@ dev = ["pytest>=7"]
 test = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
-where = ["source"]
 include = ["spatial_gym*"]
 namespaces = true

@@ -48,8 +48,11 @@ class BaseVLMEnv(ABC):
     Defines the orchestrator protocol; provides default ``num_envs`` /
     ``task_name`` proxies and ``<answer>`` auto-append. Subclasses implement
     ``action_set`` / ``null_action`` / ``reset`` / ``step`` /
-    ``sample_random_action``. Subclasses with a more specific cfg type should
-    redeclare ``cfg`` at class scope (e.g. ``cfg: MyVLMEnvCfg``).
+    ``sample_random_action``, and are responsible for maintaining
+    :attr:`active_mask` — rearm it in ``reset`` from ``info["valid"]`` and
+    latch True → False in ``step`` for each terminate/truncate slot.
+    Subclasses with a more specific cfg type should redeclare ``cfg`` at
+    class scope (e.g. ``cfg: MyVLMEnvCfg``).
     """
 
     env: object
@@ -58,6 +61,9 @@ class BaseVLMEnv(ABC):
     def __init__(self, env: object, cfg: VLMEnvCfg) -> None:
         self.env = env
         self.cfg = cfg
+        # Monotone per-env active flag (True → False on terminate/truncate).
+        # Subclass reset/step maintain it; orchestrator/collector read-only.
+        self.active_mask: list[bool] = [True] * self.num_envs
 
     @property
     def num_envs(self) -> int:
@@ -122,6 +128,7 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
     def reset(self) -> tuple[dict, dict]:
         obs, info = self.env.reset()
         self._parse_ok = [True] * self.num_envs
+        self.active_mask = list(info.get("valid", [True] * self.num_envs))
         return {
             "image": self._extract_images(obs),
             "text": [self.format_observation(i, info) for i in range(self.num_envs)],
@@ -130,13 +137,20 @@ class BaseMultiTurnVLMEnv(BaseVLMEnv):
     def step(
         self, text_actions: list[str],
     ) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
-        tensor, parsed_actions = self._text_to_tensor(text_actions)
+        assert len(text_actions) == self.num_envs, (
+            f"Expected {self.num_envs} actions, got {len(text_actions)}"
+        )
+        # Inactive slots → NOOP so callers can leave any garbage there.
+        sanitised = [a if self.active_mask[i] else NOOP for i, a in enumerate(text_actions)]
+        tensor, parsed_actions = self._text_to_tensor(sanitised)
         obs, rewards, terminated, truncated, info = self.env.step(tensor)
         info["parsed_actions"] = parsed_actions
         vlm_obs = {
             "image": self._extract_images(obs),
             "text": [self._text_for_env(i, info) for i in range(self.num_envs)],
         }
+        done = (terminated | truncated).tolist()
+        self.active_mask = [a and not d for a, d in zip(self.active_mask, done)]
         return vlm_obs, rewards, terminated, truncated, info
 
     def _parse_to_row(

@@ -103,16 +103,16 @@ class FakeVLMEnv:
         self._reset_state()
         obs = self._obs()
         info: dict = {"valid": [True] * self.num_envs}
+        self.active_mask = list(info["valid"])
         return obs, info
 
     def step(self, text_actions: list[str]) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
         assert len(text_actions) == self.num_envs
+        # Inactive slots → null_action (mirrors BaseMultiTurnVLMEnv).
+        sanitised = [a if self.active_mask[i] else self.null_action for i, a in enumerate(text_actions)]
         rewards = torch.zeros(self.num_envs)
         parsed: list[str] = []
-        for i, a in enumerate(text_actions):
-            if self._done[i] or self._truncated[i]:
-                parsed.append("noop")
-                continue
+        for i, a in enumerate(sanitised):
             tok = a.strip().lower()
             if tok.startswith("act"):
                 rest = tok[3:].strip()
@@ -135,6 +135,8 @@ class FakeVLMEnv:
             self._truncated[:] = [not d for d in self._done]
         terminated = torch.tensor(self._done, dtype=torch.bool)
         truncated = torch.tensor(self._truncated, dtype=torch.bool)
+        done = [t or tr for t, tr in zip(self._done, self._truncated)]
+        self.active_mask = [a and not d for a, d in zip(self.active_mask, done)]
         info = {
             "parsed_actions": parsed,
             "success": terminated & (rewards > 0),
@@ -152,6 +154,7 @@ class FakeVLMEnv:
         self._counter = [0] * n
         self._done = [False] * n
         self._truncated = [False] * n
+        self.active_mask = [True] * n
         self._turn = 0
 
     def _obs(self) -> dict:

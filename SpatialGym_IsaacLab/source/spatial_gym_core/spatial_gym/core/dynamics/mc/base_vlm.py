@@ -70,18 +70,20 @@ class BaseDynamicsMCVLMEnv(BaseVLMEnv):
         questions = self.env.reset()
         self._questions = questions
         letters = self.action_set
+        info = self._reset_info(questions)
+        self.active_mask = list(info.get("valid", [True] * self.num_envs))
         return (
             {
                 "image": [self._question_images(q) for q in questions],
                 "text": [self._format_question(q, letters) for q in questions],
             },
-            self._reset_info(questions),
+            info,
         )
 
     def step(
         self, text_actions: list[str],
     ) -> tuple[dict, torch.Tensor, torch.Tensor, torch.Tensor, dict]:
-        """Score letter choices inline. Unlike :class:`BaseMultiTurnVLMEnv`, MC step does not call into the sim env — the question was fully built in :meth:`reset`, so we just parse + grade. Always terminates."""
+        """Score letter choices inline. Unlike :class:`BaseMultiTurnVLMEnv`, MC step does not call into the sim env — the question was fully built in :meth:`reset`, so we just parse + grade. Always terminates ⇒ ``active_mask = [False] * n`` (shortcut for the standard ``a and not done`` latch)."""
         n = self.num_envs
         letters = self.action_set
         device = self.env.env.device
@@ -102,6 +104,8 @@ class BaseDynamicsMCVLMEnv(BaseVLMEnv):
             "parsed_actions": parsed,
             "success": torch.tensor(success_list, dtype=torch.bool, device=device),
         }
+        # All envs terminate this step — latch active_mask to all-False.
+        self.active_mask = [False] * n
         # Post-end obs: empty (orchestrator won't append a follow-up user turn).
         obs = {"image": [[] for _ in range(n)], "text": ["" for _ in range(n)]}
         return obs, rewards, terminated, truncated, info

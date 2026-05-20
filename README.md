@@ -94,10 +94,12 @@ pip install -e SpatialGym_IsaacLab/source/spatial_gym_figural
 pip install -e SpatialGym_IsaacLab/source/spatial_gym_environmental
 ```
 
-For GRPO training (optional, heavy — pulls `verl` + `vllm`):
+For GRPO training (optional, heavy — pulls `verl` + `vllm`). Requires
+`spatial_gym_core` already installed (the line above) — train is a sibling
+namespace extension that imports `spatial_gym.protocol` from `core`:
 
 ```bash
-pip install -e "SpatialGym_RLTraining[train,verl]"
+pip install -e "SpatialGym_RLTraining/source/spatial_gym_train[train,verl]"
 ```
 
 ### Where dependencies live
@@ -109,7 +111,7 @@ in `pyproject.toml` extras (`pip install -e .[<extras>]`):
 |---|---|
 | [`spatial_gym_core`](SpatialGym_IsaacLab/source/spatial_gym_core/pyproject.toml) | `api` (anthropic, openai) · `assets` (objaverse, huggingface_hub, trimesh) · `dev` |
 | `spatial_gym_figural` / `_environmental` | — (depend on `core`) |
-| [`spatial_gym_train`](SpatialGym_RLTraining/pyproject.toml) | `train` (hydra, omegaconf, vllm) · `verl` (pinned git URL) · `dev` |
+| [`spatial_gym_train`](SpatialGym_RLTraining/source/spatial_gym_train/pyproject.toml) | `train` (hydra, omegaconf, vllm) · `verl` (pinned git URL) · `dev` |
 
 ### Sub-commands of `setup_isaac.sh`
 

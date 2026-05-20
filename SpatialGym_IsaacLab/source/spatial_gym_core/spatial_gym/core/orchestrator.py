@@ -56,26 +56,26 @@ class MultiTurnOrchestrator:
             for i in range(num_envs)
         ]
 
-        # Per-env validity mask from reset; tasks that omit "valid" default to all-active.
-        active = list(info.get("valid", [True] * num_envs))
+        # active_mask is maintained inside vlm_env (set from info["valid"] on reset).
         trajectories: list[list[dict]] = [[] for _ in range(num_envs)]
 
         # 2. Multi-turn loop
         for turn in tqdm(range(self.cfg.max_turns), desc="Turns", unit="turn"):
-            if not any(active):
+            active_indices = [i for i, a in enumerate(self.vlm_env.active_mask) if a]
+            if not active_indices:
                 break
 
             # Only query agent for active envs (saves API costs)
-            active_indices = [i for i in range(num_envs) if active[i]]
             active_conversations = [conversations[i] for i in active_indices]
             active_responses = self.agent.act(active_conversations) if active_conversations else []
 
-            # Build full action list: null for inactive, agent response for active
+            # Build full action list: null for inactive, agent response for active.
+            # (vlm_env.step also sanitises inactive slots — this just keeps the recorded text clean.)
             text_actions = [self.vlm_env.null_action] * num_envs
             for idx, response in zip(active_indices, active_responses):
                 text_actions[idx] = response
 
-            # Env step (batched — all envs stepped together)
+            # Env step (batched — all envs stepped together; vlm_env latches active_mask).
             obs, rewards, terminated, truncated, info = self.vlm_env.step(text_actions)
 
             # Per-env update (only record active envs)
@@ -83,7 +83,6 @@ class MultiTurnOrchestrator:
             success_flags = info.get("success", terminated)
             extras = info.get("extras", {})  # tasks opt in via _step_info["extras"]
 
-            # Update conversations, trajectories, and active status
             for i in active_indices:
                 append_assistant(conversations[i], text_actions[i])
                 trajectories[i].append(make_turn_record(
@@ -96,9 +95,7 @@ class MultiTurnOrchestrator:
                     success=bool(success_flags[i].item()),
                     extras={k: v[i].item() for k, v in extras.items()} if extras else None,
                 ))
-                if terminated[i] or truncated[i]:
-                    active[i] = False
-                else:
+                if not (terminated[i] or truncated[i]):
                     append_user(conversations[i], obs["text"][i], obs["image"][i])
 
         # 3. Aggregate
