@@ -1,8 +1,11 @@
 """Scene for the Mental Rotation task.
 
 A dark studio booth: matte near-black walls and ceiling, a grid-textured
-floor, a low compass-style pedestal at the centre, and a single soft top
-light that casts a directional shadow under the target object.
+floor, a low compass-style pedestal at the centre, a soft warm overhead
+key (its shadow falls centered on the pedestal), and a cool corner rim
+to separate the object silhouette from the dark back wall.
+
+Exports :data:`OBJECT_CENTER` and :data:`CAMERA_EYE`
 """
 
 from __future__ import annotations
@@ -17,11 +20,13 @@ from isaaclab.utils import configclass
 from spatial_gym.core import BaseSpatialSceneCfg
 from spatial_gym.core.utils import XformCfg, look_at_quat
 
-_ASSETS = Path(__file__).parents[5] / "assets" / "data" / "figural" / "mental_rotation_studio"
+_ASSETS = Path(__file__).parents[5] / "assets" / "scenes" / "mental_rotation_studio"
 _PEDESTAL_USD = str(_ASSETS / "pedestal_room.usd")
 _FLOOR_USD = str(_ASSETS / "floor_grid.usd")
 
-_OBJECT_CENTER = (0.0, 0.0, 0.0)
+# World-frame geometry — re-exported by figural.mental_rotation.constants.
+OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 1.2)
+CAMERA_EYE: tuple[float, float, float] = (-4.0, 0.0, 1.2)
 
 _BOOTH_HALF = 5.0
 _BOOTH_HEIGHT = 7.0
@@ -31,8 +36,12 @@ _WALL_MATERIAL = sim_utils.PreviewSurfaceCfg(
     diffuse_color=(0.05, 0.05, 0.06), roughness=0.95, metallic=0.0,
 )
 
-_TOP_POS = (0.0, 0.0, 3.0)
-_TOP_ROT = look_at_quat(_TOP_POS, _OBJECT_CENTER)
+# Key is directly overhead → single shadow centered on the pedestal.
+# Rim sits high in a back corner → its shadow lands on the floor off-pedestal.
+_KEY_POS = (0.0, 0.0, 4.5)
+_RIM_POS = (3.0, 2.5, 4.5)
+_KEY_ROT = look_at_quat(_KEY_POS, OBJECT_CENTER)
+_RIM_ROT = look_at_quat(_RIM_POS, OBJECT_CENTER)
 
 
 @configclass
@@ -41,15 +50,16 @@ class MentalRotationStudioSceneCfg(BaseSpatialSceneCfg):
 
     Booth: 6-face enclosure (10x10x7 m) with matte near-black walls/ceiling
     and a grid-textured floor. Pedestal (radius 1 m) carries 12 white tick
-    marks at every 30 degrees and a thin brass rim. Lighting is a soft
-    overhead disc light plus a dim cool dome for ambient fill.
+    marks at every 30 degrees and a thin brass rim. Lighting is a warm
+    overhead key (single centered shadow on the pedestal) + a cool corner
+    rim for silhouette separation + a faint cool dome for ambient lift.
     """
 
     ground = None
 
     dome_light = AssetBaseCfg(
         prim_path="/World/AmbientLight",
-        spawn=sim_utils.DomeLightCfg(intensity=5000.0, color=(0.85, 0.88, 1.00)),
+        spawn=sim_utils.DomeLightCfg(intensity=600.0, color=(0.85, 0.90, 1.00)),
     )
 
     booth_root = AssetBaseCfg(prim_path="{ENV_REGEX_NS}/Booth", spawn=XformCfg())
@@ -102,10 +112,19 @@ class MentalRotationStudioSceneCfg(BaseSpatialSceneCfg):
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
 
-    top_light = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Lights/Top",
-        spawn=sim_utils.DiskLightCfg(intensity=360000.0, color=(1.00, 0.97, 0.90), radius=0.3),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=_TOP_POS, rot=_TOP_ROT),
+    key_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Lights/Key",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=200000.0, color=(1.00, 0.92, 0.78), radius=0.70,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_KEY_POS, rot=_KEY_ROT),
+    )
+    rim_light = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Lights/Rim",
+        spawn=sim_utils.DiskLightCfg(
+            intensity=35000.0, color=(0.83, 0.91, 1.00), radius=0.22,
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=_RIM_POS, rot=_RIM_ROT),
     )
 
     camera: TiledCameraCfg = TiledCameraCfg(
