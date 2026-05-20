@@ -12,7 +12,6 @@ from collections.abc import Sequence
 
 import isaaclab.sim as sim_utils
 import torch
-from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
 
 from spatial_gym.core import BaseMultiTurnVLMEnv, BaseSpatialEnv
 from spatial_gym.core.assets import select_and_flatten_assets
@@ -87,8 +86,13 @@ class SpatialRelationEnv(BaseSpatialEnv):
             cfg.manifest, cfg.num_variations, cfg.num_repeats, cfg.seed,
             filter_fn=lambda e: e.meta.get("difficulty") == cfg.difficulty,
         )
+        # disable_gravity (not kinematic) avoids an Isaac Sim 5.0 GpuRigidBodyView
+        # CUDA illegal-memory bug on MultiUsdFileCfg kinematic prims.
         cfg.scene.target_objects.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths["target"], random_choice=False,
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(
+                kinematic_enabled=False, disable_gravity=True,
+            ),
         )
         cfg.scene.background_objects.spawn = sim_utils.MultiUsdFileCfg(
             usd_path=usd_paths["background"], random_choice=False,
@@ -156,15 +160,10 @@ class SpatialRelationEnv(BaseSpatialEnv):
     def _setup_scene(self) -> None:
         """Apply RigidBodyAPI to target children before sim.reset()."""
         super()._setup_scene()
-        # ``kinematic_enabled=False`` avoids an Isaac Sim 5.0 GPU tensor-view bug:
-        # kinematic prims under ``MultiUsdFileCfg`` cause CUDA illegal memory
-        # access in ``GpuRigidBodyView`` at the first physics step. Disable
-        # gravity to keep targets stationary without using kinematic mode.
-        _props = RigidBodyPropertiesCfg(kinematic_enabled=False, disable_gravity=True)
         for i in range(N_MAX_TARGETS):
             ensure_rigid_body_api(
                 self.cfg.scene.__dict__[f"target_{i}"].prim_path,
-                _props,
+                self.cfg.scene.target_objects.spawn.rigid_props,
             )
 
     # ------------------------------------------------------------------
