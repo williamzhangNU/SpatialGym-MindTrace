@@ -28,3 +28,4 @@
 | [01-phase0-checklist.md](01-phase0-checklist.md) | Phase 0 MVP sprint detail + **当前进度与下一步** |
 | [02-directory-structure.md](02-directory-structure.md) | 新代码目录布局 + 模块职责 + **现有代码需要适配什么** |
 | [03-references.md](03-references.md) | verl / OpenRLHF / SkyRL / GRPO 资料 |
+| [04-verl-runner-design.md](04-verl-runner-design.md) | **D2 verl runner 设计**（v0.7.1 实证 + code skeleton + ADR 修正） |

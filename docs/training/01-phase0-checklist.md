@@ -3,9 +3,10 @@
 > **目标**：跑通 verl + Mental Rotation GRPO，得到第一条 training curve。
 > **范围**：MVP 单进程、单任务。Phase 1+ → [00-roadmap.md](00-roadmap.md)。
 
-## 📍 状态 (2026-05-18)
+## 📍 状态 (2026-05-21)
 
 - **代码**：7 模块 + 22 unit tests 已在 `rl_train` 分支
+- **设计**：D 阶段细节落地见 [04-verl-runner-design.md](04-verl-runner-design.md)（v0.7.1 实证 + code skeleton + ADR 修正）
 - **本机**：未装、未跑 — §TODO 11 条 → 第一条 100-step curve
 - **铁律**：失败回到上条 TODO 找根因；不绕过、不 try/except、不改 `BaseVLMEnv` / `spatial_gym_core`
 
@@ -23,23 +24,29 @@
 
 ### A. 本地自检（无 GPU）
 
-- [ ] **A1 — 装 train extension**
+- [x] **A1 — 装 train extension**
+
+  前提：`spatial_gym_core` 已装好（`setup_isaac.sh extras` 会做这件事）。
+  train 是 `spatial_gym.*` namespace 下的兄弟扩展，runtime 复用 core 里
+  的 [`spatial_gym.protocol`](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/protocol.py) —— 没有 core，`reward.py` / `rollout_collector.py` 第一行
+  import 就会炸。
+
   ```bash
-  pip install -e SpatialGym_RLTraining/
+  pip install -e SpatialGym_RLTraining/source/spatial_gym_train
   ```
   **Check**：
   - `python -c "import spatial_gym.train; print(sorted(spatial_gym.train.__all__))"`
     → `['Rollout', 'RolloutCollector', 'SpatialGymVecEnv', 'TrainRewardCfg', 'compute_trajectory_reward', 'make_vlm_env']`
   - `python -c "from spatial_gym.protocol import TurnRecord, IMAGE_PLACEHOLDER, NOOP, init_conversation, make_turn_record; print('ok')"` → `ok`
 
-- [ ] **A2 — 跑 22 个 unit test**
+- [x] **A2 — 跑 22 个 unit test**
   ```bash
   cd SpatialGym_RLTraining && pytest tests/ -v
   ```
   **Expect**：`22 passed in <1s`，全程无 AppLauncher / 无 Isaac Sim
   **Fail**：按测试名查 §附录 B（含每条不变式 + "最严重的红"标注）
 
-- [ ] **A3 — 验 train 与 Isaac Lab 解耦**
+- [x] **A3 — 验 train 与 Isaac Lab 解耦**
   ```bash
   python -c "
   import sys, spatial_gym.train
@@ -50,7 +57,7 @@
   ```
   **Fail**：train 某文件偷拉 `spatial_gym.core` heavy module，违反 [02-directory-structure.md](02-directory-structure.md) §4 依赖图
 
-- [ ] **A4 — 验 configs YAML 合法**
+- [x] **A4 — 验 configs YAML 合法**
   ```bash
   python -c "
   import yaml
@@ -63,7 +70,7 @@
 
   > 语法合法但 Hydra compose / CLI override / env_cfg 物化出问题 → §附录 C
 
-- [ ] **A5 — 装 verl (pinned) + vLLM**
+- [x] **A5 — 装 verl (pinned) + vLLM**
   ```bash
   pip install "verl @ git+https://github.com/volcengine/verl@bec9ef74768dd201881cd4e54cd0385e87caae27"
   pip install vllm
@@ -95,24 +102,33 @@
   A2 在 fake env 上守过同一不变式（[test_same_variation_same_initial_state](../../SpatialGym_RLTraining/tests/test_gym_adapter.py)），但 fake ≠ 真。
   **Fail**：改 Mental Rotation env 实现，**不改 train 层**
 
-### D. AgentLoop 子类 + dry run
+### D. AgentLoopManager 子类 + dry run
+
+> **细节设计在 [04-verl-runner-design.md](04-verl-runner-design.md)**。这里只列 sprint TODOs；任何"为什么"都到那边查。
 
 - [ ] **D1 — 读 verl 找模板**
-  浏览 `verl/experimental/agent_loop/` 下的 multi-turn example，挑最接近 SpatialGym 形态的一份当模板（每 turn 一条 text action / 多轮对话累计 / per-rollout reward）。
+  浏览 `verl/experimental/agent_loop/single_turn_agent_loop.py` 作为最简 `server_manager.generate` 用法参考；`AgentLoopManager` 父类入口在 `agent_loop.py:880-1070`。完整代码引用见 [04-verl-runner-design.md](04-verl-runner-design.md) §附录 A。
 
-- [ ] **D2 — 实现 `SpatialGymAgentLoop`**
-  改 [`verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py)：
-  - 子类持有一条 rollout 的 conversation，把 text action yield 回 verl rollout worker
-  - emit 前按 `Rollout.variation_id` groupby + 算 `advantage = (r - μ) / σ`
-    （硬约定：绕开 verl 默认 prompt-hash 分组 — `rollout.n=1` 时自动分组失效）
+- [ ] **D2 — 实现 `SpatialGymAgentLoopManager`**
+  按 [04-verl-runner-design.md](04-verl-runner-design.md) §8 code skeleton 改 [`verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py)：
+  - `AgentLoopManager` subclass + FQN 注入（**不用** `AgentLoopBase` — Isaac singleton 下 per-row 并发失效，design §1.1）
+  - `async def generate_sequences(batch) -> DataProto`：每 turn `asyncio.gather` K_active 个 vLLM 调用 + 单次 batched `vec_env.step()`
+  - **不自算 advantage** — `non_tensor_batch["uid"]` 透传 input batch，verl 在 `compute_grpo_outcome_advantage` 按 uid groupby 算 `(r-μ)/σ`
+  - **不抄 `_postprocess`** — driver 端 stub-instantiate `AgentLoopWorker` 复用（design §8.3）
+  - `vec_env` 注入走 class-level `_INJECT` dict（design §8.2 — trainer 调点只 4 个固定 kw）
+
+  Sub-checklist（每步独立可验，见 [04-verl-runner-design.md](04-verl-runner-design.md) §10）：
+  D2.0 prep → D2.1 stub dataset → D2.2 manager skeleton import → D2.3 tokenization helpers → D2.4 DataProto packing → D2.5 5-step dry run → D2.6 100-step curve（≡ E1）
 
 - [ ] **D3 — 5-step dry run**
   ```bash
   python SpatialGym_RLTraining/scripts/train_grpo.py \
-      --config SpatialGym_RLTraining/configs/grpo_mental_rotation.yaml \
-      --headless
+      --task SpatialGym-MentalRotation-v0 \
+      --train_config grpo_mental_rotation \
+      --headless \
+      trainer.max_steps=5
   ```
-  **Expect**：rollout 不崩 + reward shape 正确 + 第一个 gradient step 完成
+  **Expect**：5 个 gradient step 完成 + reward shape 正确 + advantage range 不爆炸
   **Fail**：用 systematic-debugging skill 排根因，**不要 try/except 绕过**
 
 ### E. 第一条 curve
@@ -150,7 +166,7 @@
 | [`train/gym_adapter.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/gym_adapter.py) | `SpatialGymVecEnv` 把 `BaseVLMEnv` 包成 batched + monotone `active_mask`（auto null-action filler）+ 暴露 `system_prompt` / `null_action` / `num_repeats` / `variation_id`；`make_vlm_env(task_id, **overrides)` helper | — |
 | [`train/reward.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/reward.py) | `TrainRewardCfg`（4 weights：`w_env` / `w_success` / `w_step` / `w_format`）+ `compute_trajectory_reward(turns, cfg)` pure function；`w_env=0` ↔ sparse 同代码路径 | 原 plan 3 个独立函数 → 合并 1 dataclass + 1 函数 |
 | [`train/rollout_collector.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/rollout_collector.py) | `Rollout` dataclass + `RolloutCollector.collect(vlm, max_turns)`，emit text-level rollouts；`turns` 经 `protocol.make_turn_record()` 构造 | 原 plan 含 tokenization（`prompt_ids` / `response_ids` / log_probs / mask）→ 留给 verl_runner，避免与 verl 内置一份 drift |
-| [`train/verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | **ADR**：`AgentLoopBase` subclass（不是 callable / 不是 Ray Actor）。当前 stub，子类实现待 D2 | — |
+| [`train/verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | **ADR**：`AgentLoopManager` subclass via FQN 注入（**不是** `AgentLoopBase` —— async-per-rollout 不合 Isaac singleton）。当前 stub；设计见 [04-verl-runner-design.md](04-verl-runner-design.md)；实现待 D2 | — |
 | `configs/_base/grpo_base.yaml` + `configs/grpo_mental_rotation.yaml` | Qwen3-VL-2B-Instruct，vLLM tp=1，`rollout.n=1`（复制由 K×B env 完成），GRPO 分组由 `verl_runner` 显式做，不靠 verl prompt-hash 自动分组 | — |
 | [`scripts/train_grpo.py`](../../SpatialGym_RLTraining/scripts/train_grpo.py) | 入口：AppLauncher 先跑 → import figural / environmental（让 gym.register 生效）→ import `verl_runner.main` | — |
 
@@ -206,73 +222,51 @@
 ## 附录 C — Config 调试（A4 之后碰到 config 问题）
 
 按依赖顺序排：上条不过下条不用看，fail 在哪条哪条就是根因。
-**§C.1–C.3 + §C.5 不需要 AppLauncher**，纯 Python 即可。
+脚本都在 [`scripts/debug/`](../../SpatialGym_RLTraining/scripts/debug/)（conda env `spatial_gym_rl` 已激活的前提下直接 `python <脚本>`）。
+**§C.1–C.3 + §C.5–C.6 不需要 AppLauncher**，一并跑：
+
+```bash
+bash SpatialGym_RLTraining/scripts/debug/run_all_no_isaac.sh
+```
 
 ### C.1 `CONFIG_DIR` 锚点对不对
 
 ```bash
-python -c "from spatial_gym.train.hydra_decorator import CONFIG_DIR; print(CONFIG_DIR)"
+python SpatialGym_RLTraining/scripts/debug/c1_config_dir.py
 ```
 
-**Expect**：`.../SpatialGym_RLTraining/configs`
+**Expect**：打印 `.../SpatialGym_RLTraining/configs` + `ok`
 **Fail**：你工作目录的祖先里有另一个同时含 `configs/` 和 `source/` 的目录 → 把 `_find_configs_dir` 的 anchor 条件挪严（如再要求含 `pyproject.toml`）
 
 ### C.2 yaml compose 通不通
 
-```python
-from omegaconf import OmegaConf
-from spatial_gym.train.hydra_decorator import hydra_train_config
-
-@hydra_train_config(config_name='grpo_mental_rotation')
-def _show(cfg): print(OmegaConf.to_yaml(cfg))
-_show()
+```bash
+python SpatialGym_RLTraining/scripts/debug/c2_compose.py
 ```
 
-**Expect**：打印 env / train / actor / rollout / trainer 五段完整 yaml
+**Expect**：打印 env / train / actor / rollout / trainer 五段完整 yaml + `actor.model` 非空 + `ok`
 **Fail**：
 - `MissingMandatoryValue` → 哪个 key 没填
 - `ConfigKeyError` → `defaults:` 链里 preset 名拼错 / 文件不存在
+- `AssertionError: actor.model is empty` → 新 task config 忘了填 `actor.model`
 
 ### C.3 CLI override 是否生效
 
-```python
-import sys; sys.argv = ['_', 'env.num_repeats=8', 'actor.optim.lr=2e-6']
-from spatial_gym.train.hydra_decorator import hydra_train_config
-
-@hydra_train_config(config_name='grpo_mental_rotation')
-def _show(cfg):
-    print('env.num_repeats =', cfg.env.num_repeats)
-    print('actor.optim.lr  =', cfg.actor.optim.lr)
-_show()
+```bash
+python SpatialGym_RLTraining/scripts/debug/c3_cli_override.py
 ```
 
-**Expect**：`8` 和 `2e-06`
-**Fail**：任一项等于 yaml 默认 → override 没进 compose（检查 `hydra_decorator` 里 `overrides = [a for a in sys.argv[1:] if "=" in a]` 是否被 argparse 吃掉）
+**Expect**：`env.num_repeats = 8` + `actor.optim.lr = 2e-06` + `ok`
+**Fail**：override 没进 compose（检查 `hydra_decorator` 里 `overrides = [a for a in sys.argv[1:] if "=" in a]` 是否被 argparse 吃掉）。
+**注**：本检查只覆盖 decorator 自身。若 C.3 过但 [`scripts/train_grpo.py`](../../SpatialGym_RLTraining/scripts/train_grpo.py) 实跑 override 不生效 → 怀疑入口脚本里 `parse_known_args` + `sys.argv` 重写那段把 hydra 参数吃了。
 
 ### C.4 `env_cfg` dataclass 物化（需 AppLauncher）
 
-写脚本 `_debug_env_cfg.py`（REPL 跑不了，AppLauncher 必须先于 `omni.*`）：
-
-```python
-from isaaclab.app import AppLauncher
-import argparse
-parser = argparse.ArgumentParser(); AppLauncher.add_app_launcher_args(parser)
-args = parser.parse_args(['--headless'])
-app = AppLauncher(args).app
-
-import spatial_gym.figural  # noqa: F401 — 注册 task
-from spatial_gym.train.hydra_decorator import hydra_train_config, resolve_env_cfg
-
-@hydra_train_config(config_name='grpo_mental_rotation')
-def _show(cfg):
-    env_cfg = resolve_env_cfg('SpatialGym-MentalRotation-v0', cfg.env)
-    print('num_variations:', env_cfg.num_variations)
-    print('num_repeats   :', env_cfg.num_repeats)
-    print('num_envs (K×B):', env_cfg.scene.num_envs)
-_show(); app.close()
+```bash
+python SpatialGym_RLTraining/scripts/debug/c4_env_cfg.py
 ```
 
-**Expect**：三个数值与 yaml `env:` 块一致 + `num_envs == num_variations × num_repeats`
+**Expect**：三个数值与 yaml `env:` 块一致 + `num_envs == num_variations × num_repeats` + `ok`
 **Fail**：
 - 前者不一致 → CLI override 没穿到 dataclass（`resolve_env_cfg` 里 `OmegaConf.to_container` / `env_cfg.from_dict` 出错）
 - 后者不一致 → `BaseSpatialEnvCfg.__post_init__` 没算对 K×B
@@ -281,16 +275,17 @@ _show(); app.close()
 ### C.5 K×B GRPO 不变式预警（不需 AppLauncher）
 
 ```bash
-python -c "
-from spatial_gym.train.hydra_decorator import hydra_train_config
-@hydra_train_config(config_name='grpo_mental_rotation')
-def _check(cfg):
-    assert cfg.env.num_repeats == cfg.actor.grpo.group_size, \
-        f'K×B 断: env.num_repeats={cfg.env.num_repeats} != actor.grpo.group_size={cfg.actor.grpo.group_size}'
-    print('ok')
-_check()
-"
+python SpatialGym_RLTraining/scripts/debug/c5_kxb_invariant.py
 ```
 
 **Expect**：`ok`
 **Fail**：`verl_runner.main` 里有同样的 assert，提前在 config 层抓比启完 Isaac Sim 再炸省时间。改 yaml 让两边对齐即可。
+
+### C.6 `TrainRewardCfg` schema 漂移（不需 AppLauncher）
+
+```bash
+python SpatialGym_RLTraining/scripts/debug/c6_reward_schema.py
+```
+
+**Expect**：`ok`
+**Fail**：`TypeError: __init__() got an unexpected keyword argument ...` 或 `missing required argument` → yaml `train.reward` 块的字段名跟 [`TrainRewardCfg`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/reward.py) dataclass 不对齐。改 yaml 或同步 dataclass。
