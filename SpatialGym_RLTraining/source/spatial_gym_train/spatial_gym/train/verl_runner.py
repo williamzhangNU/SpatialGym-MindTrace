@@ -1,79 +1,52 @@
-"""verl integration — `SpatialGymAgentLoopManager` + `main()`.
-
-THE ONLY file in `spatial_gym.train` that imports verl. **Full design:**
-[docs/training/04-verl-runner-design.md](../../../../../../docs/training/04-verl-runner-design.md).
-
-ADR (pin: verl v0.7.1 commit `bec9ef74`, validated 2026-05-21):
-
-- Subclass `AgentLoopManager`, register via FQN
-  `rollout.agent.agent_loop_manager_class` (design §1). Manager runs in
-  driver process, Isaac Sim singleton naturally co-located. NOT
-  `AgentLoopBase`: its per-row coroutine model (agent_loop.py:521-528)
-  forces a barrier that defeats per-row concurrency (design §1.1).
-- `vec_env` is injected via class-level `_INJECT` dict — trainer's call
-  site (ray_trainer.py:838-843) takes exactly 4 fixed kw (design §8.2).
-- Reuse verl's `AgentLoopWorker._postprocess` by stub-instantiating a worker
-  in driver (design §8.3) — no manual DataProto packing.
-- GRPO `(r-μ)/σ` is computed by verl from `non_tensor_batch["uid"]`
-  (core_algos.py:268-331); we just transparent-pass the input uid.
-
-Import-time fail-fast: this module raises `ModuleNotFoundError` until
-verl is installed (`SpatialGym_RLTraining/README.md` "Install"). The
-verl-free modules (`gym_adapter` / `reward` / `rollout_collector`) are
-unit-tested independently.
-"""
+"""verl entry — ``main()``: build env + inject hooks → ``run_ppo``. Design: docs/training/verl-design.md."""
 
 from __future__ import annotations
 
-import verl  # noqa: F401 — fail fast at import if verl isn't installed
 from omegaconf import DictConfig, OmegaConf
+from verl.trainer.main_ppo import run_ppo
 
 from .gym_adapter import SpatialGymVecEnv, make_vlm_env
 from .hydra_decorator import resolve_env_cfg
 from .reward import TrainRewardCfg
-from .rollout_collector import Rollout, RolloutCollector
+from .rollout_collector import Rollout
+from .verl import SpatialGymAgentLoopManager
+
+__all__ = ["Rollout", "SpatialGymAgentLoopManager", "main"]
 
 
 def main(task_id: str, cfg: DictConfig) -> None:
-    """Build env + collector + reward, register with verl, run ``trainer.fit()``.
+    """Resolve EnvCfg + build vec_env → write ``_INJECT`` → ``run_ppo(cfg)``.
 
-    Entry point called by :mod:`scripts.train_grpo` after ``AppLauncher`` is up.
-
-    Args:
-        task_id: Gym id (e.g. ``"SpatialGym-MentalRotation-v0"``); needed to
-            instantiate the registered Env class around the resolved EnvCfg.
-        cfg: Composed training config (``env`` / ``train`` / ``actor`` /
-            ``rollout`` / ``trainer``). Schema in ``configs/_base/grpo_base.yaml``.
+    Extra top-level keys (``env`` / ``train``) ride along; verl's
+    ``validate_config`` only reads specific ``actor_rollout_ref`` / ``data`` /
+    ``algorithm`` / ``trainer`` paths and ignores the rest.
     """
     env_cfg = resolve_env_cfg(task_id, cfg.env)
 
-    # GRPO invariant: env.num_repeats == actor.grpo.group_size == rollout.n
-    # (verl auto-tiles K-row stub dataset by rollout.n; must match K×B env layout.
-    # See docs/training/04-verl-runner-design.md §6.5.)
-    rollout_n = cfg.rollout.get("n", None)
-    assert env_cfg.num_repeats == cfg.actor.grpo.group_size == rollout_n, (
+    rollout_n = cfg.actor_rollout_ref.rollout.n
+    assert env_cfg.num_repeats == rollout_n, (
         f"env.num_repeats ({env_cfg.num_repeats}) must equal "
-        f"actor.grpo.group_size ({cfg.actor.grpo.group_size}) and "
-        f"rollout.n ({rollout_n}). See docs/training/04-verl-runner-design.md §6.5."
+        f"actor_rollout_ref.rollout.n ({rollout_n})."
+    )
+    # train.max_turns is a safety ceiling — env.max_episode_steps drives the
+    # actual cap. If the ceiling is below the env's cap, the manager loop
+    # breaks before env can emit `truncated=True`, silently dropping
+    # truncation rewards.
+    assert cfg.train.max_turns >= env_cfg.max_episode_steps, (
+        f"train.max_turns ({cfg.train.max_turns}) must be >= "
+        f"env.max_episode_steps ({env_cfg.max_episode_steps}) — "
+        "otherwise env-side truncation never reaches the trainer."
     )
 
     vlm_env = make_vlm_env(task_id, env_cfg=env_cfg)
     vec_env = SpatialGymVecEnv(vlm_env)
     reward_cfg = TrainRewardCfg(**OmegaConf.to_container(cfg.train.reward, resolve=True))
-    collector = RolloutCollector(vec_env, reward_cfg)
 
-    # TODO(D2) — implement per docs/training/04-verl-runner-design.md §8 skeleton.
-    # Sub-checklist (each independently verifiable; see §10):
-    #   D2.1  Generate K-row stub parquet (scripts/build_stub_dataset.py).
-    #   D2.2  SpatialGymAgentLoopManager skeleton — import + instantiate.
-    #   D2.3  _tokenize_convo / _tokenize_last_user (apply_chat_template + Image.fromarray).
-    #   D2.4  _to_agent_loop_output + _pack_dataproto (reuse verl _postprocess via stub
-    #         AgentLoopWorker; see design §8.3).
-    #   D2.5  5-step dry run via scripts/train_grpo.py.
-    raise NotImplementedError(
-        "D2: implement SpatialGymAgentLoopManager — see "
-        "docs/training/04-verl-runner-design.md §8 (skeleton) + §10 (checklist)."
-    )
-
-
-__all__ = ["main", "Rollout"]
+    # MUST set _INJECT before run_ppo — Ray actors started after run_ppo
+    # can't see later mutations of this class attr.
+    SpatialGymAgentLoopManager._INJECT = {
+        "vec_env": vec_env,
+        "train_reward_cfg": reward_cfg,
+        "max_turns": cfg.train.max_turns,
+    }
+    run_ppo(cfg)

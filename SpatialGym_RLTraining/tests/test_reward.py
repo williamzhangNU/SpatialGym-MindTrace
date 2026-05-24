@@ -1,8 +1,8 @@
 """Tests for ``train/reward.py`` — trajectory-level reward composition.
 
-See docs/training/02-directory-structure.md §3 ``reward.py`` for the two-layer
-design: env-side atoms (per-task registry, surfaced via ``turn.reward``) + this
-file's trajectory-level shaping (success bonus / step penalty / format penalty).
+See docs/training/architecture.md §5 ``reward.py`` for the two-layer design:
+env-side atoms (per-task registry, surfaced via ``turn.reward``) + this file's
+trajectory-level shaping (success bonus / step penalty / format penalty).
 """
 
 from __future__ import annotations

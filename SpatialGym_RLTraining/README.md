@@ -13,20 +13,21 @@ extension owns its `pyproject.toml` next to its `spatial_gym/<subpkg>/` source.
 ```
 SpatialGym_RLTraining/
 ├── source/spatial_gym_train/
-│   ├── pyproject.toml        # this extension's build/install metadata
+│   ├── pyproject.toml
 │   └── spatial_gym/train/
-│       ├── gym_adapter.py        # BaseVLMEnv → batched vec-env (no verl dep)
-│       ├── rollout_collector.py  # multi-turn rollout loop (no verl dep)
-│       ├── reward.py             # trajectory-level reward shaping (pure functions)
-│       ├── verl_runner.py        # the ONLY file allowed to import verl
-│       └── utils/                # conversation_builder re-export, seed helpers
+│       ├── gym_adapter.py         # BaseVLMEnv → batched vec-env (verl-free)
+│       ├── rollout_collector.py   # multi-turn rollout loop (verl-free)
+│       ├── reward.py              # trajectory-level reward shaping (verl-free)
+│       ├── hydra_decorator.py     # @hydra_train_config + resolve_env_cfg
+│       ├── verl_runner.py         # verl entry — main()
+│       └── verl/                  # verl integration subpackage (manager + tokenization)
 ├── configs/
 │   ├── _base/grpo_base.yaml
 │   └── grpo_mental_rotation.yaml
-├── scripts/
-│   ├── train_grpo.py         # entry script (AppLauncher → verl_runner.main)
-│   └── eval_checkpoint.py    # thin wrapper over existing evaluate.py
-└── tests/                    # pytest, Isaac-Lab-free unit tests
+├── scripts/verl/
+│   ├── train_grpo.py
+│   └── build_stub_dataset.py
+└── tests/                         # pytest, Isaac-Lab-free unit tests
 ```
 
 ## Install
@@ -34,14 +35,13 @@ SpatialGym_RLTraining/
 All deps are declared in [`source/spatial_gym_train/pyproject.toml`](source/spatial_gym_train/pyproject.toml) — install via extras:
 
 ```bash
-# Lightweight glue only (numpy + torch + this package)
+# Lightweight glue only
 pip install -e SpatialGym_RLTraining/source/spatial_gym_train
 
 # + Hydra config + vllm rollout engine
 pip install -e "SpatialGym_RLTraining/source/spatial_gym_train[train]"
 
-# + Pinned verl (see docs/training/03-references.md "Honest Disclaimer").
-# Combine flags as needed: [train,verl,dev]
+# + Pinned verl (v0.7.1, commit bec9ef74)
 pip install -e "SpatialGym_RLTraining/source/spatial_gym_train[verl]"
 
 # Smoke-check the package imports without Isaac Lab
@@ -51,20 +51,18 @@ python -c "import spatial_gym.train; print(spatial_gym.train.SpatialGymVecEnv)"
 ## Run
 
 ```bash
-python SpatialGym_RLTraining/scripts/train_grpo.py \
-    --config SpatialGym_RLTraining/configs/grpo_mental_rotation.yaml \
-    trainer.max_steps=5
+# Generate K-row stub parquet (first time only):
+python SpatialGym_RLTraining/scripts/verl/build_stub_dataset.py --K 4 --out SpatialGym_RLTraining/data/stub_K4.parquet
+
+# Train (per-task config; task_id is in the YAML):
+python SpatialGym_RLTraining/scripts/verl/train_grpo.py \
+    --train_config grpo_mental_rotation \
+    --headless \
+    trainer.total_training_steps=5
 ```
 
 ## Test
 
 ```bash
-# Unit tests (no Isaac Lab launch required)
 pytest SpatialGym_RLTraining/tests/ -v
 ```
-
-## verl version pin
-
-The project pins verl at `bec9ef74768dd201881cd4e54cd0385e87caae27` (tag `v0.7.1`,
-released 2026-03-16). To bump, update both this README and the pin in
-`docs/training/03-references.md`.

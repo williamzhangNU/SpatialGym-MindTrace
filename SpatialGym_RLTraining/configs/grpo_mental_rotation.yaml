@@ -1,25 +1,28 @@
 # Mental Rotation GRPO — Phase 0 MVP target.
-# Includes _base/grpo_base.yaml; override only what differs.
-# Invoked as: python scripts/train_grpo.py --task SpatialGym-MentalRotation-v0 \
-#                                          --train_config grpo_mental_rotation
+# Run: python scripts/verl/train_grpo.py --train_config grpo_mental_rotation --headless
 
 defaults:
-  # @_global_ merges the base at root level instead of nesting it under
-  # ``_base/grpo_base``; without it Hydra namespaces subdir configs by group.
   - _base/grpo_base@_global_
-  - _self_     # ← Hydra 1.1+: explicit "this file overrides base"; without it
-               # the default ordering (self before base) would silently invert
+  - _self_
 
-actor:
-  # Phase 0 default — Qwen3-VL-2B-Instruct (dense 2B, single-GPU friendly).
-  # Fallback if verl's current release has a Qwen3-VL issue:
-  #   model: Qwen/Qwen2.5-VL-3B-Instruct
-  # Avoid Qwen3.5-0.8B (sparse MoE + Gated-Delta-Networks; verl FSDP path
-  # unverified at the pinned commit).
-  model: Qwen/Qwen3-VL-2B-Instruct
+# hydra.searchpath MUST live in this entry config (Hydra ignores it in
+# nested includes) — it tells Hydra where to find verl's ppo_trainer.yaml
+# referenced in _base/grpo_base.yaml's defaults chain.
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
 
-train:
-  max_turns: 20    # matches MentalRotationEnvCfg.max_episode_steps
+task_id: SpatialGym-MentalRotation-v0
+
+# train.max_turns inherits base ceiling (200); actual cap is
+# MentalRotationEnvCfg.max_episode_steps (= 20). Override env-side via CLI
+# if needed: `env.max_episode_steps=N`.
+
+actor_rollout_ref:
+  model:
+    # Fallback if Qwen3-VL hits a verl pin issue: Qwen/Qwen2.5-VL-3B-Instruct
+    path: Qwen/Qwen3-VL-2B-Instruct
 
 trainer:
-  max_steps: 100   # Phase 0: 100-step "first curve" run
+  experiment_name: mental_rotation_phase0
+  total_training_steps: 100

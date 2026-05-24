@@ -24,7 +24,6 @@ dependencies = [
 # Lightweight training glue + hydra config loading. vllm is heavy (CUDA build)
 # but a hard requirement for verl rollouts.
 train = ["hydra-core", "omegaconf", "vllm"]
-# verl pin — bump in lockstep with docs/training/03-references.md.
 verl = [
     "verl @ git+https://github.com/volcengine/verl@bec9ef74768dd201881cd4e54cd0385e87caae27",
 ]

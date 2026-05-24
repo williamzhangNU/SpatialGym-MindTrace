@@ -2,8 +2,8 @@
 
 > 目标：把 [verl_runner.py](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) 的占位实现落地为 `SpatialGymAgentLoopManager`。
 > Pin：**verl v0.7.1** ([commit `bec9ef74`](https://github.com/volcengine/verl/tree/bec9ef74768dd201881cd4e54cd0385e87caae27))，本地装在 conda env `spatial_gym_rl` 的 `verl/` site-package。
-> 状态：design v5（2026-05-22），所有 verl API 引用已二次对核本地装好的 0.7.1 源码（修正 5 处与真实 API 不符之处）。
-> **当前进度**：B/C 阶段未做 → 见 [§10 开工前 pre-flight](#10-开工前-pre-flight)；D2 未开工 → 见 [§11 D2 实施 checklist](#11-d2-实施-checklist)。
+> 状态：design v6（2026-05-22），第三轮对核 0.7.1 真实源码后修正：(1) config 结构必须套用 verl `actor_rollout_ref.*`，(2) `tensor_model_parallel_size` 字段名，(3) stub packer 补 `reward_loop_worker_handles=None`，(4) 加 Conversation → HF chat 转换 helper。代码已按 `verl/` 子包组织（见 [§3](#3-部件位置图)），`verl_runner.py` 只剩 60 行 `main()`。
+> **当前进度**：D2.0–D2.5 code 完成（A3 / 22 unit tests / P5 全过）。**D2.5 dry run（5-step）+ D2.6（100-step curve）deferred** — 需 GPU + Qwen3-VL-2B 权重，见 [§11](#11-d2-实施-checklist)。B/C 阶段（验 verl demo + 真 env K×B 不变式）未做 → 见 [§10 pre-flight](#10-开工前-pre-flight)。
 
 ---
 
@@ -63,11 +63,13 @@
 
 | 状态 | 文件 | 内容 |
 |---|---|---|
-| **新建** | `scripts/build_stub_dataset.py` | 生成 K 行占位 parquet（verl trainer 硬要 `data.train_files`） |
+| **新建** | `scripts/verl/build_stub_dataset.py` | 生成 K 行占位 parquet（verl trainer 硬要 `data.train_files`） |
 | **新建** | `data/stub_K{K}.parquet` | 上面脚本的产物（gitignore） |
-| **修改** | [`verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | 占位 `main()` → 完整 `SpatialGymAgentLoopManager` + `main()` |
-| **修改** | `configs/_base/grpo_base.yaml` | + `data` / `algorithm`，✎ `rollout` / `actor`（[§8](#8-config-改动)） |
-| **不动** | `gym_adapter.py` / `reward.py` / `rollout_collector.py` / `vlm_env.py` / `mental_rotation_env.py` 等 | verl-free 边界由 [A3 测试](01-phase0-checklist.md#a-本地自检无-gpu) 守 |
+| **新建** | `source/.../train/verl/{__init__,manager,tokenization}.py` | verl 集成子包；`manager.py` 装 `SpatialGymAgentLoopManager` |
+| **修改** | [`verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | 占位 → 薄入口 `main()`（< 60 行） |
+| **修改** | `configs/grpo_mental_rotation.yaml` | `defaults: [ppo_trainer, _base/grpo_base@_global_, _self_]` + `hydra.searchpath` → 继承 verl ppo_trainer.yaml（[§8](#8-config-改动)） |
+| **修改** | `configs/_base/grpo_base.yaml` | shrink 到只剩 `env:` / `train:`（verl 部分由 base 继承） |
+| **不动** | `gym_adapter.py` / `reward.py` / `rollout_collector.py` / `hydra_decorator.py` / `vlm_env.py` / `mental_rotation_env.py` 等 | verl-free 边界由 [A3 测试](README.md#a--本地自检无-gpu已完成) 守 |
 
 ### 关键决策
 
@@ -113,10 +115,11 @@ Isaac Sim 是**单进程单例** — K×B 个并行环境共享同一个 simulat
 | `compute_grpo_outcome_advantage` | verl 按 `non_tensor_batch["uid"]` 自动 groupby 算 `(r-μ)/σ`，我们什么都不做 | [core_algos.py:268-331](#R7) |
 | `auto_await` decorator | 装饰 async 方法兼容 sync 调用点 | [`verl/utils/ray_utils.py:97`](#R4) |
 
-### 2.2 [ours] 自己写（≤ 100 LoC）
+### 2.2 [ours] 自己写（≤ 120 LoC）
 
 - multi-turn lockstep loop（[§4](#4-多-turn-执行流程)）
 - per-rollout token 簿记（一个 dataclass）
+- `_conv_to_hf` — Conversation → HF chat format（[§9.4](#94-conversation--hf-chat-messages-转换不能省)）
 - `_tokenize_convo` / `_tokenize_last_user`（薄薄包一层 `apply_chat_template`）
 - `_INJECT` 注入模式（[§9.2](#92-vec_env-注入)）
 - K 行占位 parquet 生成脚本（[§7](#7-dataset-占位)）
@@ -132,8 +135,9 @@ Isaac Sim 是**单进程单例** — K×B 个并行环境共享同一个 simulat
 | Vec env adapter | `SpatialGym_RLTraining/.../train/` | [`gym_adapter.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/gym_adapter.py) | `SpatialGymVecEnv` 把 `BaseVLMEnv` 包成 batched + monotone `active_mask` |
 | Reward 组合 | 同上 | [`reward.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/reward.py) | `TrainRewardCfg` + `compute_trajectory_reward` |
 | 非-verl rollout 路径 | 同上 | [`rollout_collector.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/rollout_collector.py) | eval / benchmark；manager 不调，仅 loop 结构可参考 |
-| **verl 集成（本文档目标）** | 同上 | [`verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | 唯一 import verl 的文件 |
-| 入口脚本 | `SpatialGym_RLTraining/scripts/` | [`train_grpo.py`](../../SpatialGym_RLTraining/scripts/train_grpo.py) | AppLauncher → task register → `verl_runner.main` |
+| **verl 集成入口（本文档目标）** | 同上 | [`verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | 只装 `main(task_id, cfg)` — 60 行薄入口 |
+| **verl 集成实现** | 同上 | [`verl/manager.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/manager.py) + [`verl/tokenization.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/tokenization.py) | `SpatialGymAgentLoopManager` + `_RolloutTokens` + chat / token helpers |
+| 入口脚本 | `SpatialGym_RLTraining/scripts/verl/` | [`train_grpo.py`](../../SpatialGym_RLTraining/scripts/verl/train_grpo.py) + [`build_stub_dataset.py`](../../SpatialGym_RLTraining/scripts/verl/build_stub_dataset.py) | AppLauncher → task register → `verl_runner.main`；stub parquet 生成 |
 | 训练配置 | `SpatialGym_RLTraining/configs/` | `_base/grpo_base.yaml` + `grpo_mental_rotation.yaml` | env / actor / rollout / trainer 全套 |
 | verl（外部包） | `…/site-packages/verl/` | `experimental/agent_loop/agent_loop.py` + `trainer/ppo/{ray_trainer,core_algos}.py` | 父类 + trainer fit() 循环 + GRPO advantage |
 
@@ -225,7 +229,7 @@ Isaac Sim 是**单进程单例** — K×B 个并行环境共享同一个 simulat
 
 ### 7.2 生成脚本
 
-新建 `scripts/build_stub_dataset.py`：argparse 收 `--K --out`，pandas DataFrame → parquet。< 30 LoC，无 verl / Isaac 依赖。
+新建 `scripts/verl/build_stub_dataset.py`：argparse 收 `--K --out`，pandas DataFrame → parquet。< 60 LoC，无 verl / Isaac 依赖。
 
 ### 7.3 K × B × `rollout.n` 硬约定（启动时 assert）
 
@@ -235,94 +239,272 @@ rollout.n             == env.num_repeats    == B
 → env.num_envs        == K×B                # 与 verl batch 完全对齐
 ```
 
+#### ⚠️ 为什么 `rollout.n = B`（不是 1）— 常见误解澄清
+
+直觉容易这么想：env 已经把每个 prompt 并行 B 次了（K×B 个 sim 同时跑），那 `rollout.n` 设成 1 不就行了？**错。** 跑挂的根因有两条：
+
+1. **Batch 形状对不上**。verl trainer 在 [ray_trainer.py:1311-1313](#R6) 做：
+   ```python
+   gen_batch = batch.repeat(repeat_times=rollout.n, interleave=True)   # K → K * rollout.n 行
+   generate_sequences(gen_batch)                                        # 收到 K * rollout.n 行
+   ```
+   我们 `env.num_envs = K×B`。`generate_sequences` 必须返回 `len(gen_batch) == num_envs` 行的 `DataProto`。若 `rollout.n = 1` → `gen_batch` 只有 K 行 → manager 不知道往 vLLM 发几个并发请求 / 收几条 trajectory → DataProto packing 时 N 对不上 → 直接 trainer error。
+
+2. **GRPO 组退化为 size=1**。verl 给每行 stub parquet 打**随机 uuid**（[ray_trainer.py:1303-1305](#R6)），`interleave=True` repeat 后**每 `rollout.n` 个连续 row 共享同一个 uuid → 同一个 GRPO group**。若 `rollout.n = 1` → 每个 group 只有 1 个 sample → `(r-μ)/σ` 退化（σ=0，被 ε=1e-6 救但 advantage 直接被 noise 主导）→ 训练目标失效。
+
+> **正确做法**：`rollout.n = ${env.num_repeats} = B`。env 侧复制 + verl 侧 repeat **同时做** — 不是冗余，而是 **位置对齐** 的两端：env 的 `variation_id = env_idx // B` 排布跟 verl `interleave=True` 排布完全一致，所以同 variation 的 B 个 rollout 天然落进同一个 uid group。详见 [§6 GRPO 分组](#6-grpo-分组uid--variation_id-但等价)。
+>
+> 启动时由 [`verl_runner.main`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) 的 `assert env_cfg.num_repeats == cfg.actor_rollout_ref.rollout.n` 守住。
+
 ---
 
 ## 8. Config 改动
 
-`configs/_base/grpo_base.yaml`（⊕ 新增 ✎ 修改）：
+### 8.0 必须套用 verl `ppo_trainer.yaml` 作为 base
+
+[`RayPPOTrainer`](#R6) 在 30+ 处硬编码 `self.config.actor_rollout_ref.{actor,rollout,model,ref}` 路径（如 [ray_trainer.py:824](#R6) 的 FQN 读取就是 `actor_rollout_ref.rollout.agent.agent_loop_manager_class`）。我们当前的 flat 顶层 `actor:` / `rollout:` 会让 trainer **完全读不到**，FQN 注入失效 → fallback 到默认 `AgentLoopManager` → multi-turn rollout 彻底走错路径。
+
+→ 项目 yaml 必须改为继承 verl 自带的 `ppo_trainer.yaml`（[`verl/trainer/config/ppo_trainer.yaml`](#R9)），SpatialGym 顶层只保留 `env:` / `train:` 两段（这两段不进 verl trainer）。
+
+#### 8.0.1 入口装饰器搜索路径扩展（保留 `@hydra_train_config` 风格）
+
+`hydra_decorator.py` 现有 `initialize_config_dir(config_dir=CONFIG_DIR)` 只能挂一个目录。为让 Hydra 找到 verl 的 `ppo_trainer.yaml`，我们额外把 verl 的 config 目录拼到 search path —— 通过 yaml 顶层 `hydra.searchpath` 指令即可，不动 decorator 代码。
+
+> ⚠️ **`hydra.searchpath` 必须写在 per-task entry config**，不能下沉到 `_base/grpo_base.yaml` —— Hydra 只在 primary config 里读 searchpath；nested include 的 `hydra:` block 会被忽略（实测：放 `_base/` 里 compose 时报 `Could not load '/ppo_trainer'`）。
+> ⚠️ 不要写 `defaults: [override hydra/searchpath@_global_: [...]]` —— Hydra 期望 override 的右侧是 **config 名**（字符串），不是 inline list；会抛 `AssertionError` in `default_element.get_name`。
+
+### 8.1 `configs/_base/grpo_base.yaml`（cross-task 集中：90% 的字段在这里）
 
 ```yaml
-# ⊕ 占位 dataset（§7）
+defaults:
+  - /ppo_trainer    # absolute / because this file lives in _base/
+  - _self_
+
+env:
+  num_variations: 4   # K
+  num_repeats:    4   # B
+
+train:
+  reward: { w_env: 1.0, w_success: 1.0, w_step: 1.0, w_format: 1.0 }
+  max_turns: 200    # safety ceiling; actual cap = env.max_episode_steps (asserted in verl_runner.main)
+
 data:
-  train_files: data/stub_K4.parquet
-  val_files:   data/stub_K4.parquet
+  train_files: data/stub_K${env.num_variations}.parquet
+  val_files:   data/stub_K${env.num_variations}.parquet
   train_batch_size: ${env.num_variations}
-  max_prompt_length:   4096
+  max_prompt_length: 4096
   max_response_length: 512
-  image_key: images                       # 占位；env 自传图
+  image_key: images       # placeholder; env injects images per turn
 
-# ⊕ GRPO advantage（§6）
 algorithm:
-  adv_estimator: grpo                     # 默认是 gae
+  adv_estimator: grpo
   norm_adv_by_std_in_grpo: true
-  use_kl_in_reward: false                 # KL 走 actor loss
+  use_kl_in_reward: false
 
-# ✎ rollout
-rollout:
-  backend: vllm
-  mode: async                             # ⊕ v0.7.1 only
-  tensor_parallel_size: 1
-  response_length: 256
-  prompt_length:   4096
-  temperature: 1.0
-  n: ${env.num_repeats}                   # ⊕ B；verl 自动 repeat
-  agent:
-    agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager  # ⊕ FQN 注入
-    num_workers: 1                        # ⊕ 占位；我们 bypass worker
+actor_rollout_ref:
+  actor:
+    optim: { lr: 1.0e-6 }
+    use_kl_loss: true
+    kl_loss_coef: 0.001
+    kl_loss_type: low_var_kl
+    ppo_mini_batch_size: ${env.num_variations}
+  rollout:
+    name: vllm
+    tensor_model_parallel_size: 1   # NOT tensor_parallel_size
+    response_length: 256
+    prompt_length: 4096
+    temperature: 1.0
+    n: ${env.num_repeats}           # MUST == env.num_repeats; see §7.3 for why not 1
+    agent:
+      agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager
+      num_workers: 1
 
-# ✎ actor（已有 model/optim/grpo；补 KL）
-actor:
-  use_kl_loss: true                       # ⊕
-  kl_loss_coef: ${actor.grpo.kl_coef}
-  kl_loss_type: low_var_kl                # ⊕
+trainer:
+  project_name: spatial_gym
+  n_gpus_per_node: 1
+  nnodes: 1
+  total_epochs: 1
+  val_before_train: false
+  test_freq: -1
+  save_freq: -1
 ```
+
+### 8.2 `configs/grpo_mental_rotation.yaml`（per-task：只写差异）
+
+```yaml
+defaults:
+  - _base/grpo_base@_global_
+  - _self_
+
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config       # must be in this entry config; see §8.0.1
+
+task_id: SpatialGym-MentalRotation-v0
+
+# No train.max_turns override — base ceiling (200) is fine; actual cap is
+# MentalRotationEnvCfg.max_episode_steps = 20.
+
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen3-VL-2B-Instruct
+
+trainer:
+  experiment_name: mental_rotation_phase0
+  total_training_steps: 100
+```
+
+### 8.3 注意事项
+
+- **`task_id` 在顶层**，不在 `env:` 下 — 它是 "选哪个 gym env 来 instantiate" 的 cfg-level 概念，不是 EnvCfg dataclass 字段。`scripts/verl/train_grpo.py` 用 `cfg.task_id` 喂给 `verl_runner.main`。CLI 可正常 override：`task_id=SpatialGym-Other-v0`。
+- `actor_rollout_ref.rollout.agent.agent_loop_manager_class` 路径精确 — [ray_trainer.py:824](#R6) 写死。
+- `tensor_model_parallel_size` 是 [`RolloutConfig` dataclass 字段名](#R1)。
+- `rollout.mode` 在 0.7.1 是 dead config — [ray_trainer.py:821](#R6) 硬编 `async_rollout_mode = True`。继承的 base 默认就是 `async`，**不要**显式写。
+- `data.image_key` 字段为占位（verl `RLHFDataset` 读 multi-modal 用），env 自生图所以从未真用到 — 写一个非空字符串避免 schema validation 抱怨即可。
 
 ---
 
-## 9. 实现要点（4 个非显然的约束）
+## 9. 实现要点（5 个非显然的约束）
 
-不贴 code skeleton — 写 code 时按 [§2 复用清单](#2-verl-用了什么我们写了什么) + [§4 不变式](#4-多-turn-执行流程) 即可。下面只标 4 个写错了会跑挂的点。
+不贴 code skeleton — 写 code 时按 [§2 复用清单](#2-verl-用了什么我们写了什么) + [§4 不变式](#4-多-turn-执行流程) 即可。下面只标 5 个写错了会跑挂的点。
 
-### 9.1 Manager lifecycle
+### 9.1 Manager lifecycle + main() 入口流
 
-trainer 在 [ray_trainer.py:838](#R6) 调 `cls.create(config, worker_group, rollout_resource_pool, reward_loop_worker_handles)` — **只这 4 个 kw**。我们 override `create()`：
-- 先 `await super()._initialize_llm_servers()` 起 vLLM replicas（设 `self.rollout_replicas` / `self.server_handles` / `self.server_addresses`）
-- 再 `await super()._init_global_load_balancer()`（设 `self.global_load_balancer`）
-- **skip** `_init_agent_loop_workers`（我们不要 worker actor）；为安全设 `self.agent_loop_workers = []`
-- 自己 new `self.server_manager = AsyncLLMServerManager(self.config, list(zip(self.server_addresses, self.server_handles)), load_balancer_handle=self.global_load_balancer)` 给 driver 端用（parent **不设** `self.server_manager`，只有 worker 自己设）
+`main()` 的形状（保留 `@hydra_train_config` 风格，[§8.0.1](#801-入口装饰器搜索路径扩展保留-hydra_train_config-风格)）：
 
-`__init__` 签名必须**严格匹配** parent 的 4 个 kw（[agent_loop.py:915](#R2)），不能带 `**kwargs`。**parent `__init__` 已经调过 `_get_rollout_and_model_config(config)`**（line 921），把 `self.rollout_config` / `self.model_config` 设为 raw DictConfig。我们**只需** `self.model_config = omega_conf_to_dataclass(self.model_config, HFModelConfig)` 转 dataclass，然后 `.tokenizer` / `.processor` 才可访问（worker 在 [line 432](#R2) 是这么做的）。
+```python
+# verl_runner.py: main(task_id, cfg) signature unchanged
+def main(task_id: str, cfg: DictConfig) -> None:
+    env_cfg = resolve_env_cfg(task_id, cfg.env)
+    vlm_env = make_vlm_env(task_id, env_cfg=env_cfg)
+    vec_env = SpatialGymVecEnv(vlm_env)
+    reward_cfg = TrainRewardCfg(**OmegaConf.to_container(cfg.train.reward, resolve=True))
+
+    # CRITICAL: write _INJECT BEFORE run_ppo — verl will instantiate the manager
+    # inside Ray actors, so this dict is the only channel for vec_env / reward_cfg.
+    SpatialGymAgentLoopManager._INJECT = {
+        "vec_env": vec_env,
+        "train_reward_cfg": reward_cfg,
+        "max_turns": cfg.train.max_turns,
+    }
+    # cfg already has actor_rollout_ref / data / algorithm / ... after inheriting ppo_trainer.yaml.
+    # SpatialGym-only keys (env / train) ride along — verl's validate_config only reads
+    # specific actor_rollout_ref / data / algorithm / trainer paths and ignores the rest,
+    # so no masked_copy / key stripping needed.
+    run_ppo(cfg)   # verl.trainer.main_ppo.run_ppo — ray.init + validate + RayPPOTrainer
+```
+
+> `run_ppo` 调点见 [main_ppo.py](#R10)；它内部 `ray.init` → `validate_config(cfg, ...)` → 实例化 `RayPPOTrainer`，所以 `_INJECT` 必须在 `run_ppo` **之前**写好（Ray actor 启动后再写就晚了）。
+
+Manager `create` 流程 — trainer 在 [ray_trainer.py:838](#R6) 调 `cls.create(config, worker_group, rollout_resource_pool, reward_loop_worker_handles)` — **只这 4 个 kw**。Parent `create()` ([agent_loop.py:946-950](#R2)) 依次 `await` 三个 instance method：
+
+```python
+instance = cls(...)                              # __init__ 走 MRO → 我们的 __init__
+await instance._initialize_llm_servers()         # 起 vLLM replicas（不动）
+await instance._init_global_load_balancer()      # LB 单例（不动）
+await instance._init_agent_loop_workers()        # ← instance.* 调用 → MRO 走我们的 override
+```
+
+→ **不 override `create()`**。只 override `_init_agent_loop_workers`：
+- 设 `self.agent_loop_workers = []`（parent.generate_sequences 会读它做 chunk — 我们也 override 了 generate_sequences，但留个空 list 防御）
+- new `self.server_manager = AsyncLLMServerManager(self.config, list(zip(self.server_addresses, self.server_handles)), load_balancer_handle=self.global_load_balancer)` 给 driver 端用（parent **不设** `self.server_manager`，只有 worker 自己设）
+
+为什么 skip Ray worker actor：Isaac Sim 是 process-singleton，多 actor 抢同一 env 必死锁。我们让 driver 进程直接 own vec_env + `AsyncLLMServerManager`。
+
+`__init__` 签名必须**严格匹配** parent 的 4 个 kw（[agent_loop.py:915](#R2)），不能带 `**kwargs`。**parent `__init__` 已经调过 `_get_rollout_and_model_config(config)`**（line 923），把 `self.rollout_config` / `self.model_config` 设为 raw DictConfig。**两者都要转 dataclass**：
+
+- `self.model_config = omega_conf_to_dataclass(self.model_config, HFModelConfig)` — `.tokenizer` / `.processor` 才可访问（worker 在 [line 432](#R2) 是这么做的）。第二参可省 — yaml 里 `_target_` 已经指向 `HFModelConfig`。
+- `self.rollout_config = omega_conf_to_dataclass(self.rollout_config)` — `generate_sequences` 用 `cfg.top_p` / `cfg.top_k` / `cfg.calculate_log_probs` 等字段访问 sampling params，必须是 dataclass。漏转 → `AttributeError`。
+
+另外 `__init__` 末尾 cache 一个 `self._packer = self._build_packer()` — packer 是 stateless 的（5 个 attr 都是 `self.*` 指针），按 training step new 一次纯浪费。详见 [§9.3](#93-dataproto-packing--借用-verl-不抄)。
 
 > tokenizer/processor **不在** `worker_group`（它是 `RayWorkerGroup`，没这俩属性）。
 
 ### 9.2 vec_env 注入
 
-trainer 调点固定 4 kw，**没有口子**塞 `vec_env`。解：`main()` 在 `RayPPOTrainer(...)` 实例化前往 class 写一份共享 dict（`SpatialGymAgentLoopManager._INJECT = {"vec_env": ..., "train_reward_cfg": ..., "max_turns": ...}`）；`__init__` 从这个 dict 读。
+trainer 调点固定 4 kw，**没有口子**塞 `vec_env`。解：`main()` 在 `run_ppo(cfg)` 之前往 class 写一份共享 dict（`SpatialGymAgentLoopManager._INJECT = {"vec_env": ..., "train_reward_cfg": ..., "max_turns": ...}`，见 [§9.1](#91-manager-lifecycle--main-入口流) 代码）；`__init__` 从这个 dict 读。
 
 弱点：process-global 共享 — Phase 0 单 task 不冲突；Phase 3 多 task 改 per-task Ray actor scope（标 `TODO(Phase 3)`）。monkey-patch / fork trainer 都更糟。
 
 ### 9.3 DataProto packing — 借用 verl，不抄
 
-verl `AgentLoopWorker._postprocess` 和 helper 实际只依赖 `tokenizer` / `processor` / `rollout_config` / `model_config` 4 个 attr，**跟 Ray actor / trace / reward worker 全无关**。
+verl `AgentLoopWorker._postprocess` 和 helper 实际依赖 **5 个 attr**：`tokenizer` / `processor` / `rollout_config` / `model_config` / `reward_loop_worker_handles`，**跟 Ray actor / trace / dataset_cls 全无关**。
+
+最后一个 attr 是关键 — `_postprocess` 在 [agent_loop.py:833](#R2) 用 `self.reward_loop_worker_handles is None` 判断 uid 是否透传；`_agent_loop_postprocess` 在 L666 调 `_compute_score`，后者在 L761 又读这个 attr。必须设为 **None**：
+- 如果不设：`_compute_score` 抛 `AttributeError`
+- 如果设为非 None：uid 透传被 short-circuit（L833 if 不走）
 
 **流程**（注意 async 边界）：
 
-1. 我们构造 `AgentLoopOutput`（per rollout）
+1. 我们构造 `AgentLoopOutput`（per rollout）— `multi_modal_data` 必须是 dict（含 `"images": [PIL.Image, ...]`），不要 None（[agent_loop.py:699](#R2) 的 `output.multi_modal_data.get("images")` 在 None 上会炸）
 2. **`await` `packer._agent_loop_postprocess(output, raw_prompt=None)`** → `_InternalAgentLoopOutput`（pad 后的张量）
    - ⚠️ `_agent_loop_postprocess` **是 `async def`**（[agent_loop.py:569](#R2)），必须 `await`
    - ⚠️ 必须传 `raw_prompt` kwarg —— 内部 line 571 用 `kwargs["raw_prompt"]` 写到 `output.extra_fields`；我们 env 自生 prompt 可传 `None`
 3. **`packer._postprocess(internal_list, input_non_tensor_batch=prompts.non_tensor_batch)`** → `DataProto`
    - ⚠️ 第二个参数 `input_non_tensor_batch` **自动透传** uid + 其他 non_tensor 字段；**不要**再手动 `dp.non_tensor_batch["uid"] = ...`
+   - 透传发生在 [agent_loop.py:833-834](#R2)：`if self.reward_loop_worker_handles is None and input_non_tensor_batch:` — 双前提
 
 **实现要点**：
-- `packer = AgentLoopWorker.__new__(AgentLoopWorker)` 拿未初始化实例
-- 手动 setattr `tokenizer` / `processor` / `rollout_config` / `model_config`
-- `internal = await asyncio.gather(*[packer._agent_loop_postprocess(o, raw_prompt=None) for o in outputs])`
-- `dp = packer._postprocess(list(internal), input_non_tensor_batch=prompts.non_tensor_batch)`
 
-单测会暴露缺哪个 attr（D2.4）— 缺什么补什么。
+```python
+# Cache in __init__ — packer is stateless after construction (5 attrs are self.* pointers).
+self._packer = self._build_packer()
 
-### 9.4 易错点（写错会跑挂）
+# In _build_packer:
+packer = AgentLoopWorker.__new__(AgentLoopWorker)
+packer.tokenizer = self.model_config.tokenizer        # set in §9.1 after omega_conf_to_dataclass
+packer.processor = self.model_config.processor
+packer.rollout_config = self.rollout_config
+packer.model_config = self.model_config
+packer.reward_loop_worker_handles = None              # critical — see above
+return packer
+
+# In _pack_dataproto:
+internal = await asyncio.gather(
+    *[self._packer._agent_loop_postprocess(o, raw_prompt=None) for o in outputs]
+)
+dp = self._packer._postprocess(list(internal), input_non_tensor_batch=prompts.non_tensor_batch)
+```
+
+单测（D2.4）会暴露缺哪个 attr — 缺什么补什么。但上面 5 条已是 0.7.1 实证清单。
+
+### 9.4 Conversation → HF chat messages 转换（不能省）
+
+我们的 [`protocol.MessageContent`](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/protocol.py) 是 `{type: "text"|"image", text: str | None, image: np.ndarray | None}`，HF processor 期望 chat-template 格式：
+
+```python
+messages = [
+    {"role": "system",    "content": [{"type": "text", "text": "..."}]},
+    {"role": "user",      "content": [{"type": "image"}, {"type": "text", "text": "..."}]},
+    {"role": "assistant", "content": [{"type": "text", "text": "..."}]},
+]
+images = [PIL.Image, PIL.Image, ...]   # passed separately to processor / apply_chat_template
+```
+
+差异点：(1) image 在 HF 端是占位（无 ndarray），实际像素走 `images=[...]` 单独 kw；(2) `np.uint8 (H,W,3)` 必须 `PIL.Image.fromarray` 转 PIL。
+
+需要一个 ~25 LoC 的纯函数 helper（放 `verl_runner.py` 文件内即可，无需独立模块）：
+
+```python
+def _conv_to_hf(conv: Conversation) -> tuple[list[dict], list[PIL.Image.Image]]:
+    """SpatialGym Conversation -> (HF chat messages, ordered PIL images)."""
+    messages: list[dict] = []
+    images: list[PIL.Image.Image] = []
+    for msg in conv:
+        content: list[dict] = []
+        for c in msg.content:
+            if c.type == "text":
+                content.append({"type": "text", "text": c.text})
+            elif c.type == "image":
+                content.append({"type": "image"})
+                images.append(PIL.Image.fromarray(c.image))
+        messages.append({"role": msg.role, "content": content})
+    return messages, images
+```
+
+`_tokenize_convo` / `_tokenize_last_user` 两个 helper 内部都先调它。
+
+### 9.5 易错点（写错会跑挂）
 
 | # | 易错点 | 缓解 |
 |---|---|---|
@@ -335,11 +517,15 @@ verl `AgentLoopWorker._postprocess` 和 helper 实际只依赖 `tokenizer` / `pr
 | 7 | tokenizer / processor **不在** `worker_group`（它是 `RayWorkerGroup`，无此属性）| §9.1 走 `model_config` |
 | 8 | `vec_env` 注入只能走 `_INJECT` 共享 dict | §9.2 |
 | 9 | `position_ids` 多模态是 `[N, 4, P+R]`（mrope）；`multi_modal_inputs` 是 `np.object_` of dict | §9.3 借用 verl helper，免操心 |
-| 10 | `image_data=[PIL.Image]` 必须 PIL；np.uint8 (H,W,3) 要 `Image.fromarray` 转 | tokenization helper 内做 |
+| 10 | `image_data=[PIL.Image]` 必须 PIL；np.uint8 (H,W,3) 要 `Image.fromarray` 转 | §9.4 `_conv_to_hf` helper 内做 |
 | 11 | turn 0 含 2 图，turn ≥1 含 1 图 | 簿记分两接口记 (I4) |
-| 12 | `norm_adv_by_std_in_grpo=true` + 二值 reward → 小 group σ→0 被 ε=1e-6 救但 advantage 偏大 | E1 跑出来不稳再改 false |
-| 13 | weight-sync 重置 KV cache → multi-turn prefix cache 丢 | verl 行为；MVP 不优化（Phase 1 sglang 时看）|
-| 14 | `max_prompt_length=4096` + 20 turn × 多图可能截断 | D3 出 traceback 再调；不要静默截断 |
+| 12 | stub packer 漏 `reward_loop_worker_handles = None` → `_compute_score` `AttributeError`；设为非 None → uid 透传被短路 | §9.3 显式设 None |
+| 13 | `AgentLoopOutput.multi_modal_data` 是 `Optional[dict]`；None 时 `_compute_multi_modal_inputs` 在 `output.multi_modal_data.get("images")` 处 NPE | 每个 rollout 强制设 `multi_modal_data={"images": [...]}` |
+| 14 | config 路径：FQN 注入读的是 `actor_rollout_ref.rollout.agent.agent_loop_manager_class`，不是 `rollout.agent.X` | §8.0 套 verl ppo_trainer.yaml |
+| 15 | `tensor_model_parallel_size`（不是 `tensor_parallel_size`）— [rollout.py:168](#R1) 字段名 | §8.2 已修正 |
+| 16 | `norm_adv_by_std_in_grpo=true` + 二值 reward → 小 group σ→0 被 ε=1e-6 救但 advantage 偏大 | E1 跑出来不稳再改 false |
+| 17 | weight-sync 重置 KV cache → multi-turn prefix cache 丢 | verl 行为；MVP 不优化（Phase 1 sglang 时看）|
+| 18 | `max_prompt_length=4096` + 20 turn × 多图可能截断 | D3 出 traceback 再调；不要静默截断 |
 
 ---
 
@@ -351,32 +537,50 @@ verl `AgentLoopWorker._postprocess` 和 helper 实际只依赖 `tokenizer` / `pr
   ```bash
   python -c "import verl, vllm; print(verl.__version__, vllm.__version__)"
   ```
-  期望：`0.7.1 <vllm-version>`。失败 → 重做 [A5](01-phase0-checklist.md#a-本地自检无-gpu)。
+  期望：`0.7.1 <vllm-version>`。失败 → 重做 [README §A5](README.md#a--本地自检无-gpu已完成)。
 
 - [ ] **P2 22 个 unit test 全过**（确认我们没动 verl-free 模块）
   ```bash
   cd SpatialGym_RLTraining && pytest tests/ -v
   ```
-  期望：`22 passed`。失败 → 哪个测红查 [01-phase0-checklist §附录 B](01-phase0-checklist.md#附录-b--测试盘点a2-失败时查表)。
+  期望：`22 passed`。失败 → 哪个测红查 [README §附录 测试盘点](README.md#附录--测试盘点)。
 
-- [ ] **P3 import sanity（D2.0 扩展版）** — 提前暴露 [§9.4](#94-易错点写错会跑挂) #2 / #4 / #5
+- [ ] **P3 import sanity（D2.0 扩展版）** — 提前暴露 [§9.5](#95-易错点写错会跑挂) #2 / #4 / #5
   ```bash
   python -c "
   from verl.experimental.agent_loop import AgentLoopManager, AgentLoopWorker, AsyncLLMServerManager
-  from verl.experimental.agent_loop.agent_loop import AgentLoopOutput, _get_rollout_and_model_config
+  from verl.experimental.agent_loop.agent_loop import AgentLoopOutput
   from verl.utils.chat_template import apply_chat_template
   from verl.utils.config import omega_conf_to_dataclass
   from verl.utils.ray_utils import auto_await
+  from verl.trainer.main_ppo import run_ppo
   from verl.trainer.ppo.ray_trainer import RayPPOTrainer
+  from verl.workers.config import HFModelConfig
   import inspect
   assert inspect.iscoroutinefunction(AgentLoopWorker._agent_loop_postprocess), 'must be async'
   print('ok')"
   ```
 
-- [ ] **P4 真 env K×B 不变式**（[01-phase0-checklist §C1](01-phase0-checklist.md#c-真-env-上验-grpo-不变式)） — 验 [§6](#6-grpo-分组uid--variation_id-但等价) uid 位置对齐前提
+- [ ] **P4 真 env K×B 不变式**（[README §C1](README.md#c--真-env-上验-grpo-不变式需-gpu--applauncher)） — 验 [§6](#6-grpo-分组uid--variation_id-但等价) uid 位置对齐前提
   写 ~10 行 AppLauncher 脚本：`make_vlm_env(num_variations=2, num_repeats=4).reset()` → 断 `obs["text"][0:4]` 全等、`obs["text"][4] != obs["text"][0]`。
 
-> 可选：[01-phase0-checklist §B1](01-phase0-checklist.md#b-验-verl-自身能跑) — 跑 verl 自带 multi-turn demo。能进一步隔离 "verl 装坏" vs "我们写错"，不是必做但出问题时省时间。
+- [ ] **P5 config 结构合法**（验 [§8](#8-config-改动) 是否套对 verl base）
+  ```bash
+  cd SpatialGym_RLTraining && python -c "
+  from spatial_gym.train.hydra_decorator import hydra_train_config
+  from omegaconf import OmegaConf
+  @hydra_train_config(config_name='grpo_mental_rotation')
+  def f(cfg):
+      assert 'actor_rollout_ref' in cfg, 'must inherit verl ppo_trainer.yaml'
+      assert cfg.actor_rollout_ref.rollout.agent.agent_loop_manager_class.endswith('SpatialGymAgentLoopManager')
+      assert cfg.actor_rollout_ref.rollout.tensor_model_parallel_size == 1
+      assert cfg.algorithm.adv_estimator == 'grpo'
+      print('ok')
+  f()"
+  ```
+  Fail → 8.0.1 的 `pkg://verl.trainer.config` searchpath 没生效 / Hydra 找不到 `ppo_trainer` → 改 decorator 走 multi-source compose（[§8.0.1 备选方案](#801-入口装饰器搜索路径扩展保留-hydra_train_config-风格)）。
+
+> 可选：跑 verl 自带 multi-turn demo（`verl/examples/agent_loop/`）— 能进一步隔离 "verl 装坏" vs "我们写错"，不是必做但出问题时省时间。
 
 ---
 
@@ -384,32 +588,38 @@ verl `AgentLoopWorker._postprocess` 和 helper 实际只依赖 `tokenizer` / `pr
 
 > 每条独立可验，按顺序执行。失败按 [systematic-debugging] skill 回上一步找根因；不要 try/except 绕过。
 
+- [ ] **D2.0 config 套 verl ppo_trainer.yaml** ([§8.0](#80-必须套用-verl-ppo_traineryaml-作为-base))
+  - 产物：改 `configs/grpo_mental_rotation.yaml` 顶端 `defaults:` 链入 `pkg://verl.trainer.config` searchpath + `ppo_trainer` base；改 `configs/_base/grpo_base.yaml` 只保留 SpatialGym 的 `env:` / `train:`
+  - 验收：[§10 P5](#10-开工前-pre-flight)
+
 - [ ] **D2.1 占位 dataset**
-  - 产物：`scripts/build_stub_dataset.py`（§7.2）+ `data/stub_K4.parquet`
+  - 产物：`scripts/verl/build_stub_dataset.py`（§7.2）+ `data/stub_K4.parquet`
   - 验收：`python -c "import pandas; print(pandas.read_parquet('data/stub_K4.parquet'))"` 看到 4 行
 
 - [ ] **D2.2 manager 骨架（可 import + 实例化）**
-  - 产物：`SpatialGymAgentLoopManager` class，`__init__` + `create` 写完（helper 用 `...` 占位）
+  - 产物：`SpatialGymAgentLoopManager` class，`__init__` + `create` 写完（helper 用 `...` 占位）；`main()` 改为 `run_ppo(cfg)` 调用前先写 `_INJECT`
   - 验收：`python -c "from spatial_gym.train.verl_runner import SpatialGymAgentLoopManager; print('ok')"` 不炸
   - 单测：mock `vec_env` / `server_manager`；`_sampling_params` 输出 schema 对
 
 - [ ] **D2.3 tokenization helpers**
-  - 产物：`_tokenize_convo` / `_tokenize_last_user`（薄包 `apply_chat_template`，含 `Image.fromarray` 转换）
-  - 验收：2-turn fake conversation：`len(prompt_ids) + len(response_ids) == len(input_ids)`；`len(response_mask) == len(response_ids)`
+  - 产物：`_conv_to_hf`（[§9.4](#94-conversation--hf-chat-messages-转换不能省)）+ `_tokenize_convo` / `_tokenize_last_user`（薄包 `apply_chat_template`）
+  - 验收：2-turn fake conversation：`len(prompt_ids) + len(response_ids) == len(input_ids)`；`len(response_mask) == len(response_ids)`；`len(images_pil) == #IMAGE_PLACEHOLDER`
 
 - [ ] **D2.4 DataProto packing（借用 worker [§9.3](#93-dataproto-packing--借用-verl-不抄)）**
-  - 产物：`_to_agent_loop_output` + `_pack_dataproto`；stub packer setattr 完整
-  - 验收：1 个 fake `AgentLoopOutput` → `dp.batch["prompts"].shape == (1, P)` / `dp.batch["responses"].shape == (1, R)` / `dp.non_tensor_batch["uid"].dtype == object`
+  - 产物：`_to_agent_loop_output` + `_pack_dataproto`；stub packer setattr **5 个 attr 全到位**（含 `reward_loop_worker_handles=None`）
+  - 验收：1 个 fake `AgentLoopOutput`（`multi_modal_data={"images": [PIL.Image]}`）→ `dp.batch["prompts"].shape == (1, P)` / `dp.batch["responses"].shape == (1, R)` / `dp.non_tensor_batch["uid"].dtype == object`
   - 若 stub packer 抛 `AttributeError` → 补缺的 attr 到 `_build_packer`
 
-- [ ] **D2.5 multi-turn loop + 5-step dry run**
-  - 产物：`generate_sequences` 完整（§4 流程）
-  - 命令：`python scripts/train_grpo.py --task SpatialGym-MentalRotation-v0 --train_config grpo_mental_rotation --headless trainer.max_steps=5`
+- [x] **D2.5 multi-turn loop** — code 完成 ([`verl/manager.py:generate_sequences`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/manager.py)，§4 流程完整落地；A3 / 22 unit tests / P5 都过)
+  - 产物：`generate_sequences` 实现完整（§4 流程 + I1–I5 不变式注释明示）
+
+- [ ] **D2.5-run 5-step dry run（deferred — 需 GPU + Qwen3-VL-2B 权重）**
+  - 命令：`python scripts/verl/train_grpo.py --task SpatialGym-MentalRotation-v0 --train_config grpo_mental_rotation --headless trainer.total_training_steps=5`
   - 验收：5 gradient step 完成 + reward / loss / KL 进 log
   - traceback 走 systematic-debugging skill；不要 try/except 绕过
 
-- [ ] **D2.6 100-step 曲线**（≡ [E1](01-phase0-checklist.md#e-第一条-curve)）
-  - 命令：上面 + `trainer.max_steps=100`
+- [ ] **D2.6 100-step 曲线**（≡ [README §E1](README.md#e--第一条-curve)）
+  - 命令：上面 + `trainer.total_training_steps=100`
   - 验收：reward 有上升趋势 → Phase 0 收官
 
 ---
@@ -443,6 +653,8 @@ Pinned commit [`bec9ef74`](https://github.com/volcengine/verl/tree/bec9ef74768dd
 - <a id="R6"></a>**R6** 同 R5 L838-843 — trainer 调点（固定 4 kw）；L1303-1313 — uid 生成 + `batch.repeat(n, interleave=True)`
 - <a id="R7"></a>**R7** [`verl/trainer/ppo/core_algos.py`](https://github.com/volcengine/verl/blob/bec9ef74768dd201881cd4e54cd0385e87caae27/verl/trainer/ppo/core_algos.py) L268-331 — `compute_grpo_outcome_advantage`
 - <a id="R8"></a>**R8** [`verl/utils/dataset/rl_dataset.py`](https://github.com/volcengine/verl/blob/bec9ef74768dd201881cd4e54cd0385e87caae27/verl/utils/dataset/rl_dataset.py) L348-369 — `RLHFDataset.__getitem__` 行格式
+- <a id="R9"></a>**R9** [`verl/trainer/config/ppo_trainer.yaml`](https://github.com/volcengine/verl/blob/bec9ef74768dd201881cd4e54cd0385e87caae27/verl/trainer/config/ppo_trainer.yaml) — verl base config，定义 `actor_rollout_ref.*` / `algorithm.*` / `data.*` / `reward.*` / `trainer.*` 顶层 schema（§8 套用作为继承点）
+- <a id="R10"></a>**R10** [`verl/trainer/main_ppo.py`](https://github.com/volcengine/verl/blob/bec9ef74768dd201881cd4e54cd0385e87caae27/verl/trainer/main_ppo.py) — `run_ppo(cfg)` 入口（do ray init / validate_config / migrate_legacy_reward_impl 再实例化 `RayPPOTrainer`）；`SpatialGymAgentLoopManager.main()` 复用它
 - 参考 [`single_turn_agent_loop.py`](https://github.com/volcengine/verl/blob/bec9ef74768dd201881cd4e54cd0385e87caae27/verl/experimental/agent_loop/single_turn_agent_loop.py) — `server_manager.generate` 用法范例
 - 参考 [`tool_agent_loop.py`](https://github.com/volcengine/verl/blob/bec9ef74768dd201881cd4e54cd0385e87caae27/verl/experimental/agent_loop/tool_agent_loop.py) L163-378 — multi-turn 状态机参考（mask 累积模式）
 
@@ -454,10 +666,9 @@ Pinned commit [`bec9ef74`](https://github.com/volcengine/verl/tree/bec9ef74768dd
 
 ### SpatialGym 内部文档
 
-- [00-architecture.md](00-architecture.md) — Q1–Q4 上层决策
-- [01-phase0-checklist.md](01-phase0-checklist.md) — sprint TODOs（本文档对应 §D）
-- [02-directory-structure.md](02-directory-structure.md) — 模块布局 + 依赖图
-- [03-references.md](03-references.md) — Phase 0 pin 理由 / 推理引擎选型
+- [README.md](README.md) — orientation + Phase 0 step-by-step（本文档对应 §D）
+- [architecture.md](architecture.md) — 顶层架构决策 + 目录布局 + 依赖图
+- [roadmap.md](roadmap.md) — Phase 1+ + verl pin + external references
 
 ### SpatialGym 接入点（按文件）
 

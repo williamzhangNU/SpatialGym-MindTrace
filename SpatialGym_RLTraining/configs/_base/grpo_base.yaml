@@ -1,49 +1,84 @@
-# GRPO base config — shared defaults across tasks.
-# Per-task configs (e.g. grpo_mental_rotation.yaml) include this and override
-# only what differs.
+# Shared GRPO base. Per-task configs include this and override only what differs
+# (typically: task_id, model.path, experiment_name, total_training_steps).
+#
+# Top-level layout after compose:
+#   task_id              ← gym id to instantiate (set per-task)
+#   env / train          ← SpatialGym side (handled by verl_runner.main)
+#   actor_rollout_ref / algorithm / data / reward / trainer / ...
+#                        ← verl side, inherited from ppo_trainer.yaml
 
-# Top-level layout (after ``hydra_train_config`` pops ``env:`` into env_cfg):
-#   env     → patches the task's EnvCfg dataclass (resolved from gym registry)
-#   train   → our collector / reward shaping knobs
-#   actor   → verl policy + GRPO hyper
-#   rollout → verl inference backend
-#   trainer → verl training loop
-# Task id itself is a CLI flag (--task) on scripts/train_grpo.py.
+defaults:
+  - /ppo_trainer    # verl 0.7.1 base. Absolute path (leading /) because this
+                    # file lives in _base/. Discovery: hydra.searchpath in the
+                    # PER-TASK entry config — Hydra only honors searchpath in
+                    # the primary config, not in nested includes.
+  - _self_
+
+# -- SpatialGym side --
 
 env:
-  # K×B parallelism: Isaac Lab creates K*B parallel sims; each env generates
-  # its own prompt at reset(); B envs sharing variation_id form one GRPO group.
-  # ``num_repeats`` MUST equal ``actor.grpo.group_size`` — asserted in verl_runner.
-  num_variations: 4    # K: unique prompts per gradient step
-  num_repeats: 4       # B: GRPO group size
+  # K×B parallelism. `num_repeats` MUST equal `actor_rollout_ref.rollout.n`
+  # (asserted in verl_runner.main).
+  num_variations: 4   # K
+  num_repeats: 4      # B
 
 train:
   reward:
-    # Trajectory-level shaping (see spatial_gym.train.reward.TrainRewardCfg)
     w_env: 1.0
-    w_success: 1.0   # +1 bonus on terminal success
-    w_step: 1.0      # -0.01 per real-action turn
-    w_format: 1.0    # -0.10 per parse-failure turn
-  max_turns: 10      # collector-side cap; should match env's max_episode_steps
+    w_success: 1.0
+    w_step: 1.0
+    w_format: 1.0
+  # Safety ceiling for the rollout loop. Actual cap is env.max_episode_steps
+  # (per-task EnvCfg dataclass field); the loop breaks early once env latches
+  # truncated=True. Keep this >= every task's max_episode_steps — asserted in
+  # verl_runner.main. Override per-task only when a task legitimately exceeds
+  # this ceiling.
+  max_turns: 200
 
-actor:
-  # model: filled by per-task config
-  optim:
-    lr: 1.0e-6
-    weight_decay: 0.0
-  grpo:
-    group_size: 4    # must equal env.num_repeats — verl_runner asserts this
-    clip_ratio: 0.2
-    kl_coef: 0.001
+# -- verl overrides into ppo_trainer.yaml --
 
-rollout:
-  backend: vllm           # Phase 0 default; benchmark sglang in Phase 1 (see 00-roadmap §1.4)
-  tensor_parallel_size: 1 # single GPU MVP
-  max_new_tokens: 256
-  temperature: 1.0
+data:
+  train_files: data/stub_K${env.num_variations}.parquet   # produced by build_stub_dataset.py
+  val_files:   data/stub_K${env.num_variations}.parquet
+  train_batch_size: ${env.num_variations}
+  max_prompt_length: 4096
+  max_response_length: 512
+  image_key: images               # placeholder; env injects images per turn
+
+algorithm:
+  adv_estimator: grpo             # default is gae
+  norm_adv_by_std_in_grpo: true
+  use_kl_in_reward: false         # KL goes via actor loss (use_kl_loss below)
+
+actor_rollout_ref:
+  actor:
+    optim:
+      lr: 1.0e-6
+    use_kl_loss: true
+    kl_loss_coef: 0.001
+    kl_loss_type: low_var_kl
+    ppo_mini_batch_size: ${env.num_variations}
+
+  rollout:
+    name: vllm
+    tensor_model_parallel_size: 1   # NOT tensor_parallel_size
+    response_length: 256
+    prompt_length: 4096
+    temperature: 1.0
+    # MUST equal env.num_repeats. verl's trainer at ray_trainer.py:1311 does
+    # `gen_batch.repeat(n, interleave=True)` to expand the K-row stub parquet
+    # into K×n rows, with B consecutive rows sharing one uid -> GRPO group.
+    # Setting n=1 would make the GRPO group size 1 (advantage degenerates).
+    n: ${env.num_repeats}
+    agent:
+      agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager
+      num_workers: 1                # placeholder; we bypass _init_agent_loop_workers
 
 trainer:
-  max_steps: 100         # MVP: 100 steps for first curve
-  save_freq: 50
-  eval_freq: 0           # eval handled by separate scripts/eval_checkpoint.py
-  log_dir: outputs/train
+  project_name: spatial_gym
+  n_gpus_per_node: 1
+  nnodes: 1
+  total_epochs: 1
+  val_before_train: false
+  test_freq: -1
+  save_freq: -1
