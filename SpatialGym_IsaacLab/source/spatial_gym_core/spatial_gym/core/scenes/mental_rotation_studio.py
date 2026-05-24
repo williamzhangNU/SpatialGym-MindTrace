@@ -22,19 +22,24 @@ from spatial_gym.core.utils import XformCfg, look_at_quat
 
 _ASSETS = Path(__file__).parents[5] / "assets" / "scenes" / "mental_rotation_studio"
 
-# Display base — the prop the object is rotated above. Swappable: point
-# ``_DISPLAY_BASE_USD`` at any option below (the tables are scaled to
-# radius 1.25 m; see ``assets/scenes/mental_rotation_studio/table_bases/``):
-#   table_bases/base_kujiale0003_table0008.usd  — white round table, 1.25 m tall (active)
-#   table_bases/base_kujiale0003_table0007.usd  — white round table, 0.92 m tall
-#   table_bases/base_kujiale0003_table0009.usd  — wood  round table, 1.35 m tall
-#   table_bases/base_kujiale0035_table0002.usd  — grey  round table, 1.21 m tall
-#   pedestal_room.usd                           — original compass pedestal
-_DISPLAY_BASE_USD = str(_ASSETS / "table_bases" / "base_kujiale0003_table0008.usd")
+# Display base — round table at scene center. Each value is the table-top z (m).
+# Switch ``_ACTIVE`` to swap; ``OBJECT_CENTER``/``CAMERA_EYE`` follow so the
+# object always floats ``_OBJECT_CLEARANCE`` above the selected table.
+_TABLES: dict[str, float] = {
+    "base_kujiale0003_table0008": 1.25,  # white round (active)
+    "base_kujiale0003_table0007": 0.92,  # white round
+    "base_kujiale0003_table0009": 1.35,  # wood round
+    "base_kujiale0035_table0002": 1.21,  # grey round
+    "pedestal_room":              1.65,  # original compass pedestal
+}
+_ACTIVE = "base_kujiale0003_table0008"
+_OBJECT_CLEARANCE = 0.40
+
+_DISPLAY_BASE_USD = str(_ASSETS / "table_bases" / f"{_ACTIVE}.usd")
 
 # World-frame geometry — re-exported by figural.mental_rotation.constants.
-OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, 1.65)
-CAMERA_EYE: tuple[float, float, float] = (-4.7, 0.0, 1.65)
+OBJECT_CENTER: tuple[float, float, float] = (0.0, 0.0, _TABLES[_ACTIVE] + _OBJECT_CLEARANCE)
+CAMERA_EYE: tuple[float, float, float] = (-4.7, 0.0, OBJECT_CENTER[2])
 
 _BOOTH_HALF = 5.0
 _BOOTH_HEIGHT = 7.0

@@ -38,8 +38,8 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
     num_repeats: int = 1  # B: repeats per variation
 
     # Camera rendering (used by both env and VLM wrapper)
-    camera_width: int = 768
-    camera_height: int = 768
+    camera_width: int = 512
+    camera_height: int = 512
 
     # Episode limits
     max_episode_steps: int = 10
