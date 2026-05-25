@@ -1,0 +1,6 @@
+# Objaverse++ annotation input / download outputs -- large or external data, do not commit
+annotated_800k.json
+annotated_800k_split/
+select_data_800k*.json
+downloaded_glbs/
+__pycache__/

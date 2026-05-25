@@ -1,0 +1,13 @@
+# Derived / rendered / converted outputs -- regenerable, do not commit
+staging/
+final_pack/
+previews/
+thumbs/
+task_thumbs/
+task_previews/
+figural_thumbs/
+figural_thumbs_jpg/
+mr_fixed_thumbs/
+.cache/
+__pycache__/
+*.log
