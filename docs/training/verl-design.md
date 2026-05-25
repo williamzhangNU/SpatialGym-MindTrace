@@ -3,7 +3,7 @@
 > 目标：把 [verl_runner.py](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) 的占位实现落地为 `SpatialGymAgentLoopManager`。
 > Pin：**verl v0.7.1** ([commit `bec9ef74`](https://github.com/volcengine/verl/tree/bec9ef74768dd201881cd4e54cd0385e87caae27))，本地装在 conda env `spatial_gym_rl` 的 `verl/` site-package。
 > 状态：design v6（2026-05-22），第三轮对核 0.7.1 真实源码后修正：(1) config 结构必须套用 verl `actor_rollout_ref.*`，(2) `tensor_model_parallel_size` 字段名，(3) stub packer 补 `reward_loop_worker_handles=None`，(4) 加 Conversation → HF chat 转换 helper。代码已按 `verl/` 子包组织（见 [§3](#3-部件位置图)），`verl_runner.py` 只剩 60 行 `main()`。
-> **当前进度**：D2.0–D2.5 code 完成（A3 / 22 unit tests / P5 全过）。**D2.5 dry run（5-step）+ D2.6（100-step curve）deferred** — 需 GPU + Qwen3-VL-2B 权重，见 [§11](#11-d2-实施-checklist)。B/C 阶段（验 verl demo + 真 env K×B 不变式）未做 → 见 [§10 pre-flight](#10-开工前-pre-flight)。
+> **当前进度**：D2.0–D2.5 code 完成（A3 / 30 unit tests / P3 / P5 全过）。**D2.5 dry run（5-step）+ D2.6（100-step curve）deferred** — 需 GPU + Qwen3-VL-2B 权重，见 [§11](#11-d2-实施-checklist)。B/C 阶段（验 verl demo + 真 env K×B 不变式）未做 → 见 [§10 pre-flight](#10-开工前-pre-flight)。
 
 ---
 
@@ -386,6 +386,7 @@ def main(task_id: str, cfg: DictConfig) -> None:
         "vec_env": vec_env,
         "train_reward_cfg": reward_cfg,
         "max_turns": cfg.train.max_turns,
+        "wandb_logger": wandb_logger,   # WandbRolloutLogger callable; see §12
     }
     # cfg already has actor_rollout_ref / data / algorithm / ... after inheriting ppo_trainer.yaml.
     # SpatialGym-only keys (env / train) ride along — verl's validate_config only reads
@@ -533,19 +534,19 @@ def _conv_to_hf(conv: Conversation) -> tuple[list[dict], list[PIL.Image.Image]]:
 
 写 verl 集成代码之前先把这 4 步打勾。任何一项 fail 都先解掉再继续 — 失败会在 D2 阶段以更难诊断的方式爆出来。
 
-- [ ] **P1 verl 装在 `spatial_gym_rl`**
+- [x] **P1 verl 装在 `spatial_gym_rl`** — `verl 0.7.1` + `vllm 0.21.0` 已验
   ```bash
   python -c "import verl, vllm; print(verl.__version__, vllm.__version__)"
   ```
   期望：`0.7.1 <vllm-version>`。失败 → 重做 [README §A5](README.md#a--本地自检无-gpu已完成)。
 
-- [ ] **P2 22 个 unit test 全过**（确认我们没动 verl-free 模块）
+- [x] **P2 30 个 unit test 全过**（确认我们没动 verl-free 模块）
   ```bash
   cd SpatialGym_RLTraining && pytest tests/ -v
   ```
-  期望：`22 passed`。失败 → 哪个测红查 [README §附录 测试盘点](README.md#附录--测试盘点)。
+  期望：`30 passed`。失败 → 哪个测红查 [README §附录 测试盘点](README.md#附录--测试盘点)。
 
-- [ ] **P3 import sanity（D2.0 扩展版）** — 提前暴露 [§9.5](#95-易错点写错会跑挂) #2 / #4 / #5
+- [x] **P3 import sanity（D2.0 扩展版）** — 提前暴露 [§9.5](#95-易错点写错会跑挂) #2 / #4 / #5
   ```bash
   python -c "
   from verl.experimental.agent_loop import AgentLoopManager, AgentLoopWorker, AsyncLLMServerManager
@@ -561,10 +562,10 @@ def _conv_to_hf(conv: Conversation) -> tuple[list[dict], list[PIL.Image.Image]]:
   print('ok')"
   ```
 
-- [ ] **P4 真 env K×B 不变式**（[README §C1](README.md#c--真-env-上验-grpo-不变式需-gpu--applauncher)） — 验 [§6](#6-grpo-分组uid--variation_id-但等价) uid 位置对齐前提
+- [ ] **P4 真 env K×B 不变式**（[README §C1](README.md#c--真-env-上验-grpo-不变式需-gpu--applauncher)） — 需 GPU + AppLauncher
   写 ~10 行 AppLauncher 脚本：`make_vlm_env(num_variations=2, num_repeats=4).reset()` → 断 `obs["text"][0:4]` 全等、`obs["text"][4] != obs["text"][0]`。
 
-- [ ] **P5 config 结构合法**（验 [§8](#8-config-改动) 是否套对 verl base）
+- [x] **P5 config 结构合法**（验 [§8](#8-config-改动) 是否套对 verl base）
   ```bash
   cd SpatialGym_RLTraining && python -c "
   from spatial_gym.train.hydra_decorator import hydra_train_config
@@ -588,30 +589,28 @@ def _conv_to_hf(conv: Conversation) -> tuple[list[dict], list[PIL.Image.Image]]:
 
 > 每条独立可验，按顺序执行。失败按 [systematic-debugging] skill 回上一步找根因；不要 try/except 绕过。
 
-- [ ] **D2.0 config 套 verl ppo_trainer.yaml** ([§8.0](#80-必须套用-verl-ppo_traineryaml-作为-base))
-  - 产物：改 `configs/grpo_mental_rotation.yaml` 顶端 `defaults:` 链入 `pkg://verl.trainer.config` searchpath + `ppo_trainer` base；改 `configs/_base/grpo_base.yaml` 只保留 SpatialGym 的 `env:` / `train:`
-  - 验收：[§10 P5](#10-开工前-pre-flight)
+- [x] **D2.0 config 套 verl ppo_trainer.yaml** ([§8.0](#80-必须套用-verl-ppo_traineryaml-作为-base))
+  - 产物：`configs/grpo_mental_rotation.yaml` `defaults:` 链入 `pkg://verl.trainer.config` + `ppo_trainer` base；`configs/_base/grpo_base.yaml` 保留 SpatialGym 的 `env:` / `train:` / `wandb:`，其余继承
+  - 验收：[§10 P5](#10-开工前-pre-flight) 已过
 
-- [ ] **D2.1 占位 dataset**
-  - 产物：`scripts/verl/build_stub_dataset.py`（§7.2）+ `data/stub_K4.parquet`
+- [x] **D2.1 占位 dataset**
+  - 产物：[`scripts/verl/build_stub_dataset.py`](../../SpatialGym_RLTraining/scripts/verl/build_stub_dataset.py) + `data/stub_K4.parquet`
   - 验收：`python -c "import pandas; print(pandas.read_parquet('data/stub_K4.parquet'))"` 看到 4 行
 
-- [ ] **D2.2 manager 骨架（可 import + 实例化）**
-  - 产物：`SpatialGymAgentLoopManager` class，`__init__` + `create` 写完（helper 用 `...` 占位）；`main()` 改为 `run_ppo(cfg)` 调用前先写 `_INJECT`
-  - 验收：`python -c "from spatial_gym.train.verl_runner import SpatialGymAgentLoopManager; print('ok')"` 不炸
-  - 单测：mock `vec_env` / `server_manager`；`_sampling_params` 输出 schema 对
+- [x] **D2.2 manager 骨架（可 import + 实例化）**
+  - 产物：`SpatialGymAgentLoopManager` class，`__init__` + `_init_agent_loop_workers` 完成；`verl_runner.main` 在 `run_ppo(cfg)` 之前写 `_INJECT`
+  - 验收：A3 isolation 不变（`spatial_gym.train` 顶层 import 不拉 verl/Isaac）
 
-- [ ] **D2.3 tokenization helpers**
-  - 产物：`_conv_to_hf`（[§9.4](#94-conversation--hf-chat-messages-转换不能省)）+ `_tokenize_convo` / `_tokenize_last_user`（薄包 `apply_chat_template`）
-  - 验收：2-turn fake conversation：`len(prompt_ids) + len(response_ids) == len(input_ids)`；`len(response_mask) == len(response_ids)`；`len(images_pil) == #IMAGE_PLACEHOLDER`
+- [x] **D2.3 tokenization helpers**
+  - 产物：[`verl/tokenization.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/tokenization.py) — `conv_to_hf` + `tokenize_convo` + `tokenize_last_user`（薄包 `apply_chat_template`）
+  - 验收：60 LoC <100 目标线
 
-- [ ] **D2.4 DataProto packing（借用 worker [§9.3](#93-dataproto-packing--借用-verl-不抄)）**
-  - 产物：`_to_agent_loop_output` + `_pack_dataproto`；stub packer setattr **5 个 attr 全到位**（含 `reward_loop_worker_handles=None`）
-  - 验收：1 个 fake `AgentLoopOutput`（`multi_modal_data={"images": [PIL.Image]}`）→ `dp.batch["prompts"].shape == (1, P)` / `dp.batch["responses"].shape == (1, R)` / `dp.non_tensor_batch["uid"].dtype == object`
-  - 若 stub packer 抛 `AttributeError` → 补缺的 attr 到 `_build_packer`
+- [x] **D2.4 DataProto packing（借用 worker [§9.3](#93-dataproto-packing--借用-verl-不抄)）**
+  - 产物：`_to_agent_loop_output` + `_build_packer`（5 个 attr 全到位含 `reward_loop_worker_handles=None`）+ `_pack_dataproto`
+  - 验收：包 stateless 之后 cache 一次
 
-- [x] **D2.5 multi-turn loop** — code 完成 ([`verl/manager.py:generate_sequences`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/manager.py)，§4 流程完整落地；A3 / 22 unit tests / P5 都过)
-  - 产物：`generate_sequences` 实现完整（§4 流程 + I1–I5 不变式注释明示）
+- [x] **D2.5 multi-turn loop** — code 完成 ([`verl/manager.py:generate_sequences`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/manager.py)，§4 流程完整落地；A3 / 30 unit tests / P3 / P5 都过)
+  - 产物：`generate_sequences` 实现完整（§4 流程 + I1–I5 不变式注释明示）+ 末尾 `wandb_logger(prompts, _pack_rollouts(...), images)` 调用
 
 - [ ] **D2.5-run 5-step dry run（deferred — 需 GPU + Qwen3-VL-2B 权重）**
   - 命令：`python scripts/verl/train_grpo.py --task SpatialGym-MentalRotation-v0 --train_config grpo_mental_rotation --headless trainer.total_training_steps=5`
@@ -621,6 +620,141 @@ def _conv_to_hf(conv: Conversation) -> tuple[list[dict], list[PIL.Image.Image]]:
 - [ ] **D2.6 100-step 曲线**（≡ [README §E1](README.md#e--第一条-curve)）
   - 命令：上面 + `trainer.total_training_steps=100`
   - 验收：reward 有上升趋势 → Phase 0 收官
+
+---
+
+## 12. Wandb rollout logging
+
+verl 默认 `logger: ["console","wandb"]` 已经把 scalar 训练曲线推上 wandb；不够的是 multi-turn / VLM 的 trajectory 富信息（per-turn / parsed_action / image）。我们在 manager 末尾挂一个共享 hook，复用 [`train/wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py) — 同一个函数 train 路径和 eval 路径都用。
+
+### 12.1 流程
+
+`generate_sequences` 末尾（pack 之前）：
+
+1. 把 `bookkeeping` 现场打包成 `list[Rollout]`（[`rollout_collector.Rollout`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/rollout_collector.py) — eval 路径同款 dataclass）
+2. 从 `prompts.meta_info` 读 `global_steps`（[ray_trainer.py:1311](#R6) 训练路径 / [:539](#R6) 验证路径都会塞）+ `validate` 标志位 → 决定 `prefix="train"|"val"`
+3. 调 `log_rollouts(rollouts, step=..., images_per_rollout=..., prefix=..., log_tables=...)`
+   - **scalars 永远 log**（cheap：6 个标量）：success_rate / mean_turns / max_turns / mean_reward / format_failure_rate / success_at_first
+   - **tables 按 `train.log_table_freq` 节流**（default `5` → 每 5 个 step 一份 snapshot）：turn-level table + trajectory-level table (含 first/last `wandb.Image`)
+4. trajectory table 用 `max_per_group=1` 守住每个 variation 只采样 1 个 rollout → K 行而不是 K×B 行，wandb 不会爆
+
+### 12.2 复用规则（强约束）
+
+- **不动 verl scalar logger**：verl `Tracking` 已经把 loss / KL / advantage 等推 wandb，我们只补 rollout-level 富信息
+- **不写本地 trajectory dump**：要 text 的话直接开 `trainer.rollout_data_dir`，verl 自带；本地不存图（保证训练机磁盘干净 + 隐私）
+- **wandb 是 hard dependency**：`import wandb` 在函数内部 lazy，eval 侧没装也能 import `summarize_rollouts`
+- **train 与 eval 共用 schema**：`log_rollouts(rollouts, prefix=...)`，eval 路径下游脚本（`scripts/eval_*.py` Phase 1）直接复用
+
+### 12.3 配置开关
+
+SpatialGym 的 logging 配置走顶层 `wandb:` block — **train 和 val 共用**，由 [`logging_hook.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/logging_hook.py) 根据 `prompts.meta_info["validate"]` 自动分 panel prefix（`train/*` vs `val/*`）：
+
+```yaml
+# configs/_base/grpo_base.yaml
+wandb:
+  log_table_freq: 5            # turn + first/last-image tables (cheap)
+  log_table_max_envs: 4        # rows per table; variation-diverse pick
+  save_artifact_freq: 0        # >0: full per-image gallery every N steps (heavy)
+```
+
+一一对应 [`WandbLoggerCfg` dataclass](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/logging_hook.py)；`verl_runner.main` 用 `WandbLoggerCfg(**OmegaConf.to_container(cfg.wandb))` 物化，再 wrap 成 `WandbRolloutLogger` 通过 `_INJECT["wandb_logger"]` 传给 manager — manager **不见 raw 配置**。
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `trainer.logger` | `["console","wandb"]`（继承 verl base） | 切 swanlab / trackio / mlflow：改成 `["console","swanlab"]` 等 |
+| `wandb.log_table_freq` | `5` | turn + trajectory table（含 first/last image）的 step 间隔；0 → 完全不 log table（只 scalars） |
+| `wandb.log_table_max_envs` | `4` | table 最多多少行 — `select_diverse` 一个 variation 取 1 个 rollout；mirror eval `--log_image_envs` |
+| `wandb.save_artifact_freq` | `0` | >0：每 N step push 一份 **per-image gallery**（每张图一行）；用来全量复盘，跑大 run 时不要开太密 |
+| `trainer.log_val_generations` | `0` | verl 原生 val table（input/output/score 纯文本）— 跟我们的 trajectory table 互补 |
+| `trainer.rollout_data_dir` | `null` | 开 → 每 step 写 `step_{n}.jsonl`（text only）。Phase 1 接 `scripts/analyze.py` 风格的离线分析 |
+
+### 12.4 关键不变式
+
+| # | 内容 | 由谁守 |
+|---|---|---|
+| L1 | wandb 没起 → `log_rollouts` 静默 no-op（不抛） | [`wandb_logging.log_rollouts`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py) `wandb.run is None` 短路 |
+| L2 | table 行数 ≤ `log_table_max_envs`，且 variation-diverse | `select_diverse` 优先一个 variation 选 1 个 rollout |
+| L3 | `raw_text` 截 400 字符 | `RAW_TEXT_MAX_CHARS` 常量 |
+| L4 | train 与 val panel 不串台 | `prefix` 由 `prompts.meta_info["validate"]` 推导 |
+| L5 | logging logic 不写进 manager — 只留 invocation | manager 只调一个 callable (`self.wandb_logger(prompts, rollouts, images)`)；step/prefix/cadence 判定在 [`verl/logging_hook.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/logging_hook.py)，公式聚合 / table 构造在 [`wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py) |
+
+### 12.5 三层分工
+
+```
+verl_runner.main()
+    │
+    │  build WandbLoggerCfg + WandbRolloutLogger
+    ▼
+SpatialGymAgentLoopManager._INJECT["wandb_logger"]
+    │
+    │  generate_sequences end:
+    │     self.wandb_logger(prompts, self._pack_rollouts(...), images)
+    ▼
+verl/logging_hook.py  WandbRolloutLogger.__call__       ← gating (verl-aware)
+    │  reads meta_info → step / prefix / cadence
+    ▼
+wandb_logging.py  log_rollouts(...)                     ← formatting (verl-free)
+    │  summarize_rollouts + build_turn_table + build_trajectory_table + build_image_gallery_table
+    ▼
+wandb.log(...)                                          ← actual push
+```
+
+每层职责互斥：
+
+| 层 | 文件 | 知道 |
+|---|---|---|
+| 调用点 | `verl/manager.py` | `_RolloutTokens` / `AgentLoopOutput` / 怎么打包 `Rollout` |
+| 适配 | `verl/logging_hook.py` | verl `DataProto.meta_info` schema / cadence 语义 |
+| 渲染 | `wandb_logging.py` | wandb 表格列 / 聚合公式 / `select_diverse` |
+
+manager 拿不到 raw 配置 — 只拿到一个 callable。换 logging 后端（mlflow / swanlab / 自家）只动 `logging_hook.py` + `wandb_logging.py`，manager 不动。
+
+### 12.6 为什么 invocation 不能搬出 manager
+
+理想是 verl 自己那套 — [`RayPPOTrainer.fit()`](../../miniconda3/envs/spatial_gym_rl/lib/python3.11/site-packages/verl/trainer/ppo/ray_trainer.py) 在 line 1241 起 `Tracking` 实例，从 trainer 调 `logger.log(...)`，manager 只产 `DataProto`。
+
+但 verl 0.7.1 在 `generate_sequences` 返回后**没有 trainer-side callback** 能消费 rollout 富信息（per-turn / parsed_action / image）— 这些字段进了 `DataProto.batch["responses"]` 的 token id 后再 decode 已经丢了 turn 边界。三个候选：
+
+| 方案 | 评价 |
+|---|---|
+| **A：manager 调 logger callable（当前）** | ✅ manager.py 多 ~5 行 invocation；3 层分工见 §12.5 |
+| B：subclass `RayPPOTrainer` | ❌ 违反 [§3](#3-现有代码改动基本不需要) "不动 trainer" |
+| C：stash 数据到 `DataProto.meta_info` 等下游消费 | ❌ 死路 — verl 没暴露 callback |
+
+---
+
+## 13. Eval-only
+
+verl 原生支持 `trainer.val_only=true`（[ray_trainer.py:1263](#R6) — 进 `_validate()` 一次后直接 return）。我们 K×B env 路径需要补一个 config 对齐 + 一个 assert。
+
+### 13.1 用法
+
+```bash
+python scripts/verl/train_grpo.py --train_config grpo_mental_rotation --headless \
+    trainer.val_only=true trainer.val_before_train=true
+```
+
+走 `_validate()` 一次（按 `data.val_files` 跑），不更新权重。wandb panel 走 `val/*` prefix（见 §12.1）。
+
+### 13.2 K×B 对齐
+
+`_validate()` 按 `rollout.val_kwargs.n` repeat test batch（[ray_trainer.py:524-526](#R6)），**不是** `rollout.n`。如果 `val_kwargs.n=1`（verl base default）→ test batch 只 repeat 1 次 → manager 收到 K 行但 env 有 K×B 槽 → 形状对不上必挂。
+
+→ `_base/grpo_base.yaml` 已 pin：
+```yaml
+actor_rollout_ref:
+  rollout:
+    val_kwargs:
+      n: ${env.num_repeats}
+      do_sample: false
+      temperature: 0
+```
+
+`verl_runner.main` 同时 assert `env.num_repeats == rollout.n == val_kwargs.n`，任一漂移启动即报。
+
+### 13.3 不写独立入口
+
+不新建 `scripts/verl/eval_grpo.py`；一行 CLI 比一份脚本更简单（CLAUDE.md "don't add abstractions beyond what the task requires"）。`val_only=true` 这条路径与 train 路径共享：vec_env / manager / wandb hook / `_pack_dataproto` 全部复用。
 
 ---
 

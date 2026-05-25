@@ -10,6 +10,7 @@ from .hydra_decorator import resolve_env_cfg
 from .reward import TrainRewardCfg
 from .rollout_collector import Rollout
 from .verl import SpatialGymAgentLoopManager
+from .verl.logging_hook import WandbLoggerCfg, WandbRolloutLogger
 
 __all__ = ["Rollout", "SpatialGymAgentLoopManager", "main"]
 
@@ -24,14 +25,13 @@ def main(task_id: str, cfg: DictConfig) -> None:
     env_cfg = resolve_env_cfg(task_id, cfg.env)
 
     rollout_n = cfg.actor_rollout_ref.rollout.n
-    assert env_cfg.num_repeats == rollout_n, (
-        f"env.num_repeats ({env_cfg.num_repeats}) must equal "
-        f"actor_rollout_ref.rollout.n ({rollout_n})."
+    val_n = cfg.actor_rollout_ref.rollout.val_kwargs.n
+    # K×B shape parity across env / train rollout / val rollout — any drift crashes manager.
+    assert env_cfg.num_repeats == rollout_n == val_n, (
+        f"env.num_repeats ({env_cfg.num_repeats}) must equal both "
+        f"rollout.n ({rollout_n}) and rollout.val_kwargs.n ({val_n})."
     )
-    # train.max_turns is a safety ceiling — env.max_episode_steps drives the
-    # actual cap. If the ceiling is below the env's cap, the manager loop
-    # breaks before env can emit `truncated=True`, silently dropping
-    # truncation rewards.
+    # Ceiling below env cap silently drops env-side truncation rewards.
     assert cfg.train.max_turns >= env_cfg.max_episode_steps, (
         f"train.max_turns ({cfg.train.max_turns}) must be >= "
         f"env.max_episode_steps ({env_cfg.max_episode_steps}) — "
@@ -41,6 +41,9 @@ def main(task_id: str, cfg: DictConfig) -> None:
     vlm_env = make_vlm_env(task_id, env_cfg=env_cfg)
     vec_env = SpatialGymVecEnv(vlm_env)
     reward_cfg = TrainRewardCfg(**OmegaConf.to_container(cfg.train.reward, resolve=True))
+    wandb_logger = WandbRolloutLogger(
+        WandbLoggerCfg(**OmegaConf.to_container(cfg.wandb, resolve=True))
+    )
 
     # MUST set _INJECT before run_ppo — Ray actors started after run_ppo
     # can't see later mutations of this class attr.
@@ -48,5 +51,6 @@ def main(task_id: str, cfg: DictConfig) -> None:
         "vec_env": vec_env,
         "train_reward_cfg": reward_cfg,
         "max_turns": cfg.train.max_turns,
+        "wandb_logger": wandb_logger,
     }
     run_ppo(cfg)

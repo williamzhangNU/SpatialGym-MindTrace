@@ -15,7 +15,7 @@
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
-| A 本地自检 (A1–A5) | ✅ | train extension 装好；22 unit tests 全过；configs YAML 合法；verl + vLLM 装在 `spatial_gym_rl` |
+| A 本地自检 (A1–A5) | ✅ | train extension 装好；30 unit tests 全过；configs YAML 合法；verl + vLLM 装在 `spatial_gym_rl` |
 | B verl demo 跑通 | ⏭ skipped | 不依赖；D2 直接验证 |
 | C 真 env K×B 不变式 | ⏳ pending | 需要 GPU（同 D2.5-run） |
 | D verl integration code | ✅ | 全部代码已就绪：configs / stub dataset / manager / 多轮 loop / DataProto packing |
@@ -31,9 +31,9 @@
 ### A — 本地自检（无 GPU；已完成）
 
 - [x] **A1** 装 train extension：`pip install -e SpatialGym_RLTraining/source/spatial_gym_train`
-- [x] **A2** 22 unit tests 全过：`cd SpatialGym_RLTraining && pytest tests/ -v`（详见 [§附录 测试盘点](#附录--测试盘点)）
+- [x] **A2** 30 unit tests 全过：`cd SpatialGym_RLTraining && pytest tests/ -v`（详见 [§附录 测试盘点](#附录--测试盘点)）
 - [x] **A3** train extension 与 Isaac Lab 解耦：`python -c "import sys, spatial_gym.train; assert not [m for m in sys.modules if m.startswith(('isaaclab','omni','pxr'))]"`
-- [x] **A4** YAML compose 合法 + K×B 对齐：`bash SpatialGym_RLTraining/scripts/debug/run_all_no_isaac.sh`
+- [x] **A4** YAML compose 合法 + K×B 对齐：等价于 [§10 P5](verl-design.md#10-开工前-pre-flight)（一行 hydra compose + assert；见 [§附录 Config 调试](#附录--config-调试)）
 - [x] **A5** verl + vLLM 装好：`python -c "import verl, vllm; print(verl.__version__, vllm.__version__)"` → 期望 `0.7.1 ...`
 
 ### C — 真 env 上验 GRPO 不变式（需 GPU + AppLauncher）
@@ -69,12 +69,46 @@
       --headless \
       trainer.total_training_steps=5
   ```
-  Expect：5 gradient step + reward / loss / KL 进 log。Fail → systematic-debugging skill。
+  Expect：5 gradient step + reward / loss / KL 进 log；wandb 看 `train/*` scalar + `train/turns` / `train/trajectories` tables（含 first/last image，每 5 step 一份）。Fail → systematic-debugging skill。
+
+- **Eval-only**（不更新权重，跑一次 `_validate()` 看 wandb `val/*` panel）— 见 [verl-design.md §13](verl-design.md#13-eval-only)：
+  ```bash
+  python SpatialGym_RLTraining/scripts/verl/train_grpo.py \
+      --train_config grpo_mental_rotation --headless \
+      trainer.val_only=true trainer.val_before_train=true
+  ```
 
 ### E — 第一条 curve
 
 - [ ] **E1** 100-step 训练（同上 + `trainer.total_training_steps=100`）— reward 有上升趋势即过关
 - [ ] **E2** 截图归档到 `docs/training/results/`；本文件状态行更新 → Phase 0 收官 → [roadmap.md](roadmap.md) Phase 1
+
+---
+
+## Wandb 使用
+
+verl 默认 `trainer.logger: ["console","wandb"]`（继承 `ppo_trainer.yaml`），开训前需要一次性 login。
+
+```bash
+wandb login              # 输入 API key，存到 ~/.netrc
+# 或 CI/无交互：export WANDB_API_KEY=xxxx
+```
+
+- **看结果**：run 启动 stdout 会 print 一个 wandb URL；也可直接去 `wandb.ai/<entity>/<project>/<experiment>`。`project` / `experiment` 由 [`trainer.project_name`](../../SpatialGym_RLTraining/configs/_base/grpo_base.yaml) + `trainer.experiment_name` 控制
+- **关掉 wandb**（本地烟测、CI）：`WANDB_MODE=disabled` 或 CLI `trainer.logger=[console]`
+- **离线**（无外网）：`WANDB_MODE=offline` → 写本地 `wandb/offline-run-*`，事后 `wandb sync` 上传
+- **切后端**（swanlab / mlflow / trackio）：CLI `trainer.logger=[console,swanlab]` — verl 原生支持，详见 [verl-design.md §12.3](verl-design.md#123-配置开关)
+
+SpatialGym 额外推上去的 panel（[`wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py)）— train 与 val 共用同一份配置，按 prefix 分 panel：
+
+| Panel | 频率 | 内容 |
+|---|---|---|
+| `{train,val}/success_rate` 等 scalars | 每 step | success rate / mean turns / format failure rate ... |
+| `{train,val}/turns` table | `wandb.log_table_freq` step 一次 | per-(env, turn) raw_text + parsed_action + reward |
+| `{train,val}/trajectories` table | 同上 | per-rollout first/last image + 总 reward |
+| `{train,val}/image_gallery` table | `wandb.save_artifact_freq` step 一次（0 = 关） | per-image 全量；大 run 慎开 |
+
+CLI 临时改 cadence：`wandb.log_table_freq=1 wandb.save_artifact_freq=10`。
 
 ---
 
@@ -87,7 +121,7 @@
 | 接口稳定性 | 改 `BaseVLMEnv` / `BaseSpatialEnv` 接口 |
 | 依赖方向 | 让 train 依赖 `MultiTurnOrchestrator` class（共享 helper 走 `spatial_gym.protocol`，**不复制**） |
 | 重复定义 | 在 train 重复定义 `protocol/core` 已有的 dataclass（如 `TurnRecord`）— 直接 import 复用 |
-| 验证侥幸 | 把 commit 历史的 "22 tests 通过" 当成 "你机器上通过" — A2 就是为这条存在 |
+| 验证侥幸 | 把 commit 历史的 "30 tests 通过" 当成 "你机器上通过" — A2 就是为这条存在 |
 
 ---
 
@@ -99,6 +133,7 @@
 | [`train/gym_adapter.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/gym_adapter.py) | `SpatialGymVecEnv` 把 `BaseVLMEnv` 包成 batched + monotone `active_mask` + 暴露 `system_prompt`/`null_action`/`num_repeats`/`variation_id` |
 | [`train/reward.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/reward.py) | `TrainRewardCfg`（4 weights：`w_env`/`w_success`/`w_step`/`w_format`）+ `compute_trajectory_reward(turns, cfg)` pure function |
 | [`train/rollout_collector.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/rollout_collector.py) | `Rollout` dataclass + `RolloutCollector.collect(vlm, max_turns)`；emit text-level rollouts（非-verl 路径，eval/benchmark 用） |
+| [`train/wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py) | `summarize_rollouts` + `log_rollouts` — scalars + turn/trajectory `wandb.Table`（含 first/last image）；train + eval 共用（详见 [verl-design.md §12](verl-design.md#12-wandb-rollout-logging)） |
 | [`train/hydra_decorator.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/hydra_decorator.py) | `@hydra_train_config(config_name)` + `resolve_env_cfg(task_id, cfg_env)` |
 | [`train/verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | verl 入口：`main(task_id, cfg)` — 唯一 import verl 的 top-level 文件 |
 | [`train/verl/`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/) | verl 集成子包：`manager.py` (`SpatialGymAgentLoopManager` + `_RolloutTokens`) + `tokenization.py` |
@@ -110,7 +145,7 @@
 
 ## 附录 — 测试盘点
 
-22 个 unit tests（A2 失败时查表）。
+30 个 unit tests（A2 失败时查表）。
 
 ### `tests/test_gym_adapter.py` — 7 tests
 
@@ -155,21 +190,39 @@
 | `test_conversation_grows_with_turns` | 对话长度公式 |
 | `test_reward_uses_train_reward_cfg` | reward 用 `TrainRewardCfg` 算 |
 
+### `tests/test_wandb_logging.py` — 8 tests
+
+> 守 train+eval 共用的 rollout logger 不漂移。`log_rollouts` 在 wandb 没起时静默 no-op；`select_diverse` 守 variation 多样性。
+
+| 测试 | 守什么语义 |
+|---|---|
+| `test_summarize_empty_returns_empty_dict` | 空 rollouts ⇒ 空 dict（callers 不会拿到 NaN） |
+| `test_summarize_aggregates_match_hand_calc` | 6 个 scalar 手算 fixture 完全对得上 |
+| `test_log_rollouts_noop_without_wandb_run` | `wandb.run is None` 静默 no-op（callers 不用 guard） |
+| `test_select_diverse_picks_one_per_variation` | K=2 B=4 ⇒ `max_envs=2` 每 variation 取首 rollout |
+| `test_select_diverse_caps_at_num_variations` | `max_envs > #variations` 不重复采样 |
+| `test_turn_table_shape_and_diversity` | turn table 列固定 + variation-diverse 守 |
+| `test_trajectory_table_caps_by_max_envs` | trajectory table 行 ≤ `max_envs` |
+| `test_image_gallery_one_row_per_image` | gallery table 每张图一行 |
+
 ---
 
 ## 附录 — Config 调试
 
-按依赖顺序排（上条不过下条不用看）。脚本在 [`scripts/debug/`](../../SpatialGym_RLTraining/scripts/debug/)；C.1–C.3 + C.5–C.6 不需要 AppLauncher：
+A4（YAML compose + K×B 对齐）现归 [§10 pre-flight P5](verl-design.md#10-开工前-pre-flight) 一行 inline 脚本守住：
 
 ```bash
-bash SpatialGym_RLTraining/scripts/debug/run_all_no_isaac.sh
+cd SpatialGym_RLTraining && python -c "
+from spatial_gym.train.hydra_decorator import hydra_train_config
+@hydra_train_config(config_name='grpo_mental_rotation')
+def f(cfg):
+    assert cfg.actor_rollout_ref.rollout.tensor_model_parallel_size == 1
+    assert cfg.actor_rollout_ref.rollout.n == cfg.env.num_repeats
+    assert cfg.actor_rollout_ref.rollout.val_kwargs.n == cfg.env.num_repeats
+    assert cfg.algorithm.adv_estimator == 'grpo'
+    assert cfg.actor_rollout_ref.rollout.agent.agent_loop_manager_class.endswith('SpatialGymAgentLoopManager')
+    print('ok')
+f()"
 ```
 
-| 步骤 | 验什么 |
-|---|---|
-| **C.1** | `CONFIG_DIR` 锚点（应是 `.../SpatialGym_RLTraining/configs`） |
-| **C.2** | YAML compose 通；`actor_rollout_ref.model` 非空（继承 verl base 后） |
-| **C.3** | CLI override 生效（hydra dotlist 没被 argparse 吃掉） |
-| **C.4** | `env_cfg` dataclass 物化（需 AppLauncher） |
-| **C.5** | K×B GRPO 不变式（`env.num_repeats == actor_rollout_ref.rollout.n`） |
-| **C.6** | `TrainRewardCfg` schema 没漂移 |
+`env_cfg` dataclass 物化（需 AppLauncher）走 `verl_runner.main` 的 `resolve_env_cfg(task_id, cfg.env)`；不变式由其内部两条 assert 守（`env.num_repeats == rollout.n == val_kwargs.n` 和 `train.max_turns >= env.max_episode_steps`）。

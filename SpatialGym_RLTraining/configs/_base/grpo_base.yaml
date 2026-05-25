@@ -28,12 +28,15 @@ train:
     w_success: 1.0
     w_step: 1.0
     w_format: 1.0
-  # Safety ceiling for the rollout loop. Actual cap is env.max_episode_steps
-  # (per-task EnvCfg dataclass field); the loop breaks early once env latches
-  # truncated=True. Keep this >= every task's max_episode_steps — asserted in
-  # verl_runner.main. Override per-task only when a task legitimately exceeds
-  # this ceiling.
+  # Safety ceiling; actual cap = env.max_episode_steps (asserted in verl_runner.main).
   max_turns: 200
+
+# Wandb rollout logger (mirrors WandbLoggerCfg). Shared by train + val paths —
+# manager picks prefix from prompts.meta_info["validate"]. Scalars always log.
+wandb:
+  log_table_freq: 5            # turn + first/last-image tables (cheap)
+  log_table_max_envs: 4        # rows per table; variation-diverse pick
+  save_artifact_freq: 0        # >0: full per-image gallery every N steps (heavy)
 
 # -- verl overrides into ppo_trainer.yaml --
 
@@ -70,6 +73,14 @@ actor_rollout_ref:
     # into K×n rows, with B consecutive rows sharing one uid -> GRPO group.
     # Setting n=1 would make the GRPO group size 1 (advantage degenerates).
     n: ${env.num_repeats}
+    # Validation (trainer.val_only=true OR val_before_train=true) goes through
+    # the same SpatialGymVecEnv → must also produce K×B rollouts. val_kwargs.n
+    # is independent of rollout.n; if left at default 1, _validate() repeats
+    # the K-row stub by 1 → manager sees K rows but env has K×B slots → crash.
+    val_kwargs:
+      n: ${env.num_repeats}
+      do_sample: false              # greedy eval
+      temperature: 0
     agent:
       agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager
       num_workers: 1                # placeholder; we bypass _init_agent_loop_workers

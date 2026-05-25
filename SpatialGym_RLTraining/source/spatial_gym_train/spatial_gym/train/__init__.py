@@ -11,6 +11,7 @@ touch verl.
 from .gym_adapter import SpatialGymVecEnv, make_vlm_env
 from .reward import TrainRewardCfg, compute_trajectory_reward
 from .rollout_collector import Rollout, RolloutCollector
+from .wandb_logging import log_rollouts, summarize_rollouts
 
 __all__ = [
     "Rollout",
@@ -18,5 +19,7 @@ __all__ = [
     "SpatialGymVecEnv",
     "TrainRewardCfg",
     "compute_trajectory_reward",
+    "log_rollouts",
     "make_vlm_env",
+    "summarize_rollouts",
 ]

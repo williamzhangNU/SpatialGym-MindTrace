@@ -107,7 +107,7 @@ class IsaacEnvActor:
 | `MultiTurnOrchestrator` | ⚠️ class 不动 / pure helper 抽出 | orchestrator class 仅 eval 用；其 module-level pure helper + 跨层 dataclass + 常量已抽到 [`spatial_gym/protocol.py`](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/protocol.py) — orchestrator + train 共享 import |
 | `VLMAgent` / `APIAgent` | ❌ 不改 | training 不用 agent 抽象，直接走 verl rollout worker |
 | Task envs（mental_rotation 等） | ❌ 不改 | 完全 task-agnostic |
-| `metrics.py` / `trajectory_logging.py` | ❌ 不改 | training 用 verl 自己的 logging；eval 仍走现有 |
+| `metrics.py` / `trajectory_logging.py` | ❌ 不改 | training 走 verl scalar logger + driver-side trajectory hook（见 [verl-design.md §12](verl-design.md#12-wandb-rollout-logging)）；eval 仍走现有 |
 
 ### 关键洞察：现有架构天然适合 RL
 
@@ -156,13 +156,15 @@ SpatialGym/
 │   │   ├── gym_adapter.py               ← BaseVLMEnv → SpatialGymVecEnv  [verl-free]
 │   │   ├── rollout_collector.py         ← text-level rollouts (eval 用)  [verl-free]
 │   │   ├── reward.py                    ← TrainRewardCfg + composition   [verl-free]
+│   │   ├── wandb_logging.py             ← scalars + turn/image table（train + eval 共用）[verl-free]
 │   │   ├── hydra_decorator.py           ← @hydra_train_config + resolve_env_cfg  [verl-free]
 │   │   ├── verl_runner.py               ← verl 入口：只含 main()（~50 行）
 │   │   └── verl/                        ← verl 集成子包（lazy-loaded）
 │   │       ├── __init__.py              ← re-export SpatialGymAgentLoopManager
 │   │       ├── manager.py               ← SpatialGymAgentLoopManager + _RolloutTokens
-│   │       └── tokenization.py          ← conv_to_hf / tokenize_convo / tokenize_last_user
-│   └── tests/{conftest, test_gym_adapter, test_reward, test_rollout_collector}.py
+│   │       ├── tokenization.py          ← conv_to_hf / tokenize_convo / tokenize_last_user
+│   │       └── logging_hook.py          ← WandbLoggerCfg + WandbRolloutLogger（verl meta_info 适配）
+│   └── tests/{conftest, test_gym_adapter, test_reward, test_rollout_collector, test_wandb_logging}.py
 │
 ├── docs/training/                       ← 本目录
 └── outputs/train/{task}/{run_id}/       ← gitignored
@@ -207,6 +209,19 @@ class SpatialGymVecEnv:
 - `variation_id` 通过 `SpatialGymVecEnv` 读取，单一信息源
 - 每 turn 字典经 `protocol.make_turn_record()` 构造，orchestrator 和 collector 共享
 
+### `wandb_logging.py` — train + eval 共用的 rollout logger
+
+**唯一职责**：把 `list[Rollout]` (+ 可选 per-rollout images) 推到 wandb，**不做本地落盘**（verl `trainer.rollout_data_dir` 已经写 text-only jsonl）。
+
+- `summarize_rollouts(rollouts) → dict[str, float]` — 标量聚合（success_rate / mean_turns / format_failure_rate / success_at_first）
+- `build_turn_table(rollouts, step) → wandb.Table` — per-(rollout, turn) 行；`raw_text` 截 400 字符
+- `build_trajectory_table(rollouts, step, images_per_rollout) → wandb.Table` — per-rollout + first/last image；`max_per_group` 守住 ≤ K 行
+- `log_rollouts(rollouts, step, images_per_rollout=, prefix=, log_tables=)` — 顶层入口；`wandb.run is None` 时静默 no-op，调用方不需要 guard
+
+**复用点**：consume 的是 `rollout_collector.Rollout` dataclass — 训练侧 `SpatialGymAgentLoopManager` 用 `bookkeeping[i].turns` 现场构 `Rollout` 喂进来，eval 侧 `RolloutCollector.collect(...)` 输出直接喂。两侧 wandb panel 名一致只差 `prefix=` ("train" vs "val")。
+
+**禁止依赖**：verl / openrlhf / trl / ray / Isaac。`import wandb` 延迟到函数内部，eval 侧没装 wandb 也能用其它函数。
+
 ### `reward.py` — trajectory-level reward 组合
 
 #### 两层 switch（scalable + modular 的关键）
@@ -232,9 +247,10 @@ env-side **sparse** 配方的 reward atom 在终态出 +1.0（success 时）；t
 
 | 文件 | 职责 | 行数目标 |
 |---|---|---|
-| `verl_runner.py` | 只含 `main(task_id, cfg)` — build env / vec_env / reward_cfg → 写 `_INJECT` → `run_ppo(cfg)` | < 80 |
+| `verl_runner.py` | 只含 `main(task_id, cfg)` — build env / vec_env / reward_cfg / wandb_logger → 写 `_INJECT` → `run_ppo(cfg)` | < 80 |
 | `verl/manager.py` | `SpatialGymAgentLoopManager` 类 + `_RolloutTokens` 簿记 dataclass | < 350 |
 | `verl/tokenization.py` | `conv_to_hf` / `tokenize_convo` / `tokenize_last_user` | < 100 |
+| `verl/logging_hook.py` | `WandbLoggerCfg` dataclass + `WandbRolloutLogger` 调用器（verl meta_info → wandb_logging） | < 80 |
 | `verl/__init__.py` | re-export `SpatialGymAgentLoopManager` | < 20 |
 
 **ADR**：env 对接形态走 **`AgentLoopManager` subclass**（不是 `AgentLoopBase`、不是 callable、不是 Ray Actor）。原因：Isaac Sim 单进程单例 + K×B batched step 与 `AgentLoopBase` 的 per-rollout coroutine 模型冲突 → 详见 [verl-design.md §1](verl-design.md#1-选型为什么不是-agentloopbase)。
@@ -293,10 +309,12 @@ K×B 复制 **由 Isaac Lab env 侧完成**（K variation × B repeat = K×B 并
 | `gym_adapter.py` | < 150 | 200 |
 | `rollout_collector.py` | < 250 | 300 |
 | `reward.py` | < 100 | 150 |
+| `wandb_logging.py` | < 150 | 200 |
 | `hydra_decorator.py` | < 150 | 200 |
 | `verl_runner.py` | < 80 | 120 |
 | `verl/manager.py` | < 350 | 450 |
 | `verl/tokenization.py` | < 100 | 150 |
+| `verl/logging_hook.py` | < 80 | 120 |
 | `scripts/verl/train_grpo.py` | < 80 | 120 |
 | `scripts/verl/build_stub_dataset.py` | < 60 | 100 |
 

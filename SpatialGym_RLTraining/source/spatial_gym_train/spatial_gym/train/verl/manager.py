@@ -31,6 +31,8 @@ from spatial_gym.protocol import (
 
 from ..gym_adapter import SpatialGymVecEnv
 from ..reward import TrainRewardCfg, compute_trajectory_reward
+from ..rollout_collector import Rollout
+from .logging_hook import WandbRolloutLogger
 from .tokenization import tokenize_convo, tokenize_last_user
 
 __all__ = ["SpatialGymAgentLoopManager"]
@@ -102,6 +104,7 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
         self.vec_env: SpatialGymVecEnv = self._INJECT["vec_env"]
         self.train_reward_cfg: TrainRewardCfg = self._INJECT["train_reward_cfg"]
         self.max_turns: int = self._INJECT["max_turns"]
+        self.wandb_logger: WandbRolloutLogger = self._INJECT["wandb_logger"]
 
         # Packer is stateless after construction (5 attrs are self.* pointers);
         # build once instead of per generate_sequences call.
@@ -252,7 +255,31 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
                         bookkeeping[i].images.append(Image.fromarray(img))   # I4
 
         outputs = [self._to_agent_loop_output(bk) for bk in bookkeeping]
+        # Manager owns invocation only; gating + table construction live in logging_hook + wandb_logging.
+        self.wandb_logger(
+            prompts,
+            self._pack_rollouts(bookkeeping, outputs),
+            [bk.images for bk in bookkeeping],
+        )
         return await self._pack_dataproto(prompts, outputs)
+
+    def _pack_rollouts(
+        self, bookkeeping: list[_RolloutTokens], outputs: list[AgentLoopOutput]
+    ) -> list[Rollout]:
+        """Bookkeeping → ``Rollout`` (same dataclass eval path emits)."""
+        env = self.vec_env
+        return [
+            Rollout(
+                env_idx=i,
+                variation_id=env.variation_id(i),
+                conversation=[],   # not consumed by logger path
+                turns=bk.turns,
+                reward=outputs[i].reward_score,
+                success=bool(bk.turns[-1]["success"]) if bk.turns else False,
+                turn_count=len(bk.turns),
+            )
+            for i, bk in enumerate(bookkeeping)
+        ]
 
 
 def _scalar(x: Any) -> Any:
