@@ -534,11 +534,11 @@ def _conv_to_hf(conv: Conversation) -> tuple[list[dict], list[PIL.Image.Image]]:
 
 写 verl 集成代码之前先把这 4 步打勾。任何一项 fail 都先解掉再继续 — 失败会在 D2 阶段以更难诊断的方式爆出来。
 
-- [x] **P1 verl 装在 `spatial_gym_rl`** — `verl 0.7.1` + `vllm 0.21.0` 已验
+- [x] **P1 verl + vllm + flash-attn 装在 `spatial_gym`** — `verl 0.7.1` + `vllm 0.11.0` + `flash-attn 2.8.3` 已验（版本理由 → [package-versions.md](package-versions.md)）
   ```bash
-  python -c "import verl, vllm; print(verl.__version__, vllm.__version__)"
+  python -c "import verl, vllm, flash_attn; print(verl.__version__, vllm.__version__, flash_attn.__version__)"
   ```
-  期望：`0.7.1 <vllm-version>`。失败 → 重做 [README §A5](README.md#a--本地自检无-gpu已完成)。
+  期望：`0.7.1 0.11.0 2.8.3`。失败 → 重做 [README §A5](README.md#a--本地自检无-gpu已完成)。
 
 - [x] **P2 30 个 unit test 全过**（确认我们没动 verl-free 模块）
   ```bash

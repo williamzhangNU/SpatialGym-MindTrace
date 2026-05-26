@@ -21,9 +21,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Lightweight training glue + hydra config loading. vllm is heavy (CUDA build)
-# but a hard requirement for verl rollouts.
-train = ["hydra-core", "omegaconf", "vllm"]
+# vllm 0.11.0: newest in verl 0.7.1's range (<=0.12.0) shipping torch 2.8
+# wheels. flash-attn lives in setup_isaac.sh (platform-pinned wheel URL).
+# See docs/training/package-versions.md.
+train = ["hydra-core", "omegaconf", "vllm==0.11.0"]
 verl = [
     "verl @ git+https://github.com/volcengine/verl@bec9ef74768dd201881cd4e54cd0385e87caae27",
 ]

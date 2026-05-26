@@ -25,9 +25,14 @@ log_err()   { _log "${RED}[ERR ]${NC} $*"; }
 
 ISAACSIM_VER="${ISAACSIM_VER:-5.1.0}"
 PYTHON_VER="${PYTHON_VER:-3.11}"
-TORCH_VER="${TORCH_VER:-2.7.0}"
-TORCHVISION_VER="${TORCHVISION_VER:-0.22.0}"
+# torch 2.8: violates Isaac Sim 5.1's torch==2.7 pin (tolerated) but matches
+# vllm 0.11.0 + flash-attn 2.8.3 prebuilt wheels. See package-versions.md.
+TORCH_VER="${TORCH_VER:-2.8.0}"
+TORCHVISION_VER="${TORCHVISION_VER:-0.23.0}"
+TORCHAUDIO_VER="${TORCHAUDIO_VER:-2.8.0}"
 CUDA_CHANNEL="${CUDA_CHANNEL:-cu128}"
+FLASH_ATTN_VER="${FLASH_ATTN_VER:-2.8.3}"
+FLASH_ATTN_WHEEL="flash_attn-${FLASH_ATTN_VER}+cu12torch2.8cxx11abiTRUE-cp311-cp311-linux_x86_64.whl"
 CONDA_ENV="${CONDA_ENV:-spatial_gym}"
 
 _real_user="${SUDO_USER:-$(whoami)}"
@@ -136,6 +141,7 @@ cmd_isaacsim_pip() {
 
   log_info "Installing PyTorch ${TORCH_VER} (${CUDA_CHANNEL})"
   pip install -U "torch==${TORCH_VER}" "torchvision==${TORCHVISION_VER}" \
+    "torchaudio==${TORCHAUDIO_VER}" \
     --index-url "https://download.pytorch.org/whl/${CUDA_CHANNEL}"
 
   log_info "Installing Isaac Sim ${ISAACSIM_VER} (pip)"
@@ -194,7 +200,29 @@ cmd_assets() {
 }
 
 ############################################################
-# 7. Verify
+# 7. flash-attn — prebuilt wheel (training only, not in `all`).
+#    PyPI sdist requires nvcc + ~30 min build. See package-versions.md.
+############################################################
+cmd_flash_attn() {
+  ensure_user "flash-attn" || return 0
+  _activate_env
+  if python -c "import flash_attn" 2>/dev/null; then
+    log_ok "flash-attn already installed: $(python -c 'import flash_attn; print(flash_attn.__version__)')"
+    return
+  fi
+  mkdir -p "${DOWNLOAD_DIR}"
+  local wheel_path="${DOWNLOAD_DIR}/${FLASH_ATTN_WHEEL}"
+  if [[ ! -f "${wheel_path}" ]]; then
+    log_info "Downloading ${FLASH_ATTN_WHEEL}"
+    local url="https://github.com/Dao-AILab/flash-attention/releases/download/v${FLASH_ATTN_VER}/${FLASH_ATTN_WHEEL/+/%2B}"
+    curl -L -o "${wheel_path}" "${url}"
+  fi
+  pip install --no-deps "${wheel_path}"
+  log_ok "flash-attn ${FLASH_ATTN_VER} installed"
+}
+
+############################################################
+# 8. Verify
 ############################################################
 cmd_verify() {
   ensure_user "verify" || return 0
@@ -217,8 +245,9 @@ Commands:
   isaaclab       Install Isaac Lab
   extras         Install spatial_gym_core (editable) + its [api,assets] extras
   assets         Download & prepare figural assets
+  flash-attn     Install flash-attn 2.8.3 prebuilt wheel (training only)
   verify         Verify imports
-  all            Full setup
+  all            Full setup (excludes flash-attn — run separately if training)
 EOF
 }
 
@@ -229,6 +258,7 @@ case "${1:-all}" in
   isaaclab)      cmd_isaaclab ;;
   extras)        cmd_extras ;;
   assets)        cmd_assets ;;
+  flash-attn)    cmd_flash_attn ;;
   verify)        cmd_verify ;;
   all)
     cmd_install_conda

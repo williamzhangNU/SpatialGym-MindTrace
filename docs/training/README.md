@@ -7,7 +7,7 @@
 - MVP 是 in-process Gymnasium adapter；多任务并发再上 Ray Actor；永远不用 HTTP/gRPC service
 - 不动现有 `SpatialGym_IsaacLab/` codebase；新代码 sibling extension `SpatialGym_RLTraining/`
 
-详细架构 → [architecture.md](architecture.md)。verl 集成实现细节 → [verl-design.md](verl-design.md)。Phase 1+ → [roadmap.md](roadmap.md)。
+详细架构 → [architecture.md](architecture.md)。verl 集成实现细节 → [verl-design.md](verl-design.md)。Phase 1+ → [roadmap.md](roadmap.md)。torch / vllm / flash-attn 版本 pin + 验证 → [package-versions.md](package-versions.md)。
 
 ---
 
@@ -15,7 +15,7 @@
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
-| A 本地自检 (A1–A5) | ✅ | train extension 装好；30 unit tests 全过；configs YAML 合法；verl + vLLM 装在 `spatial_gym_rl` |
+| A 本地自检 (A1–A5) | ✅ | train extension 装好；30 unit tests 全过；configs YAML 合法；verl + vLLM 0.11.0 + flash-attn 2.8.3 装在 `spatial_gym`（[package-versions.md](package-versions.md)）|
 | B verl demo 跑通 | ⏭ skipped | 不依赖；D2 直接验证 |
 | C 真 env K×B 不变式 | ⏳ pending | 需要 GPU（同 D2.5-run） |
 | D verl integration code | ✅ | 全部代码已就绪：configs / stub dataset / manager / 多轮 loop / DataProto packing |
@@ -34,7 +34,7 @@
 - [x] **A2** 30 unit tests 全过：`cd SpatialGym_RLTraining && pytest tests/ -v`（详见 [§附录 测试盘点](#附录--测试盘点)）
 - [x] **A3** train extension 与 Isaac Lab 解耦：`python -c "import sys, spatial_gym.train; assert not [m for m in sys.modules if m.startswith(('isaaclab','omni','pxr'))]"`
 - [x] **A4** YAML compose 合法 + K×B 对齐：等价于 [§10 P5](verl-design.md#10-开工前-pre-flight)（一行 hydra compose + assert；见 [§附录 Config 调试](#附录--config-调试)）
-- [x] **A5** verl + vLLM 装好：`python -c "import verl, vllm; print(verl.__version__, vllm.__version__)"` → 期望 `0.7.1 ...`
+- [x] **A5** verl + vLLM + flash-attn 装好：`python -c "import verl, vllm, flash_attn; print(verl.__version__, vllm.__version__, flash_attn.__version__)"` → 期望 `0.7.1 0.11.0 2.8.3`。装法 / 为什么这套版本 / 完整验证表 → [package-versions.md](package-versions.md)。
 
 ### C — 真 env 上验 GRPO 不变式（需 GPU + AppLauncher）
 
@@ -63,6 +63,15 @@
 | **D2.5** | `generate_sequences` 完整多轮 loop（design §4 I1–I5 不变式） | ✅ code |
 
 - [ ] **D2.5-run 5-step dry run** — 需 GPU + Qwen3-VL-2B 权重
+
+  前置一次性准备（gitignored，新 checkout / 改 `env.num_variations` 后都要重跑；K 必须与 `env.num_variations` 一致，否则 `verl/utils/dataset/rl_dataset.py` 抛 `FileNotFoundError`）：
+
+  ```bash
+  cd SpatialGym_RLTraining
+  python scripts/verl/build_stub_dataset.py --K 4 --out data/stub_K4.parquet
+  ```
+
+  跑训练：
   ```bash
   python SpatialGym_RLTraining/scripts/verl/train_grpo.py \
       --train_config grpo_mental_rotation \

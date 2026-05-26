@@ -94,13 +94,20 @@ pip install -e SpatialGym_IsaacLab/source/spatial_gym_figural
 pip install -e SpatialGym_IsaacLab/source/spatial_gym_environmental
 ```
 
-For GRPO training (optional, heavy — pulls `verl` + `vllm`). Requires
-`spatial_gym_core` already installed (the line above) — train is a sibling
-namespace extension that imports `spatial_gym.protocol` from `core`:
+For GRPO training (optional, heavy — pulls `verl` + `vllm 0.11.0` + cascades
+torch to 2.8.0). Requires `spatial_gym_core` already installed (the line above)
+— train is a sibling namespace extension that imports `spatial_gym.protocol`
+from `core`:
 
 ```bash
 pip install -e "SpatialGym_RLTraining/source/spatial_gym_train[train,verl]"
+bash setup_isaac.sh flash-attn      # prebuilt flash-attn 2.8.3 wheel (cp311 + torch2.8)
 ```
+
+Version pins (torch / vllm / flash-attn / verl) + the reasoning chain + the
+verification commands all live in
+[`docs/training/package-versions.md`](docs/training/package-versions.md).
+Re-read it before touching any of those four.
 
 ### Where dependencies live
 
@@ -111,7 +118,7 @@ in `pyproject.toml` extras (`pip install -e .[<extras>]`):
 |---|---|
 | [`spatial_gym_core`](SpatialGym_IsaacLab/source/spatial_gym_core/pyproject.toml) | `api` (anthropic, openai) · `assets` (objaverse, huggingface_hub, trimesh) · `dev` |
 | `spatial_gym_figural` / `_environmental` | — (depend on `core`) |
-| [`spatial_gym_train`](SpatialGym_RLTraining/source/spatial_gym_train/pyproject.toml) | `train` (hydra, omegaconf, vllm) · `verl` (pinned git URL) · `dev` |
+| [`spatial_gym_train`](SpatialGym_RLTraining/source/spatial_gym_train/pyproject.toml) | `train` (hydra, omegaconf, `vllm==0.11.0`) · `verl` (pinned git URL) · `dev`. `flash-attn` is opt-in via `setup_isaac.sh flash-attn` — not in extras (PyPI build needs nvcc). |
 
 ### Sub-commands of `setup_isaac.sh`
 
@@ -124,6 +131,7 @@ bash setup_isaac.sh isaacsim-pip     # Conda env + PyTorch + Isaac Sim pip
 bash setup_isaac.sh isaaclab         # Clone + install Isaac Lab
 bash setup_isaac.sh extras           # spatial_gym_core[api,assets]
 bash setup_isaac.sh assets           # Download figural USD assets
+bash setup_isaac.sh flash-attn       # flash-attn 2.8.3 prebuilt wheel (training only)
 bash setup_isaac.sh verify           # Smoke-import Isaac Sim + PyTorch
 ```
 

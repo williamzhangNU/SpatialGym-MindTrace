@@ -1,9 +1,11 @@
-"""verl entry — ``main()``: build env + inject hooks → ``run_ppo``. Design: docs/training/verl-design.md."""
+"""verl entry — ``main()``: build env + inject hooks → drive ``TaskRunner``. Design: docs/training/verl-design.md."""
 
 from __future__ import annotations
 
+import ray
 from omegaconf import DictConfig, OmegaConf
-from verl.trainer.main_ppo import run_ppo
+from verl.trainer.constants_ppo import get_ppo_ray_runtime_env
+from verl.trainer.main_ppo import TaskRunner
 
 from .gym_adapter import SpatialGymVecEnv, make_vlm_env
 from .hydra_decorator import resolve_env_cfg
@@ -16,12 +18,7 @@ __all__ = ["Rollout", "SpatialGymAgentLoopManager", "main"]
 
 
 def main(task_id: str, cfg: DictConfig) -> None:
-    """Resolve EnvCfg + build vec_env → write ``_INJECT`` → ``run_ppo(cfg)``.
-
-    Extra top-level keys (``env`` / ``train``) ride along; verl's
-    ``validate_config`` only reads specific ``actor_rollout_ref`` / ``data`` /
-    ``algorithm`` / ``trainer`` paths and ignores the rest.
-    """
+    """Resolve EnvCfg + build vec_env → inject hooks → drive ``TaskRunner`` in-process."""
     env_cfg = resolve_env_cfg(task_id, cfg.env)
 
     rollout_n = cfg.actor_rollout_ref.rollout.n
@@ -34,8 +31,7 @@ def main(task_id: str, cfg: DictConfig) -> None:
     # Ceiling below env cap silently drops env-side truncation rewards.
     assert cfg.train.max_turns >= env_cfg.max_episode_steps, (
         f"train.max_turns ({cfg.train.max_turns}) must be >= "
-        f"env.max_episode_steps ({env_cfg.max_episode_steps}) — "
-        "otherwise env-side truncation never reaches the trainer."
+        f"env.max_episode_steps ({env_cfg.max_episode_steps})."
     )
 
     vlm_env = make_vlm_env(task_id, env_cfg=env_cfg)
@@ -45,12 +41,20 @@ def main(task_id: str, cfg: DictConfig) -> None:
         WandbLoggerCfg(**OmegaConf.to_container(cfg.wandb, resolve=True))
     )
 
-    # MUST set _INJECT before run_ppo — Ray actors started after run_ppo
-    # can't see later mutations of this class attr.
     SpatialGymAgentLoopManager._INJECT = {
         "vec_env": vec_env,
         "train_reward_cfg": reward_cfg,
         "max_turns": cfg.train.max_turns,
         "wandb_logger": wandb_logger,
     }
-    run_ppo(cfg)
+
+    if cfg.trainer.get("val_only", False):
+        cfg.actor_rollout_ref.actor.optim = None
+        cfg.actor_rollout_ref.actor.fsdp_config.model_dtype = "bf16"
+        cfg.actor_rollout_ref.actor.use_kl_loss = False
+        cfg.trainer.val_before_train = True
+
+    # In-process TaskRunner: AgentLoopManager.create() must run where vec_env + _INJECT live.
+    if not ray.is_initialized():
+        ray.init(runtime_env=get_ppo_ray_runtime_env())
+    TaskRunner().run(cfg)

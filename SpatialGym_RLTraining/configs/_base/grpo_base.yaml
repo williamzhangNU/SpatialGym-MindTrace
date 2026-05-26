@@ -1,23 +1,15 @@
 # Shared GRPO base. Per-task configs include this and override only what differs
 # (typically: task_id, model.path, experiment_name, total_training_steps).
-#
-# Top-level layout after compose:
-#   task_id              ← gym id to instantiate (set per-task)
-#   env / train          ← SpatialGym side (handled by verl_runner.main)
-#   actor_rollout_ref / algorithm / data / reward / trainer / ...
-#                        ← verl side, inherited from ppo_trainer.yaml
 
 defaults:
-  - /ppo_trainer    # verl 0.7.1 base. Absolute path (leading /) because this
-                    # file lives in _base/. Discovery: hydra.searchpath in the
-                    # PER-TASK entry config — Hydra only honors searchpath in
-                    # the primary config, not in nested includes.
+  - /ppo_trainer    # verl 0.7.1 base. Absolute path required: hydra.searchpath
+                    # is only honored in the primary (per-task) config.
   - _self_
 
 # -- SpatialGym side --
 
 env:
-  # K×B parallelism. `num_repeats` MUST equal `actor_rollout_ref.rollout.n`
+  # K×B parallelism. num_repeats MUST equal actor_rollout_ref.rollout.n
   # (asserted in verl_runner.main).
   num_variations: 4   # K
   num_repeats: 4      # B
@@ -28,62 +20,93 @@ train:
     w_success: 1.0
     w_step: 1.0
     w_format: 1.0
-  # Safety ceiling; actual cap = env.max_episode_steps (asserted in verl_runner.main).
-  max_turns: 200
+  max_turns: 200   # safety ceiling; actual cap = env.max_episode_steps
 
-# Wandb rollout logger (mirrors WandbLoggerCfg). Shared by train + val paths —
-# manager picks prefix from prompts.meta_info["validate"]. Scalars always log.
+# Wandb rollout logger. Manager picks train/val prefix from prompts.meta_info["validate"].
 wandb:
   log_table_freq: 5            # turn + first/last-image tables (cheap)
-  log_table_max_envs: 4        # rows per table; variation-diverse pick
+  log_table_max_envs: 4        # rows per table
   save_artifact_freq: 0        # >0: full per-image gallery every N steps (heavy)
 
 # -- verl overrides into ppo_trainer.yaml --
 
 data:
-  train_files: data/stub_K${env.num_variations}.parquet   # produced by build_stub_dataset.py
+  train_files: data/stub_K${env.num_variations}.parquet   # built by build_stub_dataset.py
   val_files:   data/stub_K${env.num_variations}.parquet
   train_batch_size: ${env.num_variations}
-  max_prompt_length: 4096
-  max_response_length: 512
-  image_key: images               # placeholder; env injects images per turn
+  # Initial prompt only (system + turn-0 user + first image); does NOT grow across turns.
+  max_prompt_length: 2048
+  # Multi-turn TOTAL: Σ(asst gen + user-obs image+text tokens) across all turns.
+  # 256² image → 64 image-pad tokens; 20 turns × ~214 tok ≈ 4.3k.
+  max_response_length: 8192
+  image_key: images
 
 algorithm:
-  adv_estimator: grpo             # default is gae
+  adv_estimator: grpo
   norm_adv_by_std_in_grpo: true
   use_kl_in_reward: false         # KL goes via actor loss (use_kl_loss below)
 
+# Tuned for 24GB single-GPU + 50GB RAM with a 2B VLM.
 actor_rollout_ref:
+  model:
+    enable_activation_offload: true
+    enable_gradient_checkpointing: true
+    use_remove_padding: true
+
   actor:
+    # FSDP2 + offload_policy = only path that offloads actor params at init
+    # (FSDP1 hardcodes cpu_offload=None — fsdp_workers.py:599).
+    strategy: fsdp2
     optim:
       lr: 1.0e-6
     use_kl_loss: true
     kl_loss_coef: 0.001
     kl_loss_type: low_var_kl
     ppo_mini_batch_size: ${env.num_variations}
+    ppo_micro_batch_size_per_gpu: ${env.num_variations}
+    entropy_from_logits_with_chunking: true
+    freeze_vision_tower: true
+    fsdp_config:
+      # Without model_dtype, actor loads fp32 → 2B model = 8.5GB weights + 17GB Adam states.
+      model_dtype: bf16
+      offload_policy: true
+      reshard_after_forward: true
+      param_offload: true
+      optimizer_offload: true
+
+  ref:
+    log_prob_micro_batch_size_per_gpu: ${env.num_variations}
+    strategy: fsdp2
+    fsdp_config:
+      offload_policy: true
+      reshard_after_forward: true
+      param_offload: true
 
   rollout:
     name: vllm
-    tensor_model_parallel_size: 1   # NOT tensor_parallel_size
-    response_length: 256
-    prompt_length: 4096
+    tensor_model_parallel_size: 1   # verl default is 2; required = 1 on single GPU
+    # verl-side buffer for the full multi-turn response (asst + user-obs + image
+    # expansion). Must match data.max_response_length.
+    response_length: ${data.max_response_length}
+    prompt_length: ${data.max_prompt_length}
     temperature: 1.0
-    # MUST equal env.num_repeats. verl's trainer at ray_trainer.py:1311 does
-    # `gen_batch.repeat(n, interleave=True)` to expand the K-row stub parquet
-    # into K×n rows, with B consecutive rows sharing one uid -> GRPO group.
-    # Setting n=1 would make the GRPO group size 1 (advantage degenerates).
+    # Fraction of TOTAL card mem (not free). 24GB - Isaac Sim ~5GB - FSDP2
+    # actor-on-GPU ~4GB ⇒ ~0.4 fits 2B bf16 + KV cache.
+    gpu_memory_utilization: 0.4
+    enforce_eager: true             # disable CUDA graphs (saves 1-2GB)
+    max_num_seqs: 64                # ≥ K×B
+    # Without this, vLLM reserves ~28 GiB KV cache (Q3VL max_position_embeddings=262K).
+    max_model_len: 12288
+    # n == env.num_repeats: B rows share one uid → GRPO group.
     n: ${env.num_repeats}
-    # Validation (trainer.val_only=true OR val_before_train=true) goes through
-    # the same SpatialGymVecEnv → must also produce K×B rollouts. val_kwargs.n
-    # is independent of rollout.n; if left at default 1, _validate() repeats
-    # the K-row stub by 1 → manager sees K rows but env has K×B slots → crash.
-    val_kwargs:
+    log_prob_micro_batch_size_per_gpu: ${env.num_variations}
+    val_kwargs:                     # val shares SpatialGymVecEnv → n must be B
       n: ${env.num_repeats}
-      do_sample: false              # greedy eval
+      do_sample: false
       temperature: 0
     agent:
       agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager
-      num_workers: 1                # placeholder; we bypass _init_agent_loop_workers
+      num_workers: 1                # bypassed by SpatialGymAgentLoopManager
 
 trainer:
   project_name: spatial_gym
@@ -93,3 +116,4 @@ trainer:
   val_before_train: false
   test_freq: -1
   save_freq: -1
+  val_only: false

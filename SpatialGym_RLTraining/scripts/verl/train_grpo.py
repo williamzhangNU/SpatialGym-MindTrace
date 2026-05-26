@@ -46,7 +46,12 @@ def main(cfg) -> None:
 
 
 if __name__ == "__main__":
+    import os, traceback
     try:
         main()
-    finally:
-        simulation_app.close()
+    except BaseException:
+        traceback.print_exc()
+        sys.stderr.flush()
+        os._exit(1)
+    os._exit(0)
+
