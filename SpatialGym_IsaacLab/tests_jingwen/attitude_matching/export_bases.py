@@ -19,10 +19,11 @@ Run with Isaac Sim's python (pure ``pxr``)::
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdUtils
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils
 
 # Output into the repo's scene-assets folder (mr-table-base PR).
 OUT_DIR = Path(
@@ -33,6 +34,8 @@ SRC_SUBDIR = "_src"  # copied source meshes + materials live here
 SRC_ROOT = Path("/home/user/jingwen/Data/test_subset/interioragent")
 TARGET_DIAMETER = 2.5  # meters — horizontal extent, i.e. radius 1.25 m
 _TEX_EXT = (".png", ".jpg", ".jpeg", ".exr", ".hdr")
+# Unreal-exported MDL sibling import, e.g. ``using .::OmniUe4Function``.
+_MDL_IMPORT = re.compile(r"(?:using|import)\s+\.::([A-Za-z0-9_]+)")
 
 # (output base name, kujiale dir, mesh file) — the 4 round tables picked from
 # the attitude_matching montage (kujiale_0003 last three + kujiale_0035 last).
@@ -50,23 +53,58 @@ def _aligned_size(stage: Usd.Stage, prim: Usd.Prim) -> Gf.Vec3d:
     return rng.GetMax() - rng.GetMin()
 
 
-def copy_sources() -> None:
-    """Copy each needed mesh + its material dependencies into ``_src/``.
+def _needed_mdl(mat_dir: Path, meshes: list[Path]) -> set[str]:
+    """MDL module names a set of meshes actually need.
 
-    All ``.mdl`` files of a kujiale dir are copied (tiny, and keeps the
-    ``using .::OmniUe4*`` import chain complete); textures are copied only if a
-    mesh actually references them.
+    Every ``.mdl`` referenced by a mesh shader, plus the transitive
+    ``using .::X`` sibling-import closure — so the import chain stays complete
+    without copying the whole Materials folder.
+    """
+    seed: set[str] = set()
+    for mesh in meshes:
+        stage = Usd.Stage.Open(str(mesh))
+        for prim in stage.Traverse():
+            shader = UsdShade.Shader(prim)
+            if shader:
+                src = shader.GetSourceAsset("mdl")
+                if src:
+                    seed.add(Path(src.path).stem)
+
+    closure: set[str] = set()
+    stack = list(seed)
+    while stack:
+        name = stack.pop()
+        if name in closure:
+            continue
+        closure.add(name)
+        mdl = mat_dir / f"{name}.mdl"
+        if mdl.is_file():
+            stack += _MDL_IMPORT.findall(mdl.read_text(errors="ignore"))
+    return closure
+
+
+def copy_sources() -> None:
+    """Copy each needed mesh + the material files it actually uses into ``_src/``.
+
+    Only the ``.mdl`` files reachable from a mesh's shaders (plus their
+    ``using .::`` sibling-import closure) are copied — not the whole Materials
+    folder; textures are copied only if a mesh references them.
     """
     src_root_out = OUT_DIR / SRC_SUBDIR
-    kujiale_dirs = sorted({kd for _, kd, _ in TABLES})
 
-    for kd in kujiale_dirs:
-        # all .mdl — small, and the MDL relative-import chain needs the siblings
+    n_mdl = 0
+    for kd in sorted({kd for _, kd, _ in TABLES}):
+        src_mat = SRC_ROOT / kd / "Materials"
         dst_mat = src_root_out / kd / "Materials"
         dst_mat.mkdir(parents=True, exist_ok=True)
-        for mdl in sorted((SRC_ROOT / kd / "Materials").glob("*.mdl")):
-            shutil.copy2(mdl, dst_mat / mdl.name)
+        meshes = [SRC_ROOT / k / "Meshes" / m for _, k, m in TABLES if k == kd]
+        for name in sorted(_needed_mdl(src_mat, meshes)):
+            mdl = src_mat / f"{name}.mdl"
+            if mdl.is_file():
+                shutil.copy2(mdl, dst_mat / mdl.name)
+                n_mdl += 1
         print(f"[export_bases] copied {len(list(dst_mat.glob('*.mdl')))} .mdl for {kd}")
+    print(f"[export_bases] {n_mdl} .mdl total (closure of mesh-referenced materials)")
 
     n_tex = 0
     for _, kd, mesh in TABLES:
