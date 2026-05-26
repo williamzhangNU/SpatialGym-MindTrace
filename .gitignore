@@ -9,10 +9,13 @@ downloaded_glbs/
 # Assets — data/ contains USDs, textures, manifests (not version-controlled)
 **/assets/data/
 
-# Images
+# Images (keep textures under assets/scenes/)
 *.png
 *.jpg
 *.jpeg
+!**/assets/scenes/**/*.png
+!**/assets/scenes/**/*.jpg
+!**/assets/scenes/**/*.jpeg
 
 # Python
 **/__pycache__/
