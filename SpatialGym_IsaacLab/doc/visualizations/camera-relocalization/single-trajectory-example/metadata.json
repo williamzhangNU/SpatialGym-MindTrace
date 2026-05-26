@@ -1,0 +1,38 @@
+{
+  "task": "SpatialGym-CameraRelocalization-v0",
+  "agent_cfg": {
+    "model": "gpt-5.4",
+    "temperature": 1.0,
+    "max_tokens": 32768,
+    "max_workers": 16,
+    "max_retries": 3,
+    "retry_delay": 1.0,
+    "reasoning_effort": "low",
+    "thinking_budget_tokens": 512
+  },
+  "agent_class": "APIAgent",
+  "task_settings": {
+    "move_step": 0.5,
+    "nav_height": 1.6,
+    "difficulty": 1,
+    "max_episode_steps": 15
+  },
+  "episode_info": {
+    "per_env": [
+      {
+        "goal_pos": [
+          2.0,
+          1.5
+        ],
+        "goal_yaw_idx": 3,
+        "bfs_distance": 5
+      }
+    ]
+  },
+  "max_turns": 30,
+  "num_envs": 1,
+  "started_at": "2026-05-15T05:39:47.121575",
+  "finished_at": "2026-05-15T05:40:45.162534",
+  "wall_time_s": 58.0,
+  "_note": "trimmed to env_id=0 for single-trajectory example"
+}

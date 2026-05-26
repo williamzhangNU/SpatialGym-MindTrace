@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CR trajectory example — env0</title>
+<style>
+    :root { --bg:#13151a; --panel:#1c1f27; --panel2:#252934; --fg:#e4e6eb;
+            --muted:#9aa3b2; --acc:#5da4ff; --ok:#3ecf8e; --warn:#f1c40f;
+            --usr:#3a9b6e; --asst:#5da4ff; --sys:#8a6dff; }
+    * { box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+           background:var(--bg); color:var(--fg); margin:0; padding:0; line-height:1.55; }
+    header { background:linear-gradient(180deg,#1c1f27,#13151a); padding:32px 40px 20px;
+             border-bottom:1px solid #2a2f3a; position:sticky; top:0; z-index:10; }
+    header h1 { margin:0 0 8px; font-size:24px; }
+    header .sub { color:var(--muted); font-size:14px; }
+    nav { margin-top:14px; display:flex; gap:18px; flex-wrap:wrap; }
+    nav a { color:var(--acc); text-decoration:none; font-size:14px; }
+    nav a:hover { text-decoration:underline; }
+    main { padding:28px 40px; max-width:1280px; margin:0 auto; }
+    section { background:var(--panel); border:1px solid #2a2f3a; border-radius:8px;
+              padding:22px 26px; margin-bottom:24px; }
+    section h2 { margin:0 0 14px; font-size:18px; border-bottom:1px solid #2a2f3a; padding-bottom:8px; }
+    .kvs { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; font-size:14px; }
+    .kvs dt { color:var(--muted); }
+    .kvs dd { margin:0; }
+    .summary-line { font-size:15px; margin:8px 0; }
+    .summary-line .ok { color:var(--ok); font-weight:600; }
+    .summary-line code { background:var(--panel2); padding:2px 6px; border-radius:4px; }
+    pre.code { background:var(--panel2); padding:14px 16px; border-radius:6px;
+               overflow-x:auto; font-size:12.5px; line-height:1.5; margin:0; }
+    pre.readme { background:var(--panel2); padding:14px 16px; border-radius:6px;
+                 overflow-x:auto; font-size:13px; line-height:1.6; margin:0;
+                 white-space:pre-wrap; font-family:inherit; }
+    table.traj { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.traj th, table.traj td { padding:8px 10px; border-bottom:1px solid #2a2f3a;
+                                   text-align:left; vertical-align:top; }
+    table.traj th { background:var(--panel2); color:var(--muted); font-weight:600; }
+    table.traj td { font-family:'SFMono-Regular',Consolas,monospace; }
+    .msg { background:var(--panel2); border-radius:6px; padding:14px 16px; margin-bottom:14px;
+           border-left:3px solid #444; }
+    .msg-sys  { border-left-color:var(--sys); }
+    .msg-usr  { border-left-color:var(--usr); }
+    .msg-asst { border-left-color:var(--asst); }
+    .msg-head { display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+    .badge { font-size:11px; padding:2px 8px; border-radius:3px; font-weight:600;
+             text-transform:uppercase; letter-spacing:.04em; }
+    .badge.sys  { background:var(--sys); color:#fff; }
+    .badge.usr  { background:var(--usr); color:#fff; }
+    .badge.asst { background:var(--asst); color:#fff; }
+    .msg-idx { color:var(--muted); font-size:12px; }
+    .text-block { white-space:pre-wrap; font-size:13.5px; margin:6px 0; }
+    .conv-img { max-width:380px; max-height:380px; border-radius:4px;
+                margin:8px 8px 8px 0; vertical-align:top; border:1px solid #2a2f3a; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+            gap:14px; }
+    .tile { margin:0; background:var(--panel2); border-radius:6px; overflow:hidden;
+            border:1px solid #2a2f3a; }
+    .tile img { display:block; width:100%; height:auto; }
+    .tile figcaption { padding:8px 10px; font-size:12px; color:var(--muted); }
+    .tile code { font-size:11px; color:var(--acc); }
+    </style>
+</head><body>
+
+<header>
+  <h1>Camera Relocalization — single trajectory example</h1>
+  <div class="sub">
+    <code>SpatialGym-CameraRelocalization-v0</code> · agent
+    <code>gpt-5.4</code> · d=1 ·
+    env_id 0
+  </div>
+  <nav>
+    <a href="#overview">overview</a>
+    <a href="#readme">README</a>
+    <a href="#metadata">metadata</a>
+    <a href="#trajectory">trajectory</a>
+    <a href="#metrics">per-env metrics</a>
+    <a href="#conversation">conversation</a>
+    <a href="#images">all images</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="summary-line">
+    Goal: pos <code>[2.0, 1.5]</code>, yaw_idx <code>3</code>,
+    BFS optimal distance <code>5</code>.
+  </p>
+  <p class="summary-line">
+    Actions (5): <code>move_forward → move_forward → move_forward → move_forward → move_forward → done</code>
+  </p>
+  <p class="summary-line">
+    Outcome: <span class="ok">success ✓</span> ·
+    fov_iou <code>1.0</code> · submitted_done
+    <code>True</code> · cost <code>5</code>
+    (optimal 5).
+  </p>
+</section>
+
+<section id="readme">
+  <h2>README.md</h2>
+  <pre class="readme"># Camera Relocalization — Single Trajectory Example
+
+A single self-contained CR episode (`SpatialGym-CameraRelocalization-v0`),
+extracted from `logs/.../gpt-5.4/run_20260515_054045/`, env_id = 0.
+
+## Episode summary
+
+- **Agent**: GPT-5.4 (`APIAgent`, temperature 1.0)
+- **Task**: `SpatialGym-CameraRelocalization-v0`, difficulty = 1, `max_episode_steps` = 15
+- **Goal**: pose `(2.0, 1.5)`, `yaw_idx = 3`, `bfs_distance = 5` (optimal path is 5 steps)
+- **Outcome**: `success = True`, `fov_iou = 1.0` (perfect alignment), agent submitted `done` at turn 5
+- **Action sequence (6 turns)**:
+  `move_forward → move_forward → move_forward → move_forward → move_forward → done`
+- **Efficiency**: 5 actions = optimal (matches `bfs_distance`)
+
+## Files
+
+| File | What it is |
+|---|---|
+| `metadata.json` | Run config: task settings (`difficulty`, `move_step`, `max_episode_steps`), agent cfg (`model`, `temperature`, …), and `episode_info.per_env[0]` (`goal_pos`, `goal_yaw_idx`, `bfs_distance`). Trimmed to env_id 0. |
+| `trajectory.jsonl` | Turn-by-turn record (1 JSON line = full episode for env_id 0). Each turn: `raw_text` (agent reply verbatim), `parsed_action`, `reward`, `terminated`, `truncated`, `success`, `extras.fov_iou`. |
+| `conversation.jsonl` | Full agent ↔ env dialogue: system prompt → turn 1 (GOAL image + CURRENT image + text obs) → agent action → turn 2 (next CURRENT image + text) → … → `done`. Image `path` fields are relative to this folder (`images/env0_t…png`). |
+| `per_env_metrics.json` | Final per-episode metrics: `action_sequence`, `num_actions`, `total_cost`, `submitted_done`, `success`, `bfs_distance`, `fov_iou`. |
+| `run_summary.json` | Aggregate metrics for the original 2-env run (kept for reference; for this example only env_id 0 matters). |
+| `images/env0_t0_1.png` | **GOAL view** (target to match), shown only at turn 0. |
+| `images/env0_t0_3.png` | **CURRENT view at the initial pose** (turn 0). |
+| `images/env0_t{1..5}_1.png` | CURRENT view after each of the 5 agent actions. The view after `done` (turn 6) is not rendered — episode terminates on `done`. |
+
+## Image naming convention
+
+`env{N}_t{turn}_{slot}.png` — `slot` is the image&#x27;s position in the message&#x27;s
+content list at save time (see `trajectory_logging.py`). What&#x27;s at which slot
+depends on the message structure:
+
+- **Turn 0** — the user message is `[GOAL_text, GOAL_img, CURRENT_text, CURRENT_img, prompt_text]`,
+  so `_1` = GOAL image, `_3` = CURRENT (initial) image.
+- **Turn 1+** — the user message is `[CURRENT_text, CURRENT_img, prompt_text]`,
+  so `_1` = CURRENT image (the view after the previous action).
+
+In all cases the preceding text label in `conversation.jsonl`
+(`&quot;GOAL …&quot;` / `&quot;CURRENT …&quot;` / `&quot;Step N — CURRENT view:&quot;`) tells you what each
+image actually is.
+
+&gt; Note: the system prompt counts turns 1-indexed (`Turn 1`, `Turn 2+`), but
+&gt; `trajectory.jsonl` counts turns 0-indexed (`turn: 0` … `turn: 5`). They refer
+&gt; to the same steps — `Turn 1` in the prompt == `turn: 0` in the data.
+
+## Reproducing
+
+Generated by `scripts/evaluate.py` with `--save_trajectories --log_image_envs 2`
+on `SpatialGym-CameraRelocalization-v0`, agent `gpt-5.4`, difficulty 1, on a
+2-variation × 1-repeat slice of the `interioragent` test_subset manifest.
+</pre>
+</section>
+
+<section id="metadata">
+  <h2>metadata.json</h2>
+  <pre class="code">{
+  &quot;task&quot;: &quot;SpatialGym-CameraRelocalization-v0&quot;,
+  &quot;agent_cfg&quot;: {
+    &quot;model&quot;: &quot;gpt-5.4&quot;,
+    &quot;temperature&quot;: 1.0,
+    &quot;max_tokens&quot;: 32768,
+    &quot;max_workers&quot;: 16,
+    &quot;max_retries&quot;: 3,
+    &quot;retry_delay&quot;: 1.0,
+    &quot;reasoning_effort&quot;: &quot;low&quot;,
+    &quot;thinking_budget_tokens&quot;: 512
+  },
+  &quot;agent_class&quot;: &quot;APIAgent&quot;,
+  &quot;task_settings&quot;: {
+    &quot;move_step&quot;: 0.5,
+    &quot;nav_height&quot;: 1.6,
+    &quot;difficulty&quot;: 1,
+    &quot;max_episode_steps&quot;: 15
+  },
+  &quot;episode_info&quot;: {
+    &quot;per_env&quot;: [
+      {
+        &quot;goal_pos&quot;: [
+          2.0,
+          1.5
+        ],
+        &quot;goal_yaw_idx&quot;: 3,
+        &quot;bfs_distance&quot;: 5
+      }
+    ]
+  },
+  &quot;max_turns&quot;: 30,
+  &quot;num_envs&quot;: 1,
+  &quot;started_at&quot;: &quot;2026-05-15T05:39:47.121575&quot;,
+  &quot;finished_at&quot;: &quot;2026-05-15T05:40:45.162534&quot;,
+  &quot;wall_time_s&quot;: 58.0,
+  &quot;_note&quot;: &quot;trimmed to env_id=0 for single-trajectory example&quot;
+}</pre>
+</section>
+
+<section id="trajectory">
+  <h2>trajectory.jsonl — turn-by-turn</h2>
+  <table class="traj"><thead><tr><th>turn</th><th>raw_text</th><th>parsed_action</th><th>reward</th><th>terminated</th><th>truncated</th><th>success</th><th>extras</th></tr></thead><tbody><tr><td>0</td><td>&lt;answer&gt;move_forward&lt;/answer&gt;</td><td>move_forward</td><td>0.0</td><td>False</td><td>False</td><td>False</td><td>{"fov_iou": 0.0}</td></tr><tr><td>1</td><td>&lt;answer&gt;move_forward&lt;/answer&gt;</td><td>move_forward</td><td>0.0</td><td>False</td><td>False</td><td>False</td><td>{"fov_iou": 0.0}</td></tr><tr><td>2</td><td>&lt;answer&gt;move_forward&lt;/answer&gt;</td><td>move_forward</td><td>0.0</td><td>False</td><td>False</td><td>False</td><td>{"fov_iou": 0.0}</td></tr><tr><td>3</td><td>&lt;answer&gt;move_forward&lt;/answer&gt;</td><td>move_forward</td><td>0.0</td><td>False</td><td>False</td><td>False</td><td>{"fov_iou": 0.0}</td></tr><tr><td>4</td><td>&lt;answer&gt;move_forward&lt;/answer&gt;</td><td>move_forward</td><td>0.0</td><td>False</td><td>False</td><td>False</td><td>{"fov_iou": 0.0}</td></tr><tr><td>5</td><td>&lt;answer&gt;done&lt;/answer&gt;</td><td>done</td><td>0.0</td><td>True</td><td>False</td><td>True</td><td>{"fov_iou": 1.0}</td></tr></tbody></table>
+</section>
+
+<section id="metrics">
+  <h2>per_env_metrics.json</h2>
+  <pre class="code">{
+  &quot;env_id&quot;: 0,
+  &quot;action_sequence&quot;: [
+    &quot;move_forward&quot;,
+    &quot;move_forward&quot;,
+    &quot;move_forward&quot;,
+    &quot;move_forward&quot;,
+    &quot;move_forward&quot;,
+    &quot;done&quot;
+  ],
+  &quot;num_actions&quot;: 5,
+  &quot;total_cost&quot;: 5,
+  &quot;submitted_done&quot;: true,
+  &quot;success&quot;: true,
+  &quot;bfs_distance&quot;: 5,
+  &quot;fov_iou&quot;: 1.0,
+  &quot;summary&quot;: {
+    &quot;actions&quot;: 5,
+    &quot;cost&quot;: 5,
+    &quot;optimal&quot;: 5,
+    &quot;fov_iou&quot;: &quot;1.00&quot;
+  }
+}</pre>
+  <h2 style="margin-top:18px;">run_summary.json (whole 2-env run, for reference)</h2>
+  <pre class="code">{
+  &quot;avg_reward&quot;: 0.0,
+  &quot;success_rate&quot;: 1.0,
+  &quot;avg_num_actions&quot;: 3.5,
+  &quot;avg_cost&quot;: 3.5,
+  &quot;done_rate&quot;: 1.0,
+  &quot;avg_fov_iou&quot;: 1.0,
+  &quot;avg_efficiency&quot;: 0.75
+}</pre>
+</section>
+
+<section id="conversation">
+  <h2>conversation.jsonl — full agent ↔ env dialogue</h2>
+  <p class="summary-line">
+    13 messages total (6 user ·
+    6 assistant · 1 system).
+    Images embedded inline by <code>path</code>.
+  </p>
+  <div class="msg msg-sys"><div class="msg-head"><span class="badge sys">system</span><span class="msg-idx">message #0</span></div><div class="msg-body"><div class="text-block">You are a camera agent navigating an indoor scene to match a target viewpoint.
+
+Objective: Move to the exact position and facing direction shown in the GOAL image.
+
+Image input:
+  Turn 1 — two images: GOAL (the target view) then CURRENT (your view now).
+  Turn 2+ — one image: CURRENT (your view now).
+
+Actions (discrete grid, 0.5m steps, 90° rotations; append N to move N steps):
+  move_forward [N] — move N×0.5m forward (default 1). Blocked by walls / furniture (no-op).
+  turn_left        — rotate 90° counterclockwise.
+  turn_right       — rotate 90° clockwise.
+  turn_back        — rotate 180°.
+  done             — declare your current view matches the goal.
+
+Strategy:
+  1. Study the GOAL image — identify furniture, walls, windows, and room layout.
+  2. Compare GOAL to CURRENT — determine your approximate location and facing.
+  3. Navigate step by step toward the goal viewpoint.
+  4. Use done only when both position and facing direction match the GOAL.
+
+Examples: move_forward, move_forward 3, turn_left, turn_back, done
+Reply with exactly one action.
+
+Output format: wrap your final answer in answer tags, e.g. &lt;answer&gt;...&lt;/answer&gt;. The content inside must be exactly one valid action / choice.</div></div></div><div class="msg msg-usr"><div class="msg-head"><span class="badge usr">user</span><span class="msg-idx">message #1</span></div><div class="msg-body"><div class="text-block">GOAL (target to match):</div>
+<img class="conv-img" src="images/env0_t0_1.png" alt="images/env0_t0_1.png">
+<div class="text-block">CURRENT (your view):</div>
+<img class="conv-img" src="images/env0_t0_3.png" alt="images/env0_t0_3.png">
+<div class="text-block">What is your first action?</div></div></div><div class="msg msg-asst"><div class="msg-head"><span class="badge asst">assistant</span><span class="msg-idx">message #2</span></div><div class="msg-body"><div class="text-block">&lt;answer&gt;move_forward&lt;/answer&gt;</div></div></div><div class="msg msg-usr"><div class="msg-head"><span class="badge usr">user</span><span class="msg-idx">message #3</span></div><div class="msg-body"><div class="text-block">Step 1 — CURRENT view:</div>
+<img class="conv-img" src="images/env0_t1_1.png" alt="images/env0_t1_1.png">
+<div class="text-block">What is your next action?</div></div></div><div class="msg msg-asst"><div class="msg-head"><span class="badge asst">assistant</span><span class="msg-idx">message #4</span></div><div class="msg-body"><div class="text-block">&lt;answer&gt;move_forward&lt;/answer&gt;</div></div></div><div class="msg msg-usr"><div class="msg-head"><span class="badge usr">user</span><span class="msg-idx">message #5</span></div><div class="msg-body"><div class="text-block">Step 2 — CURRENT view:</div>
+<img class="conv-img" src="images/env0_t2_1.png" alt="images/env0_t2_1.png">
+<div class="text-block">What is your next action?</div></div></div><div class="msg msg-asst"><div class="msg-head"><span class="badge asst">assistant</span><span class="msg-idx">message #6</span></div><div class="msg-body"><div class="text-block">&lt;answer&gt;move_forward&lt;/answer&gt;</div></div></div><div class="msg msg-usr"><div class="msg-head"><span class="badge usr">user</span><span class="msg-idx">message #7</span></div><div class="msg-body"><div class="text-block">Step 3 — CURRENT view:</div>
+<img class="conv-img" src="images/env0_t3_1.png" alt="images/env0_t3_1.png">
+<div class="text-block">What is your next action?</div></div></div><div class="msg msg-asst"><div class="msg-head"><span class="badge asst">assistant</span><span class="msg-idx">message #8</span></div><div class="msg-body"><div class="text-block">&lt;answer&gt;move_forward&lt;/answer&gt;</div></div></div><div class="msg msg-usr"><div class="msg-head"><span class="badge usr">user</span><span class="msg-idx">message #9</span></div><div class="msg-body"><div class="text-block">Step 4 — CURRENT view:</div>
+<img class="conv-img" src="images/env0_t4_1.png" alt="images/env0_t4_1.png">
+<div class="text-block">What is your next action?</div></div></div><div class="msg msg-asst"><div class="msg-head"><span class="badge asst">assistant</span><span class="msg-idx">message #10</span></div><div class="msg-body"><div class="text-block">&lt;answer&gt;move_forward&lt;/answer&gt;</div></div></div><div class="msg msg-usr"><div class="msg-head"><span class="badge usr">user</span><span class="msg-idx">message #11</span></div><div class="msg-body"><div class="text-block">Step 5 — CURRENT view:</div>
+<img class="conv-img" src="images/env0_t5_1.png" alt="images/env0_t5_1.png">
+<div class="text-block">What is your next action?</div></div></div><div class="msg msg-asst"><div class="msg-head"><span class="badge asst">assistant</span><span class="msg-idx">message #12</span></div><div class="msg-body"><div class="text-block">&lt;answer&gt;done&lt;/answer&gt;</div></div></div>
+</section>
+
+<section id="images">
+  <h2>All images (env0)</h2>
+  <p class="summary-line">Naming: <code>env{N}_t{turn}_{slot}.png</code>. <code>slot</code> = the image's position in the message content list; at turn 0 slot 1 is the GOAL image and slot 3 is the CURRENT (initial) image, from turn 1+ slot 1 is the CURRENT image.</p>
+  <div class="grid"><figure class="tile"><img src="images/env0_t0_1.png" alt="env0_t0_1.png"><figcaption>turn 0 · GOAL<br><code>env0_t0_1.png</code></figcaption></figure><figure class="tile"><img src="images/env0_t0_3.png" alt="env0_t0_3.png"><figcaption>turn 0 · CURRENT (initial)<br><code>env0_t0_3.png</code></figcaption></figure><figure class="tile"><img src="images/env0_t1_1.png" alt="env0_t1_1.png"><figcaption>turn 1 · CURRENT<br><code>env0_t1_1.png</code></figcaption></figure><figure class="tile"><img src="images/env0_t2_1.png" alt="env0_t2_1.png"><figcaption>turn 2 · CURRENT<br><code>env0_t2_1.png</code></figcaption></figure><figure class="tile"><img src="images/env0_t3_1.png" alt="env0_t3_1.png"><figcaption>turn 3 · CURRENT<br><code>env0_t3_1.png</code></figcaption></figure><figure class="tile"><img src="images/env0_t4_1.png" alt="env0_t4_1.png"><figcaption>turn 4 · CURRENT<br><code>env0_t4_1.png</code></figcaption></figure><figure class="tile"><img src="images/env0_t5_1.png" alt="env0_t5_1.png"><figcaption>turn 5 · CURRENT<br><code>env0_t5_1.png</code></figcaption></figure></div>
+</section>
+
+</main>
+</body></html>

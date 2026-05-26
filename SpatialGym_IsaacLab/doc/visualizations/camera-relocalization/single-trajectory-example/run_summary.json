@@ -1,0 +1,9 @@
+{
+  "avg_reward": 0.0,
+  "success_rate": 1.0,
+  "avg_num_actions": 3.5,
+  "avg_cost": 3.5,
+  "done_rate": 1.0,
+  "avg_fov_iou": 1.0,
+  "avg_efficiency": 0.75
+}

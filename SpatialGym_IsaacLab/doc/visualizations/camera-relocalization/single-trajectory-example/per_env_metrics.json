@@ -1,0 +1,23 @@
+{
+  "env_id": 0,
+  "action_sequence": [
+    "move_forward",
+    "move_forward",
+    "move_forward",
+    "move_forward",
+    "move_forward",
+    "done"
+  ],
+  "num_actions": 5,
+  "total_cost": 5,
+  "submitted_done": true,
+  "success": true,
+  "bfs_distance": 5,
+  "fov_iou": 1.0,
+  "summary": {
+    "actions": 5,
+    "cost": 5,
+    "optimal": 5,
+    "fov_iou": "1.00"
+  }
+}
