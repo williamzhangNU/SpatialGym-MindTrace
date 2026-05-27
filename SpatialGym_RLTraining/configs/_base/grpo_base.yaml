@@ -96,7 +96,7 @@ actor_rollout_ref:
       do_sample: false
       temperature: 0
     agent:
-      agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager
+      agent_loop_manager_class: spatial_gym.train.verl_runner.RolloutManager
       num_workers: 1                # bypassed by manager
 
 trainer:

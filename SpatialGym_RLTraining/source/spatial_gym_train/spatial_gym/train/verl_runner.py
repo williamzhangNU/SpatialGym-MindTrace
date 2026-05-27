@@ -11,10 +11,11 @@ from .gym_adapter import SpatialGymVecEnv, make_vlm_env
 from .hydra_decorator import resolve_env_cfg
 from .reward import TrainRewardCfg
 from .rollout_collector import Rollout
-from .verl import SpatialGymAgentLoopManager
+from .verl import RolloutManager, RolloutManagerContext
+from .verl import manager as _manager_mod
 from .verl.logging_hook import WandbLoggerCfg, WandbRolloutLogger
 
-__all__ = ["Rollout", "SpatialGymAgentLoopManager", "main"]
+__all__ = ["Rollout", "RolloutManager", "main"]
 
 
 def main(task_id: str, cfg: DictConfig) -> None:
@@ -47,12 +48,12 @@ def main(task_id: str, cfg: DictConfig) -> None:
         WandbLoggerCfg(**OmegaConf.to_container(cfg.wandb, resolve=True))
     )
 
-    SpatialGymAgentLoopManager._INJECT = {
-        "vec_env": vec_env,
-        "train_reward_cfg": reward_cfg,
-        "max_turns": cfg.train.max_turns,
-        "wandb_logger": wandb_logger,
-    }
+    _manager_mod._ctx = RolloutManagerContext(
+        vec_env=vec_env,
+        train_reward_cfg=reward_cfg,
+        max_turns=cfg.train.max_turns,
+        wandb_logger=wandb_logger,
+    )
 
     if cfg.trainer.get("val_only", False):
         cfg.actor_rollout_ref.actor.optim = None
@@ -60,7 +61,7 @@ def main(task_id: str, cfg: DictConfig) -> None:
         cfg.actor_rollout_ref.actor.use_kl_loss = False
         cfg.trainer.val_before_train = True
 
-    # In-process TaskRunner: AgentLoopManager.create() must run where vec_env + _INJECT live.
+    # In-process TaskRunner: AgentLoopManager.create() must run where vec_env lives.
     if not ray.is_initialized():
         ray.init(runtime_env=get_ppo_ray_runtime_env())
     TaskRunner().run(cfg)

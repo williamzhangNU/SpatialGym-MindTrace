@@ -23,32 +23,24 @@ class BaseSpatialEnv(DirectRLEnv):
 
     Manages K×B parallel grouping and provides the wrapper factory hook.
 
-    Lifecycle model: each ``env.step()`` calls ``_pre_physics_step`` which runs
-    ``clone actions → step_states(actions) → _step_info merge → commit_states()
-    → _render_warmup``. For kinematic tasks (all current tasks), ``step_states``
-    mutates batched state buffers and ``commit_states`` flushes them to sim.
-    Physics tasks (future) would write control inputs in ``step_states`` and
-    override ``_post_physics_step`` to pull sim-evolved truths back into
-    buffers — the lifecycle skeleton stays the same.
+    Inherited API (from ``DirectRLEnv``):
 
-    Action convention: :class:`BaseMultiTurnVLMEnv` reserves tensor action index ``0``
-    for ``NOOP`` (the ``null_action`` filler for finished envs and the
-    parse-failure fallback). Extras columns are zero-filled for noop rows.
-    Subclass ``step_states`` must therefore leave env state unchanged
-    when ``actions[:, 0] == 0`` — this typically happens for free via
-    conditional dispatch on ``ACT_IDX[name]`` (all ``!= 0``) or lookup tables
-    whose row 0 is a zero-effect dummy. Use ``make_act_idx(ACTIONS)`` from
-    ``spatial_gym.core`` to build the index map without manually offsetting.
+    * ``reset() → (obs, info)`` — calls ``_reset_idx(all)`` then ``_get_observations()``.
+      Seed is set once at init via ``cfg.seed``; ``reset()`` does NOT re-seed.
+    * ``step(action) → (obs, reward, terminated, truncated, info)`` — runs
+      ``_pre_physics_step`` → physics loop → ``_get_dones`` → ``_get_rewards``
+      → auto-reset done envs → ``_get_observations``. This class merges
+      ``_step_info`` into ``info`` (see :meth:`step`).
+
+    Lifecycle: ``_pre_physics_step`` runs ``step_states(actions)`` →
+    ``commit_states()`` → ``_render_warmup()``. Subclass ``step_states``
+    must leave state unchanged when ``actions[:, 0] == 0`` (NOOP at index 0,
+    reserved by :class:`BaseMultiTurnVLMEnv`). Use ``make_act_idx(ACTIONS)``
+    to build 1-based action index maps.
 
     Subclasses must implement:
-        create_vlm_env() -> BaseVLMEnv: factory returning task-specific VLM env.
-        _setup_scene(): create scene assets (use InteractiveSceneCfg pattern).
-        step_states(actions) -> dict | None: batched per-env state transition.
-        get_states / set_states / commit_states: state I/O (lifecycle + dynamics).
-        _get_observations() -> dict: return {"policy": tensor, "image": tensor(N,H,W,3)}.
-        _get_rewards() -> Tensor: compute per-env rewards.
-        _get_dones() -> (terminated, truncated): episode termination logic.
-        _reset_idx(env_ids): reset specified envs by variation_id.
+        create_vlm_env, _setup_scene, step_states, commit_states,
+        _get_observations, _get_rewards, _get_dones, _reset_idx.
     """
 
     cfg: BaseSpatialEnvCfg

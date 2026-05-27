@@ -1,13 +1,16 @@
-"""verl-aware wandb logging adapter for ``SpatialGymAgentLoopManager``.
+"""verl-aware observability for ``RolloutManager``.
 
-Bridges verl's ``DataProto.meta_info`` (step + validate flag) to the
-verl-agnostic :func:`spatial_gym.train.wandb_logging.log_rollouts`. The
-manager owns invocation, this module owns gating; ``wandb_logging.py`` owns
-formatting + aggregation.
+Two concerns:
+1. **Wandb rollout logging** — bridges verl ``DataProto.meta_info`` to the
+   verl-agnostic :func:`~spatial_gym.train.wandb_logging.log_rollouts`.
+2. **Step timing** — ``_Timer`` accumulates wall-clock into a dict that
+   manager writes to ``meta_info["timing"]``; verl's ``compute_timing_metrics``
+   auto-pushes ``timing_s/{name}`` panels alongside its own timings.
 """
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -18,7 +21,7 @@ if TYPE_CHECKING:
     from PIL import Image
     from verl.protocol import DataProto
 
-__all__ = ["WandbLoggerCfg", "WandbRolloutLogger"]
+__all__ = ["Timer", "WandbLoggerCfg", "WandbRolloutLogger"]
 
 
 @dataclass
@@ -54,4 +57,29 @@ class WandbRolloutLogger:
             images_per_rollout=images_per_rollout if (log_tables or log_gallery) else None,
             log_tables=log_tables, log_gallery=log_gallery,
             max_envs=cfg.log_table_max_envs,
+        )
+
+
+class Timer:
+    """Accumulating ``perf_counter`` context manager for step-level timing.
+
+    Usage::
+
+        timing: dict[str, float] = {}
+        for turn in range(max_turns):
+            with Timer(timing, "vllm_gen"):
+                ...  # wall-clock added to timing["vllm_gen"]
+    """
+
+    def __init__(self, bucket: dict[str, float], key: str) -> None:
+        self._bucket = bucket
+        self._key = key
+
+    def __enter__(self) -> Timer:
+        self._t0 = time.perf_counter()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self._bucket[self._key] = self._bucket.get(self._key, 0.0) + (
+            time.perf_counter() - self._t0
         )

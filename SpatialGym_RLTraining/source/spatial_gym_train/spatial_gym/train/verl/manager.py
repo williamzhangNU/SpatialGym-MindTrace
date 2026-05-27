@@ -1,7 +1,4 @@
-"""``SpatialGymAgentLoopManager`` — driver-side multi-turn rollout manager.
-
-Design: docs/training/verl-design.md.
-"""
+"""Driver-side multi-turn rollout manager. Design: docs/training/verl-design.md."""
 
 from __future__ import annotations
 
@@ -33,10 +30,25 @@ from spatial_gym.protocol import (
 from ..gym_adapter import SpatialGymVecEnv
 from ..reward import TrainRewardCfg, compute_trajectory_reward
 from ..rollout_collector import Rollout
-from .logging_hook import WandbRolloutLogger
+from .logging_hook import Timer, WandbRolloutLogger
 from .tokenization import tokenize_convo
 
-__all__ = ["SpatialGymAgentLoopManager"]
+__all__ = ["RolloutManager", "RolloutManagerContext"]
+
+
+@dataclass
+class RolloutManagerContext:
+    """Deps that verl's fixed ``__init__`` can't accept. Set ``_ctx`` before ``TaskRunner().run()``."""
+
+    vec_env: SpatialGymVecEnv
+    train_reward_cfg: TrainRewardCfg
+    max_turns: int
+    wandb_logger: WandbRolloutLogger
+
+
+# verl's AgentLoopManager.create() has a fixed 4-param __init__; extra deps
+# must be injected out-of-band. Runner sets this before TaskRunner().run().
+_ctx: RolloutManagerContext | None = None
 
 
 @dataclass
@@ -65,21 +77,13 @@ class _RolloutTokens:
             self.response_logprobs.extend([0.0] * len(ids))
 
 
-class SpatialGymAgentLoopManager(AgentLoopManager):
-    """``AgentLoopManager`` subclass that drives ``SpatialGymVecEnv`` in lockstep.
+class RolloutManager(AgentLoopManager):
+    """Multi-turn rollout manager that drives ``SpatialGymVecEnv`` in lockstep.
 
-    Lifecycle: parent's ``create()`` calls ``_initialize_llm_servers`` →
-    ``_init_global_load_balancer`` → ``_init_agent_loop_workers`` via instance
-    dispatch. We override only the last step — vec_env is a process-singleton,
-    so we skip Ray worker actors and drive the K×B loop from the driver via
-    one ``AsyncLLMServerManager``.
-
-    Injection: ``vec_env`` / ``train_reward_cfg`` / ``max_turns`` ride on the
-    class-level ``_INJECT`` dict — the 4-kw ``__init__`` signature is fixed by
-    verl and has no slot for them. Set ``_INJECT`` before ``run_ppo()``.
+    Overrides ``_init_agent_loop_workers`` to skip Ray worker actors (vec_env
+    is a process-singleton) and ``generate_sequences`` for the K×B loop.
+    Extra deps come from the module-level ``_ctx`` (see ``RolloutManagerContext``).
     """
-
-    _INJECT: dict[str, Any] = {}
 
     def __init__(
         self,
@@ -100,12 +104,11 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
         self.model_config = omega_conf_to_dataclass(self.model_config, HFModelConfig)
         self.rollout_config = omega_conf_to_dataclass(self.rollout_config)
 
-        if not self._INJECT:
-            raise RuntimeError("SpatialGymAgentLoopManager._INJECT is empty — set it before run_ppo().")
-        self.vec_env: SpatialGymVecEnv = self._INJECT["vec_env"]
-        self.train_reward_cfg: TrainRewardCfg = self._INJECT["train_reward_cfg"]
-        self.max_turns: int = self._INJECT["max_turns"]
-        self.wandb_logger: WandbRolloutLogger = self._INJECT["wandb_logger"]
+        assert _ctx is not None, "set manager._ctx before TaskRunner().run()"
+        self.vec_env = _ctx.vec_env
+        self.train_reward_cfg = _ctx.train_reward_cfg
+        self.max_turns = _ctx.max_turns
+        self.wandb_logger = _ctx.wandb_logger
 
         # Packer is stateless after construction (5 attrs are self.* pointers);
         # build once instead of per generate_sequences call.
@@ -203,8 +206,11 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
             repetition_penalty=1.0, logprobs=cfg.calculate_log_probs,
         )
 
+        timing: dict[str, float] = {}
+
         # Phase 1 — initial state: reset env, build turn-0 conversation, tokenize prompt.
-        obs, _info = env.reset()
+        with Timer(timing, "env_reset"):
+            obs, _info = env.reset()
         null_action = env.null_action
         conversations: list[Conversation] = [
             init_conversation(env.system_prompt, obs["text"][i], obs["image"][i])
@@ -228,64 +234,66 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
                 break
 
             # Phase 2 — vLLM generation for active envs (cached prompt_ids; no retokenize).
-            gen_outputs: list[TokenOutput] = self._run_async([
-                self.server_manager.generate(
-                    request_id=request_ids[i],
-                    prompt_ids=last_prompt_ids[i],
-                    sampling_params=sampling_params,
-                    image_data=list(bookkeeping[i].images),
-                )
-                for i in active
-            ])
+            with Timer(timing, "vllm_gen"):
+                gen_outputs: list[TokenOutput] = self._run_async([
+                    self.server_manager.generate(
+                        request_id=request_ids[i],
+                        prompt_ids=last_prompt_ids[i],
+                        sampling_params=sampling_params,
+                        image_data=list(bookkeeping[i].images),
+                    )
+                    for i in active
+                ])
 
             # Phase 3 — env step in lockstep (I1; inactive envs get null_action per I2).
             text_actions: list[str] = [null_action] * n
             for i, gen_out in zip(active, gen_outputs, strict=True):
                 text_actions[i] = tokenizer.decode(gen_out.token_ids, skip_special_tokens=True)
-            obs, rewards, terminated, truncated, info = env.step(text_actions)
+            with Timer(timing, "env_step"):
+                obs, rewards, terminated, truncated, info = env.step(text_actions)
 
             # Phase 4 — bookkeeping: record asst tokens (I3) + turn metrics;
             # for non-terminal turns, append user-obs and compute the token
             # delta against the cached prompt + asst (no extra retokenize).
-            for i, gen_out in zip(active, gen_outputs, strict=True):
-                asst_ids = list(gen_out.token_ids)
-                logprobs = list(gen_out.log_probs) if gen_out.log_probs is not None else None
-                append_assistant(conversations[i], text_actions[i])
-                bookkeeping[i].record_assistant(asst_ids, logprobs)
-                bookkeeping[i].turns.append(make_turn_record(
-                    turn=turn,
-                    raw_text=text_actions[i],
-                    parsed_action=info["parsed_actions"][i],
-                    reward=float(rewards[i].item()),
-                    terminated=bool(terminated[i]),
-                    truncated=bool(truncated[i]),
-                    success=bool(_scalar(info["success"][i])),
-                ))
+            with Timer(timing, "tokenize"):
+                for i, gen_out in zip(active, gen_outputs, strict=True):
+                    asst_ids = list(gen_out.token_ids)
+                    logprobs = list(gen_out.log_probs) if gen_out.log_probs is not None else None
+                    append_assistant(conversations[i], text_actions[i])
+                    bookkeeping[i].record_assistant(asst_ids, logprobs)
+                    bookkeeping[i].turns.append(make_turn_record(
+                        turn=turn,
+                        raw_text=text_actions[i],
+                        parsed_action=info["parsed_actions"][i],
+                        reward=float(rewards[i].item()),
+                        terminated=bool(terminated[i]),
+                        truncated=bool(truncated[i]),
+                        success=bool(_scalar(info["success"][i])),
+                    ))
 
-                if bool(terminated[i]) or bool(truncated[i]):
-                    continue
-                append_user(conversations[i], obs["text"][i], obs["image"][i])
-                next_prompt_ids, _ = tokenize_convo(
-                    conversations[i], processor, add_generation_prompt=True
-                )
-                user_obs_ids = next_prompt_ids[len(last_prompt_ids[i]) + len(asst_ids):]
-                bookkeeping[i].record_user_obs(user_obs_ids)
-                last_prompt_ids[i] = next_prompt_ids
-                for img in obs["image"][i]:
-                    bookkeeping[i].images.append(Image.fromarray(img))   # I4
+                    if bool(terminated[i]) or bool(truncated[i]):
+                        continue
+                    append_user(conversations[i], obs["text"][i], obs["image"][i])
+                    next_prompt_ids, _ = tokenize_convo(
+                        conversations[i], processor, add_generation_prompt=True
+                    )
+                    user_obs_ids = next_prompt_ids[len(last_prompt_ids[i]) + len(asst_ids):]
+                    bookkeeping[i].record_user_obs(user_obs_ids)
+                    last_prompt_ids[i] = next_prompt_ids
+                    for img in obs["image"][i]:
+                        bookkeeping[i].images.append(Image.fromarray(img))   # I4
 
         # Phase 5 — pack outputs + side-effects (wandb logging + DataProto for verl).
-        outputs = [self._to_agent_loop_output(bk) for bk in bookkeeping]
-        # Manager owns invocation only; gating + table construction live in logging_hook + wandb_logging.
-        self.wandb_logger(
-            prompts,
-            self._pack_rollouts(bookkeeping, outputs),
-            [bk.images for bk in bookkeeping],
-        )
-        result = self._pack_dataproto(prompts, outputs)
-        # ray_trainer.fit unconditionally reads meta_info["timing"]; we bypass
-        # parent's _performance_metrics path, so stub it.
-        result.meta_info.setdefault("timing", {})
+        with Timer(timing, "pack"):
+            outputs = [self._to_agent_loop_output(bk) for bk in bookkeeping]
+            self.wandb_logger(
+                prompts,
+                self._pack_rollouts(bookkeeping, outputs),
+                [bk.images for bk in bookkeeping],
+            )
+            result = self._pack_dataproto(prompts, outputs)
+        # verl compute_timing_metrics auto-pushes timing_s/{name} panels.
+        result.meta_info["timing"] = timing
         return result
 
     def _pack_rollouts(

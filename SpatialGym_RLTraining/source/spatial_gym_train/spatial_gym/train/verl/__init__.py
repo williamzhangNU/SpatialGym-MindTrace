@@ -1,5 +1,5 @@
 """verl integration subpackage. See docs/training/verl-design.md."""
 
-from .manager import SpatialGymAgentLoopManager
+from .manager import RolloutManager, RolloutManagerContext
 
-__all__ = ["SpatialGymAgentLoopManager"]
+__all__ = ["RolloutManager", "RolloutManagerContext"]

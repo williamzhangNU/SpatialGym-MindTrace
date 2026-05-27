@@ -5,7 +5,7 @@ training loop — even when the env generates the real prompts at reset() (as
 in SpatialGym). This script writes a minimal valid parquet that satisfies
 ``verl/utils/dataset/rl_dataset.py:RLHFDataset.__getitem__`` while carrying
 no real content; the actual prompt for each rollout comes from
-``BaseVLMEnv.reset()`` inside ``SpatialGymAgentLoopManager.generate_sequences``.
+``BaseVLMEnv.reset()`` inside ``RolloutManager.generate_sequences``.
 
 Schema (one row per GRPO variation, K rows total):
 
