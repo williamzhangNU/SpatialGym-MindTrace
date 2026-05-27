@@ -25,10 +25,10 @@ Phase-level 长期 track（living）+ verl pin + external references。Phase 0 s
 
 目标：verl + Mental Rotation GRPO 跑通，第一条 reward 上升 curve。Sprint detail → [README.md](README.md)。
 
-- [~] 代码侧完成（gym_adapter / reward / rollout_collector / wandb_logging / verl_runner + verl 子包 (manager + tokenization + logging_hook) / configs + protocol 契约层 + 30/30 tests + verl 集成全部 D2.0–D2.5 code 就绪）
-- [ ] D2.5-run 5-step dry run（需 GPU + Qwen3-VL-2B 权重）
-- [ ] E1 100-step curve
-- [ ] Phase 0 全部完成 → MVP 1.0
+- [x] 代码侧完成（gym_adapter / reward / rollout_collector / wandb_logging / verl_runner + verl 子包 (manager + tokenization + logging_hook) / configs + protocol 契约层 + 30/30 tests + verl 集成全部 D2.0–D2.5 code 就绪）
+- [x] D2.5-run 5-step dry run
+- [x] E1 100-step curve（commit `9c8f880`）
+- [x] Phase 0 全部完成 → MVP 1.0
 
 ---
 

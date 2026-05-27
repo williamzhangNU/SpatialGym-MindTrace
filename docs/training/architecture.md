@@ -107,7 +107,7 @@ class IsaacEnvActor:
 | `MultiTurnOrchestrator` | ⚠️ class 不动 / pure helper 抽出 | orchestrator class 仅 eval 用；其 module-level pure helper + 跨层 dataclass + 常量已抽到 [`spatial_gym/protocol.py`](../../SpatialGym_IsaacLab/source/spatial_gym_core/spatial_gym/protocol.py) — orchestrator + train 共享 import |
 | `VLMAgent` / `APIAgent` | ❌ 不改 | training 不用 agent 抽象，直接走 verl rollout worker |
 | Task envs（mental_rotation 等） | ❌ 不改 | 完全 task-agnostic |
-| `metrics.py` / `trajectory_logging.py` | ❌ 不改 | training 走 verl scalar logger + driver-side trajectory hook（见 [verl-design.md §12](verl-design.md#12-wandb-rollout-logging)）；eval 仍走现有 |
+| `metrics.py` / `trajectory_logging.py` | ❌ 不改 | training 走 verl scalar logger + driver-side trajectory hook（见 [verl-design.md §8](verl-design.md#8-wandb-三层分工)）；eval 仍走现有 |
 
 ### 关键洞察：现有架构天然适合 RL
 
@@ -200,7 +200,7 @@ class SpatialGymVecEnv:
 
 ### `rollout_collector.py` — multi-turn rollout 主循环（eval/benchmark 用）
 
-**唯一职责**：拥有 multi-turn 循环（policy → `env.step` → 拼接 conversation → policy → …），输出 text-level `Rollout`。verl 训练时**不调它** — verl runner 自己实现等价的多轮 loop with token-level bookkeeping（见 [verl-design.md §4](verl-design.md#4-多-turn-执行流程)）。
+**唯一职责**：拥有 multi-turn 循环（policy → `env.step` → 拼接 conversation → policy → …），输出 text-level `Rollout`。verl 训练时**不调它** — verl runner 自己实现等价的多轮 loop with token-level bookkeeping（见 [verl-design.md §3](verl-design.md#3-多-turn-执行流程)）。
 
 **关键设计**：
 - `vlm` 签名 `list[Conversation] → list[str]` 抽掉 backend 细节
@@ -289,7 +289,7 @@ scripts/verl/train_grpo.py
 
 ## 7. K×B 与 GRPO 分组：env 与 verl 的职责分工
 
-K×B 复制 **由 Isaac Lab env 侧完成**（K variation × B repeat = K×B 并行 sim）。verl 侧通过 `rollout.n = B` 把 K 行 stub parquet `interleave=True` 复制成 K×B 行，**位置对齐** env 的 `variation_id = env_idx // B` 排布 — 同 variation 的 B 行天然共享同一 uid（详见 [verl-design.md §6](verl-design.md#6-grpo-分组uid--variation_id-但等价)）。
+K×B 复制 **由 Isaac Lab env 侧完成**（K variation × B repeat = K×B 并行 sim）。verl 侧通过 `rollout.n = B` 把 K 行 stub parquet `interleave=True` 复制成 K×B 行，**位置对齐** env 的 `variation_id = env_idx // B` 排布 — 同 variation 的 B 行天然共享同一 uid（详见 [verl-design.md §5](verl-design.md#5-grpo-分组uid--variation_id-但等价)）。
 
 | 概念 | 谁负责 | 配置项 |
 |---|---|---|

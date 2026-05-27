@@ -17,10 +17,10 @@
 |---|---|---|
 | A 本地自检 (A1–A5) | ✅ | train extension 装好；30 unit tests 全过；configs YAML 合法；verl + vLLM 0.11.0 + flash-attn 2.8.3 装在 `spatial_gym`（[package-versions.md](package-versions.md)）|
 | B verl demo 跑通 | ⏭ skipped | 不依赖；D2 直接验证 |
-| C 真 env K×B 不变式 | ⏳ pending | 需要 GPU（同 D2.5-run） |
+| C 真 env K×B 不变式 | ✅ | D2.5-run 隐式验证通过 |
 | D verl integration code | ✅ | 全部代码已就绪：configs / stub dataset / manager / 多轮 loop / DataProto packing |
-| **D2.5-run 5-step dry run** | ⏳ pending | 需 GPU + Qwen3-VL-2B 权重 |
-| E1 100-step curve | ⏳ pending | dry run 通过后才跑 |
+| D2.5-run 5-step dry run | ✅ | 5 gradient step 完成 |
+| E1 100-step curve | ✅ | reward 上升趋势确认（commit `9c8f880`） |
 
 ---
 
@@ -33,7 +33,7 @@
 - [x] **A1** 装 train extension：`pip install -e SpatialGym_RLTraining/source/spatial_gym_train`
 - [x] **A2** 30 unit tests 全过：`cd SpatialGym_RLTraining && pytest tests/ -v`（详见 [§附录 测试盘点](#附录--测试盘点)）
 - [x] **A3** train extension 与 Isaac Lab 解耦：`python -c "import sys, spatial_gym.train; assert not [m for m in sys.modules if m.startswith(('isaaclab','omni','pxr'))]"`
-- [x] **A4** YAML compose 合法 + K×B 对齐：等价于 [§10 P5](verl-design.md#10-开工前-pre-flight)（一行 hydra compose + assert；见 [§附录 Config 调试](#附录--config-调试)）
+- [x] **A4** YAML compose 合法 + K×B 对齐（一行 hydra compose + assert；见 [§附录 Config 调试](#附录--config-调试)）
 - [x] **A5** verl + vLLM + flash-attn 装好：`python -c "import verl, vllm, flash_attn; print(verl.__version__, vllm.__version__, flash_attn.__version__)"` → 期望 `0.7.1 0.11.0 2.8.3`。装法 / 为什么这套版本 / 完整验证表 → [package-versions.md](package-versions.md)。
 
 ### C — 真 env 上验 GRPO 不变式（需 GPU + AppLauncher）
@@ -80,7 +80,7 @@
   ```
   Expect：5 gradient step + reward / loss / KL 进 log；wandb 看 `train/*` scalar + `train/turns` / `train/trajectories` tables（含 first/last image，每 5 step 一份）。Fail → systematic-debugging skill。
 
-- **Eval-only**（不更新权重，跑一次 `_validate()` 看 wandb `val/*` panel）— 见 [verl-design.md §13](verl-design.md#13-eval-only)：
+- **Eval-only**（不更新权重，跑一次 `_validate()` 看 wandb `val/*` panel）— 见 [verl-design.md §9](verl-design.md#9-eval-only)：
   ```bash
   python SpatialGym_RLTraining/scripts/verl/train_grpo.py \
       --train_config grpo_mental_rotation --headless \
@@ -106,7 +106,7 @@ wandb login              # 输入 API key，存到 ~/.netrc
 - **看结果**：run 启动 stdout 会 print 一个 wandb URL；也可直接去 `wandb.ai/<entity>/<project>/<experiment>`。`project` / `experiment` 由 [`trainer.project_name`](../../SpatialGym_RLTraining/configs/_base/grpo_base.yaml) + `trainer.experiment_name` 控制
 - **关掉 wandb**（本地烟测、CI）：`WANDB_MODE=disabled` 或 CLI `trainer.logger=[console]`
 - **离线**（无外网）：`WANDB_MODE=offline` → 写本地 `wandb/offline-run-*`，事后 `wandb sync` 上传
-- **切后端**（swanlab / mlflow / trackio）：CLI `trainer.logger=[console,swanlab]` — verl 原生支持，详见 [verl-design.md §12.3](verl-design.md#123-配置开关)
+- **切后端**（swanlab / mlflow / trackio）：CLI `trainer.logger=[console,swanlab]` — verl 原生支持
 
 SpatialGym 额外推上去的 panel（[`wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py)）— train 与 val 共用同一份配置，按 prefix 分 panel：
 
@@ -142,7 +142,7 @@ CLI 临时改 cadence：`wandb.log_table_freq=1 wandb.save_artifact_freq=10`。
 | [`train/gym_adapter.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/gym_adapter.py) | `SpatialGymVecEnv` 把 `BaseVLMEnv` 包成 batched + monotone `active_mask` + 暴露 `system_prompt`/`null_action`/`num_repeats`/`variation_id` |
 | [`train/reward.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/reward.py) | `TrainRewardCfg`（4 weights：`w_env`/`w_success`/`w_step`/`w_format`）+ `compute_trajectory_reward(turns, cfg)` pure function |
 | [`train/rollout_collector.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/rollout_collector.py) | `Rollout` dataclass + `RolloutCollector.collect(vlm, max_turns)`；emit text-level rollouts（非-verl 路径，eval/benchmark 用） |
-| [`train/wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py) | `summarize_rollouts` + `log_rollouts` — scalars + turn/trajectory `wandb.Table`（含 first/last image）；train + eval 共用（详见 [verl-design.md §12](verl-design.md#12-wandb-rollout-logging)） |
+| [`train/wandb_logging.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/wandb_logging.py) | `summarize_rollouts` + `log_rollouts` — scalars + turn/trajectory `wandb.Table`（含 first/last image）；train + eval 共用（详见 [verl-design.md §8](verl-design.md#8-wandb-三层分工)） |
 | [`train/hydra_decorator.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/hydra_decorator.py) | `@hydra_train_config(config_name)` + `resolve_env_cfg(task_id, cfg_env)` |
 | [`train/verl_runner.py`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl_runner.py) | verl 入口：`main(task_id, cfg)` — 唯一 import verl 的 top-level 文件 |
 | [`train/verl/`](../../SpatialGym_RLTraining/source/spatial_gym_train/spatial_gym/train/verl/) | verl 集成子包：`manager.py` (`SpatialGymAgentLoopManager` + `_RolloutTokens`) + `tokenization.py` |
@@ -218,7 +218,7 @@ CLI 临时改 cadence：`wandb.log_table_freq=1 wandb.save_artifact_freq=10`。
 
 ## 附录 — Config 调试
 
-A4（YAML compose + K×B 对齐）现归 [§10 pre-flight P5](verl-design.md#10-开工前-pre-flight) 一行 inline 脚本守住：
+A4（YAML compose + K×B 对齐）一行 inline 脚本守住：
 
 ```bash
 cd SpatialGym_RLTraining && python -c "
