@@ -18,10 +18,10 @@
   - [ ] 读完 design doc
   - [ ] 给 @zhuangzhe 反馈
 
-**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [§3.1 MR 验证](dynamics/inverse-mc-plan.md#31-mr-运行时验证current-focus)）
+**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [MR FD+ID 验证](dynamics/README.md#5-mr-fdid-验证current-focus)）
 
 - Active Closure ID-MC (TBD)
-  - [ ] **(可即做)** 加 `SpatialGym-ActiveClosure-ID-MC-v0` register (`active_closure/__init__.py`，参考 inverse-mc-plan §2 模板)
+  - [ ] **(可即做)** 加 `SpatialGym-ActiveClosure-ID-MC-v0` register (`active_closure/__init__.py`，参考 [dynamics/README.md §2](dynamics/README.md#2-接入新-task) 模板)
   - [ ] **(gated)** 跑 [debugging-recipes.md](dynamics/debugging-recipes.md) Tier A (#1 / #3 / #7) 全绿
   - 备注：action 词表小，撞 GT 概率高 → 可选 hard-negative `PathDistractorSampler`
 
@@ -76,7 +76,7 @@
   - [ ] 设计方案
   - [ ] 实现
 
-**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [§3.1 MR 验证](dynamics/inverse-mc-plan.md#31-mr-运行时验证current-focus)）
+**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [MR FD+ID 验证](dynamics/README.md#5-mr-fdid-验证current-focus)）
 
 - Perspective Taking ID-MC (TBD)
   - [ ] **(可即做)** 加 `SpatialGym-PerspectiveTaking-ID-MC-v0` register (`perspective_taking/__init__.py`)
@@ -112,7 +112,7 @@
   - [ ] smoke
   - [ ] FD-MC
 
-**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [§3.1 MR 验证](dynamics/inverse-mc-plan.md#31-mr-运行时验证current-focus)）
+**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [MR FD+ID 验证](dynamics/README.md#5-mr-fdid-验证current-focus)）
 
 - Camera Relocalization ID-MC (TBD)
   - [ ] **(可即做)** 加 `SpatialGym-CameraRelocalization-ID-MC-v0` register (`camera_relocalization/__init__.py`)

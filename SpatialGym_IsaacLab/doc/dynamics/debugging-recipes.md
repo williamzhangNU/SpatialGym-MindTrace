@@ -2,7 +2,7 @@
 
 > 每节 = 一段 bash + **期望** + **失败**。从 `SpatialGym_IsaacLab/` 跑。
 >
-> **FD/ID 同跑**：10 条 recipe 里 6 条（#1/#2/#3/#5/#6/#7）走 bash `{FD,ID}` brace expansion，单 bash block 把两种 form 跑完，单 jq 校验，FD/ID 同步进度零额外开销。只想跑一种就把 `{FD,ID}` 改成 `FD` 或 `ID`。
+> **FD/ID 同跑**：10 条 recipe 里 5 条（#1/#2/#3/#5/#7）走 bash `{FD,ID}` brace expansion，单 bash block 把两种 form 跑完，单 jq 校验，FD/ID 同步进度零额外开销。只想跑一种就把 `{FD,ID}` 改成 `FD` 或 `ID`。
 >
 > **CLI**：`scripts/run_dynamics.py --task <gym_id> --agent {random,api} [--num_distractors N] [--path_length MIN MAX] --save_trajectories --log_dir DIR [--log_image_envs N]`；Hydra 覆盖 `env.xxx=val` / `agent.xxx=val`（如 `env.seed=42`）。
 >
@@ -21,7 +21,7 @@
 | **B 统计 / 性能** | 2 | FD+ID | 随机命中率 ≈ 1/(D+1) | distractor 采样 / 题目打乱 |
 | B | 4 | FD | 多步不增渲染 (perf) | 大 path_length 反常慢 |
 | B | 5 | FD+ID | seed 复现 + K×B replay | 复现实验 / GRPO 前 |
-| **C Robustness** | 6 | FD+ID | 超长 path → invalid 剔 | 改 reset / valid mask 后 |
+| **C Robustness** | 6 | FD | 超长 path → invalid 剔（PT） | 改 reset / valid mask 后 |
 | **D Offline** | 9 | FD+ID | Pure-python letter + metrics | 不开 Isaac Lab 隔离 parser / metric bug |
 | **E ID-only** | 10 | ID | Distractor retry tail | ID 新 task 接入后健康检查 |
 
@@ -147,22 +147,21 @@ jq -r '"\(.env_idx)\t\(.action)"' logs/dbg-kb/*/*/run_*/per_env_metrics.jsonl | 
 
 ---
 
-## 6. [FD+ID] 超长 path → invalid envs 剔除
+## 6. [FD] 超长 path → invalid envs 剔除
+
+> 用 PT（rotations 全合法的 MR 触发不了 invalid）。ID 等同测试随 PT-ID 上线一并跑（见 [README.md §6](README.md#6-下一步按依赖顺序)）。
 
 ```bash
-for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
-  python scripts/run_dynamics.py --task $task --agent random --headless \
-      --path_length 100 100 --save_trajectories --log_dir logs/dbg-invalid \
-      env.num_variations=2 env.num_repeats=2 \
-      env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
-done
+python scripts/run_dynamics.py --task SpatialGym-PerspectiveTaking-FD-MC-v0 --agent random --headless \
+    --path_length 100 100 --save_trajectories --log_dir logs/dbg-invalid \
+    env.num_variations=2 env.num_repeats=2
 jq '{n_invalid_envs, success_rate}' logs/dbg-invalid/*/*/run_*/summary.json
 jq -r '"\(.env_idx)\t\(.valid)"' logs/dbg-invalid/*/*/run_*/per_env_metrics.jsonl | grep false
 ```
 
 **期望**：`n_invalid_envs > 0`；`success_rate` 仍是 0–1 浮点（分母剔了 invalid）；至少一行 `valid: false`。
 > FD invalid 来源：GT rollout 触发 action_failed / terminated。
-> ID invalid 来源：GT retry 用尽 或 distractor MAX_RESAMPLES 用尽。
+> ID invalid 来源（PT-ID 上线后）：GT retry 用尽 或 distractor MAX_RESAMPLES 用尽。
 
 ---
 
@@ -175,16 +174,25 @@ for task in SpatialGym-MentalRotation-{FD,ID}-MC-v0; do
       --save_trajectories --log_dir logs/dbg-prompt \
       env.manifest=assets/data/random_shapes/manifest.json env.difficulty=2
 done
-for tag in "Action vocabulary" "Inverse" "Pick exactly one" "<answer>"; do
+for tag in "Action vocabulary" "forward-dynamics" "inverse-dynamics" "Pick exactly one" "<answer>"; do
   echo -n "$tag: "
   grep -c "$tag" logs/dbg-prompt/*/*/run_*/conversations.jsonl
 done
 ```
 
-**期望**：每个 tag count ≥ 1（FD 出 `Action vocabulary`、ID 出 `Inverse`，两者共享 `Pick exactly one` / `<answer>`）。
+输出每行末尾两个数字 = `FD-MC 文件 : ID-MC 文件`（glob 顺序：FD-MC 先于 ID-MC）。
+
+**期望**：
+- `Action vocabulary`: `1 : 1`（共享 —— `action_help` 在两个 form 都被 `base_vlm.get_system_prompt` 注入）
+- `forward-dynamics`: `≥1 : 0`（仅 FD cfg 模板有该词）
+- `inverse-dynamics`: `0 : ≥1`（仅 ID cfg 模板有该词；template 用小写连字符形式，case-sensitive grep 必须匹配此字面量）
+- `Pick exactly one`: `1 : 1`
+- `<answer>`: `1 : 1`
+
 **失败定位**：
-- `Action vocabulary` = 0 → FD `action_help` 占位符没替换
-- `Inverse` = 0 → ID system prompt 模板没用上（`VLMInverseDynamicsMCEnvCfg` 没生效）
+- `Action vocabulary` = 0 → `action_help` 占位符没替换（或 task_graph 没设 `action_help`）
+- `forward-dynamics` = 0 in FD 文件 → `VLMForwardDynamicsMCEnvCfg` 没生效
+- `inverse-dynamics` = 0 in ID 文件 → `VLMInverseDynamicsMCEnvCfg` 没生效
 - `Pick exactly one` = 0 → `letters / n_choices` 占位符没替换
 - `<answer>` = 0 → `with_answer_tag` / `ANSWER_TAG_INSTRUCTION` 没追加
 
@@ -193,7 +201,7 @@ done
 ## 8. [FD] action_failed envs 被剔除
 
 > 含"非法动作"概念的 task（PT 越界 el / SR 重复占位 / CR blocked move）。MR 不需要。
-> ID 同理（GT retry / distractor MAX_RESAMPLES 用尽 → `valid=False`），但 PT/CR/SR-ID 还没注册，等 [inverse-mc-plan.md §3.2](inverse-mc-plan.md#32-横向接入其它-task) 落地后照搬 task id 即可。
+> ID 同理（GT retry / distractor MAX_RESAMPLES 用尽 → `valid=False`），但 PT/CR/SR-ID 还没注册，等 [README.md §6](README.md#6-下一步按依赖顺序) 落地后照搬 task id 即可。
 
 ```bash
 python scripts/run_dynamics.py --task SpatialGym-PerspectiveTaking-FD-MC-v0 --agent random --headless \
@@ -249,7 +257,8 @@ def load(name, path):
     mod = importlib.util.module_from_spec(spec); sys.modules[name] = mod
     spec.loader.exec_module(mod); return mod
 load("spatial_gym.core.metrics", CORE / "metrics.py")
-load("spatial_gym.core.dynamics.mc.base_metrics", CORE / "dynamics/mc/base_metrics.py")
+bm = load("spatial_gym.core.dynamics.mc.base_metrics", CORE / "dynamics/mc/base_metrics.py")
+sys.modules["spatial_gym.core.dynamics.mc"].BaseDynamicsMCMetrics = bm.BaseDynamicsMCMetrics  # mc stub 是空 ModuleType，必须显式 re-export 才能让 forward_mc/metrics.py 的 `from ..mc import` 找到
 fd = load("spatial_gym.core.dynamics.forward_mc.metrics", CORE / "dynamics/forward_mc/metrics.py")
 r = fd.ForwardDynamicsMCMetrics().compute(
     [[{"success": True}], [{"success": False}], [{"success": True}]],

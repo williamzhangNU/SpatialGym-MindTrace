@@ -1,8 +1,6 @@
 # Dynamics 未来增强（FD + ID，非 MVP）
 
-> 此文件只列 **方向 + 动机**，不含实现细节。MVP / debug 验收见
-> [`mr-fd-id-debug-todo.md`](mr-fd-id-debug-todo.md)、各任务的 ID 接入
-> 见 [`inverse-mc-plan.md §3.2`](inverse-mc-plan.md)。
+> 此文件只列 **方向 + 动机**，不含实现细节。MVP / debug 验收见 [README.md §5](README.md#5-mr-fdid-验证current-focus)；各任务 ID 接入见 [README.md §6](README.md#6-下一步按依赖顺序)。
 
 ---
 
@@ -22,8 +20,7 @@ distractor path。结果：模型只要前几步对就能排除大部分干扰�
 - 仍走 `_sample_and_rollout_with_retry` 的 `accept_fn`（不能撞 GT 终态、env 内不
   重名），只是采样空间变窄。
 - MR 撞终态概率低，主要受益者是 PT / CR / AC（action 词表小）。
-- 与 [`inverse-mc-plan.md §4`](inverse-mc-plan.md) 中既有的 "Hard-negative
-  `PathDistractorSampler`" 是同一棵树的两片叶子，可一并设计。
+- 与下面 "既有方向" 段中的 Hard-negative `PathDistractorSampler` 是同一棵树的两片叶子，可一并设计。
 
 ---
 
@@ -60,9 +57,10 @@ distractor path。结果：模型只要前几步对就能排除大部分干扰�
 
 ---
 
-## 既有方向（保留链接，避免重复）
+## 3. 已收纳但还没动手的方向
 
-- [`inverse-mc-plan.md §4`](inverse-mc-plan.md) — hard-negative
-  `PathDistractorSampler`、`acc_len_<L>` bucket、inverse-freeform、retry 计数
-  外露
-- [`README.md §4`](README.md) — `forward_freeform`
+- **Hard-negative `PathDistractorSampler`**（perturb-GT-edge 策略；按需 opt-in，PT/AC/CR 受益最大；与 §1 的 prefix-shared 共享设计树）
+- **`acc_len_<L>` length-bucketed accuracy**（FD/ID 共享改进，替代稀疏的 `acc_<full_path_name>`）
+- **`inverse_freeform`**：agent 直接生成 path 字符串，复用 sim 层 GT rollout，VLM 层换 free-form parser
+- **`forward_freeform`**：让 VLM 直接生成下一帧描述，绕开 MC
+- **per-env retry 计数外露到 `episode_info`**：让 [recipe #10](debugging-recipes.md#10-id-可选-distractor-retry-tail-健康检查) 能直接看分布而不是只看 invalid 兜底
