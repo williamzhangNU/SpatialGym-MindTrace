@@ -6,6 +6,8 @@ Design: docs/training/verl-design.md.
 from __future__ import annotations
 
 import asyncio
+import threading
+from collections.abc import Coroutine
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
@@ -17,7 +19,6 @@ from verl.experimental.agent_loop import AgentLoopManager, AgentLoopWorker, Asyn
 from verl.experimental.agent_loop.agent_loop import AgentLoopMetrics, AgentLoopOutput
 from verl.protocol import DataProto
 from verl.utils.config import omega_conf_to_dataclass
-from verl.utils.ray_utils import auto_await
 from verl.workers.config import HFModelConfig
 from verl.workers.rollout.replica import TokenOutput
 
@@ -110,6 +111,23 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
         # build once instead of per generate_sequences call.
         self._packer = self._build_packer()
 
+        # vLLM gather + DataProto packing must run off the main thread:
+        # Isaac Kit's update-tick handler calls asyncio's _check_running, which
+        # raises if any event loop is running on the same thread. Keeping the
+        # main thread loop-free lets Kit tick freely; async work is dispatched
+        # to this daemon thread's long-lived loop via run_coroutine_threadsafe.
+        self._async_loop = asyncio.new_event_loop()
+        self._async_thread = threading.Thread(
+            target=self._async_loop.run_forever, daemon=True, name="SpatialGymAsync",
+        )
+        self._async_thread.start()
+
+    def _run_async(self, coros: list[Coroutine]) -> list:
+        """Schedule ``coros`` concurrently on the daemon loop; block main thread until all complete."""
+        async def _gather() -> list:
+            return await asyncio.gather(*coros)
+        return asyncio.run_coroutine_threadsafe(_gather(), self._async_loop).result()
+
     async def _init_agent_loop_workers(self) -> None:
         """Skip Ray worker actors; build a driver-side ``AsyncLLMServerManager`` (see class docstring)."""
         self.agent_loop_workers = []   # parent.generate_sequences chunks into these; we override it
@@ -147,22 +165,25 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
         packer.reward_loop_worker_handles = None
         return packer
 
-    async def _pack_dataproto(
+    def _pack_dataproto(
         self,
         prompts: DataProto,
         outputs: list[AgentLoopOutput],
     ) -> DataProto:
         # input_non_tensor_batch auto-passes through uid — DO NOT reassign it afterwards.
-        internal = await asyncio.gather(
-            *[self._packer._agent_loop_postprocess(o, raw_prompt=None) for o in outputs]
+        internal = self._run_async(
+            [self._packer._agent_loop_postprocess(o, raw_prompt=None) for o in outputs]
         )
-        return self._packer._postprocess(list(internal), input_non_tensor_batch=prompts.non_tensor_batch)
+        return self._packer._postprocess(internal, input_non_tensor_batch=prompts.non_tensor_batch)
 
     # -- multi-turn rollout --
 
-    @auto_await
-    async def generate_sequences(self, prompts: DataProto) -> DataProto:
+    def generate_sequences(self, prompts: DataProto) -> DataProto:
         """K×B multi-turn lockstep loop → batched ``DataProto``.
+
+        Sync on purpose: main thread drives Isaac (reset / step) and dispatches
+        vLLM gather + DataProto packing to the daemon loop via ``_run_async``.
+        See ``__init__`` for the Isaac Kit / asyncio conflict this avoids.
 
         Invariants:
 
@@ -207,7 +228,7 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
                 break
 
             # Phase 2 — vLLM generation for active envs (cached prompt_ids; no retokenize).
-            gen_outputs: list[TokenOutput] = await asyncio.gather(*[
+            gen_outputs: list[TokenOutput] = self._run_async([
                 self.server_manager.generate(
                     request_id=request_ids[i],
                     prompt_ids=last_prompt_ids[i],
@@ -261,7 +282,7 @@ class SpatialGymAgentLoopManager(AgentLoopManager):
             self._pack_rollouts(bookkeeping, outputs),
             [bk.images for bk in bookkeeping],
         )
-        result = await self._pack_dataproto(prompts, outputs)
+        result = self._pack_dataproto(prompts, outputs)
         # ray_trainer.fit unconditionally reads meta_info["timing"]; we bypass
         # parent's _performance_metrics path, so stub it.
         result.meta_info.setdefault("timing", {})

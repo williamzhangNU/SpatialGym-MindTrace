@@ -2,15 +2,13 @@
 # (typically: task_id, model.path, experiment_name, total_training_steps).
 
 defaults:
-  - /ppo_trainer    # verl 0.7.1 base. Absolute path required: hydra.searchpath
-                    # is only honored in the primary (per-task) config.
+  - /ppo_trainer    # verl 0.7.1 base; abs path b/c hydra.searchpath only honored in primary config
   - _self_
 
 # -- SpatialGym side --
 
 env:
-  # K×B parallelism. num_repeats MUST equal actor_rollout_ref.rollout.n
-  # (asserted in verl_runner.main).
+  # K×B parallelism; num_repeats MUST == rollout.n (asserted in verl_runner.main).
   num_variations: 4   # K
   num_repeats: 4      # B
 
@@ -22,11 +20,11 @@ train:
     w_format: 1.0
   max_turns: 200   # safety ceiling; actual cap = env.max_episode_steps
 
-# Wandb rollout logger. Manager picks train/val prefix from prompts.meta_info["validate"].
+# Wandb rollout logger; train/val prefix from prompts.meta_info["validate"].
 wandb:
-  log_table_freq: 5            # turn + first/last-image tables (cheap)
+  log_table_freq: 5            # turn + trajectory tables
   log_table_max_envs: 4        # rows per table
-  save_artifact_freq: 0        # >0: full per-image gallery every N steps (heavy)
+  save_artifact_freq: 0        # >0: per-image gallery (heavy)
 
 # -- verl overrides into ppo_trainer.yaml --
 
@@ -34,11 +32,8 @@ data:
   train_files: data/stub_K${env.num_variations}.parquet   # built by build_stub_dataset.py
   val_files:   data/stub_K${env.num_variations}.parquet
   train_batch_size: ${env.num_variations}
-  # Initial prompt only (system + turn-0 user + first image); does NOT grow across turns.
-  max_prompt_length: 2048
-  # Multi-turn TOTAL: Σ(asst gen + user-obs image+text tokens) across all turns.
-  # 256² image → 64 image-pad tokens; 20 turns × ~214 tok ≈ 4.3k.
-  max_response_length: 8192
+  max_prompt_length: 2048      # turn-0 only; does not grow
+  max_response_length: 8192    # multi-turn total (asst + user-obs); ~4.3k for 20 turns
   image_key: images
 
 algorithm:
@@ -49,14 +44,17 @@ algorithm:
 # Tuned for 24GB single-GPU + 50GB RAM with a 2B VLM.
 actor_rollout_ref:
   model:
-    enable_activation_offload: true
+    # OFF: verl's GroupCommitFunction (activation_offload.py:111) is an identity
+    # autograd.Function (`return tensor`) wrapped around decoder_layer outputs.
+    # HF Qwen3-VL `_deepstack_process` then does `hidden_states[mask, :] = ...`
+    # (view + in-place on a "returned-as-is" tensor) → autograd forbids it.
+    # Disabling costs only CPU↔GPU activation bandwidth, no parameter memory.
+    enable_activation_offload: false
     enable_gradient_checkpointing: true
     use_remove_padding: true
 
   actor:
-    # FSDP2 + offload_policy = only path that offloads actor params at init
-    # (FSDP1 hardcodes cpu_offload=None — fsdp_workers.py:599).
-    strategy: fsdp2
+    strategy: fsdp2   # FSDP1 hardcodes cpu_offload=None; only fsdp2 honors offload_policy
     optim:
       lr: 1.0e-6
     use_kl_loss: true
@@ -67,8 +65,7 @@ actor_rollout_ref:
     entropy_from_logits_with_chunking: true
     freeze_vision_tower: true
     fsdp_config:
-      # Without model_dtype, actor loads fp32 → 2B model = 8.5GB weights + 17GB Adam states.
-      model_dtype: bf16
+      model_dtype: bf16   # else fp32 → 2B = 8.5GB weights + 17GB Adam states
       offload_policy: true
       reshard_after_forward: true
       param_offload: true
@@ -84,35 +81,29 @@ actor_rollout_ref:
 
   rollout:
     name: vllm
-    tensor_model_parallel_size: 1   # verl default is 2; required = 1 on single GPU
-    # verl-side buffer for the full multi-turn response (asst + user-obs + image
-    # expansion). Must match data.max_response_length.
-    response_length: ${data.max_response_length}
+    tensor_model_parallel_size: 1   # single-GPU (verl default is 2)
+    response_length: ${data.max_response_length}   # multi-turn total buffer
     prompt_length: ${data.max_prompt_length}
     temperature: 1.0
-    # Fraction of TOTAL card mem (not free). 24GB - Isaac Sim ~5GB - FSDP2
-    # actor-on-GPU ~4GB ⇒ ~0.4 fits 2B bf16 + KV cache.
-    gpu_memory_utilization: 0.4
-    enforce_eager: true             # disable CUDA graphs (saves 1-2GB)
+    gpu_memory_utilization: 0.4     # leave headroom for Isaac (~5GB) + FSDP2 actor (~4GB)
+    enforce_eager: true             # no CUDA graphs (saves 1-2GB)
     max_num_seqs: 64                # ≥ K×B
-    # Without this, vLLM reserves ~28 GiB KV cache (Q3VL max_position_embeddings=262K).
-    max_model_len: 12288
-    # n == env.num_repeats: B rows share one uid → GRPO group.
-    n: ${env.num_repeats}
+    max_model_len: 12288            # else Q3VL reserves ~28GiB KV cache (262K max_pos_emb)
+    n: ${env.num_repeats}           # B rows share one uid → GRPO group
     log_prob_micro_batch_size_per_gpu: ${env.num_variations}
-    val_kwargs:                     # val shares SpatialGymVecEnv → n must be B
+    val_kwargs:                     # val shares vec_env → n must be B
       n: ${env.num_repeats}
       do_sample: false
       temperature: 0
     agent:
       agent_loop_manager_class: spatial_gym.train.verl_runner.SpatialGymAgentLoopManager
-      num_workers: 1                # bypassed by SpatialGymAgentLoopManager
+      num_workers: 1                # bypassed by manager
 
 trainer:
   project_name: spatial_gym
   n_gpus_per_node: 1
   nnodes: 1
-  total_epochs: 1
+  total_epochs: 1000000
   val_before_train: false
   test_freq: -1
   save_freq: -1

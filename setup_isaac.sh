@@ -43,6 +43,10 @@ ISAACLAB_DIR="${ISAACLAB_DIR:-${_real_home}/IsaacLab}"
 ISAACSIM_INSTALL_DIR="${ISAACSIM_INSTALL_DIR:-${_real_home}/isaacsim}"
 DOWNLOAD_DIR="${DOWNLOAD_DIR:-${_real_home}/Downloads}"
 CONDA_INSTALL_DIR="${_real_home}/miniconda3"
+# Pin env to a known prefix so a global condarc with custom envs_dirs
+# can't redirect it elsewhere. All pip calls go through ${ENV_PY}.
+ENV_PREFIX="${CONDA_INSTALL_DIR}/envs/${CONDA_ENV}"
+ENV_PY="${ENV_PREFIX}/bin/python"
 
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
@@ -68,7 +72,19 @@ _load_conda() {
 
 _activate_env() {
   _load_conda
-  conda activate "${CONDA_ENV}"
+  if [[ ! -x "${ENV_PY}" ]]; then
+    log_err "Env python missing: ${ENV_PY}. Run: bash $0 isaacsim-pip"
+    exit 1
+  fi
+  conda activate "${ENV_PREFIX}"
+  # Belt-and-suspenders: force env's bin to front of PATH. `conda activate`'s
+  # PATH update is fragile under non-interactive shells / custom envs_dirs.
+  # Subprocesses (e.g. isaaclab.sh) that call bare `pip` rely on this.
+  export PATH="${ENV_PREFIX}/bin:${PATH}"
+  if [[ "$(command -v python)" != "${ENV_PY}" ]]; then
+    log_err "python is $(command -v python), expected ${ENV_PY}"
+    exit 1
+  fi
 }
 
 ############################################################
@@ -87,13 +103,16 @@ cmd_install_conda() {
   wget -qO "${installer}" "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh"
   bash "${installer}" -b -p "${CONDA_INSTALL_DIR}" && rm -f "${installer}"
 
-  eval "$("${CONDA_INSTALL_DIR}/bin/conda" shell.bash hook)"
-  conda init --all
+  _load_conda
+  conda init --all   # writes hook into user's rc files for future shells
   conda config --set auto_activate_base false
+  # Make our envs dir take priority. Containers often ship /etc/condarc with
+  # envs_dirs=[/venv], which breaks name-based activation. User condarc wins.
+  conda config --prepend envs_dirs "${CONDA_INSTALL_DIR}/envs" 2>/dev/null || true
   conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
   conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
 
-  log_ok "Miniconda installed. Restart shell or: source ~/.bashrc"
+  log_ok "Miniconda installed"
 }
 
 ############################################################
@@ -129,23 +148,24 @@ cmd_isaacsim_pip() {
   ensure_user "isaacsim-pip" || return 0
   _load_conda
 
-  if conda env list | grep -qw "${CONDA_ENV}"; then
-    log_ok "Conda env '${CONDA_ENV}' exists"
+  if [[ -x "${ENV_PY}" ]]; then
+    log_ok "Conda env exists at ${ENV_PREFIX}"
   else
-    log_info "Creating conda env '${CONDA_ENV}' (python ${PYTHON_VER})"
-    conda create -y -n "${CONDA_ENV}" python="${PYTHON_VER}"
+    log_info "Creating conda env at ${ENV_PREFIX} (python ${PYTHON_VER})"
+    # `pip` is explicit: conda-forge's python doesn't bundle it (defaults does).
+    conda create -y --prefix "${ENV_PREFIX}" python="${PYTHON_VER}" pip
   fi
 
-  conda activate "${CONDA_ENV}"
-  pip install -q --upgrade pip
+  _activate_env
+  "${ENV_PY}" -m pip install -q --upgrade pip
 
   log_info "Installing PyTorch ${TORCH_VER} (${CUDA_CHANNEL})"
-  pip install -U "torch==${TORCH_VER}" "torchvision==${TORCHVISION_VER}" \
+  "${ENV_PY}" -m pip install -U "torch==${TORCH_VER}" "torchvision==${TORCHVISION_VER}" \
     "torchaudio==${TORCHAUDIO_VER}" \
     --index-url "https://download.pytorch.org/whl/${CUDA_CHANNEL}"
 
   log_info "Installing Isaac Sim ${ISAACSIM_VER} (pip)"
-  pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
+  "${ENV_PY}" -m pip install "isaacsim[all,extscache]==${ISAACSIM_VER}" \
     --extra-index-url https://pypi.nvidia.com
   log_ok "Isaac Sim ${ISAACSIM_VER} pip installed in env '${CONDA_ENV}'"
 }
@@ -181,7 +201,7 @@ cmd_extras() {
   local repo_dir
   repo_dir="$(cd "$(dirname "$0")" && pwd)"
   log_info "Installing spatial_gym_core[api,assets] (editable)"
-  pip install -q -e "${repo_dir}/SpatialGym_IsaacLab/source/spatial_gym_core[api,assets]"
+  "${ENV_PY}" -m pip install -q -e "${repo_dir}/SpatialGym_IsaacLab/source/spatial_gym_core[api,assets]"
   log_ok "spatial_gym_core installed (extras: api, assets)"
 }
 
@@ -217,7 +237,7 @@ cmd_flash_attn() {
     local url="https://github.com/Dao-AILab/flash-attention/releases/download/v${FLASH_ATTN_VER}/${FLASH_ATTN_WHEEL/+/%2B}"
     curl -L -o "${wheel_path}" "${url}"
   fi
-  pip install --no-deps "${wheel_path}"
+  "${ENV_PY}" -m pip install --no-deps "${wheel_path}"
   log_ok "flash-attn ${FLASH_ATTN_VER} installed"
 }
 

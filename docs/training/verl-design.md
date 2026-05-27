@@ -323,7 +323,7 @@ trainer:
   project_name: spatial_gym
   n_gpus_per_node: 1
   nnodes: 1
-  total_epochs: 1
+  total_epochs: 1000000   # must outscale total_training_steps; see §8.3
   val_before_train: false
   test_freq: -1
   save_freq: -1
@@ -361,6 +361,7 @@ trainer:
 - `tensor_model_parallel_size` 是 [`RolloutConfig` dataclass 字段名](#R1)。
 - `rollout.mode` 在 0.7.1 是 dead config — [ray_trainer.py:821](#R6) 硬编 `async_rollout_mode = True`。继承的 base 默认就是 `async`，**不要**显式写。
 - `data.image_key` 字段为占位（verl `RLHFDataset` 读 multi-modal 用），env 自生图所以从未真用到 — 写一个非空字符串避免 schema validation 抱怨即可。
+- `trainer.total_epochs` 必须 ≥ `total_training_steps` — verl `fit()` 双退出条件 OR 取先到者（[ray_trainer.py:1286](#R6) 外层 epoch loop，[:1616](#R6) `is_last_step` return）；stub parquet 只 1 batch/epoch，若 `total_epochs=1` 会在 1 step 后自然 return。`verl_runner.main` 启动时 assert 守。
 
 ---
 

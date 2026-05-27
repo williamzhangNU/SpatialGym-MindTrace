@@ -37,7 +37,11 @@ else
   apt-get update -y
   apt-get install -y xserver-xorg lightdm lightdm-gtk-greeter xfce4 xfce4-terminal dbus-x11
 
-  nvidia-xconfig --allow-empty-initial-configuration
+  if command -v nvidia-xconfig &>/dev/null; then
+    nvidia-xconfig --allow-empty-initial-configuration
+  else
+    log_warn "nvidia-xconfig not found; relying on Xorg auto-detection"
+  fi
 
   cat > /etc/lightdm/lightdm.conf <<EOF
 [LightDM]

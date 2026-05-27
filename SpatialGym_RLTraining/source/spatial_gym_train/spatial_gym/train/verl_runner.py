@@ -33,6 +33,12 @@ def main(task_id: str, cfg: DictConfig) -> None:
         f"train.max_turns ({cfg.train.max_turns}) must be >= "
         f"env.max_episode_steps ({env_cfg.max_episode_steps})."
     )
+    # verl exits when epoch×batches exhausts (ray_trainer.py:1286); stub parquet
+    # gives 1 batch/epoch, so total_epochs must outscale total_training_steps.
+    assert cfg.trainer.total_epochs >= cfg.trainer.total_training_steps, (
+        f"trainer.total_epochs ({cfg.trainer.total_epochs}) must be >= "
+        f"total_training_steps ({cfg.trainer.total_training_steps})."
+    )
 
     vlm_env = make_vlm_env(task_id, env_cfg=env_cfg)
     vec_env = SpatialGymVecEnv(vlm_env)

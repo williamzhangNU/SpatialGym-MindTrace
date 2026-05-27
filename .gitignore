@@ -6,6 +6,9 @@ downloaded_glbs/
 # Run logs
 **/logs/
 
+# Wandb local runs (kept for offline sync / debug — synced to wandb.ai cloud)
+**/wandb/
+
 # Assets — data/ contains USDs, textures, manifests (not version-controlled)
 **/assets/data/
 
