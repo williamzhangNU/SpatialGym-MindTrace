@@ -83,8 +83,7 @@ class BaseSpatialEnvCfg(DirectRLEnvCfg):
         """Env-level reproducibility settings for run-metadata logging.
 
         Kept separate from :meth:`task_settings` so task subclasses don't need
-        ``super()`` discipline. Add base-cfg fields here as they become
-        relevant to reproducing a run.
+        ``super()`` discipline.
         """
         return {
             "seed": self.seed,

@@ -76,7 +76,11 @@ class InverseDynamicsMCEnv(BaseDynamicsMCEnv):
         #    duplicate edge-name tuples within each env. ``sample_fn`` closes
         #    over GT context so the retry loop's generic ``(env_idx, length)``
         #    sample signature stays shared with FD.
-        seen: list[set[tuple[str, ...]]] = [set() for _ in range(n)]
+        # Seed ``seen`` with GT's key so a distractor cannot replicate GT's
+        # edge-name sequence even if it lands at a different end-state.
+        seen: list[set[tuple[str, ...]]] = [
+            {tuple(e.name for e in gt_paths[i].edges)} for i in range(n)
+        ]
 
         def accept(i: int, cand: ActionPath, end_state: StateNode) -> bool:
             key = tuple(e.name for e in cand.edges)

@@ -94,7 +94,6 @@ def main(env_cfg, agent_cfg) -> None:
     env = gym.make(args_cli.task, cfg=env_cfg)
     base_env = env.unwrapped
 
-    # Pass CLI overrides through the constructor so ``__post_init__`` runs 
     dyn_cfg = DynCfgCls(path_length_range=tuple(args_cli.path_length))
     dyn_cfg.sampler_cfg.num_distractors = args_cli.num_distractors
 

@@ -34,7 +34,7 @@ class ForwardDynamicsMCCfg:
         return {
             "form": "forward_mc",
             "num_distractors": self.sampler_cfg.num_distractors,
-            "max_resamples": self.sampler_cfg.max_resamples,
+            "sampler_max_resamples": self.sampler_cfg.max_resamples,
             "sampler_cls": self.sampler_cls.__name__,
             "path_length_range": list(self.path_length_range),
         }

@@ -18,7 +18,7 @@ class InverseDynamicsMCCfg:
     own length uniformly. Default ``(1, 1)`` reproduces single-step inverse MCQ.
 
     The Phase-2 retry cap is intentionally NOT a cfg field — failed
-    distractor fill is an exception path, see ``InverseDynamicsMCEnv.MAX_RESAMPLES``.
+    distractor fill is an exception path, see ``BaseDynamicsMCEnv.MAX_RESAMPLES``.
     """
 
     sampler_cfg: DistractorSamplerCfg = field(default_factory=DistractorSamplerCfg)
@@ -37,7 +37,7 @@ class InverseDynamicsMCCfg:
         return {
             "form": "inverse_mc",
             "num_distractors": self.sampler_cfg.num_distractors,
-            "max_resamples": self.sampler_cfg.max_resamples,
+            "sampler_max_resamples": self.sampler_cfg.max_resamples,
             "sampler_cls": self.sampler_cls.__name__,
             "path_length_range": list(self.path_length_range),
         }
