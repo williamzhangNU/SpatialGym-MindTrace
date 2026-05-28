@@ -14,8 +14,8 @@ from dataclasses import dataclass
 
 from spatial_gym.core.dynamics import (
     BaseTaskGraph,
-    DistractorSampler,
     DistractorSamplerCfg,
+    StateDistractorSampler,
     StateNode,
 )
 
@@ -24,7 +24,11 @@ from .perspective_taking_env import PerspectiveTakingEnv
 
 
 class PerspectiveTakingGraph(BaseTaskGraph):
-    """``BaseTaskGraph`` for :class:`PerspectiveTakingEnv`."""
+    """``BaseTaskGraph`` for :class:`PerspectiveTakingEnv`.
+
+    ``sample_action`` inherited (full vocab, state-independent). Override to
+    subset the vocab or condition on state — see :class:`ActiveClosureGraph`.
+    """
 
     def __init__(self, env: PerspectiveTakingEnv) -> None:
         super().__init__(env)
@@ -60,16 +64,16 @@ def grid_neighbors(
 
 
 @dataclass
-class PerspectiveNeighborDistractorSamplerCfg(DistractorSamplerCfg):
+class PerspectiveNeighborStateDistractorSamplerCfg(DistractorSamplerCfg):
     """Adds ``radius`` (Manhattan grid distance from GT) to base cfg."""
 
     radius: int = 2
 
 
-class PerspectiveTakingNeighborDistractorSampler(DistractorSampler):
+class PerspectiveTakingNeighborStateDistractorSampler(StateDistractorSampler):
     """Hard negatives: cells within ``radius`` grid steps of GT (visually close)."""
 
-    cfg: PerspectiveNeighborDistractorSamplerCfg
+    cfg: PerspectiveNeighborStateDistractorSamplerCfg
 
     def sample(
         self, task_graph: BaseTaskGraph, env_idx: int,

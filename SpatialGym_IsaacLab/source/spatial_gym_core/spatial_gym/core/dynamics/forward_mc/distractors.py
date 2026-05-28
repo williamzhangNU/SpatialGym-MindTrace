@@ -1,27 +1,22 @@
-"""Distractor sampling for MC-form dynamics tasks.
+"""State distractor sampling for the FD-MC form.
 
-Decoupled from graph topology: subclass :class:`DistractorSampler` for
-hard-negative strategies (see e.g. ``MentalRotationNeighborDistractorSampler``).
+Decoupled from graph topology: subclass :class:`StateDistractorSampler` for
+hard-negative strategies (see e.g. ``MentalRotationNeighborStateDistractorSampler``).
+
+For path-based distractors used by the inverse-MC form, see
+:mod:`spatial_gym.core.dynamics.inverse_mc.distractors`.
 """
 
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
 
 from ..base import BaseTaskGraph, StateNode
+from ..mc import DistractorSamplerCfg
 
 
-@dataclass
-class DistractorSamplerCfg:
-    """Config for distractor sampling."""
-
-    num_distractors: int = 3
-    max_resamples: int = 20
-
-
-class DistractorSampler:
-    """Base distractor sampler — override :py:meth:`sample` for hard-negative strategies."""
+class StateDistractorSampler:
+    """Base state-distractor sampler — override :py:meth:`sample` for hard-negative strategies."""
 
     def __init__(self, cfg: DistractorSamplerCfg) -> None:
         self.cfg = cfg
@@ -38,7 +33,7 @@ class DistractorSampler:
         raise NotImplementedError
 
 
-class RandomDistractorSampler(DistractorSampler):
+class RandomStateDistractorSampler(StateDistractorSampler):
     """Default sampler: random states from ``task_graph.sample_state``, hash-deduped."""
 
     def sample(
@@ -60,6 +55,6 @@ class RandomDistractorSampler(DistractorSampler):
             seen.add(cand)
             distractors.append(cand)
         raise RuntimeError(
-            f"RandomDistractorSampler: only {len(distractors)}/{self.cfg.num_distractors} "
+            f"RandomStateDistractorSampler: only {len(distractors)}/{self.cfg.num_distractors} "
             f"unique distractors after {self.cfg.max_resamples} attempts (env_idx={env_idx})."
         )

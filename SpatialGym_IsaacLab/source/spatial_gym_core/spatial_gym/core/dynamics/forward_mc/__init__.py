@@ -8,9 +8,11 @@ Public surface:
     - Sim layer:  ForwardDynamicsMCEnv
     - VLM layer:  VLMForwardDynamicsMCEnv
     - Metrics:    ForwardDynamicsMCMetrics
+    - Samplers:   StateDistractorSampler, RandomStateDistractorSampler
 """
 
 from .cfg import ForwardDynamicsMCCfg, VLMForwardDynamicsMCEnvCfg
+from .distractors import RandomStateDistractorSampler, StateDistractorSampler
 from .metrics import ForwardDynamicsMCMetrics
 from .sim import ForwardDynamicsMCEnv
 from .vlm import VLMForwardDynamicsMCEnv
@@ -19,6 +21,8 @@ __all__ = [
     "ForwardDynamicsMCCfg",
     "ForwardDynamicsMCEnv",
     "ForwardDynamicsMCMetrics",
+    "RandomStateDistractorSampler",
+    "StateDistractorSampler",
     "VLMForwardDynamicsMCEnv",
     "VLMForwardDynamicsMCEnvCfg",
 ]

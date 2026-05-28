@@ -12,8 +12,8 @@ from dataclasses import dataclass
 
 from spatial_gym.core.dynamics import (
     BaseTaskGraph,
-    DistractorSampler,
     DistractorSamplerCfg,
+    StateDistractorSampler,
     StateNode,
 )
 
@@ -23,7 +23,12 @@ from .scene_utils import VisibilityData
 
 
 class CameraRelocalizationGraph(BaseTaskGraph):
-    """``BaseTaskGraph`` for :class:`CameraRelocalizationEnv`."""
+    """``BaseTaskGraph`` for :class:`CameraRelocalizationEnv`.
+
+    ``sample_action`` inherited (full vocab, state-independent; blocked moves
+    handled downstream via ``info["action_failed"]``). Override to subset the
+    vocab or condition on state — see :class:`ActiveClosureGraph`.
+    """
 
     def __init__(self, env: CameraRelocalizationEnv) -> None:
         super().__init__(env)
@@ -72,16 +77,16 @@ def fov_score_neighbors(
 
 
 @dataclass
-class CameraRelocalizationNeighborDistractorSamplerCfg(DistractorSamplerCfg):
+class CameraRelocalizationNeighborStateDistractorSamplerCfg(DistractorSamplerCfg):
     """Adds ``score_range`` (inclusive FOV-IoU window around GT) to base cfg."""
 
     score_range: tuple[float, float] = (0.3, 0.8)
 
 
-class CameraRelocalizationNeighborDistractorSampler(DistractorSampler):
+class CameraRelocalizationNeighborStateDistractorSampler(StateDistractorSampler):
     """Hard negatives: poses whose FOV-IoU to GT lies in ``cfg.score_range``."""
 
-    cfg: CameraRelocalizationNeighborDistractorSamplerCfg
+    cfg: CameraRelocalizationNeighborStateDistractorSamplerCfg
 
     def sample(
         self,
@@ -102,7 +107,7 @@ class CameraRelocalizationNeighborDistractorSampler(DistractorSampler):
         if visibility is None:
             raise RuntimeError(
                 f"{type(self).__name__}: variation {var_id} has no visibility.json — "
-                "rerun preprocessing or fall back to the default RandomDistractorSampler."
+                "rerun preprocessing or fall back to the default RandomStateDistractorSampler."
             )
         candidates = [c for c in fov_score_neighbors(
             visibility, gt_state, self.cfg.score_range,

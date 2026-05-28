@@ -21,8 +21,10 @@ gym.register(
     kwargs={
         "env_cfg_entry_point": f"{__name__}.active_closure_env_cfg:ActiveClosureEnvCfg",
         "task_graph_entry_point": f"{__name__}.active_closure_graph:ActiveClosureGraph",
-        "fd_cfg_entry_point": "spatial_gym.core.dynamics:ForwardDynamicsMCCfg",
+        "dyn_cfg_entry_point": "spatial_gym.core.dynamics:ForwardDynamicsMCCfg",
+        "dyn_env_entry_point": "spatial_gym.core.dynamics:ForwardDynamicsMCEnv",
         "vlm_cfg_entry_point": "spatial_gym.core.dynamics:VLMForwardDynamicsMCEnvCfg",
+        "vlm_env_entry_point": "spatial_gym.core.dynamics:VLMForwardDynamicsMCEnv",
         "random_cfg_entry_point": "spatial_gym.core.agents.random_agent:RandomAgentCfg",
         "api_cfg_entry_point": "spatial_gym.core.agents.api_agent:APIAgentCfg",
     },

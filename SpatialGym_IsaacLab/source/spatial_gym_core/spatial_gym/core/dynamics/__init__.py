@@ -1,12 +1,20 @@
 """Dynamics subpackage — graph-based state-transition wrappers.
 
 Public surface:
-    - Primitives:          StateNode, ActionEdge, ActionPath
-    - ABCs:                BaseTaskGraph, BaseDynamicsEnv
-    - MC payload:          MCQuestion
-    - Distractor sampling: DistractorSampler, RandomDistractorSampler, DistractorSamplerCfg
-    - FD-MC sim layer:     ForwardDynamicsMCEnv, ForwardDynamicsMCCfg, ForwardDynamicsMCMetrics
-    - FD-MC VLM layer:     VLMForwardDynamicsMCEnv, VLMForwardDynamicsMCEnvCfg
+    - Primitives:               StateNode, ActionEdge, ActionPath
+    - ABCs:                     BaseTaskGraph, BaseDynamicsEnv
+    - MC payloads:              ForwardMCQuestion, InverseMCQuestion
+    - Shared cfg:               DistractorSamplerCfg
+    - State distractor sampling (FD-MC):
+        StateDistractorSampler, RandomStateDistractorSampler
+    - Path distractor sampling (ID-MC):
+        PathDistractorSampler, RandomPathDistractorSampler
+    - FD-MC sim/VLM/metrics:
+        ForwardDynamicsMCEnv, ForwardDynamicsMCCfg, ForwardDynamicsMCMetrics,
+        VLMForwardDynamicsMCEnv, VLMForwardDynamicsMCEnvCfg
+    - ID-MC sim/VLM/metrics:
+        InverseDynamicsMCEnv, InverseDynamicsMCCfg, InverseDynamicsMCMetrics,
+        VLMInverseDynamicsMCEnv, VLMInverseDynamicsMCEnvCfg
 """
 
 from .base import (
@@ -20,7 +28,22 @@ from .forward_mc import (
     ForwardDynamicsMCCfg,
     ForwardDynamicsMCEnv,
     ForwardDynamicsMCMetrics,
+    RandomStateDistractorSampler,
+    StateDistractorSampler,
     VLMForwardDynamicsMCEnv,
     VLMForwardDynamicsMCEnvCfg,
 )
-from .mc import DistractorSampler, DistractorSamplerCfg, MCQuestion, RandomDistractorSampler
+from .inverse_mc import (
+    InverseDynamicsMCCfg,
+    InverseDynamicsMCEnv,
+    InverseDynamicsMCMetrics,
+    PathDistractorSampler,
+    RandomPathDistractorSampler,
+    VLMInverseDynamicsMCEnv,
+    VLMInverseDynamicsMCEnvCfg,
+)
+from .mc import (
+    DistractorSamplerCfg,
+    ForwardMCQuestion,
+    InverseMCQuestion,
+)

@@ -1,12 +1,14 @@
-"""SpatialGym Forward-Dynamics + Multiple-Choice evaluation.
+"""SpatialGym dynamics evaluation entry — form-agnostic (FD-MC, ID-MC, ...).
 
-Single-turn MCQ over (state, action) graphs. "MC" = multiple-choice; future
-forms (free-form, inverse) plug in as sibling wrappers.
+The wrapper stack (sim cfg + sim env + VLM cfg + VLM env) is resolved per task
+through the gym-registry kwargs ``dyn_cfg_entry_point`` / ``dyn_env_entry_point``
+/ ``vlm_cfg_entry_point`` / ``vlm_env_entry_point``, so this script needs zero
+form-specific imports.
 
 Usage:
-    python scripts/run_forward_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless
-    python scripts/run_forward_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent api \
-        env.num_variations=4 agent.model=gpt-4o --num_distractors 3
+    python scripts/run_dynamics.py --task SpatialGym-MentalRotation-FD-MC-v0 --agent random --headless
+    python scripts/run_dynamics.py --task SpatialGym-MentalRotation-ID-MC-v0 --agent api \
+        env.num_variations=4 agent.model=gpt-4o --num_distractors 3 --path_length 1 3
 """
 
 import argparse
@@ -16,15 +18,15 @@ import sys
 from isaaclab.app import AppLauncher
 
 # -- CLI (before any omni.* imports) --
-parser = argparse.ArgumentParser(description="SpatialGym Forward-Dynamics + MC Evaluation")
+parser = argparse.ArgumentParser(description="SpatialGym Dynamics Evaluation")
 
 task_group = parser.add_argument_group("Task")
 task_group.add_argument("--task", type=str, required=True, help="Gym ID (e.g. SpatialGym-MentalRotation-FD-MC-v0).")
 task_group.add_argument("--agent", type=str, default="random", choices=["random", "api"], help="Agent type.")
 
-fd_group = parser.add_argument_group("Forward Dynamics")
-fd_group.add_argument("--num_distractors", type=int, default=3, help="Distractors per question (default: 3).")
-fd_group.add_argument(
+dyn_group = parser.add_argument_group("Dynamics")
+dyn_group.add_argument("--num_distractors", type=int, default=3, help="Distractors per question (default: 3).")
+dyn_group.add_argument(
     "--path_length", type=int, nargs=2, metavar=("MIN", "MAX"), default=(1, 1),
     help="Inclusive range for action-path length per env (default: 1 1).",
 )
@@ -48,13 +50,16 @@ import gymnasium as gym
 import spatial_gym.environmental  # noqa: F401 — register environmental tasks
 import spatial_gym.figural  # noqa: F401 — register figural tasks
 from isaaclab_tasks.utils.hydra import hydra_task_config
-from spatial_gym.core import (
-    ForwardDynamicsMCEnv,
-    MultiTurnOrchestrator,
-    OrchestratorCfg,
-    VLMForwardDynamicsMCEnv,
-)
+from spatial_gym.core import MultiTurnOrchestrator, OrchestratorCfg
 from spatial_gym.core.agents import APIAgent, RandomProxyAgent
+
+_DYN_ENTRY_KEYS: tuple[str, ...] = (
+    "task_graph_entry_point",
+    "dyn_cfg_entry_point",
+    "dyn_env_entry_point",
+    "vlm_cfg_entry_point",
+    "vlm_env_entry_point",
+)
 
 
 def _import_attr(entry: str) -> type:
@@ -63,38 +68,38 @@ def _import_attr(entry: str) -> type:
     return getattr(importlib.import_module(mod_name), attr)
 
 
-def _resolve_fd_kwargs(task_id: str) -> tuple[type, type, type]:
-    """Resolve task graph class, FD-MC cfg class, VLM FD-MC cfg class from gym spec."""
+def _resolve_dyn_entry_points(task_id: str) -> dict[str, type]:
+    """Resolve the 5 dynamics entry-point classes from the task's gym spec."""
     spec_kwargs = gym.spec(task_id).kwargs
-    for key in ("task_graph_entry_point", "fd_cfg_entry_point", "vlm_cfg_entry_point"):
+    for key in _DYN_ENTRY_KEYS:
         if key not in spec_kwargs:
             raise KeyError(
                 f"Task '{task_id}' is missing '{key}' in its gym.register kwargs — "
-                "this task is not opted-in for Forward Dynamics."
+                "this task is not opted-in for the dynamics wrapper stack."
             )
-    return (
-        _import_attr(spec_kwargs["task_graph_entry_point"]),
-        _import_attr(spec_kwargs["fd_cfg_entry_point"]),
-        _import_attr(spec_kwargs["vlm_cfg_entry_point"]),
-    )
+    return {key: _import_attr(spec_kwargs[key]) for key in _DYN_ENTRY_KEYS}
 
 
 # env.xxx overrides env_cfg fields, agent.xxx overrides agent_cfg fields
 @hydra_task_config(args_cli.task, args_cli.agent + "_cfg_entry_point")
 def main(env_cfg, agent_cfg) -> None:
-    """Build the FD-MC wrapper stack and run single-turn MCQ evaluation."""
-    TaskGraphCls, FDCfgCls, VLMCfgCls = _resolve_fd_kwargs(args_cli.task)
+    """Build the dynamics wrapper stack and run the orchestrator."""
+    entries = _resolve_dyn_entry_points(args_cli.task)
+    TaskGraphCls = entries["task_graph_entry_point"]
+    DynCfgCls = entries["dyn_cfg_entry_point"]
+    DynEnvCls = entries["dyn_env_entry_point"]
+    VLMCfgCls = entries["vlm_cfg_entry_point"]
+    VLMEnvCls = entries["vlm_env_entry_point"]
 
     env = gym.make(args_cli.task, cfg=env_cfg)
     base_env = env.unwrapped
 
-    fd_cfg = FDCfgCls()
-    fd_cfg.sampler_cfg.num_distractors = args_cli.num_distractors
-    fd_cfg.path_length_range = tuple(args_cli.path_length)
+    dyn_cfg = DynCfgCls(path_length_range=tuple(args_cli.path_length))
+    dyn_cfg.sampler_cfg.num_distractors = args_cli.num_distractors
 
     task_graph = TaskGraphCls(base_env)
-    dyn_env = ForwardDynamicsMCEnv(base_env, task_graph, fd_cfg)
-    vlm_env = VLMForwardDynamicsMCEnv(dyn_env, VLMCfgCls())
+    dyn_env = DynEnvCls(base_env, task_graph, dyn_cfg)
+    vlm_env = VLMEnvCls(dyn_env, VLMCfgCls())
 
     if args_cli.agent == "random":
         agent = RandomProxyAgent(agent_cfg, vlm_env)
@@ -102,7 +107,7 @@ def main(env_cfg, agent_cfg) -> None:
         agent = APIAgent(agent_cfg)
 
     orch_cfg = OrchestratorCfg(
-        max_turns=1,  # FD is single-turn MCQ
+        max_turns=1,  # All MC forms are single-turn.
         save_trajectories=args_cli.save_trajectories,
         log_dir=args_cli.log_dir,
         log_image_envs=args_cli.log_image_envs,

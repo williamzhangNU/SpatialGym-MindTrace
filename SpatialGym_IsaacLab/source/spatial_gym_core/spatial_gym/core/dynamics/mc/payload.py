@@ -1,4 +1,4 @@
-"""MC question payload — one per env per reset."""
+"""MC question payloads — one per env per reset, for both FD and ID forms."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from ..base import ActionPath, StateNode
 
 
 @dataclass
-class MCQuestion:
-    """Multiple-choice question payload (one per env per reset).
+class ForwardMCQuestion:
+    """Forward-MC question payload (one per env per reset).
 
     Attributes:
         initial_image: Pre-action scene image ``(H, W, 3)`` uint8.
@@ -28,5 +28,29 @@ class MCQuestion:
     action: ActionPath
     candidate_images: list[np.ndarray]
     candidate_states: list[StateNode]
+    correct_index: int
+    valid: bool = True
+
+
+@dataclass
+class InverseMCQuestion:
+    """Inverse-MC question payload (one per env per reset).
+
+    Attributes:
+        initial_image: Pre-action scene image ``(H, W, 3)`` uint8.
+        final_image: Post-rollout scene image ``(H, W, 3)`` uint8.
+        candidate_paths: ``1 + num_distractors`` action paths, post-shuffle order.
+        candidate_end_states: End states reached by each candidate path
+            (parallel to ``candidate_paths``), used for downstream auditing.
+        correct_index: Ground-truth index in the shuffled list.
+        valid: ``False`` if GT rollout failed OR distractor sampling did not
+            converge to ``num_distractors`` collision-free candidates. Metrics
+            drop these envs.
+    """
+
+    initial_image: np.ndarray
+    final_image: np.ndarray
+    candidate_paths: list[ActionPath]
+    candidate_end_states: list[StateNode]
     correct_index: int
     valid: bool = True
