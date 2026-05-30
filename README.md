@@ -109,10 +109,10 @@ python scripts/evaluate.py \
     --task SpatialGym-MentalRotation-v0 \
     --agent api \                                        # random | api
     --headless \                                         # omit for GUI
-    --save_trajectories --log_dir logs/ --log_image_envs 2 \
-    agent.model=gpt-4o \                                 # claude-sonnet-4-6 | gemini-3.1-pro-preview
-    env.num_variations=4 env.num_repeats=8 \             # K×B = 32 envs
-    env.manifest=assets/data/figural/manifest.json
+    --save_trajectories --log_dir logs/ --log_image_envs 4 \
+    agent.model=gpt-4o \                                 # claude-sonnet-4-6 (no need to provide if agent=random)
+    env.num_variations=4 env.num_repeats=2 \             # K×B = 32 envs
+    env.manifest=assets/data/figural/objaverse++/manifest.json
 ```
 
 All env / agent fields are overridable via Hydra-style CLI: `env.xxx=val`,
