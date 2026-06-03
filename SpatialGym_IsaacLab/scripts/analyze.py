@@ -242,6 +242,13 @@ def generate_report(data: RunData, output_path: str | None = None) -> Path:
             overview[f"Agent {k}"] = v
     lines += _md_table("Field", "Value", overview)
 
+    # -- Env settings --
+    env_settings = meta.get("env_settings")
+    if env_settings:
+        lines.append("## Env Settings")
+        lines.append("")
+        lines += _md_table("Setting", "Value", env_settings)
+
     # -- Task settings --
     task_settings = meta.get("task_settings")
     if task_settings:

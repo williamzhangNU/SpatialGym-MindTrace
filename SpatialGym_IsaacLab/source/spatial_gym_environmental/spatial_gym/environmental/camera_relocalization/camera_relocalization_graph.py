@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from spatial_gym.core.dynamics import (
     ActionEdge,
     BaseTaskGraph,
-    DistractorSampler,
     DistractorSamplerCfg,
+    StateDistractorSampler,
     StateNode,
 )
 
@@ -118,7 +118,7 @@ class CameraRelocalizationNeighborDistractorSamplerCfg(DistractorSamplerCfg):
     score_range: tuple[float, float] = (0.3, 0.8)
 
 
-class CameraRelocalizationNeighborDistractorSampler(DistractorSampler):
+class CameraRelocalizationNeighborDistractorSampler(StateDistractorSampler):
     """Hard negatives: poses whose FOV-IoU to GT lies in ``cfg.score_range``."""
 
     cfg: CameraRelocalizationNeighborDistractorSamplerCfg
@@ -142,7 +142,7 @@ class CameraRelocalizationNeighborDistractorSampler(DistractorSampler):
         if visibility is None:
             raise RuntimeError(
                 f"{type(self).__name__}: variation {var_id} has no visibility.json — "
-                "rerun preprocessing or fall back to the default RandomDistractorSampler."
+                "rerun preprocessing or fall back to the default RandomStateDistractorSampler."
             )
         candidates = [c for c in fov_score_neighbors(
             visibility, gt_state, self.cfg.score_range,

@@ -193,7 +193,7 @@ def export_background_usd(placed: list[PlacedObject], prim_names: list[str], pat
 # ---------------------------------------------------------------------------
 
 def add_args(parser: argparse.ArgumentParser) -> None:
-    _default = Path(__file__).resolve().parents[3] / "data" / "spatial_relation"
+    _default = Path(__file__).resolve().parents[3] / "data" / "figural" / "spatial_relation"
     parser.add_argument("-o", "--output", type=Path, default=_default,
                         help=f"Output directory (default: {_default}).")
     parser.add_argument("-n", "--count", type=int, default=20,

@@ -6,7 +6,8 @@ import string
 from dataclasses import dataclass, field
 
 from ...vlm_env_cfg import VLMEnvCfg
-from ..mc import DistractorSampler, DistractorSamplerCfg, RandomDistractorSampler
+from ..mc import DistractorSamplerCfg
+from .distractors import RandomStateDistractorSampler, StateDistractorSampler
 
 
 @dataclass
@@ -18,7 +19,7 @@ class ForwardDynamicsMCCfg:
     """
 
     sampler_cfg: DistractorSamplerCfg = field(default_factory=DistractorSamplerCfg)
-    sampler_cls: type[DistractorSampler] = RandomDistractorSampler
+    sampler_cls: type[StateDistractorSampler] = RandomStateDistractorSampler
     path_length_range: tuple[int, int] = (1, 1)
 
     def __post_init__(self) -> None:
@@ -33,7 +34,7 @@ class ForwardDynamicsMCCfg:
         return {
             "form": "forward_mc",
             "num_distractors": self.sampler_cfg.num_distractors,
-            "max_resamples": self.sampler_cfg.max_resamples,
+            "sampler_max_resamples": self.sampler_cfg.max_resamples,
             "sampler_cls": self.sampler_cls.__name__,
             "path_length_range": list(self.path_length_range),
         }

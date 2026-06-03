@@ -18,6 +18,13 @@
   - [ ] 读完 design doc
   - [ ] 给 @zhuangzhe 反馈
 
+**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [MR FD+ID 验证](dynamics/README.md#5-mr-fdid-验证current-focus)）
+
+- Active Closure ID-MC (TBD)
+  - [ ] **(可即做)** 加 `SpatialGym-ActiveClosure-ID-MC-v0` register (`active_closure/__init__.py`，参考 [dynamics/README.md §2](dynamics/README.md#2-接入新-task) 模板)
+  - [ ] **(gated)** 跑 [debugging-recipes.md](dynamics/debugging-recipes.md) Tier A (#1 / #3 / #7) 全绿
+  - 备注：action 词表小，撞 GT 概率高 → 可选 hard-negative `PathDistractorSampler`
+
 ## @zhuangzhe
 
 | Timeline | 任务 | 文档 |
@@ -69,6 +76,17 @@
   - [ ] 设计方案
   - [ ] 实现
 
+**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [MR FD+ID 验证](dynamics/README.md#5-mr-fdid-验证current-focus)）
+
+- Perspective Taking ID-MC (TBD)
+  - [ ] **(可即做)** 加 `SpatialGym-PerspectiveTaking-ID-MC-v0` register (`perspective_taking/__init__.py`)
+  - [ ] **(gated)** 跑 [debugging-recipes.md](dynamics/debugging-recipes.md) Tier A (#1 / #3 / #7) 全绿
+  - 备注：`el` 越界 path 走 GT retry 兜底；hard-negative 可选
+- SpatialRelation ID-MC (TBD，再 gated by SR env 重写完成)
+  - [ ] **(可即做，gated by SR env 重写)** 加 `SpatialGym-SpatialRelation-ID-MC-v0` register
+  - [ ] **(gated by §3.1)** 跑 [debugging-recipes.md](dynamics/debugging-recipes.md) Tier A (#1 / #3 / #7) 全绿
+  - 备注：single-step terminal，`path_length=(1,1)`
+
 ## @jingwen
 
 | Timeline | 任务 | 文档 |
@@ -80,16 +98,23 @@
 **Checklist**
 
 - CR preprocess + manifest (2026-05-17)
-  - [x] preprocess
-  - [x] manifest 验证
-  - [x] 示例（含 scene 样本）
+  - [ ] preprocess
+  - [ ] manifest 验证
+  - [ ] 示例（含 scene 样本）
 - Camera Relocalization (2026-05-17)
-  - [x] smoke
-  - [x] 边界
-  - [x] FD-MC
-  - [x] 示例
-- NovelPathDiscovery — 实现 (2026-05-21)
-  - [x] env
-  - [x] state API
-  - [x] smoke
+  - [ ] smoke
+  - [ ] 边界
   - [ ] FD-MC
+  - [ ] 示例
+- NovelPathDiscovery — 实现 (2026-05-21)
+  - [ ] env
+  - [ ] state API
+  - [ ] smoke
+  - [ ] FD-MC
+
+**Deferred — ID-MC 任务接入**（register 行可与 FD 任务一起做；只有跑 validation recipes gated by [MR FD+ID 验证](dynamics/README.md#5-mr-fdid-验证current-focus)）
+
+- Camera Relocalization ID-MC (TBD)
+  - [ ] **(可即做)** 加 `SpatialGym-CameraRelocalization-ID-MC-v0` register (`camera_relocalization/__init__.py`)
+  - [ ] **(gated)** 跑 [debugging-recipes.md](dynamics/debugging-recipes.md) Tier A (#1 / #3 / #7) 全绿
+  - 备注：`move_forward` 撞墙触发 GT retry 兜底；hard-negative 可复用 FOV-IoU 邻域

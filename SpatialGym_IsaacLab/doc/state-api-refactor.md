@@ -26,7 +26,7 @@
 - [x] `base_env.py` 用 Lifecycle model 重写 `_pre_physics_step` 默认实现；class docstring 加 Lifecycle 段
 - [x] `base_env.py` 加 `_as_tensor(x, dtype=torch.long) → Tensor` helper
 - [x] `dynamics/base.py`：`StateNode` 从 `= Hashable` alias 升级为 `ABC`，**both** `to_tensors(states, device) → dict[str, Tensor]` 和 `from_tensors(buffers, ids) → list[StateNode]` 提供基于 `dataclass fields` + dtype 推断的 default impl；task subclass 通常零 override
-- [x] FD smoke (recipe #1) 跑通确认 base 没破坏 dynamics 路径
+- [ ] FD smoke (recipe #1) 跑通确认 base 没破坏 dynamics 路径
 
 ## 每 task 迁移清单（每个都要做这 4 步）
 
@@ -42,7 +42,7 @@
 - [x] **ActiveClosure** — state = `(current_view, reveal_count)`；reveal 越界 → `action_failed`。`ViewState` 零 override。`_cache_instancers` 多缓存 `_num_voxels_t` / `_reveal_step_t`，`step_states` 用 `torch.where + clamp` 全 batched 算下一 reveal pointer。Visibility 更新仍归 `commit_states`，`_reset_idx` 改用 `commit_states(ids)`。**待 smoke 验证**。
 - [x] **CameraRelocalization** — state = `(pos_ix, pos_iy, yaw_idx)`；`apply_forward_tensor` 已经是 batched 实现，直接搬入 `step_states`。`PoseState` 零 override（buffer view 拆 `_pos_idx[:, 0]` / `[:, 1]`）。blocked move → `action_failed`。`_reset_idx` 两 pass 写相机改用 `commit_states(env_ids_t)`。**待 smoke 验证**。
 - [ ] **SpatialRelation** — 暂留：env 主体即将重写（per-target tuple state + ragged `None` slot + 字符串 feedback 跟新 API 契合度不好）。等重写后直接按新 API 一次到位，不走"先实现旧 API 再迁移"的弯路。当前 `step_states` / dict-form I/O 改动作为参考实现保留。
-- [x] **NovelPathDiscovery** — 暂留 skeleton（env 主体未实现）。等主体补完时直接按新 API 一次到位，不走"先实现旧 API 再迁移"的弯路。
+- [ ] **NovelPathDiscovery** — 暂留 skeleton（env 主体未实现）。等主体补完时直接按新 API 一次到位，不走"先实现旧 API 再迁移"的弯路。
 
 ## Reset 路径（顺便清理）
 

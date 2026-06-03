@@ -109,10 +109,10 @@ python scripts/evaluate.py \
     --task SpatialGym-MentalRotation-v0 \
     --agent api \                                        # random | api
     --headless \                                         # omit for GUI
-    --save_trajectories --log_dir logs/ --log_image_envs 2 \
-    agent.model=gpt-4o \                                 # claude-sonnet-4-6 | gemini-3.1-pro-preview
-    env.num_variations=4 env.num_repeats=8 \             # K×B = 32 envs
-    env.manifest=assets/data/figural/manifest.json
+    --save_trajectories --log_dir logs/ --log_image_envs 4 \
+    agent.model=gpt-4o \                                 # claude-sonnet-4-6 (no need to provide if agent=random)
+    env.num_variations=4 env.num_repeats=2 \             # K×B = 32 envs
+    env.manifest=assets/data/figural/objaverse++/manifest.json
 ```
 
 All env / agent fields are overridable via Hydra-style CLI: `env.xxx=val`,
@@ -121,19 +121,21 @@ All env / agent fields are overridable via Hydra-style CLI: `env.xxx=val`,
 ### Dynamics evaluation
 
 Probes whether a VLM understands state transitions, layered on top of any
-opt-in task. Currently shipped: **Forward Dynamics + Multiple Choice
-(FD-MC)** — show the agent the initial scene + an action label + several
-candidate "after" images (A/B/C/D…), ask which one matches.
+opt-in task. Two forms shipped:
+
+- **Forward Dynamics + MC (FD-MC)** — show INITIAL image + ACTION text + `D+1`
+  candidate "after" images; pick the one matching the action.
+- **Inverse Dynamics + MC (ID-MC)** — show INITIAL + FINAL images + `D+1`
+  candidate ACTION sequences; pick the sequence that produces FINAL.
 
 State = node, action = edge. Each opt-in task ships one `{task}_graph.py`
 declaring its `(state, action)` topology; live state I/O lives on the env
-(`BaseSpatialEnv.{get,set,commit}_states`). The graph stays pure
-topology, so future dynamics forms (inverse, free-form, …) plug in as
+(`BaseSpatialEnv.{get,set,commit}_states`). New dynamics forms plug in as
 sibling wrappers under `core/dynamics/` with zero task-side changes.
 
 ```bash
-python scripts/run_forward_dynamics.py \
-    --task SpatialGym-MentalRotation-FD-MC-v0 \
+python scripts/run_dynamics.py \
+    --task SpatialGym-MentalRotation-FD-MC-v0 \         # or -ID-MC-v0
     --agent random --headless \
     --num_distractors 3 --path_length 1 1 \
     env.num_variations=4 env.num_repeats=4
@@ -141,24 +143,27 @@ python scripts/run_forward_dynamics.py \
 
 `core/dynamics/`:
 
-| File | Contains |
+| Path | Contains |
 |---|---|
-| `base.py` | Primitives (`StateNode`, `ActionEdge`, `ActionPath`, `MCQuestion`), `BaseTaskGraph`, `BaseDynamicsEnv`, `DistractorSampler` |
-| `forward_mc/` | `ForwardDynamicsMCEnv`, `VLMForwardDynamicsMCEnv`, `ForwardDynamicsMCMetrics`, configs (`cfg.py`, `sim.py`, `vlm.py`, `metrics.py`) |
+| `base.py` | Form-agnostic primitives: `StateNode`, `ActionEdge`, `ActionPath`, `BaseTaskGraph`, `BaseDynamicsEnv` |
+| `mc/` | Shared MC scaffolding: payloads (`ForwardMCQuestion`, `InverseMCQuestion`), samplers (state + path), `parse_letter`, and `BaseDynamicsMCEnv / Metrics / VLMEnv` |
+| `forward_mc/` | FD-MC: `ForwardDynamicsMCEnv` (sim) + `VLMForwardDynamicsMCEnv` (VLM) + `ForwardDynamicsMCMetrics` — thin shells on the `mc/` bases |
+| `inverse_mc/` | ID-MC: same shape, mirrored from FD |
 
-Per-task FD opt-in (`{task}_env_cfg.py` is not modified):
+Per-task opt-in (`{task}_env_cfg.py` is not modified):
 
 | File | Adds |
 |---|---|
 | `{task}/constants.py` | `frozen StateNode` dataclass (e.g. `RotationState`) |
 | `{task}_env.py` | Override `get_states / set_states / commit_states` |
-| `{task}_graph.py` | `BaseTaskGraph.edges` + `sample_state`; optional hard-negative `DistractorSampler` |
-| `__init__.py` | `gym.register("SpatialGym-{Task}-FD-MC-v0", task_graph_entry_point=..., fd_cfg_entry_point=..., vlm_cfg_entry_point=..., ...)` |
+| `{task}_graph.py` | `BaseTaskGraph.sample_state` / `sample_action`; optional hard-negative sampler |
+| `__init__.py` | `gym.register("SpatialGym-{Task}-{FD,ID}-MC-v0", task_graph_entry_point=..., dyn_cfg_entry_point=..., dyn_env_entry_point=..., vlm_cfg_entry_point=..., vlm_env_entry_point=...)` |
 
-Multi-step paths (`ForwardDynamicsMCCfg.path_length_range=(min, max)`)
-walk on the *real* env via `env.step`; envs that terminate or hit
-`info["action_failed"]` mid-path are dropped from metrics, so the graph
-never models `next_state` or `supported_edges`.
+Multi-step paths (`path_length_range=(min, max)`) walk on the *real* env via
+`env.step`; envs that terminate or hit `info["action_failed"]` mid-rollout
+are *retried* up to `MAX_RESAMPLES` attempts (class constant on
+`BaseDynamicsMCEnv`) before being marked invalid and masked out by the
+orchestrator before turn 0.
 
 ### Offline analysis
 
