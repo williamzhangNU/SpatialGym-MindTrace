@@ -64,6 +64,12 @@ class MentalRotationEnv(BaseSpatialEnv):
                 rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
             )
 
+        # Camera framing: scale focal length before the camera spawns — same
+        # pre-spawn cfg-mutation pattern (and same single-use-cfg contract) as
+        # the target_object spawn rewrite above.
+        if cfg.camera_zoom != 1.0:
+            cfg.scene.camera.spawn.focal_length *= cfg.camera_zoom
+
         super().__init__(cfg, render_mode, **kwargs)
 
         # Point each camera at the object center
