@@ -64,11 +64,7 @@ class MentalRotationEnvCfg(BaseSpatialEnvCfg):
     max_episode_steps: int = 20
     difficulty: int = 1 # 1=easy (1-3 unit steps), 2=medium (4-6), 3=hard (7-10)
     random_goal: bool = True # False → goal is the asset's default pose (identity quaternion)
-    # Camera framing — multiplies the scene camera's focal length at spawn time
-    # (pure optical zoom: no perspective change, no scene edits). 1.0 keeps the
-    # scene default. Raise (e.g. 2.5) to grow the object's frame fill from ~4%
-    # area toward ~25% for encoder pose-separability studies.
-    camera_zoom: float = 1.0
+    camera_zoom: float = 1.0 # focal-length multiplier (optical zoom, no perspective change); 2.0 ≈ 4x frame fill
 
     # Viewport camera (debug): looks at env 0's floating object
     viewer: ViewerCfg = ViewerCfg(

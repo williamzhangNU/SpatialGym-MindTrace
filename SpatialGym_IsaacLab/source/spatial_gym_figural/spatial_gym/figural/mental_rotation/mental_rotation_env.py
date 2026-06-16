@@ -64,9 +64,7 @@ class MentalRotationEnv(BaseSpatialEnv):
                 rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
             )
 
-        # Camera framing: scale focal length before the camera spawns — same
-        # pre-spawn cfg-mutation pattern (and same single-use-cfg contract) as
-        # the target_object spawn rewrite above.
+        # Optical zoom — must mutate the spawn cfg before the camera spawns in super().__init__.
         if cfg.camera_zoom != 1.0:
             cfg.scene.camera.spawn.focal_length *= cfg.camera_zoom
 
